@@ -861,14 +861,14 @@ isOneToOne: false
                   ]
                 },"documento": {
                   Row: {
-                    "aprovacao": string | null,"atualizacao_crise_id": string | null,"bloco_id": string | null,"clausula_em_foco_id": string | null,"comite_id": string,"criado_em": string,"enviado_em": string | null,"id": string,"max_rodadas": number,"numero": number | null,"ponto_pauta_id": string | null,"status": string,"tipo": string,"titulo": string,"topico": number | null,"votacao_nominal": boolean,"exigir_topico_livre": undefined | null
+                    "aprovacao": string | null,"atualizacao_crise_id": string | null,"bloco_id": string | null,"clausula_em_foco_id": string | null,"comite_id": string,"criado_em": string,"enviado_em": string | null,"id": string,"incidente_id": string | null,"max_rodadas": number,"numero": number | null,"ponto_pauta_id": string | null,"status": string,"tipo": string,"titulo": string,"topico": number | null,"votacao_nominal": boolean,"exigir_crise_aberta": undefined | null,"exigir_topico_livre": undefined | null,"status_rejeitado": string | null
                   }
-                  ComputedFields: "exigir_topico_livre"
+                  ComputedFields: "exigir_crise_aberta" | "exigir_topico_livre" | "status_rejeitado"
                   Insert: {
-                    "aprovacao"?: string | null,"atualizacao_crise_id"?: string | null,"bloco_id"?: string | null,"clausula_em_foco_id"?: string | null,"comite_id": string,"criado_em"?: string,"enviado_em"?: string | null,"id"?: string,"max_rodadas"?: number,"numero"?: number | null,"ponto_pauta_id"?: string | null,"status"?: string,"tipo": string,"titulo": string,"topico"?: number | null,"votacao_nominal"?: boolean
+                    "aprovacao"?: string | null,"atualizacao_crise_id"?: string | null,"bloco_id"?: string | null,"clausula_em_foco_id"?: string | null,"comite_id": string,"criado_em"?: string,"enviado_em"?: string | null,"id"?: string,"incidente_id"?: string | null,"max_rodadas"?: number,"numero"?: number | null,"ponto_pauta_id"?: string | null,"status"?: string,"tipo": string,"titulo": string,"topico"?: number | null,"votacao_nominal"?: boolean
                   }
                   Update: {
-                    "aprovacao"?: string | null,"atualizacao_crise_id"?: string | null,"bloco_id"?: string | null,"clausula_em_foco_id"?: string | null,"comite_id"?: string,"criado_em"?: string,"enviado_em"?: string | null,"id"?: string,"max_rodadas"?: number,"numero"?: number | null,"ponto_pauta_id"?: string | null,"status"?: string,"tipo"?: string,"titulo"?: string,"topico"?: number | null,"votacao_nominal"?: boolean
+                    "aprovacao"?: string | null,"atualizacao_crise_id"?: string | null,"bloco_id"?: string | null,"clausula_em_foco_id"?: string | null,"comite_id"?: string,"criado_em"?: string,"enviado_em"?: string | null,"id"?: string,"incidente_id"?: string | null,"max_rodadas"?: number,"numero"?: number | null,"ponto_pauta_id"?: string | null,"status"?: string,"tipo"?: string,"titulo"?: string,"topico"?: number | null,"votacao_nominal"?: boolean
                   }
                   Relationships: [
                     {
@@ -888,6 +888,12 @@ isOneToOne: false
       columns: ["clausula_em_foco_id"]
 isOneToOne: false
       referencedRelation: "clausula"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "documento_incidente_id_fkey"
+      columns: ["incidente_id"]
+isOneToOne: false
+      referencedRelation: "incidente_crise"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "documento_ponto_pauta_id_fkey"
@@ -1291,6 +1297,32 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "delegacao"
       referencedColumns: ["id","comite_id"]
+    }
+                  ]
+                },"nota_coautora": {
+                  Row: {
+                    "assinou_em": string | null,"comite_id": string,"delegacao_autora_id": string,"delegacao_id": string,"nota_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assinou_em"?: string | null,"comite_id": string,"delegacao_autora_id": string,"delegacao_id": string,"nota_id": string
+                  }
+                  Update: {
+                    "assinou_em"?: string | null,"comite_id"?: string,"delegacao_autora_id"?: string,"delegacao_id"?: string,"nota_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "nota_coautora_delegacao_id_comite_id_fkey"
+      columns: ["delegacao_id","comite_id"]
+isOneToOne: false
+      referencedRelation: "delegacao"
+      referencedColumns: ["id","comite_id"]
+    },{
+      foreignKeyName: "nota_coautora_nota_id_fkey"
+      columns: ["nota_id"]
+isOneToOne: false
+      referencedRelation: "nota_crise"
+      referencedColumns: ["id"]
     }
                   ]
                 },"nota_crise": {
@@ -2181,6 +2213,9 @@ isOneToOne: false
 "assinar":
 { Args: { "p_assinar": boolean,"p_documento": string }; Returns: undefined
                            },
+"assinar_diretiva":
+{ Args: { "p_nota": string }; Returns: undefined
+                           },
 "assinar_mocao":
 { Args: { "p_ponto": string }; Returns: undefined
                            },
@@ -2252,9 +2287,6 @@ isOneToOne: false
                            },
 "criar_bloco":
 { Args: { "p_comite": string,"p_nome": string }; Returns: string
-                           },
-"criar_documento":
-{ Args: { "p_atualizacao"?: string,"p_bloco": string,"p_ponto_pauta"?: string,"p_tipo": string,"p_titulo": string,"p_topico"?: number }; Returns: string
                            },
 "criar_documento_mesa":
 { Args: { "p_comite": string,"p_titulo": string }; Returns: string
@@ -2354,7 +2386,7 @@ isOneToOne: false
 { Args: { "p_comite": string,"p_id": string,"p_para"?: string,"p_texto": string,"p_tipo": string }; Returns: undefined
                            },
 "enviar_nota":
-{ Args: { "p_comite": string,"p_id": string,"p_texto": string,"p_tipo": string,"p_titulo": string }; Returns: undefined
+{ Args: { "p_coautoras"?: (string)[],"p_comite": string,"p_id": string,"p_texto": string,"p_tipo": string,"p_titulo": string }; Returns: undefined
                            },
 "enviar_ponto":
 { Args: { "p_comite": string,"p_detalhe"?: string,"p_minutos"?: number,"p_tipo": string,"p_topico"?: number }; Returns: undefined
@@ -2371,6 +2403,9 @@ isOneToOne: false
 "exigir_crise":
 { Args: { "p_comite": string }; Returns: undefined
                            },
+"exigir_crise_aberta":
+{ Args: { "d": Omit<Database["public"]['Tables']["documento"]['Row'], Database["public"]['Tables']["documento"]['ComputedFields']> }; Returns: undefined
+                           },
 "exigir_delegacao":
 { Args: { "p_comite": string }; Returns: string
                            },
@@ -2384,6 +2419,7 @@ isOneToOne: false
 "criado_em": string,
 "enviado_em": string | null,
 "id": string,
+"incidente_id": string | null,
 "max_rodadas": number,
 "numero": number | null,
 "ponto_pauta_id": string | null,
@@ -2460,6 +2496,9 @@ isOneToOne: false
                            },
 "exigir_topico_livre":
 { Args: { "d": Omit<Database["public"]['Tables']["documento"]['Row'], Database["public"]['Tables']["documento"]['ComputedFields']> }; Returns: undefined
+                           },
+"fim_da_fase_de_acao":
+{ Args: { "p_aprovado": boolean,"p_comite": string,"p_tipo": string }; Returns: undefined
                            },
 "focar_clausula":
 { Args: { "p_clausula": string,"p_documento": string }; Returns: undefined
@@ -2643,6 +2682,9 @@ isOneToOne: false
 "posicao_na_fila":
 { Args: { "p_id": string }; Returns: number
                            },
+"posso_ler_nota":
+{ Args: { "p_nota": string }; Returns: boolean
+                           },
 "presentes":
 { Args: { "p_sessao": string }; Returns: number
                            },
@@ -2685,6 +2727,9 @@ isOneToOne: false
                            },
 "quorum_votacao":
 { Args: { "p_comite": string }; Returns: number
+                           },
+"reenviar_nota":
+{ Args: { "p_id": string,"p_texto": string,"p_titulo": string }; Returns: undefined
                            },
 "registrar_pedido_fala":
 { Args: { "p_comite": string,"p_delegacao": string }; Returns: undefined
@@ -2790,11 +2835,17 @@ isOneToOne: false
 "sortear_presidencia":
 { Args: { "p_comite": string }; Returns: undefined
                            },
+"sou_coautora":
+{ Args: { "p_comite": string,"p_nota": string }; Returns: boolean
+                           },
 "sou_do_bloco":
 { Args: { "p_bloco": string }; Returns: boolean
                            },
 "sou_redator":
 { Args: { "p_bloco": string }; Returns: boolean
+                           },
+"status_rejeitado":
+{ Args: { "d": Omit<Database["public"]['Tables']["documento"]['Row'], Database["public"]['Tables']["documento"]['ComputedFields']> }; Returns: string
                            },
 "subarvore_pauta":
 { Args: { "p_ponto": string }; Returns: string[]

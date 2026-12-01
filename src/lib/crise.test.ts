@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { formatarEspera, minutosDesde, ordenarFila, resumoDaFila, segundosAtePrazo, semVoz, type Incidente } from './crise.ts';
+import {
+	formatarEspera,
+	linhaDoTempo,
+	minutosDesde,
+	ordenarFila,
+	prazoEsgotado,
+	resumoDaFila,
+	segundosAtePrazo,
+	semVoz,
+	type Incidente
+} from './crise.ts';
 
 const t = (min: number) => new Date(Date.UTC(2026, 10, 10, 13, min)).toISOString();
 const agora = Date.parse(t(30));
@@ -44,6 +54,7 @@ describe('crise com prazo (passo 35)', () => {
 		desfecho_texto: null,
 		encerrado_em: null,
 		efeitos: [{ delegacao_id: 'ru', texto: 'Delegado assassinado', ate: null, delegacao: { nome: 'Rússia' } }],
+		resposta: null,
 		...extra
 	});
 
@@ -58,4 +69,21 @@ describe('crise com prazo (passo 35)', () => {
 		const comPrazo = incidente({ efeitos: [{ delegacao_id: 'ru', texto: 'Sequestrado', ate: em(-1), delegacao: null }] });
 		expect(semVoz([comPrazo], 'ru', AGORA)).toBeNull();
 	});
+	it('passo 69: o prazo esgota quando passa sem o desfecho registrado', () => {
+		expect(prazoEsgotado(incidente(), AGORA)).toBe(false);
+		expect(prazoEsgotado(incidente({ prazo: em(0) }), AGORA)).toBe(true);
+		expect(prazoEsgotado(incidente({ prazo: em(-60), encerrado_em: em(-1) }), AGORA)).toBe(false);
+	});
+});
+
+it('passo 69: a linha do tempo junta atualizações e crises lançadas, da mais nova para a mais antiga', () => {
+	const linha = linhaDoTempo(
+		[
+			{ id: 'a1', texto: 'Tropas na fronteira', publicada_em: t(5) },
+			{ id: 'a2', texto: 'Sequestro: resolvida.', publicada_em: t(20) }
+		],
+		[{ id: 'i1', titulo: 'Sequestro', criado_em: t(10), prazo: t(30) }]
+	);
+	expect(linha.map((x) => x.id)).toEqual(['a2', 'i1', 'a1']);
+	expect(linha[1]).toEqual({ tipo: 'crise', id: 'i1', titulo: 'Sequestro', quando: t(10), prazo: t(30) });
 });

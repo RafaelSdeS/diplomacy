@@ -3880,18 +3880,50 @@ dialog.modal-lateral {
 	letter-spacing: 0.2em;
 }
 
+/* Passo 69: a crise é uma faixa (título, contagem e atingidas) e não toma o telão. A faixa é o
+   limite de leitura: a contagem vai à ponta direita. */
+.telao-crise p {
+	max-width: none;
+}
+
+.telao-crise-linha {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 1.5rem;
+	margin: 0;
+}
+
 .telao-crise-titulo {
-	margin: 0.25rem 0;
 	font-family: var(--fonte-titulo);
-	font-size: 2.4rem;
+	font-size: 2rem;
 	font-weight: 600;
 }
 
 .telao-crise-prazo {
-	margin: 0;
+	margin-left: auto;
 	font-family: var(--fonte-mono);
-	font-size: 4rem;
+	font-size: 2.6rem;
 	font-weight: 600;
+}
+
+.telao-crise-efeito,
+.telao-crise-foco {
+	margin: 0.25rem 0 0;
+}
+
+.telao-crise-foco {
+	font-size: 1.6rem;
+}
+
+/* O briefing inteiro fica no app ("Ler o briefing"); no telão, três linhas. */
+.telao-crise-briefing {
+	display: -webkit-box;
+	margin: 0.25rem 0 0;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
 }
 
 .efeito {
@@ -4536,8 +4568,8 @@ dialog.ir-para {
 	padding: 0.35rem 0;
 }
 
-/* Passo 57: o documento vivo. O texto fica como no fim (a mesma formatação da impressão), e
-   cada cláusula é um bloco que abre no lugar. No tema da tela, não na folha branca. */
+/* Passo 57: o documento vivo. O texto fica como no fim (a mesma formatação da impressão). No tema
+   da tela, não na folha branca. */
 .folha.documento-vivo {
 	max-width: 52rem;
 	border-color: var(--cor-linha);
@@ -4551,38 +4583,6 @@ dialog.ir-para {
 
 .documento-vivo .rotulo {
 	color: var(--cor-texto-suave);
-}
-
-/* As assinaturas, fixas no topo ao rolar. */
-.faixa-assinaturas {
-	position: sticky;
-	top: 0;
-	z-index: 3;
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem 1.25rem;
-	margin: 0 0 1rem;
-	padding: 0.6rem 0.85rem;
-	border: var(--linha);
-	border-left: 3px solid var(--cor-fio-dourado);
-	background: var(--cor-fundo);
-}
-
-.faixa-quem,
-.faixa-contagem {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.25rem 0.75rem;
-}
-
-.faixa-contagem progress {
-	width: 6rem;
-}
-
-.faixa-assinaturas > .acoes {
-	margin: 0 0 0 auto;
 }
 
 .mais-opcoes {
@@ -4612,46 +4612,14 @@ dialog.ir-para {
 	box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
 }
 
+/* Passo 69: os documentos antigos dos blocos, só para leitura, com o verbo em destaque. */
 .bloco-clausula {
-	margin: 0.15rem -0.6rem;
-	padding: 0.35rem 0.6rem;
-	border-left: 3px solid transparent;
-}
-
-.bloco-clausula.aberto {
-	border-left-color: var(--cor-marinho);
-	background: var(--cor-marinho-suave);
-}
-
-.bloco-clausula.em-foco {
-	border-left-color: var(--cor-fio-dourado);
-}
-
-.bloco-clausula--nova {
-	border-left-color: var(--cor-ok);
-	background: var(--cor-superficie);
-	font-family: var(--fonte-ui);
-}
-
-.bloco-texto {
 	display: flex;
 	gap: 0.5rem;
-	width: 100%;
-	padding: 0;
-	border: 0;
-	background: none;
-	color: inherit;
-	font: inherit;
-	line-height: inherit;
-	text-align: left;
-	cursor: pointer;
+	margin: 0.15rem 0;
 }
 
-.bloco-texto:hover > span:last-child {
-	text-decoration: underline dotted;
-}
-
-.bloco-clausula--preambular .bloco-texto {
+.bloco-clausula--preambular {
 	font-style: italic;
 }
 
@@ -4670,66 +4638,6 @@ dialog.ir-para {
 
 .bloco-marca {
 	min-width: 1.5rem;
-}
-
-.bloco-sinais {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem;
-	margin: 0.15rem 0 0 2rem;
-	font-family: var(--fonte-ui);
-}
-
-.bloco-sinais:empty {
-	display: none;
-}
-
-.bloco-painel {
-	margin: 0.5rem 0 0.25rem;
-	padding-top: 0.5rem;
-	border-top: var(--linha);
-	font-family: var(--fonte-ui);
-	font-size: 0.95rem;
-}
-
-.comentar-linha {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem;
-	margin: 0.5rem 0;
-}
-
-.comentar-linha input {
-	flex: 1 1 14rem;
-	min-width: 0;
-}
-
-/* Inserir entre as cláusulas: aparece com o mouse ou o foco; no celular, sempre. */
-.inserir {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.35rem;
-	margin: 0 0 0.15rem;
-	opacity: 0;
-	font-family: var(--fonte-ui);
-}
-
-.inserir:hover,
-.inserir:focus-within,
-.bloco-clausula:hover + .inserir,
-.inserir--fim {
-	opacity: 1;
-}
-
-@media (hover: none) {
-	.inserir {
-		opacity: 1;
-	}
-}
-
-.inserir--fim {
-	margin-top: 1rem;
 }
 
 /* Passo 61: o momento do comitê, da plenária ao tópico, com o "Agora" e o "Depois". */

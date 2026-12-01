@@ -30,11 +30,17 @@
 	const sigla = $derived(data.comite.sigla);
 	type Documento = (typeof data.documentos)[number];
 	const meusDpos = $derived(data.dpos.filter((d) => d.delegacao?.id === data.minha));
-	const dosMeusBlocos = $derived(data.documentos.filter((d) => !!d.bloco_id && data.meusBlocos.includes(d.bloco_id)));
+	// Passo 69: os documentos da sala que a delegação assinou, e os antigos dos blocos dela.
+	const assinadoPorMim = (d: Documento) => !!data.minha && d.assinaturas.some((a) => a.delegacao?.id === data.minha);
+	const seus = $derived(data.documentos.filter((d) => (!!d.bloco_id && data.meusBlocos.includes(d.bloco_id)) || (!d.bloco_id && assinadoPorMim(d))));
+	// Passo 69: as respostas à crise, da sala; aberta enquanto a crise dura e o texto não vai à fase de ação.
+	const respostas = $derived(data.documentos.filter((d) => d.tipo === 'resolucao_crise' && !d.bloco_id));
+	const aberta = (d: Documento) => d.status === 'rascunho' && !!d.incidente && !d.incidente.encerrado_em;
 	const paraAvaliar = $derived(
-		data.ehMesa ? data.documentos.filter((d) => d.status === 'enviado').length : 0
+		// Passo 69: os documentos antigos dos blocos ficaram só para leitura; esperam a mesa só os da sala.
+		data.ehMesa ? data.documentos.filter((d) => !d.bloco_id && d.status === 'enviado').length : 0
 	);
-	// O que espera a delegação: o DPO por fazer e a assinatura que falta (na resolução de crise do bloco).
+	// O que espera a delegação: o DPO por fazer e a assinatura que falta (na resposta à crise aberta).
 	const dposPorFazer = $derived(
 		data.minha
 			? data.comite.topicos
@@ -42,9 +48,7 @@
 					.filter(({ dpo }) => dpo?.status !== 'enviado' && dpo?.status !== 'aprovado')
 			: []
 	);
-	const semMinhaAssinatura = $derived(
-		dosMeusBlocos.filter((d) => d.tipo === 'resolucao_crise' && d.status === 'rascunho' && !d.assinaturas.some((a) => a.delegacao?.id === data.minha))
-	);
+	const semMinhaAssinatura = $derived(data.minha ? respostas.filter((d) => aberta(d) && !assinadoPorMim(d)) : []);
 	const nadaParaVoce = $derived(!paraAvaliar && !dposPorFazer.length && !semMinhaAssinatura.length);
 	// Passo 53: enviado, o DPO é do comitê.
 	const dposVisiveis = $derived(data.dpos.filter((d) => d.status === 'enviado' || d.status === 'aprovado'));
@@ -63,6 +67,7 @@
 	let modalAvaliar = $state<Modal>();
 	let modalDpos = $state<Modal>();
 	let modalSeus = $state<Modal>();
+	let modalRespostas = $state<Modal>();
 	// Passo 58: os documentos da mesa, com "Novo" e "Alterado" pela publicação lida no aparelho.
 	let modalDaMesa = $state<Modal>();
 	const lidas = $derived(lerLidas(data.comite.id));
@@ -151,14 +156,16 @@
 						<span>{nomeDoDocumento(semMinhaAssinatura[0])} <span class="detalhe">{t('falta a assinatura da sua delegação')}</span></span>
 						<a
 							class="botao botao--secundario botao--pequeno"
-							href={`/documento/${semMinhaAssinatura[0].id}`}
+							href={`/documento/${semMinhaAssinatura[0].id}/sala`}
 							{@attach dica(t('O documento que espera a assinatura da sua delegação.'))}>{t('Abrir')}</a>
 					</li>
 				{:else if semMinhaAssinatura.length}
-					<!-- Uma linha só, para não rolar: os documentos ficam na aba Blocos. -->
+					<!-- Uma linha só, para não rolar: a lista abre num modal. -->
 					<li>
 						<span>{t('{n} documentos sem a sua assinatura', { n: semMinhaAssinatura.length })}</span>
-						<a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/blocos`} {@attach dica(t('Os documentos ficam na aba Blocos, cada um no seu bloco.'))}>{t('Abrir')}</a>
+						<button class="botao botao--secundario botao--pequeno" type="button" {@attach dica(t('As respostas à crise do comitê, cada uma com o seu prazo.'))} onclick={() => modalRespostas?.abrir()}
+							>{t('Abrir')}</button
+						>
 					</li>
 				{/if}
 				{#if nadaParaVoce}<li class="suave">{t('Nada esperando você agora.')}</li>{/if}
@@ -191,15 +198,33 @@
 		<!-- Passo 61: o que é do bloco não some ao assinar: uma linha fixa, que abre a lista. -->
 		{#if data.minha}
 			<article class="linha-evento" aria-labelledby="t-seus">
-				<h3 id="t-seus">{t('Seus documentos')} <span class="selo">{dosMeusBlocos.length}</span></h3>
+				<h3 id="t-seus">{t('Seus documentos')} <span class="selo">{seus.length}</span></h3>
 				<div class="linha-evento-resumo">
-					<p class="suave">{data.meusBlocos.length ? t('dos seus blocos') : t('Sua delegação ainda não está num bloco.')}</p>
+					<p class="suave">{t('os que a sua delegação assinou')}</p>
 				</div>
 				<button
 					class="botao botao--secundario botao--pequeno"
 					type="button"
-					{@attach dica(t('Os documentos dos blocos da sua delegação.'))}
+					{@attach dica(t('Os documentos da sala que a sua delegação assinou, e os antigos do seu bloco.'))}
 					onclick={() => modalSeus?.abrir()}>{t('Ver todos')}</button>
+			</article>
+		{/if}
+		<!-- Passo 69: a resposta à crise é da sala, como o working paper; a mais nova à vista. -->
+		{#if respostas.length}
+			{@const ultima = respostas[0]}
+			<article class="linha-evento" aria-labelledby="t-respostas">
+				<h3 id="t-respostas">{t('Resposta à crise')} <span class="selo">{respostas.length}</span></h3>
+				<div class="linha-evento-resumo">
+					<p class="linha-evento-texto">
+						<a href={`/documento/${ultima.id}/sala`}>{ultima.titulo}</a>
+						<span class="selo {STATUS_DOCUMENTO[ultima.status].selo}">{STATUS_DOCUMENTO[ultima.status].rotulo}</span>
+					</p>
+				</div>
+				<button
+					class="botao botao--secundario botao--pequeno"
+					type="button"
+					{@attach dica(t('As respostas à crise do comitê, cada uma com o seu prazo.'))}
+					onclick={() => modalRespostas?.abrir()}>{t('Ver todas')}</button>
 			</article>
 		{/if}
 		<article class="linha-evento" aria-labelledby="t-dpos">
@@ -261,7 +286,7 @@
 <Modal bind:this={modalAvaliar} nome={t('Para avaliar')} classe="modal-acao">
 	<h3>{t('Para avaliar')}</h3>
 	<ul class="lista">
-		{#each data.documentos.filter((d) => d.status === 'enviado') as d (d.id)}
+		{#each data.documentos.filter((d) => !d.bloco_id && d.status === 'enviado') as d (d.id)}
 			<li>
 				<span>{nomeDoDocumento(d)} <span class="detalhe">{d.bloco?.nome}</span></span>
 				<a
@@ -305,10 +330,27 @@
 <Modal bind:this={modalSeus} nome={t('Seus documentos')} classe="modal-acao">
 	<h3>{t('Seus documentos')}</h3>
 	<ul class="lista">
-		{#each dosMeusBlocos as d (d.id)}
+		{#each seus as d (d.id)}
 			{@render documento(d)}
 		{:else}
-			<li class="suave">{t('O seu bloco ainda não tem documentos.')}</li>
+			<li class="suave">{t('Sua delegação ainda não assinou nenhum documento.')}</li>
+		{/each}
+	</ul>
+	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
+</Modal>
+
+<Modal bind:this={modalRespostas} nome={t('Resposta à crise')} classe="modal-acao">
+	<h3>{t('Resposta à crise')}</h3>
+	<ul class="lista">
+		{#each respostas as d (d.id)}
+			<li>
+				<span>
+					<a href={`/documento/${d.id}/sala`}>{d.titulo}</a>
+					{#if aberta(d)}<span class="detalhe">{t('aberta a propostas')}</span>{/if}
+				</span>
+				<span class="selo {STATUS_DOCUMENTO[d.status].selo}">{STATUS_DOCUMENTO[d.status].rotulo}</span>
+				{#if assinadoPorMim(d)}<span class="selo selo--ok">{t('assinado por você')}</span>{/if}
+			</li>
 		{/each}
 	</ul>
 	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { abrirAcao, clienteComo, CONTAS, entrar } from './ajuda.ts';
+import { abrirAcao, clienteComo, CONTAS, criseComResposta, encerrarCrise, entrar } from './ajuda.ts';
 
 // Passo 18: um comitê em inglês (UNOCT-T, do seed) funciona em inglês, inclusive o
 // projeto impresso; as datas seguem o idioma; o perfil troca o idioma da pessoa. A
@@ -60,40 +60,36 @@ test('as telas do comitê em inglês saem em inglês, para a delegação e para 
 
 let projeto = '';
 
-// Passo 63: o editor do bloco fica para a resolução de crise (o working paper e o projeto são da sala).
-test('o editor sugere verbos em inglês, e a resolução de crise impressa sai em inglês', async ({ page }) => {
+// Passo 69: a resolução de crise é da sala; os verbos sugeridos ficam no painel da proposta.
+let crise = '';
+test.afterAll(async ({}, info) => {
+	// A crise de teste não fica aberta no comitê de verdade.
+	if (info.project.name === 'notebook' && crise) await encerrarCrise(crise);
+});
+
+test('a proposta na resposta à crise sugere verbos em inglês, e a resolução de crise impressa sai em inglês', async ({ page }) => {
+	const criada = await criseComResposta('UNOCT-T', 'Countering the financing of terrorism', [
+		['preambular', 'Recalling resolution 2462 (2019)'],
+		['operativa', 'Decides to remain seized of the matter']
+	]);
+	crise = criada.incidente;
+	projeto = criada.documento;
 	const franca = await clienteComo(FRANCA);
-	const comite = (await franca.from('comite').select('id').eq('sigla', 'UNOCT-T').single()).data!.id;
-	const bloco = await franca.rpc('criar_bloco', { p_comite: comite, p_nome: `Bloc ${Date.now()}` });
-	expect(bloco.error).toBeNull();
-	const documento = await franca.rpc('criar_documento', {
-		p_bloco: bloco.data!,
-		p_tipo: 'resolucao_crise',
-		p_titulo: 'Countering the financing of terrorism',
-		p_topico: 1
-	});
-	expect(documento.error).toBeNull();
-	projeto = documento.data!;
-	expect((await franca.rpc('adicionar_clausula', {
-		p_documento: projeto, p_tipo: 'operativa', p_texto: 'Decides to remain seized of the matter'
-	})).error).toBeNull();
 	expect((await franca.rpc('assinar', { p_documento: projeto, p_assinar: true })).error).toBeNull();
 
 	await entrar(page, FRANCA);
-	await page.goto(`/documento/${projeto}`);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crisis resolution: Countering the financing of terrorism');
-	// Passo 57: a cláusula nova abre no lugar, já em edição.
-	await page.getByRole('group', { name: 'Add at the end' }).getByRole('button', { name: 'Preambular', exact: true }).click();
-	const nova = page.getByLabel(/^New clause/);
-	await nova.fill('Rec');
-	await page.getByRole('group', { name: 'Suggested verbs' }).getByRole('button', { name: 'Recalling' }).click();
-	await expect(nova).toHaveValue('Recalling ');
-	await nova.pressSequentially('resolution 2462 (2019)');
-	await nova.press('Enter');
-	await expect(page.getByRole('button', { name: 'Preambular Recalling resolution 2462 (2019)' })).toBeVisible();
+	await page.goto(`/documento/${projeto}/sala`);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crisis response: Countering the financing of terrorism');
+	await page.getByRole('button', { name: 'Propose a new clause' }).click();
+	const painel = page.getByRole('dialog', { name: 'Propose a new clause' });
+	await painel.getByRole('radio', { name: 'Preambular' }).check();
+	const texto = painel.getByLabel('Clause text');
+	await texto.fill('Rec');
+	await painel.getByRole('group', { name: 'Suggested verbs' }).getByRole('button', { name: 'Recalling' }).click();
+	await expect(texto).toHaveValue('Recalling ');
+	await painel.getByRole('button', { name: 'Cancel' }).click();
 
-	await page.getByText('More options').click();
-	await page.getByRole('link', { name: 'Print or save as PDF' }).click();
+	await page.getByRole('link', { name: 'Print or save as PDF' }).first().click();
 	const folha = page.getByRole('article', { name: 'Document for printing' });
 	await expect(folha).toHaveAttribute('lang', 'en');
 	await expect(folha.getByRole('heading', { level: 1 })).toHaveText('Crisis resolution: Countering the financing of terrorism');
@@ -154,7 +150,7 @@ for (const tema of ['light', 'dark'] as const) {
 	test(`as telas em inglês não têm erros de acessibilidade (tema ${tema})`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme: tema });
 		await entrar(page, FRANCA);
-		for (const rota of ['/', '/comite/UNOCT-T/sessao', '/comite/UNOCT-T/regras', `/documento/${projeto}`,
+		for (const rota of ['/', '/comite/UNOCT-T/sessao', '/comite/UNOCT-T/regras', `/documento/${projeto}/sala`,
 			`/imprimir/documento/${projeto}`]) {
 			await page.goto(rota);
 			await expect(page.locator('main h1')).toBeVisible();

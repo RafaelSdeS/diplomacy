@@ -7,6 +7,8 @@
 	import { formatarDocumento } from '#lib/formatacao.ts';
 	import { doTopico } from '#lib/ordem.ts';
 	import { dica } from '#lib/dica.ts';
+	import { sugerirVerbos } from '#lib/verbos.ts';
+	import AlertaCrise from '#lib/ui/AlertaCrise.svelte';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
@@ -27,6 +29,8 @@
 	// preside a sessão aceita ou rejeita depois do debate, como na agenda. A mesa transforma os
 	// working papers em projeto, que nasce fechado (só correções de forma) e vai à fase de ação.
 	// Passo 64: o texto limpo à esquerda e o resumo à direita; cada cláusula abre um painel.
+	// Passo 69: a resposta à crise é da sala também. Aberta como o working paper enquanto a crise
+	// dura, ela vai direto à fase de ação com as assinaturas do projeto.
 	let { data }: PageProps = $props();
 
 	type Proposta = (typeof data.propostas)[number];
@@ -44,7 +48,12 @@
 	const d = $derived(data.documento);
 	const sigla = $derived(data.comite.sigla);
 	const ehWp = $derived(d.tipo === 'working_paper');
-	const aberto = $derived(ehWp && d.status === 'rascunho');
+	const ehCrise = $derived(d.tipo === 'resolucao_crise');
+	// A crise desta resposta, enquanto dura (e o desfecho, por um minuto).
+	const crises = $derived(data.incidentes.filter((i) => i.id === d.incidente_id));
+	const criseAberta = $derived(crises.some((i) => !i.encerrado_em));
+	const aberto = $derived((ehWp || (ehCrise && criseAberta)) && d.status === 'rascunho');
+	let diferenca = $state(0);
 	const ehMesa = $derived(
 		data.participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === d.comite_id) || p.papel === 'secretaria')
 	);
@@ -52,13 +61,19 @@
 	const possoPropor = $derived(aberto && !!data.eu && (!data.meuBloco || data.meuBloco.redator));
 	const possoFocar = $derived(aberto && (data.podePresidir || ehMesa));
 	const decido = $derived(aberto && data.podePresidir);
-	const corrijo = $derived(ehMesa && !ehWp && (d.status === 'enviado' || d.status === 'aprovado_mesa'));
+	const corrijo = $derived(ehMesa && d.tipo === 'projeto' && (d.status === 'enviado' || d.status === 'aprovado_mesa'));
 	// A cláusula abre o painel quando há o que fazer nela: propor, marcar posição, decidir ou corrigir.
 	const interativo = $derived(aberto || corrijo);
 	const emAcao = $derived(!ehWp && (d.status === 'aprovado_mesa' || d.status === 'em_votacao'));
 	const projeto = $derived(data.irmaos.find((x) => x.tipo === 'projeto'));
 	const titulo = $derived(
-		ehWp ? d.titulo : d.status === 'aprovado' ? t('Resolução do tópico {n}', { n: d.topico ?? 0 }) : t('Projeto de resolução')
+		ehWp
+			? d.titulo
+			: ehCrise
+				? t('Resposta à crise: {titulo}', { titulo: d.titulo })
+				: d.status === 'aprovado'
+					? t('Resolução do tópico {n}', { n: d.topico ?? 0 })
+					: t('Projeto de resolução')
 	);
 
 	const formatado = $derived(formatarDocumento(data.clausulas, data.comite, data.assinaturas.map((a) => a.nome_oficial)));
@@ -195,11 +210,14 @@
 		if (ok) modo = 'ver';
 	}
 
-	// Assinaturas: o working paper aberto, qualquer delegação; o projeto, as membros, até a fase de ação.
+	// Assinaturas: o working paper e a resposta à crise abertos, qualquer delegação; o projeto, as
+	// membros, até a fase de ação.
 	const assinei = $derived(data.assinaturas.some((a) => a.id === data.eu));
-	const possoAssinar = $derived(!!data.eu && (ehWp ? d.status === 'rascunho' : d.status === 'enviado' && !data.observadora));
+	const possoAssinar = $derived(!!data.eu && (d.tipo === 'projeto' ? d.status === 'enviado' && !data.observadora : aberto));
 	const minimo = $derived(data.regras.assinaturas_projeto_min);
 	const assinaturasQueContam = $derived(data.assinaturas.filter((a) => a.situacao === 'membro').length);
+	// A mesa leva à fase de ação o projeto fechado, ou a resposta à crise ainda aberta.
+	const levoAAcao = $derived(ehMesa && (d.tipo === 'projeto' ? d.status === 'enviado' : ehCrise && aberto));
 
 	async function transformar() {
 		erro = mensagem = '';
@@ -208,17 +226,25 @@
 		else await goto(`/documento/${id}/sala`);
 	}
 	const situacao = $derived(
-		ehWp
-			? aberto
-				? t('Aberto a propostas. Os redatores dos blocos (ou a delegação sem bloco) propõem; toda delegação marca a posição; quem preside a sessão aceita ou rejeita depois do debate.')
-				: t('Este working paper virou o projeto do tópico e fica só para leitura.')
-			: d.status === 'enviado'
-				? t('O texto está fechado: só a mesa faz correções de forma. Com {n} assinaturas, a mesa o leva à fase de ação.', { n: minimo })
+		ehCrise
+			? d.status === 'rascunho'
+				? aberto
+					? t('Aberta a propostas enquanto a crise dura. Os redatores dos blocos (ou a delegação sem bloco) propõem; toda delegação marca a posição; quem preside aceita ou rejeita. Com {n} assinaturas de membros, a mesa a leva à fase de ação.', { n: minimo })
+					: t('A crise terminou: a resposta fica só para leitura.')
 				: d.status === 'aprovado'
-					? t('Aprovado: é a resolução do tópico.')
-					: d.status === 'rejeitado'
-						? t('Rejeitado na votação. Os working papers do tópico reabriram para propostas.')
-						: t('Na fase de ação: a mesa pergunta se alguma delegação se opõe; com objeção, vai a voto.')
+					? t('Aprovada: é a resolução de crise do comitê.')
+					: t('Na fase de ação: a mesa pergunta se alguma delegação se opõe; com objeção, vai a voto.')
+			: ehWp
+				? aberto
+					? t('Aberto a propostas. Os redatores dos blocos (ou a delegação sem bloco) propõem; toda delegação marca a posição; quem preside a sessão aceita ou rejeita depois do debate.')
+					: t('Este working paper virou o projeto do tópico e fica só para leitura.')
+				: d.status === 'enviado'
+					? t('O texto está fechado: só a mesa faz correções de forma. Com {n} assinaturas, a mesa o leva à fase de ação.', { n: minimo })
+					: d.status === 'aprovado'
+						? t('Aprovado: é a resolução do tópico.')
+						: d.status === 'rejeitado'
+							? t('Rejeitado na votação. Os working papers do tópico reabriram para propostas.')
+							: t('Na fase de ação: a mesa pergunta se alguma delegação se opõe; com objeção, vai a voto.')
 	);
 </script>
 
@@ -309,9 +335,10 @@
 
 <p class="rotulo">
 	{t('Comitê')} · {sigla}{d.topico ? ` · ${t('Tópico {n}', { n: d.topico })}` : ''}
-	<AoVivo comiteId={d.comite_id} documentoId={d.id} dependencia="app:sala" />
+	<AoVivo comiteId={d.comite_id} documentoId={d.id} dependencia="app:sala" bind:diferenca />
 </p>
 <h1>{titulo}</h1>
+{#if ehCrise}<AlertaCrise incidentes={crises} {diferenca} compacta naResposta />{/if}
 {#if d.topico}<TrilhaDoTopico {sigla} mesa={ehMesa} compacta {...doTopico(data.ordem, d.topico)} />{/if}
 
 {#if !painelAberto}{@render avisos()}{/if}
@@ -333,7 +360,7 @@
 			>{assinei ? t('Retirar a assinatura') : t('Assinar')}</button
 		>
 	{/if}
-	{#if ehMesa && aberto}
+	{#if ehMesa && ehWp && aberto}
 		<Confirmar
 			classe="botao botao--secundario"
 			rotulo={t('Transformar em projeto')}
@@ -342,14 +369,20 @@
 			acao={transformar}
 		/>
 	{/if}
-	{#if ehMesa && !ehWp && d.status === 'enviado'}
+	{#if levoAAcao}
 		{#if assinaturasQueContam >= minimo}
 			<Confirmar
 				classe="botao"
 				rotulo={t('Levar à fase de ação')}
-				pergunta={t('Levar o projeto à fase de ação?')}
-				explicacao={t('As assinaturas deixam de mudar. Um signatário lê o projeto, e a mesa pergunta se alguma delegação se opõe.')}
-				acao={() => executar(supabase.rpc('aprovar_documento', { p_documento: d.id, p_aprovar: true }), t('O projeto está na fase de ação.'))}
+				pergunta={ehCrise ? t('Levar a resposta à crise à fase de ação?') : t('Levar o projeto à fase de ação?')}
+				explicacao={ehCrise
+					? t('O texto e as assinaturas deixam de mudar, e as propostas ainda em debate ficam de fora. A mesa pergunta se alguma delegação se opõe; com objeção, vai a voto.')
+					: t('As assinaturas deixam de mudar. Um signatário lê o projeto, e a mesa pergunta se alguma delegação se opõe.')}
+				acao={() =>
+					executar(
+						supabase.rpc('aprovar_documento', { p_documento: d.id, p_aprovar: true }),
+						ehCrise ? t('A resposta à crise está na fase de ação.') : t('O projeto está na fase de ação.')
+					)}
 			/>
 		{:else}
 			<button class="botao" type="button" {@attach dica(t('Faltam assinaturas: {n} de {min}.', { n: assinaturasQueContam, min: minimo }), true)}
@@ -432,7 +465,9 @@
 			<p class="suave">
 				{ehWp
 					? t('Assinar mostra acordo com o texto. Quando o working paper vira projeto, as assinaturas passam junto (menos as das observadoras).')
-					: t('O projeto precisa de {n} assinaturas de delegações membros para ir à fase de ação.', { n: minimo })}
+					: ehCrise
+						? t('A resposta precisa de {n} assinaturas de delegações membros para ir à fase de ação. As observadoras assinam, mas não contam.', { n: minimo })
+						: t('O projeto precisa de {n} assinaturas de delegações membros para ir à fase de ação.', { n: minimo })}
 			</p>
 			{#if data.assinaturas.length}
 				<ul class="lista lista--compacta">
@@ -461,6 +496,23 @@
 		{/if}
 	</aside>
 </div>
+
+<!-- Passo 69: os verbos sugeridos (do editor do bloco, que saiu); cada um troca a primeira palavra. -->
+{#snippet verbos(tipoDaClausula: string)}
+	{@const lista = sugerirVerbos(texto, tipoDaClausula, data.comite.idioma)}
+	{#if lista.length}
+		<div class="acoes" role="group" aria-label={t('Verbos sugeridos')}>
+			{#each lista as verbo (verbo)}
+				<button
+					class="botao botao--secundario botao--pequeno"
+					type="button"
+					{@attach dica(t('Troca a primeira palavra da cláusula por este verbo.'))}
+					onclick={() => (texto = `${verbo} ${texto.trimStart().split(/\s+/).slice(1).join(' ')}`.trimEnd() + ' ')}>{verbo}</button
+				>
+			{/each}
+		</div>
+	{/if}
+{/snippet}
 
 <!-- Passo 64: o painel da cláusula, à direita (no celular, a tela toda). Cobre o resumo e deixa o texto à vista. -->
 <Modal lateral aberto={painelAberto} onclose={() => (painelAberto = false)} rotulo="painel-titulo">
@@ -544,6 +596,7 @@
 					{modo === 'alterar' ? t('Texto novo') : t('Texto da cláusula')}
 					<textarea required maxlength="2000" rows="6" bind:value={texto}></textarea>
 				</label>
+				{@render verbos(modo === 'incluir' ? tipo : (alvo?.tipo ?? 'operativa'))}
 			{:else if modo === 'mover'}
 				<label class="campo">
 					{t('Para depois de')}

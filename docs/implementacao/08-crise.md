@@ -1,5 +1,7 @@
 # Passo 08 · Crise
 
+> **Passo 69:** a resolução de crise virou um documento de toda a sala, que nasce com o incidente (veja o [passo 69](69-crise-da-sala.md)).
+
 **Parte de:** piloto
 **Depende de:** 06
 **Objetivo:** uma fila de crise que continua clara quando todo mundo escreve ao mesmo tempo, com notas que só a própria delegação e a equipe de crise veem.

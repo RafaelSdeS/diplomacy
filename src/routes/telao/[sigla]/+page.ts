@@ -7,7 +7,7 @@ import type { PageLoad } from './$types';
 export const load: PageLoad = async ({ params, depends }) => {
 	depends('app:sessao-ao-vivo');
 	const comite = await lerAoVivo(`comite:${params.sigla}`, ['comite'], () => comitePorSigla(params.sigla));
-	const [sessao, plantoes, urgentes, incidentes, documento] = await Promise.all([
+	const [sessao, plantoes, urgentes, incidentes, documento, focos] = await Promise.all([
 		carregarSessao(comite.id),
 		lerAoVivo(`atualizacoes:${comite.id}`, ['atualizacao_comite'], () =>
 			supabase.from('atualizacao_comite').select('atualizacao:atualizacao_crise(id, texto, publicada_em)').eq('comite_id', comite.id)
@@ -26,9 +26,20 @@ export const load: PageLoad = async ({ params, depends }) => {
 		// Passo 58: o documento da mesa que ela pôs no telão, no lugar do painel da sessão.
 		lerAoVivo(`documento-no-telao:${comite.id}`, ['documento_mesa'], () =>
 			supabase.from('documento_mesa').select('id, titulo, corpo').eq('comite_id', comite.id).eq('no_telao', true).maybeSingle()
+		),
+		// Passo 69: a cláusula em foco da resposta à crise fica ao lado da contagem.
+		lerAoVivo(`foco-da-crise:${comite.id}`, ['documento'], () =>
+			supabase
+				.from('documento')
+				.select('incidente_id, clausula:clausula!clausula_em_foco_id(texto)')
+				.eq('comite_id', comite.id)
+				.eq('tipo', 'resolucao_crise')
+				.is('bloco_id', null)
+				.not('clausula_em_foco_id', 'is', null)
 		)
 	]);
 	if (documento.error) throw documento.error;
+	if (focos.error) throw focos.error;
 	if (plantoes.error) throw plantoes.error;
 	if (urgentes.error) throw urgentes.error;
 	// A atualização de crise ou a nota urgente da press mais recente vira plantão no telão.
@@ -45,5 +56,12 @@ export const load: PageLoad = async ({ params, depends }) => {
 				publicada_em: n.publicada_em
 			}))
 		].sort((a, b) => b.publicada_em.localeCompare(a.publicada_em))[0] ?? null;
-	return { comite, ...sessao, plantao, incidentes, documento: documento.data };
+	return {
+		comite,
+		...sessao,
+		plantao,
+		incidentes,
+		documento: documento.data,
+		focos: new Map(focos.data.map((f) => [f.incidente_id, f.clausula?.texto ?? null] as const))
+	};
 };

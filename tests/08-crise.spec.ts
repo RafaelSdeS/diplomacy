@@ -188,7 +188,8 @@ test('uma atualização de crise chega ao delegado e vira plantão no telão', a
 	await page.getByRole('button', { name: 'Publicar atualização' }).click();
 	await expect(page.getByRole('status')).toHaveText('Atualização publicada.');
 
-	await expect(eua.getByRole('region', { name: 'Atualizações de crise' })).toContainText(texto, { timeout: 10_000 });
+	// Passo 69: a atualização entra na linha do tempo da crise.
+	await expect(eua.getByRole('region', { name: 'Linha do tempo da crise' })).toContainText(texto, { timeout: 10_000 });
 	await expect(telao.getByRole('status').filter({ hasText: 'Plantão de crise' })).toContainText(texto, { timeout: 10_000 });
 	await Promise.all([eua, telao].map((p) => p.context().close()));
 });

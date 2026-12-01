@@ -12,7 +12,7 @@
 	import { ETAPAS, FASES, listaAtiva, presidenciaEmVigor, textoResultado } from '#lib/votacao.ts';
 	import { TABELAS_SESSAO } from '#lib/tempo-real.ts';
 	import { APP, marca } from '#lib/titulo.svelte.ts';
-	import { segundosAtePrazo } from '#lib/crise.ts';
+	import { prazoEsgotado, segundosAtePrazo } from '#lib/crise.ts';
 	import { formatarTempo } from '#lib/cronometro.ts';
 	import SairDoTelao from '#lib/ui/SairDoTelao.svelte';
 	import { marcacaoParaHtml } from '#lib/marcacao.ts';
@@ -137,13 +137,24 @@
 				<p class="telao-crise-titulo">{i.titulo}</p>
 				<p>{i.desfecho === 'resolvido' ? t('Resolvida') : t('Fracassou')}{i.desfecho_texto ? `: ${i.desfecho_texto}` : ''}</p>
 			{:else}
-				<p class="rotulo">{t('Urgente')}</p>
-				<p class="telao-crise-titulo">{i.titulo}</p>
-				<p class="telao-crise-prazo">{formatarTempo(segundosAtePrazo(i.prazo, agora + diferenca))}</p>
-				<p>{i.texto}</p>
-				{#each i.efeitos as e (e.delegacao_id)}
-					<p class="telao-crise-efeito"><strong>{e.delegacao?.nome}</strong> · {e.texto}</p>
-				{/each}
+				<!-- Passo 69: uma faixa (título, contagem e atingidas), sem tomar o telão; em vez do
+				     briefing, a cláusula da resposta em debate, quando há uma em foco. -->
+				{@const foco = data.focos.get(i.id)}
+				<p class="telao-crise-linha">
+					<span class="rotulo">{t('Urgente')}</span>
+					<span class="telao-crise-titulo">{i.titulo}</span>
+					<span class="telao-crise-prazo"
+						>{prazoEsgotado(i, agora + diferenca) ? t('Prazo esgotado') : formatarTempo(segundosAtePrazo(i.prazo, agora + diferenca))}</span
+					>
+				</p>
+				{#if i.efeitos.length}
+					<p class="telao-crise-efeito">{i.efeitos.map((e) => `${e.delegacao?.nome}: ${e.texto}`).join(' · ')}</p>
+				{/if}
+				{#if foco}
+					<p class="telao-crise-foco"><span class="rotulo">{t('Em debate na resposta')}</span> {foco}</p>
+				{:else}
+					<p class="telao-crise-briefing">{i.texto}</p>
+				{/if}
 			{/if}
 		</section>
 	{/each}

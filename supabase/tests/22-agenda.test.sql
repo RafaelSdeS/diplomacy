@@ -1,7 +1,7 @@
 -- Passo 22: a agenda vem antes das resoluções; retirar e editar a adoção.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(12);
 
 -- Cenário: C1 com 2 tópicos e 2 delegações; a1 delegado de d1, a3 mesa de C1.
 insert into public.evento (id, nome, ano) values ('00000000-0000-0000-0000-0000000000e1', 'Evento 1', 2027);
@@ -31,14 +31,10 @@ create function pg_temp.item(p_texto text) returns uuid language sql as $$
 	select id from public.ponto_pauta where texto = p_texto and comite_id = '00000000-0000-0000-0000-0000000000c1'
 $$;
 
--- Antes da agenda adotada, não há working paper da sala; o bloco não cria working paper nem
--- projeto (passo 63: são da sala)
+-- Antes da agenda adotada, não há working paper da sala (o bloco não cria documento: passo 69)
 
 select pg_temp.entrar('00000000-0000-0000-0000-0000000000a1');
-insert into ids values ('bloco', public.criar_bloco('00000000-0000-0000-0000-0000000000c1', 'Bloco'));
 select is_empty($$select 1 from public.documento where comite_id = '00000000-0000-0000-0000-0000000000c1' and bloco_id is null$$, 'sem agenda adotada, não há working paper da sala');
-select throws_ok($$select public.criar_documento(pg_temp.id('bloco'), 'working_paper', 'Notas', 1)$$,
-	'22023', 'O working paper e o projeto são da sala: nascem com a agenda e com a mesa.', 'o bloco não cria working paper');
 
 -- A delegação propõe, a mesa adota
 
@@ -86,10 +82,6 @@ select throws_ok($$select public.retirar_adocao(pg_temp.id('proposta'))$$, '4250
 select pg_temp.entrar('00000000-0000-0000-0000-0000000000a3');
 select public.retirar_adocao(pg_temp.id('proposta'));
 select ok(not public.agenda_adotada('00000000-0000-0000-0000-0000000000c1', 1), 'a mesa retira a adoção');
-
-select pg_temp.entrar('00000000-0000-0000-0000-0000000000a1');
-select throws_ok($$select public.criar_documento(pg_temp.id('bloco'), 'projeto', 'Sem tópico')$$,
-	'22023', null, 'nem projeto, com ou sem tópico');
 
 select * from finish();
 rollback;

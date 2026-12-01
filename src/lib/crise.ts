@@ -83,6 +83,8 @@ export type Incidente = {
 	desfecho_texto: string | null;
 	encerrado_em: string | null;
 	efeitos: Efeito[];
+	/** Passo 69: a resposta à crise deste comitê (o documento da sala). */
+	resposta: string | null;
 };
 
 /** O desfecho fica na tela por este tempo depois do fim. */
@@ -94,19 +96,39 @@ export async function carregarIncidentes(comiteId: string, agoraMs = Date.now())
 		supabase
 			.from('incidente_comite')
 			.select(
-				'incidente:incidente_crise(id, titulo, texto, prazo, desfecho, desfecho_texto, encerrado_em, efeitos:incidente_efeito(delegacao_id, texto, ate, delegacao(nome)))'
+				'incidente:incidente_crise(id, titulo, texto, prazo, desfecho, desfecho_texto, encerrado_em, efeitos:incidente_efeito(delegacao_id, texto, ate, delegacao(nome)), respostas:documento(id, comite_id))'
 			)
 			.eq('comite_id', comiteId)
 	);
 	if (error) throw error;
 	return (data ?? [])
-		.map((c) => c.incidente as Incidente | null)
-		.filter((i): i is Incidente => !!i && (!i.encerrado_em || agoraMs - Date.parse(i.encerrado_em) < DESFECHO_MS))
+		.flatMap((c) => (c.incidente ? [c.incidente] : []))
+		.filter((i) => !i.encerrado_em || agoraMs - Date.parse(i.encerrado_em) < DESFECHO_MS)
+		.map(({ respostas, ...i }) => ({ ...i, resposta: respostas.find((r) => r.comite_id === comiteId)?.id ?? null }) as Incidente)
 		.sort((a, b) => Date.parse(a.prazo) - Date.parse(b.prazo));
 }
 
 /** Segundos até o prazo (0 quando passou). */
 export const segundosAtePrazo = (prazo: string, agoraMs: number) => Math.max(0, Math.ceil((Date.parse(prazo) - agoraMs) / 1000));
+
+/** Passo 69: o prazo acabou e a equipe ainda não registrou o desfecho (nada acontece sozinho). */
+export const prazoEsgotado = (i: { prazo: string; encerrado_em: string | null }, agoraMs: number) =>
+	!i.encerrado_em && Date.parse(i.prazo) <= agoraMs;
+
+export type ItemDaLinha =
+	| { tipo: 'atualizacao'; id: string; texto: string; quando: string }
+	| { tipo: 'crise'; id: string; titulo: string; quando: string; prazo: string };
+
+/** Passo 69: a linha do tempo da crise, da mais nova para a mais antiga. Os desfechos já chegam como atualização. */
+export function linhaDoTempo(
+	atualizacoes: { id: string; texto: string; publicada_em: string }[],
+	incidentes: { id: string; titulo: string; criado_em: string; prazo: string }[]
+): ItemDaLinha[] {
+	return [
+		...atualizacoes.map((a): ItemDaLinha => ({ tipo: 'atualizacao', id: a.id, texto: a.texto, quando: a.publicada_em })),
+		...incidentes.map((i): ItemDaLinha => ({ tipo: 'crise', id: i.id, titulo: i.titulo, quando: i.criado_em, prazo: i.prazo }))
+	].sort((a, b) => b.quando.localeCompare(a.quando));
+}
 
 /** O motivo de a delegação estar sem voz agora, ou null. */
 export function semVoz(incidentes: Incidente[], delegacao: string | null | undefined, agoraMs: number) {

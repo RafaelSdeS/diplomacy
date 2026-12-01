@@ -90,7 +90,7 @@ Regras oficiais (UNOCT Rules of Procedure), com o caminho decidido pela organiza
   3. Um signatário lê o projeto; só cabem correções de gramática ou técnicas, nunca de conteúdo.
   4. **Consenso primeiro:** o bureau pergunta se alguma delegação se opõe. Sem oposição, o projeto é aprovado. *Diferente das regras oficiais:* os signatários não escolhem antes entre consenso e votação.
   5. **Com objeção:** vai a voto. *Diferente das regras oficiais:* sem emendas (as mudanças de conteúdo foram todas propostas nos working papers). Rejeitado, os working papers do tópico reabrem para propostas.
-- **Resolução de crise:** escrita por um bloco, que a envia à mesa com 5 signatários e a escolha entre consenso e votação.
+- **Resolução de crise (passo 69):** cada crise lançada tem um documento de toda a sala, como o working paper: os redatores propõem, todas as delegações marcam posição e quem preside decide. Com 5 signatários membros, a mesa o leva à fase de ação (consenso primeiro; com objeção, voto). Aprovada, a sessão volta ao debate do tópico, de onde parou; rejeitada, a resposta reabre enquanto a crise dura.
 - **Votação do projeto:** a sala fica fechada (ninguém entra nem sai), e só duas moções estão em ordem: divisão da questão e votação nominal. A preferência é sempre o consenso.
 
 ## Do Guia de Regras (detalhes que o UNOCT não traz)

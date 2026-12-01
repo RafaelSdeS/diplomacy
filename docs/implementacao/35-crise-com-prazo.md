@@ -1,5 +1,7 @@
 # Passo 35 · Crise com prazo
 
+> **Passo 69:** a resolução de crise virou um documento de toda a sala, que nasce com o incidente (veja o [passo 69](69-crise-da-sala.md)).
+
 **Parte de:** melhorias depois da revisão ([documento](../melhorias-pos-revisao.pdf), item 15)
 **Depende de:** 31 e 32
 **Esforço:** M–G

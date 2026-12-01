@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
-	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { goto, invalidate } from '$app/navigation';
-	import { nomeDoDocumento, STATUS_DOCUMENTO, TIPOS_DOCUMENTO } from '#lib/formatacao.ts';
+	import { invalidate } from '$app/navigation';
+	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
 	import { mensagemDeErro } from '#lib/sessao.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { TABELAS_BLOCOS } from '#lib/tempo-real.ts';
@@ -52,18 +51,9 @@
 	const meuBloco = $derived(data.blocos.find(souDo)); // um bloco por vez (passo 62)
 	const meusBlocos = $derived(new Set(data.blocos.filter(souDo).map((b) => b.id)));
 	const outrosDocumentos = $derived(data.documentos.filter((d) => !d.bloco_id || !meusBlocos.has(d.bloco_id)));
-	const observadora = $derived(
-		data.blocos.flatMap((b) => b.membros).find((m) => m.delegacao?.id === eu?.delegacao_id)?.delegacao?.situacao ===
-			'observadora'
-	);
 
 	let nomeBloco = $state('');
 	let erro = $state('');
-	// Passo 63: o bloco escreve só a resolução de crise (o working paper e o projeto são da sala).
-	let novoEm = $state<string | null>(null);
-	let titulo = $state('');
-	let topico = $state(1);
-	let atualizacao = $state('');
 
 	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>) {
 		erro = '';
@@ -79,23 +69,6 @@
 			nomeBloco = '';
 			novoBloco?.fechar();
 		}
-	}
-
-	async function criarDocumento(evento: SubmitEvent) {
-		evento.preventDefault();
-		erro = '';
-		const { data: id, error } = await supabase.rpc('criar_documento', {
-			p_bloco: novoEm!,
-			p_tipo: 'resolucao_crise',
-			p_titulo: titulo,
-			p_topico: topico,
-			p_atualizacao: atualizacao || undefined
-		});
-		if (error) {
-			erro = mensagemDeErro(error);
-			return;
-		}
-		await goto(`/documento/${id}`);
 	}
 </script>
 
@@ -185,14 +158,6 @@
 								href={`/comite/${data.comite.sigla}/mensagens?conversa=bl:${bloco.id}`}
 								{@attach dica(t('Mensagens só entre as delegações deste bloco.'))}>{t('Conversa do bloco')}</a
 							>
-							{#if data.atualizacoes.length && !observadora}
-								<button
-									class="botao botao--secundario botao--pequeno"
-									type="button"
-									{@attach dica(t('Escrever com o bloco uma resposta à atualização de crise.'))}
-									onclick={() => (novoEm = bloco.id)}>{t('Nova resolução de crise')}</button
-								>
-							{/if}
 							<!-- Passo 62: o bloco nunca fica sem redator (o banco passa a redação a quem está há mais tempo). -->
 							{@const unicoRedator = souRedator(bloco) && redatoresDe(bloco).length === 1 && bloco.membros.length > 1}
 							<button
@@ -249,35 +214,6 @@
 				<button class="botao botao--secundario" type="button" onclick={() => (passando = null)}>{t('Cancelar')}</button>
 			</div>
 		{/if}
-	</Modal>
-
-	<!-- Passo 51: o novo documento abre num modal no centro, a partir do bloco. -->
-	<Modal aberto={!!novoEm} rotulo="novo-documento-titulo" classe="modal-acao" onclose={() => (novoEm = null)}>
-		<form class="formulario" onsubmit={criarDocumento} aria-label={t('Nova resolução de crise')}>
-			<h3 id="novo-documento-titulo">{t('Nova resolução de crise')} · {data.blocos.find((b) => b.id === novoEm)?.nome}</h3>
-			<label class="campo">
-				{t('Título')}
-				<input required maxlength="200" bind:value={titulo} {@attach contador(titulo)} />
-			</label>
-			<label class="campo">
-				{t('Tópico')}
-				<select bind:value={topico}>
-					{#each data.comite.topicos as tp, i (tp)}<option value={i + 1}>{i + 1}. {tp}</option>{/each}
-				</select>
-			</label>
-			<label class="campo">
-				{t('Atualização de crise')}
-				<select bind:value={atualizacao} required>
-					{#each data.atualizacoes as a (a.id)}
-						<option value={a.id}>{a.texto.slice(0, 80)}</option>
-					{/each}
-				</select>
-			</label>
-			<div class="acoes">
-				<button class="botao">{t('Criar e abrir')}</button>
-				<button class="botao botao--secundario" type="button" onclick={() => (novoEm = null)}>{t('Cancelar')}</button>
-			</div>
-		</form>
 	</Modal>
 
 </section>

@@ -11,7 +11,7 @@ export const load: PageLoad = async ({ params, depends }) => {
 	const [notas, atualizacoes, incidentes, delegacoes] = await Promise.all([
 		supabase
 			.from('nota_crise')
-			.select('id, tipo, titulo, texto, status, resposta, criado_em, responsavel_id, delegacao(id, nome, bandeira)')
+			.select('id, tipo, titulo, texto, status, resposta, criado_em, responsavel_id, delegacao(id, nome, bandeira), coautoras:nota_coautora(assinou_em, delegacao(nome))')
 			.eq('comite_id', comite.id)
 			.order('criado_em'),
 		// Passo 40: o que não é nota só se relê quando muda.

@@ -2472,9 +2472,8 @@ export const EN: Record<string, string> = {
 	'pergunte se alguma delegação se opõe: sem objeção, consenso; com objeção, votação': 'ask whether any delegation objects: no objection, consensus; with an objection, a vote',
 	'Bloco {nome}': 'Bloc {nome}',
 	'Conversa do bloco': 'Bloc conversation',
-	'Nova resolução de crise': 'New crisis resolution',
-	'Documento antigo do bloco, só para leitura: o working paper e o projeto agora são da sala.':
-		"Old bloc document, read-only: the working paper and the draft resolution now belong to the room.",
+	'Documento antigo do bloco, só para leitura: o working paper, o projeto e a resposta à crise agora são da sala.':
+		'Old bloc document, read-only: the working paper, the draft resolution and the crisis response now belong to the room.',
 	'A conversa do seu bloco: só os membros leem. Leve aqui as sugestões ao redator.':
 		"Your bloc's conversation: only members read it. Bring your suggestions to the drafter here.",
 	'1 proposta com consenso para decidir': '1 proposal with consensus to decide',
@@ -2690,12 +2689,79 @@ export const EN: Record<string, string> = {
 	'Nenhum bloco ainda.': 'No blocs yet.',
 	'Formar um bloco, entrar num bloco e ver os documentos de cada um.': 'Form a bloc, join a bloc and see the documents of each.',
 	'Abrir a aba Blocos': 'Open the Blocs tab',
+	// Passo 69: a crise no padrão da sala.
+	'A crise': 'The crisis',
+	'A crise terminou: a resposta fica só para leitura.': 'The crisis is over: the response is now read-only.',
+	'A equipe de crise lança crises com prazo, que chegam ao telão e ao celular de todos; a mesa decide se pausa o debate.':
+		"The crisis team launches crises with a deadline, which reach the big screen and everyone's phone; the dais decides whether to pause the debate.",
+	'A resposta precisa de {n} assinaturas de delegações membros para ir à fase de ação. As observadoras assinam, mas não contam.':
+		'The response needs {n} signatures from member delegations to go to the action phase. Observers may sign, but do not count.',
+	'A resposta à crise está na fase de ação.': 'The crisis response is in the action phase.',
+	'Aberta a propostas enquanto a crise dura. Os redatores dos blocos (ou a delegação sem bloco) propõem; toda delegação marca a posição; quem preside aceita ou rejeita. Com {n} assinaturas de membros, a mesa a leva à fase de ação.':
+		'Open to proposals while the crisis lasts. The bloc drafters (or a delegation without a bloc) propose; every delegation marks its position; the chair accepts or rejects. With {n} member signatures, the dais takes it to the action phase.',
+	'Abre a nota para você mudar o que a crise pediu; ela volta ao fim da fila.': 'Opens the note so you can change what the crisis team asked for; it goes back to the end of the queue.',
+	'Abrir a resposta do comitê': "Open the committee's response",
+	'Aprovada: é a resolução de crise do comitê.': "Adopted: it is the committee's crisis resolution.",
+	'As respostas à crise do comitê, cada uma com o seu prazo.': "The committee's crisis responses, each with its deadline.",
+	'Assinar a diretiva': 'Sign the directive',
+	'Cada coautora recebe o convite e assina a diretiva junto; a resposta da crise chega a todas.':
+		"Each co-author receives the invitation and signs the directive too; the crisis team's reply reaches them all.",
+	'Conjunta com: {quem}': 'Joint with: {quem}',
+	'Convites para assinar': 'Invitations to sign',
+	'Corrigir e reenviar': 'Fix and resend',
+	'Crise lançada': 'Crisis launched',
+	'Delegações coautoras (opcional)': 'Co-author delegations (optional)',
+	'Diretiva assinada.': 'Directive signed.',
+	'Diretiva conjunta de {autora}': 'Joint directive from {autora}',
+	'Em debate na resposta': 'Under debate in the response',
+	'Escolher coautoras': 'Choose co-authors',
+	'Levar a resposta à crise à fase de ação?': 'Take the crisis response to the action phase?',
+	'Linha do tempo da crise': 'Crisis timeline',
+	'Nota corrigida e reenviada: ela voltou à fila.': 'Note fixed and resent: it is back in the queue.',
+	'Notas e diretivas': 'Notes and directives',
+	'O documento em que o comitê escreve a resposta à crise: os redatores propõem, quem preside decide.':
+		'The document where the committee writes its response to the crisis: the drafters propose, the chair decides.',
+	'O texto e as assinaturas deixam de mudar, e as propostas ainda em debate ficam de fora. A mesa pergunta se alguma delegação se opõe; com objeção, vai a voto.':
+		'The text and the signatures stop changing, and the proposals still under debate are left out. The dais asks whether any delegation objects; with an objection, it goes to a vote.',
+	'Os documentos da sala que a sua delegação assinou, e os antigos do seu bloco.':
+		"The room's documents your delegation signed, and your bloc's old ones.",
+	'Prazo esgotado': 'Deadline passed',
+	'Prazo esgotado: {crise}. Registre o desfecho.': 'Deadline passed: {crise}. Record the outcome.',
+	'Reenviar à crise': 'Resend to the crisis team',
+	'Resposta à crise': 'Crisis response',
+	'Resposta à crise: {titulo}': 'Crisis response: {titulo}',
+	'Sua delegação ainda não assinou nenhum documento.': 'Your delegation has not signed any document yet.',
+	'Sua delegação assina junto: a diretiva e a resposta da crise passam a ser também dela.':
+		"Your delegation signs too: the directive and the crisis team's reply become yours as well.",
+	'aberta a propostas': 'open to proposals',
+	'cada crise tem um documento de toda a sala, como o working paper: os redatores propõem, todas marcam posição e quem preside decide. Com 5 assinaturas, a mesa o leva à fase de ação; aprovado, é a resolução de crise, e o debate do tópico segue de onde parou.':
+		'each crisis has a document for the whole room, like the working paper: the drafters propose, everyone marks a position and the chair decides. With 5 signatures, the dais takes it to the action phase; adopted, it is the crisis resolution, and the topic debate resumes where it stopped.',
+	'cada delegação escreve à equipe de crise. Uma diretiva pode ser conjunta, assinada por várias delegações; com "pede ajuste", a delegação corrige a mesma nota e a reenvia.':
+		'each delegation writes to the crisis team. A directive can be joint, signed by several delegations; with "needs changes", the delegation fixes the same note and resends it.',
+	'conjunta': 'joint',
+	'os que a sua delegação assinou': 'the ones your delegation signed',
+	'{nome} (convidada)': '{nome} (invited)',
+	// Passo 69: mensagens do banco.
+	'A crise já respondeu esta diretiva.': 'The crisis team has already answered this directive.',
+	'A crise já terminou: a resposta fica só para leitura.': 'The crisis is over: the response is now read-only.',
+	'A resposta à crise está na fase de ação: as propostas estão fechadas.': 'The crisis response is in the action phase: proposals are closed.',
+	'A resposta à crise já está na fase de ação.': 'The crisis response is already in the action phase.',
+	'As coautoras precisam ser outras delegações do comitê.': 'Co-authors must be other delegations of the committee.',
+	'Esta diretiva não convidou a sua delegação.': 'This directive did not invite your delegation.',
+	'Na fase de ação, as assinaturas da resposta à crise não mudam.': "In the action phase, the crisis response's signatures do not change.",
+	'Os documentos dos blocos ficaram só para leitura: o trabalho agora é nos documentos da sala.':
+		"Bloc documents are now read-only: the work now happens in the room's documents.",
+	'Só a delegação que escreveu a nota a reenvia.': 'Only the delegation that wrote the note can resend it.',
+	'Só a diretiva pode ser conjunta.': 'Only a directive can be joint.',
+	'Só se propõe nos documentos da sala.': "Proposals are made only in the room's documents.",
+	'Só uma nota com pedido de ajuste volta à fila.': 'Only a note that was asked for changes goes back to the queue.',
 };
 
 /** Mensagens do banco com partes variáveis: [padrão em português, tradução]. */
 export const EN_PADROES: [RegExp, string][] = [
 	[/^A delegação de (.+) não aceita bilhetes da sua delegação\.$/, 'The delegation of $1 does not accept notes from your delegation.'],
 	[/^A emenda precisa de pelo menos (\d+) signatários\.$/, 'The amendment needs at least $1 signatories.'],
+	[/^A resposta à crise precisa de pelo menos (\d+) signatários\.$/, 'The crisis response needs at least $1 signatories.'],
 	[/^A não-confiança precisa de (\d+) assinaturas antes da votação\.$/, 'No confidence needs $1 signatures before the vote.'],
 	[/^O documento já teve as (\d+) rodadas\.$/, 'The document has already had its $1 rounds.'],
 	[/^O informal-informal passaria de (\d+) minutos nesta sessão\.$/, 'The unmoderated caucus would exceed $1 minutes in this session.'],

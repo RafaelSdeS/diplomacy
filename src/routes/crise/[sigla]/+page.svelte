@@ -9,6 +9,7 @@
 		formatarEspera,
 		minutosDesde,
 		ordenarFila,
+		prazoEsgotado,
 		respostasProntas,
 		resumoDaFila,
 		SELO_NOTA,
@@ -62,6 +63,8 @@
 
 	// Passo 35: crise com prazo.
 	const ativos = $derived(data.incidentes.filter((i) => !i.encerrado_em));
+	// Passo 69: no fim do prazo nada acontece sozinho; a equipe é lembrada de registrar o desfecho.
+	const esgotados = $derived(ativos.filter((i) => prazoEsgotado(i, agora + diferenca)));
 	let crise = $state({ titulo: '', texto: '', minutos: 20 });
 	let comitesDaCrise = $state<string[]>(untrack(() => [data.comite.id]));
 	let efeitos = $state<{ delegacao_id: string; texto: string; minutos: number | null }[]>([]);
@@ -240,6 +243,21 @@
 			><MessagesSquare aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Canal interno com a mesa')}</a
 		>
 	</div>
+	{#each esgotados as i (i.id)}
+		<p class="aviso" role="alert">
+			{t('Prazo esgotado: {crise}. Registre o desfecho.', { crise: i.titulo })}
+			<button
+				class="botao botao--pequeno"
+				type="button"
+				onclick={() => {
+					erroModal = '';
+					encerrando = i.id;
+					modalEncerrar?.abrir();
+				}}
+				{@attach dica(t('Diga se a crise foi resolvida ou fracassou e o que aconteceu.'))}><FlagOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Encerrar: {crise}', { crise: i.titulo })}</button
+			>
+		</p>
+	{/each}
 	<AlertaCrise incidentes={data.incidentes} {diferenca} />
 
 	{#if erro}
@@ -287,7 +305,7 @@
 							<strong>{nota.titulo}</strong>
 							<span class="detalhe">
 								<span class="selo {SELO_NOTA[status]}">{STATUS_NOTA[status]}</span>
-								{nota.tipo === 'nota' ? t('Nota') : t('Diretiva')} ·
+								{nota.tipo === 'nota' ? t('Nota') : t('Diretiva')}{nota.coautoras.length ? ` ${t('conjunta')}` : ''} ·
 								<span class="idade">{formatarEspera(minutosDesde(nota.criado_em, agora + diferenca))}</span>
 							</span>
 						</button>
@@ -310,6 +328,14 @@
 			{:else if notaAberta}
 				<p class="destaque"><NomeDelegacao sigla={data.comite.sigla} delegacao={notaAberta.delegacao} /></p>
 				<p><strong>{notaAberta.titulo}</strong> · {notaAberta.tipo === 'nota' ? t('Nota') : t('Diretiva')}</p>
+				{#if notaAberta.coautoras.length}
+					<!-- Passo 69: a diretiva conjunta, com quem já assinou e quem só foi convidada. -->
+					<p class="detalhe">
+						{t('Conjunta com: {quem}', {
+							quem: notaAberta.coautoras.map((c) => (c.assinou_em ? c.delegacao?.nome : t('{nome} (convidada)', { nome: c.delegacao?.nome ?? '' }))).join(', ')
+						})}
+					</p>
+				{/if}
 				<p class="texto-nota">{notaAberta.texto}</p>
 				{#if notaAberta.resposta}
 					<p class="telegrama" role="note" aria-label={t('Resposta enviada')}>{notaAberta.resposta}</p>

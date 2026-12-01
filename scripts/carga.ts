@@ -25,7 +25,7 @@ const RODADAS = Number(process.env.CARGA_RODADAS ?? 20);
 const CLIENTES = Number(process.env.CARGA_CLIENTES ?? 300);
 const ESPERA_MS = 5_000; // depois disso, o aviso conta como perdido
 const META_MS = 1_000;
-const BLOCO = 5; // delegações no bloco que escreve a resolução de crise (passo 63: o editor do bloco)
+const BLOCO = 5; // delegações que ouvem o canal da resposta à crise (passo 69: o documento é da sala)
 
 const sigla = (c: number) => `CARGA${c}`;
 const dd = (n: number) => String(n).padStart(2, '0');
@@ -172,8 +172,8 @@ async function rodar() {
 	}
 
 	// Cenário de cada comitê: sessão nova com todos presentes, notas antigas respondidas,
-	// uma votação aberta e um working paper de um bloco das delegações 01 a 05 (o
-	// redator é a 01). Só o bloco ouve o canal do rascunho.
+	// uma votação aberta e uma crise nova, com a resposta da sala (passo 69), em que a
+	// delegação 01 propõe; as delegações 01 a 05 ouvem o canal do documento.
 	await Promise.all(
 		comites.map(async (comite, i) => {
 			const c = i + 1;
@@ -198,23 +198,14 @@ async function rodar() {
 					'responder'
 				);
 			}
-			const redator = await entrar(contaDelegado(c, 1));
-			const existente = await verificar(
-				redator.from('documento').select('id').eq('comite_id', comite.id).eq('titulo', 'Resolução de carga').maybeSingle(),
-				'documento'
+			// ponytail: uma crise nova a cada execução; encerrar as antigas se o banco de carga for reusado por muito tempo
+			const incidente = await verificar(
+				crise.rpc('lancar_incidente', { p_comites: [comite.id], p_titulo: 'Crise de carga', p_texto: 'Teste de carga.', p_minutos: 240 }),
+				'crise'
 			);
-			if (existente) comite.documento = existente.id;
-			else {
-				const bloco = await verificar(redator.rpc('criar_bloco', { p_comite: comite.id, p_nome: 'Bloco de carga' }), 'bloco');
-				comite.documento = await verificar(
-					redator.rpc('criar_documento', { p_bloco: bloco, p_tipo: 'resolucao_crise', p_titulo: 'Resolução de carga' }),
-					'resolução de crise'
-				);
-				for (let d = 2; d <= BLOCO; d++) {
-					const membro = await entrar(contaDelegado(c, d));
-					await verificar(membro.rpc('entrar_bloco', { p_bloco: bloco }), 'bloco');
-				}
-			}
+			comite.documento = (
+				await verificar(crise.from('documento').select('id').eq('incidente_id', incidente).eq('comite_id', comite.id).single(), 'resposta à crise')
+			).id;
 		})
 	);
 
@@ -310,8 +301,8 @@ async function rodar() {
 					p_texto: 'Teste de carga.'
 				})
 			);
-			agir(`documento:${comite.documento}`, 'clausula', contaDelegado(c, 1), (db) =>
-				db.rpc('adicionar_clausula', { p_documento: comite.documento!, p_tipo: 'operativa', p_texto: `Cláusula de carga ${r}` })
+			agir(`documento:${comite.documento}`, 'proposta_alteracao', contaDelegado(c, 1), (db) =>
+				db.rpc('propor_no_documento', { p_documento: comite.documento!, p_acao: 'incluir', p_texto: `Cláusula de carga ${r}`, p_tipo: 'operativa' })
 			);
 		}
 		await new Promise((pronto) => setTimeout(pronto, 1_000));

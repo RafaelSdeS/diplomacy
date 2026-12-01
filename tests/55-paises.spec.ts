@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { contaDoTreino, isolado } from '../scripts/delegacoes.ts';
-import { adotarAgenda, clienteComo, entrar, noCentro } from './ajuda.ts';
+import { adotarAgenda, clienteComo, criseComResposta, encerrarCrise, entrar, noCentro } from './ajuda.ts';
 
 // Passo 55: todo país abre a ficha, e a ficha mostra as minhas anotações sobre ele (da
 // delegação ou da mesa). A cópia do TREINO só deste arquivo.
@@ -16,6 +16,7 @@ test.beforeEach(({}, info) => {
 
 let comite = '';
 let documento = '';
+let crise = '';
 let bloco = '';
 const ids = new Map<string, string>();
 const marca = Date.now();
@@ -29,12 +30,15 @@ test.beforeAll(async ({}, info) => {
 	bloco = (await paraguai.rpc('criar_bloco', { p_comite: comite, p_nome: `Bloco do Chaco ${marca}` })).data!;
 	expect((await chile.rpc('entrar_bloco', { p_bloco: bloco })).error).toBeNull();
 	await adotarAgenda(MESA, C.sigla, 1);
-	const doc = await paraguai.rpc('criar_documento', { p_bloco: bloco, p_tipo: 'resolucao_crise', p_titulo: `Águas do Chaco ${marca}`, p_topico: 1 });
-	expect(doc.error).toBeNull();
-	documento = doc.data!;
+	// Passo 69: a resposta à crise é da sala; Paraguai e Chile a assinam.
+	({ documento, incidente: crise } = await criseComResposta(C.sigla, `Águas do Chaco ${marca}`, [['operativa', 'Decide dividir as águas']]));
 	for (const c of [paraguai, chile]) expect((await c.rpc('assinar', { p_documento: documento, p_assinar: true })).error).toBeNull();
 	const bilhete = { p_id: crypto.randomUUID(), p_comite: comite, p_tipo: 'bilhete', p_texto: `Conversamos sobre o Chaco? ${marca}`, p_para: ids.get('Brasil') };
 	expect((await paraguai.rpc('enviar_mensagem', bilhete)).error).toBeNull();
+});
+
+test.afterAll(async ({}, info) => {
+	if (info.project.name === 'notebook' && crise) await encerrarCrise(crise);
 });
 
 /** Clica no país, confere a ficha no centro e que fechar devolve o foco a quem abriu. */
@@ -72,12 +76,9 @@ test('membro do bloco, remetente do bilhete e signatário abrem a ficha certa', 
 	await page.getByRole('region', { name: 'Conversas' }).getByRole('button', { name: /Paraguai/ }).click();
 	await abreAFicha(page, page.locator('.chat-cabecalho').getByRole('button', { name: 'Paraguai' }), 'Paraguai');
 
-	// O rascunho só o bloco vê: o Paraguai abre o documento.
-	await page.context().clearCookies();
-	await page.evaluate(() => localStorage.clear());
-	await entrar(page, conta('Paraguai'));
-	await page.goto(`/documento/${documento}`);
-	await abreAFicha(page, page.getByRole('region', { name: 'Assinaturas' }).getByRole('button', { name: 'Chile' }), 'Chile');
+	// Passo 69: a resposta à crise é de toda a sala; o signatário abre a ficha.
+	await page.goto(`/documento/${documento}/sala`);
+	await abreAFicha(page, page.getByRole('region', { name: /^Assinaturas/ }).getByRole('button', { name: 'Chile' }), 'Chile');
 });
 
 test('a anotação feita pelo "Anotar" aparece na ficha, e a compartilhada só para quem recebeu', async ({ page, browser }) => {

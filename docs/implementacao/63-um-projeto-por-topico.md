@@ -85,7 +85,7 @@ No UFRGSMUN o caminho é outro. No UNOCT de 2026, a agenda do tópico A tinha tr
 12. Sai a aprovação da mesa "para ser mencionado" (regra oficial), porque o working paper já é da sala inteira.
 13. Na fase de ação, sempre se tenta o consenso primeiro (a mesa pergunta se alguém se opõe); com uma objeção, vai a voto. Sai a escolha dos signatários entre consenso e votação.
 14. As observadoras propõem e assinam os working papers, mas não assinam o projeto; as assinaturas delas não passam para ele.
-15. A resolução de crise fica como hoje, escrita por um bloco, fora deste passo.
+15. A resolução de crise fica como hoje, escrita por um bloco, fora deste passo. (No [passo 69](69-crise-da-sala.md), ela também passou a ser da sala.)
 
 ## Lotes
 

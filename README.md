@@ -27,7 +27,7 @@ O app também faz a parte trabalhosa da mesa e dos diretores: controla quem fala
 | **Presidência** (a delegação da vez) | O painel mostra quem levantou a placa, os relógios e só o que está em ordem. Quem nunca presidiu não erra o procedimento. |
 | **Delegações** | Placa, pontos e moções, votos, bilhetes e documentos no celular, sem sair da cadeira. Cada uma sempre sabe quem preside e o que acontece agora. |
 | **Documentos** | Um working paper por item da agenda, de toda a sala. Quem propõe já apoia, as outras marcam posição, quem preside decide, e o projeto sai montado com as assinaturas. |
-| **Crise** | As notas chegam numa fila e são respondidas sem papel perdido. A crise vai ao telão com prazo e diz quem foi atingido. |
+| **Crise** | As notas chegam numa fila e são respondidas sem papel perdido. A crise vai ao telão com prazo e diz quem foi atingido, e a sala inteira escreve a resposta num documento só. |
 | **Press** | Matérias, entrevistas e coletiva no mesmo lugar, com o plantão no telão. |
 | **Organização** | Inscritos, crachás com QR, check-in, avisos, certificados e o arquivo da edição, com a LGPD cuidada. |
 

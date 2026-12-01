@@ -50,6 +50,23 @@
 			</li>
 		</ol>
 	</li>
+	{#if data.comite.crise_ligada}
+		<!-- Passo 69: a crise no padrão da sala. -->
+		<li>
+			<h2>{t('A crise')}</h2>
+			<p class="suave">{t('A equipe de crise lança crises com prazo, que chegam ao telão e ao celular de todos; a mesa decide se pausa o debate.')}</p>
+			<ol>
+				<li>
+					<strong>{t('Notas e diretivas')}:</strong>
+					{t('cada delegação escreve à equipe de crise. Uma diretiva pode ser conjunta, assinada por várias delegações; com "pede ajuste", a delegação corrige a mesma nota e a reenvia.')}
+				</li>
+				<li>
+					<strong>{t('Resposta à crise')}:</strong>
+					{t('cada crise tem um documento de toda a sala, como o working paper: os redatores propõem, todas marcam posição e quem preside decide. Com 5 assinaturas, a mesa o leva à fase de ação; aprovado, é a resolução de crise, e o debate do tópico segue de onde parou.')}
+				</li>
+			</ol>
+		</li>
+	{/if}
 </ol>
 
 <h2>{t('O que cada um faz')}</h2>

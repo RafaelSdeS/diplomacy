@@ -1,4 +1,5 @@
 import { error, redirect } from '@sveltejs/kit';
+import { carregarIncidentes } from '#lib/crise.ts';
 import { carregarOrdem } from '#lib/ordem.ts';
 import type { Regras } from '#lib/regras.ts';
 import { supabase } from '#lib/supabase.ts';
@@ -6,11 +7,12 @@ import type { PageLoad } from './$types';
 
 // Passo 63: o documento da sala, sem bloco dono. O working paper de um item da agenda (os
 // redatores propõem, todas marcam posição, quem preside decide) ou o projeto do tópico (fechado).
+// Passo 69: ou a resposta à crise, aberta como o working paper enquanto a crise dura.
 export const load: PageLoad = async ({ params, parent, depends }) => {
 	depends('app:sala');
 	const documento = await supabase
 		.from('documento')
-		.select('id, tipo, numero, titulo, status, topico, comite_id, bloco_id, clausula_em_foco_id, ponto_pauta(texto, ordem)')
+		.select('id, tipo, numero, titulo, status, topico, comite_id, bloco_id, incidente_id, clausula_em_foco_id, ponto_pauta(texto, ordem)')
 		.eq('id', params.id)
 		.maybeSingle();
 	if (documento.error) throw documento.error;
@@ -20,7 +22,7 @@ export const load: PageLoad = async ({ params, parent, depends }) => {
 
 	const { participacoes } = await parent();
 	const eu = participacoes.find((p) => p.comite_id === d.comite_id && p.papel === 'delegado')?.delegacao_id ?? null;
-	const [comite, clausulas, propostas, assinaturas, regras, podePresidir, delegacoes, irmaos, meuBloco, minha, ordem] = await Promise.all([
+	const [comite, clausulas, propostas, assinaturas, regras, podePresidir, delegacoes, irmaos, meuBloco, minha, ordem, incidentes] = await Promise.all([
 		supabase.from('comite').select('id, sigla, nome_oficial, idioma, topicos').eq('id', d.comite_id).single(),
 		supabase.from('clausula').select('id, tipo, pai_id, ordem, texto, versao').eq('documento_id', d.id).order('ordem'),
 		supabase
@@ -46,7 +48,9 @@ export const load: PageLoad = async ({ params, parent, depends }) => {
 		eu ? supabase.from('bloco_membro').select('redator, bloco(id, nome)').eq('delegacao_id', eu).maybeSingle() : null,
 		eu ? supabase.from('delegacao').select('situacao').eq('id', eu).single() : null,
 		// Passo 64: a trilha do tópico no topo da sala.
-		carregarOrdem(d.comite_id)
+		carregarOrdem(d.comite_id),
+		// Passo 69: a crise da resposta, com o prazo.
+		d.incidente_id ? carregarIncidentes(d.comite_id) : []
 	]);
 	for (const r of [comite, clausulas, propostas, assinaturas, regras, podePresidir, delegacoes, irmaos, meuBloco, minha])
 		if (r?.error) throw r.error;
@@ -66,6 +70,7 @@ export const load: PageLoad = async ({ params, parent, depends }) => {
 		eu,
 		meuBloco: meuBloco?.data ?? null,
 		observadora: minha?.data?.situacao === 'observadora',
-		ordem
+		ordem,
+		incidentes
 	};
 };

@@ -1,10 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { isolado } from '../scripts/delegacoes.ts';
-import { clienteComo, comiteEmDebate, entrar } from './ajuda.ts';
+import { clienteComo, comiteEmDebate, criseComResposta, encerrarCrise, entrar } from './ajuda.ts';
 
 // Passo 61: saber onde estou (a linha do comitê desde a plenária) e o que chegou (bilhetes e
-// documentos do bloco). A cópia do CE-T só deste arquivo.
+// documentos assinados). A cópia do CE-T só deste arquivo.
 const C = isolado('61');
 const MESA = C.conta('mesa-ce@exemplo.test');
 const ALEMANHA = C.conta('ce-alemanha@exemplo.test');
@@ -82,14 +82,16 @@ test('um bilhete novo se anuncia em qualquer tela e conta no menu até a convers
 });
 
 test('o documento assinado continua em "Seus documentos"; "Como funciona" abre pela aba Comitê', async ({ page }) => {
-	const alemanha = await clienteComo(ALEMANHA);
-	const bloco = (await alemanha.rpc('criar_bloco', { p_comite: comite, p_nome: `Bloco do Reno ${marca}` })).data!;
-	const wp = (await alemanha.rpc('criar_documento', { p_bloco: bloco, p_tipo: 'resolucao_crise', p_titulo: `Rios ${marca}` })).data!;
-	await alemanha.rpc('adicionar_clausula', { p_documento: wp, p_tipo: 'operativa', p_texto: 'Decide cuidar dos rios' });
-	expect((await alemanha.rpc('assinar', { p_documento: wp, p_assinar: true })).error).toBeNull();
-
+	// Passo 69: a resposta à crise é da sala; sem a assinatura, ela aparece em "Para você".
+	const { documento, incidente } = await criseComResposta(C.sigla, `Rios ${marca}`, [['operativa', 'Decide cuidar dos rios']]);
 	await entrar(page, ALEMANHA);
 	await page.goto(`/comite/${C.sigla}/documentos`);
+	await expect(page.getByRole('region', { name: 'Para você' })).toContainText(`Rios ${marca}`);
+	const alemanha = await clienteComo(ALEMANHA);
+	expect((await alemanha.rpc('assinar', { p_documento: documento, p_assinar: true })).error).toBeNull();
+	await encerrarCrise(incidente);
+
+	await page.reload();
 	await expect(page.getByRole('region', { name: 'Para você' })).not.toContainText(`Rios ${marca}`);
 	await page.getByRole('region', { name: 'Seus documentos, DPOs e cartas' }).getByRole('button', { name: 'Ver todos' }).first().click();
 	const seus = page.getByRole('dialog', { name: 'Seus documentos' });

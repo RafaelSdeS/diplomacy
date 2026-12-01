@@ -224,3 +224,47 @@ export async function rejeitarProjeto(id: string) {
 	const { error } = await admin.from('documento').update({ status: 'rejeitado' }).eq('id', id);
 	if (error) throw new Error(error.message);
 }
+
+/**
+ * Passo 69: uma crise lançada no comitê, direto no banco local (service role), para os testes que
+ * precisam da resposta à crise sem a equipe de crise (o comitê pode nem ter uma). O gatilho cria a
+ * resposta, que recebe as cláusulas dadas. O caminho de verdade tem o teste dele (69-crise-da-sala).
+ */
+export async function criseComResposta(sigla: string, titulo: string, clausulas: [tipo: 'preambular' | 'operativa', texto: string][] = []) {
+	admin ??= (await conectarAdmin('TESTES_PERMITIR_REMOTO')).db;
+	const ok = <T>(r: { data: T; error: { message: string } | null }) => {
+		if (r.error) throw new Error(r.error.message);
+		return r.data as NonNullable<T>;
+	};
+	const comite = ok(await admin.from('comite').select('id, evento_id').eq('sigla', sigla).single());
+	const incidente = ok(
+		await admin
+			.from('incidente_crise')
+			.insert({ evento_id: comite.evento_id, titulo, texto: 'Briefing de teste.', prazo: new Date(Date.now() + 20 * 60_000).toISOString() })
+			.select('id')
+			.single()
+	).id;
+	ok(await admin.from('incidente_comite').insert({ incidente_id: incidente, comite_id: comite.id, evento_id: comite.evento_id }));
+	const documento = ok(await admin.from('documento').select('id').eq('incidente_id', incidente).eq('comite_id', comite.id).single()).id;
+	if (clausulas.length)
+		ok(await admin.from('clausula').insert(clausulas.map(([tipo, texto], i) => ({ documento_id: documento, comite_id: comite.id, tipo, texto, ordem: i + 1 }))));
+	return { incidente, documento, comite: comite.id };
+}
+
+/** Passo 69: o prazo da crise já passou (o teste não espera o relógio). */
+export async function prazoVencido(incidente: string) {
+	admin ??= (await conectarAdmin('TESTES_PERMITIR_REMOTO')).db;
+	const { error } = await admin.from('incidente_crise').update({ prazo: new Date(Date.now() - 1000).toISOString() }).eq('id', incidente);
+	if (error) throw new Error(error.message);
+}
+
+/** Passo 69: encerra a crise direto no banco local, para o próximo teste começar limpo. */
+export async function encerrarCrise(incidente: string) {
+	admin ??= (await conectarAdmin('TESTES_PERMITIR_REMOTO')).db;
+	const agora = new Date().toISOString();
+	for (const r of [
+		await admin.from('incidente_crise').update({ encerrado_em: agora, desfecho: 'fracassou' }).eq('id', incidente),
+		await admin.from('incidente_comite').update({ encerrado_em: agora }).eq('incidente_id', incidente)
+	])
+		if (r.error) throw new Error(r.error.message);
+}
