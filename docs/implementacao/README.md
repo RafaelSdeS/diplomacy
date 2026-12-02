@@ -83,6 +83,10 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [67](67-campos-e-sessao.md) | Campos com o visual do app em todo lugar; modais de ponto ou moção e de anotar; a aba Sessão com "A palavra" no topo, a votação recolhível com os votos lado a lado e os blocos à vista | 46, 51, 54, 59, 66 |
 | [68](68-alinhamentos-e-menu-fixo.md) | Blocos alinhados na Sessão, Agora sem metade vazia (listas e resumo da crise na largura do cartão), a Sessão da mesa em duas colunas e o menu lateral que acompanha a rolagem | 62, 66, 67 |
 | [69](69-crise-da-sala.md) | A crise no padrão da sala: a resposta à crise é um documento de toda a sala, que nasce com o incidente; prazo esgotado, "pede ajuste" que reabre a nota, diretiva conjunta, linha do tempo e telão com a contagem e a cláusula em foco | 08, 35, 63, 66 |
+| [70](70-mesa-conduz-a-crise.md) | A mesa conduz a crise: o papel "crise" sai, a mesa lança, responde e encerra; crises preparadas para lançar com um toque, inclusive da presidência | 08, 13, 17, 35, 59, 69 |
+| [71](71-montar-a-edicao.md) | Montar a edição pela tela: a secretaria cria comitês, escreve os tópicos, escolhe os países num catálogo (alguns em dupla, ou outra delegação) e convida a mesa | 14, 19, 20, 26, 55 |
+| [72](72-distribuicao-dos-paises.md) | A distribuição dos países: o CSV do Forms com três opções por pessoa, por ordem de inscrição ou sorteio, vaga a vaga nos países em dupla, com prévia e troca à mão antes dos convites | 14, 71 |
+| [73](73-sala-de-controle.md) | A sala de controle da secretaria: todos os comitês ao vivo numa tela, com o que está parado em destaque | 14, 21, 35, 39, 59, 70 |
 
 ## Melhorias depois da revisão
 
