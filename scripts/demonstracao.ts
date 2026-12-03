@@ -57,7 +57,14 @@ for (const c of COMITES) {
 		await db
 			.from('delegacao')
 			.upsert(
-				c.delegacoes.map((d) => ({ comite_id: comite.id, nome: d[0], nome_oficial: d[1], bandeira: d[2], situacao: situacaoDe(d) })),
+				c.delegacoes.map((d, i) => ({
+					comite_id: comite.id,
+					nome: d[0],
+					nome_oficial: d[1],
+					bandeira: d[2],
+					situacao: situacaoDe(d),
+					vagas: (COM_DOIS_DELEGADOS as readonly number[]).includes(i) ? 2 : 1
+				})),
 				{ onConflict: 'comite_id,nome' }
 			)
 			.select(),

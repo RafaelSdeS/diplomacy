@@ -90,7 +90,7 @@
 
 ### 3. Testes
 
-- [ ] Unidade (`importar.test.ts`):
+- [x] Unidade (`importar.test.ts`):
   - a ordem de inscrição respeita o carimbo, e sem carimbo vale a ordem das linhas;
   - o mesmo `aleatorio` dá o mesmo sorteio;
   - a 2ª opção entra quando a 1ª está cheia;
@@ -101,7 +101,7 @@
   - a troca troca os dois;
   - a opção com acento ou maiúscula diferente casa;
   - as pistas de papel: "Diretoria da Press" e "Mesa".
-- [ ] Ponta a ponta `72-distribuicao` (cópia isolada da TREINO, com uma delegação em dupla):
+- [x] Ponta a ponta `72-distribuicao` (cópia isolada da TREINO, com uma delegação em dupla):
   - envia um CSV de exemplo;
   - distribui pelos dois critérios;
   - confere o resumo;
@@ -118,4 +118,16 @@
 
 ## Pronto quando
 
-- a secretaria importa o CSV do Forms, distribui por ordem de inscrição ou por sorteio, respeitando as duplas, confere a prévia, troca o que quiser e cria os convites de uma vez.
+- [x] A secretaria importa o CSV do Forms, distribui por ordem de inscrição ou por sorteio, respeitando as duplas, confere a prévia, troca o que quiser e cria os convites de uma vez.
+
+## Feito em 03/12/2026
+
+Diferenças em relação ao plano:
+
+- **Migração `20270109090000_distribuicao_dos_paises.sql`**, que o plano não tinha:
+  - `vagas_das_delegacoes(evento)` conta quem ocupa cada país uma vez só, por e-mail. O convite continua existindo depois que a pessoa entra, e somar convites e participações contaria a mesma pessoa duas vezes.
+  - As delegações que já tinham duas pessoas passam a dupla. O seed (os EUA) e a demonstração (`COM_DOIS_DELEGADOS`) também gravam as vagas.
+- **`distribuir(pessoas, vagas, criterio, aleatorio)`:** `vagas` é um `Map` com o comitê de cada país, porque a sobra é sorteada entre os países do comitê. `montarConvites` devolve essas vagas já descontados os países fixos da planilha. O país fixo que passa das vagas só gera um aviso, porque o país escrito na planilha é decisão da secretaria (o `14-login-e-secretaria` importa 150 pessoas assim).
+- **A troca à mão** fica num modal só, aberto pela linha, e não num menu em cada linha.
+- **Teste de ponta a ponta:** cria um comitê novo a cada execução, com o Brasil em dupla e sem ninguém nos países, em vez de usar uma cópia da TREINO: lá todos os países já têm delegado, e não haveria vaga para distribuir. O teste de acessibilidade reimporta a mesma planilha e confere que só a pessoa nova entra.
+- **Testes deste passo:** a suíte completa de ponta a ponta não rodou; rodaram só os testes das telas mexidas.

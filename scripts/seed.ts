@@ -52,7 +52,8 @@ const delegacoes = verificar(
 	await db
 		.from('delegacao')
 		.upsert(
-			DELEGACOES.map(([nome, nome_oficial, bandeira]) => ({ comite_id: comite.id, nome, nome_oficial, bandeira })),
+			// Os EUA têm dois delegados (delegado01 e delegado16): é a dupla (passo 72).
+			DELEGACOES.map(([nome, nome_oficial, bandeira]) => ({ comite_id: comite.id, nome, nome_oficial, bandeira, vagas: nome === 'EUA' ? 2 : 1 })),
 			{ onConflict: 'comite_id,nome' }
 		)
 		.select(),
@@ -262,7 +263,7 @@ for (const [n, base] of Object.entries(ISOLADOS) as [keyof typeof ISOLADOS, stri
 		await db.from('comite').upsert({ ...original, sigla }, { onConflict: 'evento_id,sigla' }).select('id').single(),
 		sigla
 	);
-	const daBase = verificar(await db.from('delegacao').select('nome, nome_oficial, bandeira, situacao').eq('comite_id', id), `delegações de ${base}`);
+	const daBase = verificar(await db.from('delegacao').select('nome, nome_oficial, bandeira, situacao, vagas').eq('comite_id', id), `delegações de ${base}`);
 	const novas = verificar(
 		await db
 			.from('delegacao')

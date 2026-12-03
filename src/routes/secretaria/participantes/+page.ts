@@ -21,7 +21,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 			.select('id, papel, comite_id, delegacao_id, pessoa(nome)')
 			.eq('evento_id', evento),
 		supabase.from('comite').select('id, sigla, nome').eq('evento_id', evento).order('sigla'),
-		supabase.from('delegacao').select('id, nome, comite_id').order('nome')
+		// Passo 72: os países com as vagas livres, para o "Novo convite".
+		supabase.rpc('vagas_das_delegacoes', { p_evento: evento })
 	]);
 	for (const resposta of [inscritos, comites, delegacoes]) {
 		if (resposta.error) throw resposta.error;

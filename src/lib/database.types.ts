@@ -2908,6 +2908,11 @@ isOneToOne: false
 "transformar_em_projeto":
 { Args: { "p_comite": string,"p_topico": number }; Returns: string
                            },
+"vagas_das_delegacoes":
+{ Args: { "p_evento": string }; Returns: {
+              "comite_id": string,"id": string,"livres": number,"nome": string,"vagas": number
+            }[]
+                           },
 "validar_voto":
 { Args: { "p_delegacao": string,"p_escolha": Database["public"]['Enums']["escolha_voto"],"p_votacao": string }; Returns: string
                            },

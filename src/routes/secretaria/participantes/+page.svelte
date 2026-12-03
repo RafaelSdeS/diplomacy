@@ -20,7 +20,16 @@
 	let erro = $state('');
 	let enviando = $state(false);
 
-	const delegacoesDoComite = $derived(data.delegacoes.filter((d) => d.comite_id === comite));
+	// Passo 72: cada país mostra as vagas livres, e o cheio vem desabilitado.
+	const delegacoesDoComite = $derived(
+		data.delegacoes
+			.filter((d) => d.comite_id === comite)
+			.map((d) => ({
+				...d,
+				detalhe: d.livres ? `${d.livres} de ${d.vagas} ${d.livres === 1 ? 'livre' : 'livres'}` : 'sem vaga',
+				desabilitada: !d.livres
+			}))
+	);
 
 	// Passo 51 (lote da secretaria): o convite abre num modal; as listas têm busca e filtros.
 	let modalConvite = $state<AcaoEmModal>();
