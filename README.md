@@ -53,31 +53,31 @@ As regras de procedimento seguem as Rules of Procedure do UNOCT 2026, que valem 
 
 - Competir só onde WhatsApp e Drive não alcançam, e conviver com eles no resto.
 - Toda conversa tem um lugar: uma cláusula, um bloco ou uma nota de crise.
-- Um app só, que se adapta ao celular (delegados), ao notebook (mesa, crise, press) e ao projetor (telão).
+- Um app só, que se adapta ao celular (delegados), ao notebook (mesa, press e secretaria) e ao projetor (telão).
 - Leve e econômico em dados móveis; plano B em papel.
 - Acessível (WCAG 2.2 AA) e privado por padrão (LGPD).
 - Aparência leve, profissional, diplomática, limpa e com cara de oficial: base clara, azul-marinho, dourado discreto, serifa nos títulos e selos no estilo carimbo.
 
 ## Como é feito
 
-Para quem quiser os detalhes técnicos. Os números são de 26/11/2026.
+Para quem quiser os detalhes técnicos. Os números são de 03/12/2026.
 
 ### Arquitetura
 
 - **Sem servidor próprio.** A interface é uma SPA em [SvelteKit](https://svelte.dev/docs/kit) (Svelte 5, TypeScript), gerada como arquivos estáticos (`adapter-static`) e servida pelo Cloudflare Workers (`wrangler.jsonc`: só arquivos, qualquer rota devolve o `index.html`).
-- **A lógica fica no banco.** O app fala direto com o [Supabase](https://supabase.com) (Postgres, região São Paulo). Toda escrita passa por funções do banco (RPC, `security definer`), que conferem quem chama: mesa, presidência da sessão, redator do bloco, equipe de crise, press ou secretaria. A leitura é filtrada pela RLS, ligada em todas as tabelas.
+- **A lógica fica no banco.** O app fala direto com o [Supabase](https://supabase.com) (Postgres, região São Paulo). Toda escrita passa por funções do banco (RPC, `security definer`), que conferem quem chama: mesa (que também conduz a crise), presidência da sessão, redator do bloco, press ou secretaria. A leitura é filtrada pela RLS, ligada em todas as tabelas.
 - **Duas Edge Functions** (Deno, em `supabase/functions/`): `entrar-com-cracha` (o login pelo QR do crachá) e `enviar-push` (as notificações Web Push).
 
 ### Banco de dados
 
-- **Postgres no Supabase:** cerca de 76 tabelas, 230 funções, 95 políticas de RLS e 84 gatilhos, criados por 51 migrações em `supabase/migrations/` (sempre novas, nunca editadas depois de publicadas).
-- **Principais grupos de tabelas:** evento, comitês, delegações e participações (os papéis); sessão, presença, lista de oradores, pontos e moções, votações e votos; agenda e itens; documentos, cláusulas, propostas, posições, comentários e assinaturas; blocos e mensagens; crise (atualizações, incidentes e notas); press (veículos, notícias, entrevistas e coletiva); DPOs, cartas, caderno, avisos, cronograma, credenciais e registros.
+- **Postgres no Supabase:** cerca de 78 tabelas, 247 funções, 103 políticas de RLS e 89 gatilhos, criados por 57 migrações em `supabase/migrations/` (sempre novas, nunca editadas depois de publicadas).
+- **Principais grupos de tabelas:** evento, comitês, delegações e participações (os papéis); sessão, presença, lista de oradores, pontos e moções, votações e votos; agenda e itens; documentos, cláusulas, propostas, posições, comentários e assinaturas; blocos e mensagens; crise (atualizações, incidentes, crises preparadas e notas); press (veículos, notícias, entrevistas e coletiva); DPOs, cartas, caderno, avisos, cronograma, credenciais e registros.
 - **Regras de procedimento por comitê:** os valores que mudam de um comitê para outro (mínimo de assinaturas, maiorias, veto, unanimidade, tecnologia restrita) ficam num JSON com padrões, em `regras_do_guia()`, e são conferidos no banco.
 - **Privacidade:** dados pessoais mínimos, exclusão ao fim do evento (LGPD) e testes que conferem que nada vaza entre contas e comitês.
 
 ### Tempo real, dados móveis e sem internet
 
-- **Tempo real:** os gatilhos do banco avisam pelo Realtime Broadcast do Supabase, em canais privados por comitê, documento, delegação, bloco, mesa e crise (`transmitir()` e `pode_ouvir()`). O aviso só diz o que mudou, e a tela relê só essas leituras (`src/lib/tempo-real.ts`), o que economiza dados no celular.
+- **Tempo real:** os gatilhos do banco avisam pelo Realtime Broadcast do Supabase, em canais privados por comitê, documento, delegação, bloco, mesa, evento e secretaria (`transmitir()` e `pode_ouvir()`). A sala de controle da secretaria ouve um canal só para o evento inteiro, em vez de um por comitê. O aviso só diz o que mudou, e a tela relê só essas leituras (`src/lib/tempo-real.ts`), o que economiza dados no celular.
 - **Sem internet:** um service worker (`src/service-worker/`) guarda os arquivos do app e, por conta, as últimas leituras (por até 12 horas). A caixa de saída (IndexedDB) guarda o que foi enviado sem rede e reenvia sozinha, sem duplicar: o id de cada mensagem, nota ou proposta nasce no aparelho.
 - **Leveza:** a primeira abertura baixa no máximo 300 KB comprimidos (`npm run tamanho`); bandeiras e telas vêm só quando aparecem.
 
@@ -91,9 +91,9 @@ Para quem quiser os detalhes técnicos. Os números são de 26/11/2026.
 
 ### Testes e CI
 
-- **Banco:** pgTAP, 40 arquivos e cerca de 640 verificações (`supabase/tests/`).
-- **Unidade:** Vitest, 34 arquivos e 140 testes (`src/lib/*.test.ts`).
-- **Ponta a ponta:** Playwright, 54 arquivos e cerca de 290 testes, no celular (360 px), no notebook (1366 × 768) e no telão (1920 × 1080), com capturas de tela comparadas sempre no mesmo contêiner (`npm run capturas`).
+- **Banco:** pgTAP, 44 arquivos e cerca de 720 verificações (`supabase/tests/`).
+- **Unidade:** Vitest, 40 arquivos e 162 testes (`src/lib/*.test.ts`).
+- **Ponta a ponta:** Playwright, 61 arquivos e cerca de 310 testes, no celular (360 px), no notebook (1366 × 768) e no telão (1920 × 1080), com capturas de tela comparadas sempre no mesmo contêiner (`npm run capturas`).
 - **CI:** GitHub Actions em três partes (rápido, banco e ponta a ponta), com o Supabase local de verdade.
 
 ### Estrutura do repositório
@@ -136,7 +136,7 @@ Contas do seed para entrar: `delegado01@exemplo.test` a `delegado16`, `mesa01`, 
 
 **Versão online** (<https://diplomacy.rafesilvadesouza.workers.dev>): o CSNU-T do evento UFRGSMUN tem contas de teste, `delegado-eua`, `delegado-china`, `delegado-franca`, `delegado-russia`, `delegado-reino-unido`, `mesa-csnu`, `press-csnu` e `crise-csnu` (mesa desde o passo 70, que tirou o papel de crise), todas `@exemplo.test`, além de `delegado-brasil`. O comitê tem conteúdo completo (sessões, documentos, mensagens, crise e press). A conta do administrador é mesa e secretaria. A senha não fica no repositório, que é público: está em `docs/contas-online.local.md`, um arquivo só local (`*.local.md` fica fora do git), que também explica como criar e apagar contas. O seed e a demonstração recusam a produção de propósito.
 
-Para ver uma sessão funcionando: entre como `mesa01`, abra o Painel e clique em Abrir sessão; na Chamada, sorteie o rodízio, marque as presenças e conclua (volta ao Painel). No Painel, conduza a plenária de abertura (briefing, discursos e moção do tópico no topo); em outra janela, um delegado propõe o tópico e vota. Depois da plenária, preside a delegação sorteada. O telão fica em `/telao/CSNU-T`.
+Como `secretaria01`, a Sala de controle mostra todos os comitês do seed ao vivo. Para ver uma sessão funcionando: entre como `mesa01`, abra o Painel e clique em Abrir sessão; na Chamada, sorteie o rodízio, marque as presenças e conclua (volta ao Painel). No Painel, conduza a plenária de abertura (briefing, discursos e moção do tópico no topo); em outra janela, um delegado propõe o tópico e vota. Depois da plenária, preside a delegação sorteada. O telão fica em `/telao/CSNU-T`.
 
 Para parar o Supabase local: `npx supabase stop`. Depois de criar uma migração, rode `npm run db:resetar` (recria o banco), `npm run seed` e `npm run db:tipos`.
 

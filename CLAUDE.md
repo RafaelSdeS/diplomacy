@@ -5,21 +5,24 @@ App tudo em um para simulações da ONU (piloto: UFRGSMUN). SvelteKit com Svelte
 ## Idioma e textos
 
 - Código, comentários, telas e docs em português.
-- Todo texto de tela passa por `t('…')`, e o inglês fica em `src/lib/i18n-en.ts`; `src/lib/i18n.test.ts` cobra a tradução de cada texto novo. `npm run textos` (roda no CI) recusa texto fixo nas telas.
+- Todo texto de tela passa por `t('…')`, e o inglês fica em `src/lib/i18n-en.ts`; `src/lib/i18n.test.ts` cobra a tradução de cada texto novo e de cada mensagem de erro do banco. `npm run textos` (roda no CI) recusa texto fixo nas telas.
+- Exceção: as telas da secretaria (`src/routes/secretaria/`) ficam só em português, sem `t()`. O menu e a Agora da secretaria passam por `t()`.
 
 ## Comandos
 
 - Node 24: o padrão da máquina é o 20. Use `source ~/.nvm/nvm.sh && nvm use 24` ou ponha `~/.nvm/versions/node/v24.22.3/bin` no `PATH`.
 - `npm run check` (tipos), `npx vitest run <arquivo>` (unidade), `npx playwright test <spec>` (ponta a ponta) e `npm run capturas` (capturas de referência no contêiner do CI).
 - O projeto não tem Prettier nem ESLint. Não rode `npx prettier`: ele baixa um sem configuração e reformata o arquivo inteiro.
-- Migração nova: `npm run db:resetar`, `npm run seed` e `npm run db:tipos`.
+- Migração nova: a data no nome vem depois da última em `supabase/migrations/` (um plano pode repetir a de outro passo). Depois, `npm run db:resetar`, `npm run seed` e `npm run db:tipos`.
 - Para parar um preview: `pkill -f "[v]ite preview"`. Com `pkill -f "vite preview"`, o próprio shell entra no padrão e morre.
 
 ## Testes
 
 - Por mudança, rode só os testes da tela mexida, e a suíte completa uma vez antes do commit. Testes longos vão em segundo plano.
 - Teste de ponta a ponta que muda o estado de um comitê usa uma cópia isolada (`isolado('NN')` em `scripts/delegacoes.ts`) e acrescenta a entrada em `ISOLADOS`. A exceção é o `tests/22-agenda.spec.ts`, que usa o CE-T de verdade.
-- Antes da suíte, confira `docker ps -a | grep edge_runtime` (a função do crachá precisa dele) e `free -h`: a máquina tem 15 GiB, e o config usa 4 processos.
+- Antes da suíte, confira `docker ps -a | grep edge_runtime` (a função do crachá precisa dele; parado, `docker start supabase_edge_runtime_diplomacy`) e `free -h`: a máquina tem 15 GiB, e o config usa 4 processos.
+- Depois de mudar o app, derrube o preview antes do Playwright: ele reaproveita um preview aberto, com a build antiga.
+- O `13-canais` conta os avisos de cada canal: um par novo num gatilho `transmitir` muda a conta.
 - No CI, os testes rodam no contêiner do Playwright, sem Docker. O workflow passa as chaves do Supabase local pelo ambiente (`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`), e o `scripts/admin.ts` lê essas chaves de lá. Não dependa de `npx supabase` dentro de um teste.
 - Contas locais do seed: `@exemplo.test`, com a senha `senha-de-teste`.
 
@@ -30,6 +33,7 @@ App tudo em um para simulações da ONU (piloto: UFRGSMUN). SvelteKit com Svelte
 - Toda ação é um botão com fundo e ícone, nunca com cara de link. Criar algo abre um modal no centro (`src/lib/ui/Modal.svelte`). Ação sem volta passa por `Confirmar`.
 - Na agenda, no working paper e no projeto, o texto fica limpo, o resumo fica ao lado, e cada item abre o painel à direita (`<Modal lateral>`), com os verbos e as propostas (passo 64). Quem propõe já apoia a própria proposta (no banco, passo 66).
 - O cabeçalho mostra primeiro o país e o comitê, e quem preside, ao vivo. O menu lateral pode ficar recolhido (`definirAparencia('menu', 'recolhido')`, restaurado no `app.html`) e abre no hover ou no foco do teclado (`:has(:focus-visible)`, nunca `:focus-within`, que segura aberto depois de um clique). A `.folha` é sempre branca e redeclara as cores do tema claro (passo 66).
+- Tempo real: a `secretaria01` do seed vê uns 40 comitês, e um canal por comitê numa tela chega perto do limite de 100 canais por cliente do Realtime. Para o evento inteiro, um canal só (`secretaria:<evento>`, passo 73).
 - Toda ação tem dica (`src/lib/dica.ts`): com o mouse e no foco do teclado (`:focus-visible`), não no foco por clique. A ação indisponível diz por quê, e o que o banco recusaria nem aparece como ação (ex.: andamento sem sessão). A ação principal de cada tela fica visível sem rolar, e deve ser fácil achar as coisas e voltar de onde se veio.
 
 ## Passos e documentação
@@ -43,5 +47,6 @@ Cada mudança é um passo `NN`, com:
 ## Produção
 
 - Cada push na `main` publica o app no Cloudflare (<https://diplomacy.rafesilvadesouza.workers.dev>). As migrações vão para a nuvem à mão, **antes** do push (`docs/publicar.md`).
-- No Supabase de produção, um comando que escreve pede `--yes`. O seed e a demonstração recusam a produção de propósito.
+- No Supabase de produção, um comando que escreve pede `--yes`; para só ler, `npx supabase db query --remote --read-only "…"`. O seed e a demonstração recusam a produção de propósito.
+- Trabalho feito numa máquina sem o Supabase chega por uma branch: antes da migração na nuvem, rode aqui `db:resetar`, `seed`, `db:tipos`, o pgTAP e a suíte completa.
 - As contas de teste online e a senha delas ficam em `docs/contas-online.local.md`, que só existe neste computador (`*.local.md` fica fora do git, e o repositório é público).
