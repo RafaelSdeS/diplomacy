@@ -74,17 +74,17 @@ Passa a ser a primeira tela da secretaria no menu.
 
 ### 3. Testes
 
-- [ ] pgTAP `73-sala-de-controle`:
+- [x] pgTAP `73-sala-de-controle`:
   - a secretaria lê;
   - a mesa e o delegado recebem 42501;
   - num comitê montado no teste, com sessão aberta, uma votação, uma crise com nota pendente, presença parcial e um projeto enviado, os números batem;
   - a presidência ausente aparece.
-- [ ] Unidade `sala-de-controle.test`:
+- [x] Unidade `sala-de-controle.test`:
   - nota de 11 minutos alerta, e a de 9 não;
   - prazo esgotado alerta;
   - presidência vazia não alerta.
-- [ ] Unidade: `menu.test` e `trilha.test`.
-- [ ] Ponta a ponta `73-sala-de-controle` (cópia isolada da TREINO, nova entrada em `ISOLADOS`):
+- [x] Unidade: `menu.test` e `trilha.test`.
+- [x] Ponta a ponta `73-sala-de-controle` (cópia isolada da TREINO, nova entrada em `ISOLADOS`):
   - abrir a sessão pela API da mesa e ver o cartão mudar sem recarregar (`[data-ao-vivo="sim"]`);
   - uma nota com `criado_em` de 11 minutos atrás, gravada pelo `service role`, marca o cartão;
   - o toque abre a Sessão;
@@ -99,4 +99,17 @@ Passa a ser a primeira tela da secretaria no menu.
 
 ## Pronto quando
 
-- com duas sessões abertas e uma crise em curso, a secretaria vê, sem recarregar e sem entrar em nenhum comitê, qual comitê está parado e por quê.
+- [x] Com duas sessões abertas e uma crise em curso, a secretaria vê, sem recarregar e sem entrar em nenhum comitê, qual comitê está parado e por quê.
+
+## Feito em 03/12/2026
+
+Diferenças em relação ao plano:
+
+- **Migração `20270110090000_sala_de_controle.sql`:** o plano usava a data do passo 72.
+- **Um canal só, `secretaria:<evento>`,** no lugar de dois canais por comitê. O evento de teste do seed tem 41 comitês (as cópias isoladas), e seriam 82 canais, perto do limite de 100 por cliente do Realtime. Foi o caminho que o plano deixava para depois. `pode_ouvir` abre o tópico só para a secretaria do evento. Os gatilhos das seis tabelas da sala avisam também esse canal, e o `AoVivo` passou a aceitar só `canais`. O `13-canais` conta o aviso novo.
+- **`sala_de_controle` devolve `{ checkins_hoje, comites }`**, sem o nível `evento`. Cada comitê traz também `presidencia_ausente`, a regra `daVezAusente`, calculada no banco.
+- **Alertas:** a presidência ausente só alerta quando a delegação conduz a sessão (debate, sem a mesa assumir). Na plenária e na fase de ação, quem preside é a mesa, como no painel da presidência.
+- **Documentos:** conta tudo o que foi enviado à mesa (projeto ou working paper), que é o que espera a decisão dela.
+- **Ordem dos cartões:** os parados vêm primeiro, para a secretaria vê-los sem rolar; os outros seguem pela sigla.
+- **O cartão inteiro** abre a Sessão, e o botão da crise e a ficha de quem preside ficam por cima dele. Na Agora, "Sala de controle" virou a primeira ação do cartão da secretaria.
+- **Testes:** pgTAP `73-sala-de-controle` (15), unidade `sala-de-controle.test` (4), `menu.test` e `trilha.test`, ponta a ponta `73-sala-de-controle` (4: ao vivo e toque, menu, axe nos dois temas). Suíte completa antes do commit.

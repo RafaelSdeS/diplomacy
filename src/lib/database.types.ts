@@ -2851,6 +2851,9 @@ isOneToOne: false
 "sair_bloco":
 { Args: { "p_bloco": string }; Returns: undefined
                            },
+"sala_de_controle":
+{ Args: { "p_evento": string }; Returns: Json
+                           },
 "salvar_anotacao":
 { Args: { "p_comite": string,"p_id": string,"p_orador"?: string,"p_sobre"?: string,"p_texto": string,"p_tipo": string,"p_titulo"?: string,"p_topico"?: number }; Returns: undefined
                            },

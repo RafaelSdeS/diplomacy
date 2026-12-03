@@ -10,6 +10,7 @@
 	// - `comiteId`: o canal do comitê, mais os `canais` extras (crise, delegação);
 	// - `documentoId`: o canal de um documento (tudo o que muda nele);
 	// - `eventoId`: o canal do evento (a capa da press).
+	// - só `canais`: esses canais (a sala de controle da secretaria, passo 73).
 	type Props = {
 		comiteId?: string;
 		documentoId?: string;
@@ -69,7 +70,9 @@
 				? assinar([`comite:${comite}`, ...extras], tabs, aoMudar, aoConectar)
 				: evento
 					? assinar([`evento:${evento}`], tabs, aoMudar, aoConectar)
-					: () => {};
+					: extras.length
+						? assinar(extras, tabs, aoMudar, aoConectar)
+						: () => {};
 		return () => {
 			clearTimeout(espera);
 			cancelar();

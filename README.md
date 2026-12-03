@@ -45,7 +45,7 @@ Também conta:
 | Delegado | Tela "Agora", DPO, agenda, pedido de fala pela placa digital, votação, blocos e resoluções, notas de crise. Preside a sessão quando é a vez da sua delegação. |
 | Mesa (bureau) | Chamada e quórum, rodízio da presidência, aprovação de documentos, votações com as regras de cada comitê, telão. Conduz a crise do comitê: crises preparadas para lançar com um toque, fila de notas que continua clara no pior caso, fichas dos personagens, atualizações para um ou vários comitês. |
 | Press | Uma por comitê, cada uma de um veículo. Publica na hora, sem aprovação; o app leva a matéria ao telão, avisa as delegações citadas e prepara a imagem para as redes. |
-| Secretaria | Monta a edição pela tela (comitês, tópicos, países do catálogo da ONU, duplas e a mesa), importa as inscrições, faz crachás, check-in, certificados e o arquivo da edição. |
+| Secretaria | Acompanha todos os comitês ao vivo na sala de controle, que destaca o que está parado. Monta a edição pela tela (comitês, tópicos, países do catálogo da ONU, duplas e a mesa), importa as inscrições, faz crachás, check-in, certificados e o arquivo da edição. |
 
 As regras de procedimento seguem as Rules of Procedure do UNOCT 2026, que valem para todos os comitês, completadas pelo Guia de Regras do UFRGSMUN, e são configuráveis por comitê (CSNU com veto, Conselho Europeu por unanimidade, OEA histórica com tecnologia restrita). Resumo em [docs/regras-de-procedimento.md](docs/regras-de-procedimento.md).
 

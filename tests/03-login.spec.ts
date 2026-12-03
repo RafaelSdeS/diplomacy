@@ -90,7 +90,8 @@ const MENUS = {
 	// Passo 70: a mesa de um comitê com crise conduz a crise.
 	mesa: ['Agora', 'Painel', 'Documentos', 'Mensagens', 'Comitê', 'Press', 'Cronograma', 'Avisos', 'Crise'],
 	press: ['Agora', 'Press', 'Escrever', 'Mensagens', 'Sessão', 'Documentos', 'Comitê', 'Cronograma', 'Avisos'],
-	secretaria: ['Agora', 'Participantes', 'Comitês', 'Press', 'Cronograma', 'Avisos']
+	// Passo 73: a sala de controle é a primeira tela da secretaria.
+	secretaria: ['Agora', 'Sala de controle', 'Participantes', 'Comitês', 'Press', 'Cronograma', 'Avisos']
 } as const;
 
 // Passo 43: menu por tarefa. No notebook, todas as telas; no celular, as 4 primeiras e "Mais".

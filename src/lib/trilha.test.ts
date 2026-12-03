@@ -32,7 +32,7 @@ describe('trilha', () => {
 		expect(hrefs('/perfil/meus-dados', {})).toEqual(['/perfil']);
 	});
 	it('telas do menu não têm trilha', () => {
-		for (const rota of ['/', '/comite/[sigla]', '/comite/[sigla]/sessao', '/comite/[sigla]/documentos', '/comite/[sigla]/mensagens', '/press', '/cronograma', '/mais', '/secretaria/participantes', '/secretaria/comites', '/crise/[sigla]'])
+		for (const rota of ['/', '/comite/[sigla]', '/comite/[sigla]/sessao', '/comite/[sigla]/documentos', '/comite/[sigla]/mensagens', '/press', '/cronograma', '/mais', '/secretaria', '/secretaria/participantes', '/secretaria/comites', '/crise/[sigla]'])
 			expect(hrefs(rota)).toEqual([]);
 	});
 });

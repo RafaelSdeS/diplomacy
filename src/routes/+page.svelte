@@ -332,7 +332,9 @@
 		<article class={['cartao', !data.papel && 'cartao--destaque']} aria-labelledby="c-secretaria">
 			<h2 id="c-secretaria">{t('Secretaria')}</h2>
 			<div class="acoes">
-				<a class={['botao', data.papel && 'botao--pequeno']} href="/secretaria/checkin" {@attach dica(t('Registra a chegada dos participantes ao evento.'))}>{t('Check-in')}</a>
+				<!-- Passo 73: a sala de controle primeiro. -->
+				<a class={['botao', data.papel && 'botao--pequeno']} href="/secretaria" {@attach dica(t('Todos os comitês ao vivo: onde a sessão está parada e o que espera a mesa.'))}>{t('Sala de controle')}</a>
+				<a class={['botao botao--secundario', data.papel && 'botao--pequeno']} href="/secretaria/checkin" {@attach dica(t('Registra a chegada dos participantes ao evento.'))}>{t('Check-in')}</a>
 				<a class={['botao botao--secundario', data.papel && 'botao--pequeno']} href="/secretaria/participantes" {@attach dica(t('Quem está no evento, com papéis e comitês.'))}>{t('Participantes')}</a>
 				{#if !data.papel}<a class="botao botao--secundario" href="/avisos" {@attach dica(t('Os avisos publicados para o evento.'))}>{t('Avisos')}</a>{/if}
 			</div>

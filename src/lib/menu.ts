@@ -4,6 +4,7 @@ import Globe from '@lucide/svelte/icons/globe';
 import Gavel from '@lucide/svelte/icons/gavel';
 import House from '@lucide/svelte/icons/house';
 import Landmark from '@lucide/svelte/icons/landmark';
+import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import Megaphone from '@lucide/svelte/icons/megaphone';
 import MessagesSquare from '@lucide/svelte/icons/messages-square';
 import Newspaper from '@lucide/svelte/icons/newspaper';
@@ -54,6 +55,8 @@ export function menu(participacoes: Participacao[]): Tela[] {
 	const crise = siglaCrise ? [tela(`/crise/${siglaCrise}`, t('Crise'), t('A fila de notas da crise'), Siren)] : [];
 	const secretaria = papeis.has('secretaria')
 		? [
+				// Passo 73: a primeira tela da secretaria, com todos os comitês ao vivo.
+				tela('/secretaria', t('Sala de controle'), t('Todos os comitês ao vivo, numa tela só'), LayoutDashboard),
 				tela('/secretaria/participantes', t('Participantes'), t('Convites, check-in e dados'), Users),
 				// Passo 71: montar a edição (comitês, tópicos e países).
 				tela('/secretaria/comites', t('Comitês'), t('Comitês, tópicos e países da edição'), Globe)

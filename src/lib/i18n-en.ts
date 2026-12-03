@@ -2777,7 +2777,12 @@ export const EN: Record<string, string> = {
 	'País não encontrado.': 'Country not found.',
 	'Alguém já representa este país: tire o acesso antes de remover.': 'Someone already represents this country: remove their access before removing it.',
 	'Há um convite para este país: remova-o antes.': 'There is an invitation for this country: remove it first.',
-	'O comitê já teve sessão: em vez de remover, marque o país como suspenso.': 'The committee has already had a session: instead of removing the country, mark it as suspended.'
+	'O comitê já teve sessão: em vez de remover, marque o país como suspenso.': 'The committee has already had a session: instead of removing the country, mark it as suspended.',
+	// Passo 73: a sala de controle da secretaria.
+	'Sala de controle': 'Control room',
+	'Todos os comitês ao vivo, numa tela só': 'Every committee live, on one screen',
+	'Todos os comitês ao vivo: onde a sessão está parada e o que espera a mesa.': 'Every committee live: where a session is stuck and what is waiting for the dais.',
+	'Só a secretaria do evento vê a sala de controle.': "Only the event's secretariat sees the control room."
 };
 
 /** Mensagens do banco com partes variáveis: [padrão em português, tradução]. */

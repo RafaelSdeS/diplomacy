@@ -130,4 +130,4 @@ Diferenças em relação ao plano:
 - **`distribuir(pessoas, vagas, criterio, aleatorio)`:** `vagas` é um `Map` com o comitê de cada país, porque a sobra é sorteada entre os países do comitê. `montarConvites` devolve essas vagas já descontados os países fixos da planilha. O país fixo que passa das vagas só gera um aviso, porque o país escrito na planilha é decisão da secretaria (o `14-login-e-secretaria` importa 150 pessoas assim).
 - **A troca à mão** fica num modal só, aberto pela linha, e não num menu em cada linha.
 - **Teste de ponta a ponta:** cria um comitê novo a cada execução, com o Brasil em dupla e sem ninguém nos países, em vez de usar uma cópia da TREINO: lá todos os países já têm delegado, e não haveria vaga para distribuir. O teste de acessibilidade reimporta a mesma planilha e confere que só a pessoa nova entra.
-- **Testes deste passo:** a suíte completa de ponta a ponta não rodou; rodaram só os testes das telas mexidas.
+- **Testes deste passo:** feito num computador sem o Supabase local, a suíte completa não rodou junto. Rodou ao trazer os passos 70 a 72 para a `main`, em 03/12/2026: 719 pgTAP, 158 Vitest e 306 de ponta a ponta, sem falhas.

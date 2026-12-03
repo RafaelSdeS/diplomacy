@@ -15,7 +15,7 @@ describe('menu', () => {
 			'/comite/CSNU/documentos',
 			'/comite/CSNU/mensagens',
 			'/comite/CSNU',
-			'/secretaria/participantes'
+			'/secretaria'
 		]);
 	});
 	it('a mesa de comitê com crise ligada recebe a Crise (passo 70)', () => {
@@ -25,6 +25,8 @@ describe('menu', () => {
 	});
 	it('só secretaria continua sem o comitê', () => {
 		const m = hrefs([{ papel: 'secretaria', comite_sigla: null }]);
+		// Passo 73: a sala de controle é a primeira tela da secretaria.
+		expect(m[1]).toBe('/secretaria');
 		expect(m).toContain('/secretaria/participantes');
 		expect(m).toContain('/secretaria/comites');
 		expect(m.some((h) => h.startsWith('/comite/'))).toBe(false);

@@ -76,8 +76,9 @@ insert into public.nota_crise (id, comite_id, delegacao_id, tipo, titulo, texto)
 	(gen_random_uuid(), '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1', 'nota', 'T', 'X');
 select set_eq(
 	$$select topic from realtime.messages where payload ->> 'tabela' = 'nota_crise' and topic like '%-0000000000%'$$,
-	array['mesa:00000000-0000-0000-0000-0000000000c1', 'delegacao:00000000-0000-0000-0000-0000000000d1'],
-	'a nota de crise avisa a mesa e a própria delegação, não o comitê inteiro');
+	array['mesa:00000000-0000-0000-0000-0000000000c1', 'delegacao:00000000-0000-0000-0000-0000000000d1',
+		'secretaria:00000000-0000-0000-0000-0000000000e1'],
+	'a nota de crise avisa a mesa, a própria delegação e a sala de controle (passo 73), não o comitê inteiro');
 select is(
 	(select payload - 'id' from realtime.messages where payload ->> 'tabela' = 'nota_crise' and topic like '%-0000000000%' limit 1),
 	'{"tabela": "nota_crise"}'::jsonb,
@@ -89,7 +90,7 @@ insert into public.presenca (sessao_id, comite_id, delegacao_id) values
 	('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1'),
 	('00000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d2');
 select results_eq(
-	$$select count(*)::int from realtime.messages where payload ->> 'tabela' = 'presenca' and topic like '%-0000000000%'$$,
+	$$select count(*)::int from realtime.messages where payload ->> 'tabela' = 'presenca' and topic like 'comite:%-0000000000%'$$,
 	array[1],
 	'várias linhas na mesma transação: um aviso só por canal e tabela');
 
