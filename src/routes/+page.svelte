@@ -299,10 +299,10 @@
 		</article>
 	{/if}
 
-	{#if data.papel === 'crise'}
+	{#if data.notasPendentes != null}
 		<article class="cartao cartao--destaque" aria-labelledby="c-crise-equipe">
 			<h2 id="c-crise-equipe">{t('Crise')} · {sigla}</h2>
-			<p class="destaque">{t('{n} notas esperando resposta', { n: data.notasPendentes ?? 0 })}</p>
+			<p class="destaque">{data.notasPendentes === 1 ? t('1 nota esperando resposta') : t('{n} notas esperando resposta', { n: data.notasPendentes })}</p>
 			<a class="botao" href={`/crise/${sigla}`} {@attach dica(t('As notas das delegações, a responder.'))}>{t('Abrir a fila da crise')}</a>
 		</article>
 	{/if}
@@ -384,7 +384,7 @@
 				<h3 id="c-crise">{t('Respostas da crise')} <span class="selo">{data.respostasCrise.length}</span></h3>
 				<div class="linha-evento-resumo">
 					<p class="linha-evento-texto">
-						<button class="abre-ficha" type="button" onclick={() => (notaVista = data.respostasCrise[0].id)} {@attach dica(t('Mostra a nota e a resposta da equipe de crise.'))}>{data.respostasCrise[0].titulo}</button>
+						<button class="abre-ficha" type="button" onclick={() => (notaVista = data.respostasCrise[0].id)} {@attach dica(t('Mostra a nota e a resposta da mesa.'))}>{data.respostasCrise[0].titulo}</button>
 						<span class="detalhe">{data.respostasCrise[0].resposta}</span>
 					</p>
 				</div>
@@ -441,7 +441,7 @@
 			<li>
 				<span>
 					<span class="selo {SELO_NOTA[nota.status as StatusNota]}">{STATUS_NOTA[nota.status as StatusNota]}</span>
-					<button class="abre-ficha" type="button" onclick={() => (notaVista = nota.id)} {@attach dica(t('Mostra a nota e a resposta da equipe de crise.'))}>{nota.titulo}</button>
+					<button class="abre-ficha" type="button" onclick={() => (notaVista = nota.id)} {@attach dica(t('Mostra a nota e a resposta da mesa.'))}>{nota.titulo}</button>
 					<span class="detalhe">{nota.resposta}</span>
 				</span>
 			</li>

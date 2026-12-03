@@ -9,8 +9,7 @@ const TELAS: [string, string[]][] = [
 		CONTAS.delegado,
 		['/', '/cronograma', '/perfil', '/avisos', '/comite/CSNU-T', '/comite/CSNU-T/sessao', '/comite/CSNU-T/caderno', '/press/CSNU-T']
 	],
-	[CONTAS.mesa, ['/', '/comite/CSNU-T/sessao/presidencia', '/comite/CSNU-T/dpo']],
-	[CONTAS.crise, ['/crise/CSNU-T']],
+	[CONTAS.mesa, ['/', '/comite/CSNU-T/sessao/presidencia', '/comite/CSNU-T/dpo', '/crise/CSNU-T']],
 	[CONTAS.secretaria, ['/secretaria']]
 ];
 

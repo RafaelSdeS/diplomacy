@@ -48,7 +48,7 @@ test('depois do primeiro acesso, o app abre sem rede', async ({ browser }) => {
 
 test('uma nota escrita sem rede fica no aparelho, até depois de fechar o app, e chega uma vez só', async ({ browser }) => {
 	// Execuções anteriores deixam notas esperando: a crise responde, para o limite não barrar.
-	const crise = await clienteComo(C.conta('crise-treino@exemplo.test'));
+	const crise = await clienteComo(C.conta('mesa-treino@exemplo.test'));
 	const pendentes = (await crise.from('nota_crise').select('id').in('status', ['pendente', 'em_analise'])).data!;
 	if (pendentes.length) {
 		await crise.rpc('responder_notas', { p_ids: pendentes.map((n) => n.id), p_status: 'aprovada', p_resposta: 'Ok.' });

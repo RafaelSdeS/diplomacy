@@ -17,8 +17,12 @@
 	];
 	const POR_PAPEL: Partial<Record<Papel, string[]>> = {
 		delegado: [t('Levantar a placa, votar e mandar nota de crise pelo celular foi mais fácil ou mais difícil do que no papel?')],
-		mesa: [t('O painel da presidência deu conta do ritmo da sessão? O que faltou?'), t('Você usaria o app no evento? Por quê?')],
-		crise: [t('A fila de notas deu conta? Alguma nota se perdeu ou chegou duplicada?'), t('Você usaria o app no evento? Por quê?')],
+		// Passo 70: a mesa conduz a crise, e as perguntas da crise passaram para ela.
+		mesa: [
+			t('O painel da presidência deu conta do ritmo da sessão? O que faltou?'),
+			t('A fila de notas deu conta? Alguma nota se perdeu ou chegou duplicada?'),
+			t('Você usaria o app no evento? Por quê?')
+		],
 		press: [t('Publicar do celular foi rápido o bastante para cobrir a sessão?')]
 	};
 

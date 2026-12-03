@@ -5,7 +5,6 @@
 	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Gavel from '@lucide/svelte/icons/gavel';
-	import Siren from '@lucide/svelte/icons/siren';
 	import Users from '@lucide/svelte/icons/users';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import Quando from '#lib/ui/Quando.svelte';
@@ -37,25 +36,21 @@
 	const papeis = $derived(data.participacoes.filter((p) => p.comite_id === data.comite.id || p.papel === 'secretaria'));
 	const eu = $derived(papeis.find((p) => p.papel === 'delegado'));
 	const ehMesa = $derived(papeis.some((p) => p.papel === 'mesa' || p.papel === 'secretaria'));
-	const ehCrise = $derived(papeis.some((p) => p.papel === 'crise'));
 	const canais = $derived([
 		...(eu?.delegacao_id ? [`delegacao:${eu.delegacao_id}`] : []),
 		...(ehMesa ? [`mesa:${data.comite.id}`] : []),
-		...(ehCrise ? [`crise:${data.comite.id}`] : []),
 		...(data.meuBloco ? [`bloco:${data.meuBloco.id}`] : [])
 	]);
 	const nome = (id: string | null) => data.delegacoes.find((d) => d.id === id)?.nome ?? t('Mesa');
 	// Passo 51 (lote 3): as conversas como num aplicativo de mensagens. Cada uma tem a chave da
 	// contagem de não lidas (#lib/nao-lidas.ts): o bilhete pela outra delegação, a conversa com a
-	// mesa pela delegação; o canal interno (mesa e crise) fica fixo, sem contagem.
+	// mesa pela delegação. Passo 70: o canal interno (mesa e crise) saiu, porque a mesa conduz a crise.
 	type Msg = (typeof data.mensagens)[number];
 	type Delegacao = (typeof data.delegacoes)[number];
-	type Conversa = { id: string; titulo: string; tipo: 'bilhete' | 'mesa' | 'interno' | 'bloco'; msgs: Msg[]; destino: string | null; delegacao?: Delegacao };
+	type Conversa = { id: string; titulo: string; tipo: 'bilhete' | 'mesa' | 'bloco'; msgs: Msg[]; destino: string | null; delegacao?: Delegacao };
 	const quando = (m: { criado_em: string }) => Date.parse(m.criado_em);
 	const lista = $derived.by((): Conversa[] => {
 		const r: Conversa[] = [];
-		if (ehMesa || ehCrise)
-			r.push({ id: 'interno', titulo: ehMesa ? t('Equipe de crise') : t('Mesa diretora'), tipo: 'interno', msgs: do_tipo('interno'), destino: null });
 		if (eu?.delegacao_id) {
 			r.push({ id: `m:${eu.delegacao_id}`, titulo: t('Mesa diretora'), tipo: 'mesa', msgs: do_tipo('mesa'), destino: null });
 			// Passo 63: a conversa do bloco, só dos membros.
@@ -98,7 +93,7 @@
 	$effect(() => {
 		const c = conversaAberta;
 		void c?.msgs.length;
-		if (c && c.tipo !== 'interno') untrack(() => marcarLida(data.comite.id, c.id));
+		if (c) untrack(() => marcarLida(data.comite.id, c.id));
 	});
 	let lidasVersao = $state(0);
 	$effect(() => {
@@ -214,7 +209,7 @@
 		await invalidate('app:mensagens');
 		return !erro;
 	}
-	async function enviar(tipo: 'bilhete' | 'mesa' | 'interno', campo: string, destino: string | null, enviado: string) {
+	async function enviar(tipo: 'bilhete' | 'mesa', campo: string, destino: string | null, enviado: string) {
 		await enviarTexto(tipo, texto[campo], destino, enviado);
 		if (!erro) {
 			texto[campo] = '';
@@ -487,7 +482,7 @@
 						{@attach dica(t('Abre a conversa e marca as mensagens como lidas.'))}
 					>
 						<span class="chat-avatar" aria-hidden="true"
-							>{#if c.delegacao}<Bandeira codigo={c.delegacao.bandeira} />{:else if c.tipo === 'interno'}<Siren size={18} strokeWidth={1.75} />{:else if c.tipo === 'bloco'}<Users size={18} strokeWidth={1.75} />{:else}<Gavel
+							>{#if c.delegacao}<Bandeira codigo={c.delegacao.bandeira} />{:else if c.tipo === 'bloco'}<Users size={18} strokeWidth={1.75} />{:else}<Gavel
 									size={18}
 									strokeWidth={1.75}
 								/>{/if}</span

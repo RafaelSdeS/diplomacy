@@ -18,6 +18,11 @@ describe('menu', () => {
 			'/secretaria/participantes'
 		]);
 	});
+	it('a mesa de comitê com crise ligada recebe a Crise (passo 70)', () => {
+		expect(hrefs([{ papel: 'mesa', comite_sigla: 'CSNU', crise_ligada: true }])).toContain('/crise/CSNU');
+		expect(hrefs([{ papel: 'mesa', comite_sigla: 'AGNU', crise_ligada: false }]).some((h) => h.startsWith('/crise/'))).toBe(false);
+		expect(hrefs([{ papel: 'delegado', comite_sigla: 'CSNU', crise_ligada: true }]).some((h) => h.startsWith('/crise/'))).toBe(false);
+	});
 	it('só secretaria continua sem o comitê', () => {
 		const m = hrefs([{ papel: 'secretaria', comite_sigla: null }]);
 		expect(m).toContain('/secretaria/participantes');

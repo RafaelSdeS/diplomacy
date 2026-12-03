@@ -755,6 +755,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"crise_preparada": {
+                  Row: {
+                    "autor_id": string | null,"comite_id": string,"criado_em": string,"efeitos": NonNullable<Json>,"id": string,"minutos": number,"texto": string,"titulo": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "autor_id"?: string | null,"comite_id": string,"criado_em"?: string,"efeitos"?: NonNullable<Json>,"id"?: string,"minutos": number,"texto": string,"titulo": string
+                  }
+                  Update: {
+                    "autor_id"?: string | null,"comite_id"?: string,"criado_em"?: string,"efeitos"?: NonNullable<Json>,"id"?: string,"minutos"?: number,"texto"?: string,"titulo"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "crise_preparada_autor_id_fkey"
+      columns: ["autor_id"]
+isOneToOne: false
+      referencedRelation: "pessoa"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crise_preparada_comite_id_fkey"
+      columns: ["comite_id"]
+isOneToOne: false
+      referencedRelation: "comite"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"cronograma_item": {
                   Row: {
                     "comite_id": string | null,"evento_id": string,"fim": string,"id": string,"inicio": string,"local": string | null,"tipo": string,"titulo": string
@@ -2102,7 +2128,7 @@ isOneToOne: false
           Views: {
             "minhas_participacoes": {
                   Row: {
-                    "comite_id": string | null,"comite_nome": string | null,"comite_sigla": string | null,"delegacao_bandeira": string | null,"delegacao_id": string | null,"delegacao_nome": string | null,"evento_id": string,"evento_nome": string,"id": string,"papel": Database["public"]['Enums']["papel"]
+                    "comite_id": string | null,"comite_nome": string | null,"comite_sigla": string | null,"crise_ligada": boolean | null,"delegacao_bandeira": string | null,"delegacao_id": string | null,"delegacao_nome": string | null,"evento_id": string,"evento_nome": string,"id": string,"papel": Database["public"]['Enums']["papel"]
                   }
                   ComputedFields: never
                   Relationships: [
@@ -2529,6 +2555,9 @@ isOneToOne: false
                            },
 "julgar_ponto":
 { Args: { "p_em_ordem": boolean,"p_motivo"?: string,"p_ponto": string }; Returns: undefined
+                           },
+"lancar_crise_preparada":
+{ Args: { "p_id": string }; Returns: string
                            },
 "lancar_incidente":
 { Args: { "p_comites": (string)[],"p_efeitos"?: Json,"p_minutos": number,"p_texto": string,"p_titulo": string }; Returns: string

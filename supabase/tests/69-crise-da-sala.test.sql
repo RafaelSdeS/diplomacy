@@ -6,8 +6,8 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(34);
 
--- Cenário: em C1, d1 a d6 são membros e d7 é observadora (a1 a a7); a8 é a mesa de C1; a9 é a crise
--- de C1 e de C2. C2 tem d9.
+-- Cenário: em C1, d1 a d6 são membros e d7 é observadora (a1 a a7); a8 é a mesa de C1; a9 é a mesa
+-- de C1 e de C2 (passo 70: a mesa conduz a crise). C2 tem d9.
 insert into public.evento (id, nome, ano) values ('00000000-0000-0000-0000-0000000000e1', 'Evento 1', 2027);
 insert into public.comite (id, evento_id, sigla, nome, nome_oficial, topicos, crise_ligada) values
 	('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000e1', 'C1', 'C1', 'O Comitê 1', array['Sahel', 'Ciber'], true),
@@ -27,8 +27,8 @@ select ('00000000-0000-0000-0000-0000000000a' || n)::uuid, '00000000-0000-0000-0
 from generate_series(1, 7) as n;
 insert into public.participacao (pessoa_id, evento_id, papel, comite_id) values
 	('00000000-0000-0000-0000-0000000000a8', '00000000-0000-0000-0000-0000000000e1', 'mesa', '00000000-0000-0000-0000-0000000000c1'),
-	('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000e1', 'crise', '00000000-0000-0000-0000-0000000000c1'),
-	('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000e1', 'crise', '00000000-0000-0000-0000-0000000000c2');
+	('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000e1', 'mesa', '00000000-0000-0000-0000-0000000000c1'),
+	('00000000-0000-0000-0000-0000000000a9', '00000000-0000-0000-0000-0000000000e1', 'mesa', '00000000-0000-0000-0000-0000000000c2');
 
 create function pg_temp.entrar(n int) returns void language plpgsql as $$
 begin

@@ -11,7 +11,7 @@ const V = isolado('51a');
 // dois temas.
 const TELAS: [string, string[]][] = [
 	[CONTAS.delegado, ['/', '/comite/CSNU-T', '/comite/CSNU-T/documentos', '/comite/CSNU-T/dpo', '/comite/CSNU-T/blocos', '/perfil']],
-	[CONTAS.crise, ['/crise/CSNU-T']],
+	[CONTAS.mesa, ['/crise/CSNU-T']],
 	[CONTAS.secretaria, ['/secretaria/participantes', '/secretaria/dados']]
 ];
 
@@ -53,7 +53,7 @@ for (const tema of ['light', 'dark'] as const) {
 test('a lista de participantes e a fila da crise rolam por dentro; a página não', async ({ browser }) => {
 	for (const [conta, rota] of [
 		[CONTAS.secretaria, '/secretaria/participantes'],
-		[CONTAS.crise, '/crise/CSNU-T']
+		[CONTAS.mesa, '/crise/CSNU-T']
 	]) {
 		const page = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
 		await entrar(page, conta);

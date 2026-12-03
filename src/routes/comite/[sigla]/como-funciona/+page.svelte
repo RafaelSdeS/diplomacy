@@ -54,11 +54,11 @@
 		<!-- Passo 69: a crise no padrão da sala. -->
 		<li>
 			<h2>{t('A crise')}</h2>
-			<p class="suave">{t('A equipe de crise lança crises com prazo, que chegam ao telão e ao celular de todos; a mesa decide se pausa o debate.')}</p>
+			<p class="suave">{t('A mesa lança crises com prazo, que chegam ao telão e ao celular de todos, e decide se pausa o debate.')}</p>
 			<ol>
 				<li>
 					<strong>{t('Notas e diretivas')}:</strong>
-					{t('cada delegação escreve à equipe de crise. Uma diretiva pode ser conjunta, assinada por várias delegações; com "pede ajuste", a delegação corrige a mesma nota e a reenvia.')}
+					{t('cada delegação escreve à mesa, que responde pela crise. Uma diretiva pode ser conjunta, assinada por várias delegações; com "pede ajuste", a delegação corrige a mesma nota e a reenvia.')}
 				</li>
 				<li>
 					<strong>{t('Resposta à crise')}:</strong>

@@ -208,7 +208,6 @@ const contas: Conta[] = [
 	}),
 	{ email: 'delegado16@exemplo.test', nome: 'Delegado 16', papel: 'delegado', delegacao: 'EUA' },
 	{ email: 'mesa01@exemplo.test', nome: 'Mesa 01', papel: 'mesa' },
-	{ email: 'crise01@exemplo.test', nome: 'Crise 01', papel: 'crise' },
 	{ email: 'press01@exemplo.test', nome: 'Press 01', papel: 'press' },
 	{ email: 'secretaria01@exemplo.test', nome: 'Secretaria 01', papel: 'secretaria' },
 	{ email: 'diretoria-press@exemplo.test', nome: 'Diretoria da Press', papel: 'diretoria_press' },
@@ -219,7 +218,6 @@ const contas: Conta[] = [
 		return { email: `treino${n}@exemplo.test`, nome: `Treino ${n}`, papel: 'delegado', delegacao: nome, treino: true };
 	}),
 	{ email: 'mesa-treino@exemplo.test', nome: 'Mesa do Treino', papel: 'mesa', treino: true },
-	{ email: 'crise-treino@exemplo.test', nome: 'Crise do Treino', papel: 'crise', treino: true },
 	// A OEA de teste, com tecnologia restrita: a mesa e um delegado.
 	{ email: 'mesa-oea@exemplo.test', nome: 'Mesa da OEA', papel: 'mesa', especial: 'OEA-T' },
 	{ email: 'oea-brasil@exemplo.test', nome: 'Delegado da OEA', papel: 'delegado', delegacao: 'Brasil', especial: 'OEA-T' },

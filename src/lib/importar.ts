@@ -71,7 +71,6 @@ export function adivinharColunas(cabecalho: string[]): Mapa {
 const PAPEL_POR_TEXTO: [RegExp, Papel][] = [
 	[/^deleg/, 'delegado'],
 	[/^mesa|diretor/, 'mesa'],
-	[/^crise/, 'crise'],
 	[/^press|imprensa|jornal/, 'press'],
 	[/^secretari/, 'secretaria']
 ];

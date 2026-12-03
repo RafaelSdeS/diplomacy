@@ -21,8 +21,7 @@ Roteiro para testar o app com um grupo pequeno (passo 12), no formato do **mock*
    | Papel | Quantas |
    |---|---|
    | Delegado | uma por delegação (até 6) |
-   | Mesa | 1 ou 2 |
-   | Crise | 1 |
+   | Mesa | 1 ou 2 (a mesa também conduz a crise: passo 70) |
    | Press | 1 |
    | Diretoria da Press | a sua conta da secretaria (vale como Diretoria da Press; o papel `diretoria_press` próprio existe desde o passo 17, e a sua conta pode ter os dois) |
 
@@ -42,7 +41,7 @@ Roteiro para testar o app com um grupo pequeno (passo 12), no formato do **mock*
 | 10 min | Chamada | A mesa abre a sessão e faz a chamada em **Sessão → Chamada e rodízio**; o quórum aparece |
 | 20 min | Plenária de abertura | Briefing; discursos de abertura pela lista de oradores; moção do tópico no topo votada no celular; a agenda informal com as propostas lado a lado, e a mesa adota uma (sem agenda adotada, o working paper não abre: passo 56) |
 | 20 min | Debate formal-informal | O rodízio sorteia a delegação que preside (o cabeçalho mostra quem preside); placas levantadas no celular; cronômetro no telão; pontos e moções pelo modal de cartões, incluindo uma moção de debate por lista (aprovada, a palavra segue a ordem das placas: passo 66) |
-| 10 min | Crise | A equipe de crise publica uma atualização (plantão no telão); as delegações mandam notas; a crise responde |
+| 10 min | Crise | Antes da sessão, a mesa deixa uma crise pronta em **Crise → Lançar uma crise → Guardar para depois**; na sessão, lança com um toque em **Lançar crise**, no painel da presidência (passo 70); publica uma atualização (plantão no telão); as delegações mandam notas; a etiqueta "N notas esperando" leva à fila, e a mesa responde |
 | 20 min | Working paper e projeto | No working paper do item em debate (um por grande item da agenda, de toda a sala), os redatores dos blocos propõem mudanças; a sala marca posição, e quem preside aceita ou rejeita; a mesa ouve a sala e transforma os working papers em projeto, que já traz as assinaturas (mínimo 5) (passo 63) |
 | 10 min | Fase de ação | A mesa assume a presidência, um signatário lê o projeto e a mesa pergunta se alguém se opõe; com objeção, abre a votação no painel (**Projetos de resolução**); as delegações votam no celular; o telão mostra o resultado |
 | o tempo todo | Press | A press publica do celular; uma nota urgente vira plantão no telão; a delegação citada vê na Agora |
@@ -96,12 +95,9 @@ Delegado:
 
 Mesa:
 5. O painel da presidência deu conta do ritmo da sessão? O que faltou?
-6. **Você usaria o app no evento?** Por quê?
-7. Ficou claro quando os working papers estavam prontos para virar projeto? Faltou ver o que mudou ou de qual item veio cada cláusula?
-
-Crise:
-5. A fila de notas deu conta? Alguma nota se perdeu ou chegou duplicada?
-6. **Você usaria o app no evento?** Por quê?
+6. A fila de notas da crise deu conta? Alguma nota se perdeu ou chegou duplicada? Lançar a crise preparada pela presidência foi fácil?
+7. **Você usaria o app no evento?** Por quê?
+8. Ficou claro quando os working papers estavam prontos para virar projeto? Faltou ver o que mudou ou de qual item veio cada cláusula?
 
 Press:
 5. Publicar do celular foi rápido o bastante para cobrir a sessão?
@@ -122,4 +118,4 @@ As perguntas 7 e 8 do delegado e 7 da mesa decidem se os passos 49 (edição por
 - Nenhuma nota de crise perdida.
 - Tudo funciona num celular de 360 px, num notebook de 1366 × 768 e no projetor.
 - Custo zero.
-- A mesa e a equipe de crise dizem que usariam o app no evento.
+- A mesa diz que usaria o app no evento, inclusive para conduzir a crise.

@@ -129,7 +129,7 @@ test('notas de crise e o texto da coletiva nunca ficam no cache; sem rede, a tel
 });
 
 test('sair com itens na caixa de saída avisa; "enviar agora" envia e só depois sai', async ({ browser }) => {
-	const crise = await clienteComo(C.conta('crise-treino@exemplo.test'));
+	const crise = await clienteComo(C.conta('mesa-treino@exemplo.test'));
 	const esperando = (await crise.from('nota_crise').select('id').in('status', ['pendente', 'em_analise'])).data!;
 	if (esperando.length) {
 		await crise.rpc('responder_notas', { p_ids: esperando.map((n) => n.id), p_status: 'aprovada', p_resposta: 'Ok.' });

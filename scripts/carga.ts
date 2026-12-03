@@ -3,7 +3,7 @@
 // ação e a chegada do aviso em cada cliente que ouve o canal.
 //
 //   node scripts/carga.ts preparar   cria o evento "Teste de carga": 6 comitês com 25
-//                                    delegações, a mesa, a crise e as contas
+//                                    delegações, duas contas da mesa e as contas
 //   node scripts/carga.ts rodar      abre CARGA_CLIENTES clientes (300 por padrão) e mede
 //
 // Por padrão, no Supabase local, que limita o tempo real a 100 mensagens por segundo,
@@ -31,7 +31,8 @@ const sigla = (c: number) => `CARGA${c}`;
 const dd = (n: number) => String(n).padStart(2, '0');
 const contaDelegado = (c: number, d: number) => `carga-c${c}-d${dd(d)}@exemplo.test`;
 const contaMesa = (c: number) => `carga-c${c}-mesa@exemplo.test`;
-const contaCrise = (c: number) => `carga-c${c}-crise@exemplo.test`;
+// Passo 70: a mesa conduz a crise; a segunda conta da mesa responde às notas e lança a crise.
+const contaMesa2 = (c: number) => `carga-c${c}-mesa2@exemplo.test`;
 
 function local() {
 	const status = JSON.parse(
@@ -101,7 +102,7 @@ async function preparar() {
 		const porNome = new Map(delegacoes.map((d) => [d.nome, d.id]));
 		convites.push(
 			{ email: contaMesa(c), evento_id: evento.id, papel: 'mesa', comite_id: comite.id, delegacao_id: null },
-			{ email: contaCrise(c), evento_id: evento.id, papel: 'crise', comite_id: comite.id, delegacao_id: null },
+			{ email: contaMesa2(c), evento_id: evento.id, papel: 'mesa', comite_id: comite.id, delegacao_id: null },
 			...Array.from({ length: DELEGACOES }, (_, i) => ({
 				email: contaDelegado(c, i + 1),
 				evento_id: evento.id,
@@ -131,7 +132,7 @@ async function preparar() {
 
 // Rodar
 
-type Papel = 'mesa' | 'crise' | 'delegado';
+type Papel = 'mesa' | 'delegado';
 type Cliente = { db: SupabaseClient; conta: string; papel: Papel; c: number; d: number; topicos: string[] };
 type Espera = { topico: string; tabela: string; t0: number; faltam: Set<number> };
 
@@ -187,7 +188,7 @@ async function rodar() {
 				mesa.rpc('abrir_votacao_livre', { p_comite: comite.id, p_objeto: `Votação de carga ${Date.now()}` }),
 				'votação'
 			);
-			const crise = await entrar(contaCrise(c));
+			const crise = await entrar(contaMesa2(c));
 			const pendentes = await verificar(
 				crise.from('nota_crise').select('id').eq('comite_id', comite.id).in('status', ['pendente', 'em_analise']),
 				'notas'
@@ -209,11 +210,11 @@ async function rodar() {
 		})
 	);
 
-	// Os clientes: em cada comitê, a mesa, a crise e as delegações; acima de 162,
+	// Os clientes: em cada comitê, as duas contas da mesa e as delegações; acima de 162,
 	// as contas se repetem (como quem abre o app em dois aparelhos).
 	const papeis: Omit<Cliente, 'db' | 'topicos'>[] = [];
 	for (let c = 1; c <= COMITES; c++) {
-		papeis.push({ conta: contaMesa(c), papel: 'mesa', c, d: 0 }, { conta: contaCrise(c), papel: 'crise', c, d: 0 });
+		papeis.push({ conta: contaMesa(c), papel: 'mesa', c, d: 0 }, { conta: contaMesa2(c), papel: 'mesa', c, d: 0 });
 		for (let d = 1; d <= DELEGACOES; d++) papeis.push({ conta: contaDelegado(c, d), papel: 'delegado', c, d });
 	}
 	const erros = new Map<string, number>();
@@ -228,7 +229,7 @@ async function rodar() {
 				const comite = comites[p.c - 1];
 				const topicos = [`comite:${comite.id}`];
 				if (p.papel === 'delegado' && p.d <= BLOCO) topicos.push(`documento:${comite.documento}`);
-				if (p.papel === 'crise') topicos.push(`crise:${comite.id}`);
+				if (p.papel === 'mesa') topicos.push(`mesa:${comite.id}`);
 				if (p.papel === 'delegado') topicos.push(`delegacao:${comite.delegacoes[p.d - 1]}`);
 				const cliente: Cliente = { ...p, db: await entrar(p.conta), topicos };
 				await Promise.all(
@@ -292,7 +293,7 @@ async function rodar() {
 			agir(`comite:${comite.id}`, 'voto', contaDelegado(c, ((r + 12) % DELEGACOES) + 1), (db) =>
 				db.rpc('votar', { p_votacao: comite.votacao!, p_escolha: r % 2 ? 'a_favor' : 'contra' })
 			);
-			agir(`crise:${comite.id}`, 'nota_crise', contaDelegado(c, delegado), (db) =>
+			agir(`mesa:${comite.id}`, 'nota_crise', contaDelegado(c, delegado), (db) =>
 				db.rpc('enviar_nota', {
 					p_id: crypto.randomUUID(),
 					p_comite: comite.id,

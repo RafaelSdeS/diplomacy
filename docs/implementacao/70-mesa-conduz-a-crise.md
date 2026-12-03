@@ -89,7 +89,7 @@
 
 ### 4. Testes
 
-- [ ] pgTAP novo, `70-mesa-conduz-a-crise`:
+- [x] pgTAP novo, `70-mesa-conduz-a-crise`:
   - a mesa lança, assume, responde e encerra;
   - a secretaria lê a fila de qualquer comitê do evento;
   - a mesa de outro comitê não lê a fila;
@@ -98,28 +98,43 @@
   - `lancar_crise_preparada` lança e apaga;
   - quem não é mesa recebe 42501;
   - a trava recusa o papel `crise`;
-  - `nota_crise` vai para `mesa:` e `delegacao:`.
-- [ ] pgTAP ajustados:
-  - `08`: a mesa passa a ler e responder (as linhas 66 e 89-91 se invertem);
+  - `nota_crise` vai para `mesa:` e `delegacao:` (conferido no `13`, que já testa os tópicos de cada tabela).
+- [x] pgTAP ajustados:
+  - `08`: a mesa passa a ler e responder; quem não lê nem responde é a mesa de outro comitê;
   - `13`: o tópico vira `mesa:`;
   - `17`, `35` e `69`: as contas de crise viram mesa.
-- [ ] Unidade: `papeis.test`, `menu.test` e `i18n.test`.
-- [ ] Ponta a ponta novo, `70-mesa-conduz-a-crise` (cópia isolada da TREINO):
+- [x] Unidade: `papeis.test` (sem o papel `crise`), `menu.test` (a Crise para a mesa com crise ligada) e `i18n.test`.
+- [x] Ponta a ponta novo, `70-mesa-conduz-a-crise` (cópia isolada da TREINO):
   - a mesa guarda uma preparada no console;
   - a mesa abre a sessão e lança a preparada pela presidência;
-  - a delegação manda uma nota;
+  - a delegação manda uma nota (pela API, com um título único a cada execução);
   - a etiqueta "1 nota esperando" leva à fila, e a mesa responde;
   - axe nos dois temas.
-- [ ] Ponta a ponta ajustados:
+- [x] Ponta a ponta ajustados:
   - `03`: sai a ordem do menu da crise;
   - `04`, `08`, `13`, `15`, `32`, `35`, `44`, `51` e `69`: trocar `CONTAS.crise` e `crise-treino` pela mesa;
-  - `37-visual`: capturas novas.
+  - `13`: o canal `mesa:` no lugar do `crise:`, que passa a recusar todo mundo;
+  - capturas: só a `fila-notebook.png` do `08` mudou (o rótulo "Crise", a mesa no cabeçalho, "Crise" no menu e sem o canal interno).
 
 ### 5. Documentos e produção
 
 - `docs/piloto.md`: o roteiro diz "a mesa lança a crise", e a tabela de pessoas perde a linha "Crise".
 - `docs/contas-online.local.md`: `crise-csnu@exemplo.test` passa a ser mesa do CSNU-T. A migração faz a troca na produção. Confira o documento para a diretora, que cita as contas.
 - Ordem: migração e pgTAP → telas → testes da tela → documentos → suíte completa. O commit, a migração na produção (antes do push) e o push só com o seu OK.
+
+## Feito em 03/12/2026
+
+Como planejado, com estes ajustes:
+
+- **A etiqueta "N notas esperando"** aparece na presidência sempre que há nota esperando, com ou sem crise em curso. A nota pode chegar entre uma crise e outra, e a mesa precisa vê-la do mesmo jeito. Ela fica vermelha quando a mais antiga passa de `ESPERA_MAXIMA_MIN`.
+- **"Guardar para depois"** deixa o modal aberto, com a preparada já na lista e a mensagem "Crise guardada para depois.", para a mesa preparar outra em seguida. Se a mesa abre uma preparada para editar e a lança com "Lançar agora", a preparada sai da lista.
+- **"Guardar para depois" com mais de um comitê marcado** fica indisponível, e a dica diz por quê: a preparada é de um comitê só.
+- **`assumir_nota`** diz "Outra pessoa da mesa já assumiu esta nota."
+- **A preparada transmite** no canal `mesa:<comitê>`: a outra pessoa da mesa a vê aparecer sem recarregar.
+- **O carregamento da presidência** só lê as preparadas e as notas esperando quando a pessoa é mesa (ou secretaria) de um comitê com crise ligada.
+- **`scripts/carga.ts`:** a conta de crise de cada comitê virou uma segunda conta da mesa (`carga-c<N>-mesa2`), para o número de clientes não mudar.
+- **`i18n-en.ts`:** perdeu 18 chaves sem uso, entre elas as do canal interno e da equipe de crise. As mensagens antigas do banco continuam traduzidas, porque ainda estão nas migrações anteriores.
+- **`docs/contas-online.local.md`** ainda não foi conferido: ele só existe no computador principal. Lá, a conta `crise-csnu` deve passar a constar como mesa do CSNU-T, que é o que a migração faz na produção.
 
 ## Fora
 
@@ -129,5 +144,6 @@
 
 ## Pronto quando
 
-- a mesa do TREINO prepara uma crise, lança pela presidência, responde as notas e encerra, sem nenhuma conta de crise;
-- nenhuma tela oferece o papel "Crise".
+- [x] A mesa do TREINO prepara uma crise, lança pela presidência, responde as notas e encerra, sem nenhuma conta de crise.
+- [x] Nenhuma tela oferece o papel "Crise".
+- [x] Os testes passam, junto com os de todos os passos anteriores (03/12/2026: 671 pgTAP, 144 Vitest e a suíte de ponta a ponta). O `47-cabecalho` falhou uma vez por tempo e passou ao repetir. O `15-notificacoes` precisa das chaves de push em `supabase/functions/.env`, que o CI gera; num computador novo, gere-as com `node scripts/chaves-push.ts supabase/functions/.env`.

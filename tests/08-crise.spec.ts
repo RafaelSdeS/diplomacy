@@ -37,7 +37,7 @@ let comiteId = '';
 test.beforeAll(async ({}, info) => {
 	if (info.project.name !== 'notebook') return;
 	// Começa com a fila vazia: responde o que sobrou de outra execução.
-	const crise = await clienteComo(C.conta(CONTAS.crise));
+	const crise = await clienteComo(C.conta(CONTAS.mesa));
 	comiteId = (await crise.from('comite').select('id').eq('sigla', C.sigla).single()).data!.id;
 	const { data: abertas } = await crise
 		.from('nota_crise')
@@ -76,7 +76,7 @@ test('30 notas de 15 delegações chegam em poucos segundos, e o limite vale mes
 	}
 	expect(Date.now() - inicio).toBeLessThan(20_000);
 
-	await entrar(page, C.conta(CONTAS.crise));
+	await entrar(page, C.conta(CONTAS.mesa));
 	await page.goto(CRISE);
 	await expect(page.getByText('Pendentes: 30')).toBeVisible();
 	// A fila começa pela mais antiga: a primeira delegação que enviou.
@@ -87,7 +87,7 @@ test('30 notas de 15 delegações chegam em poucos segundos, e o limite vale mes
 
 test('aparência da fila da crise com 30 notas', async ({ page }) => {
 	test.skip(!process.env.CAPTURAS, 'capturas só no contêiner (npm run capturas)');
-	await entrar(page, C.conta(CONTAS.crise));
+	await entrar(page, C.conta(CONTAS.mesa));
 	await page.goto(CRISE);
 	await expect(page.getByText('Pendentes: 30')).toBeVisible();
 	await expect(page.locator('[data-ao-vivo="sim"]')).toBeVisible({ timeout: 10_000 });
@@ -122,7 +122,7 @@ test('a resposta da crise chega ao celular do delegado sem recarregar', async ({
 	const aprovadas = minhas.getByText('Aprovada', { exact: true });
 	const antes = await aprovadas.count(); // uma execução anterior pode ter deixado notas aprovadas
 
-	const crise = await abrir(browser, C.conta(CONTAS.crise), CRISE);
+	const crise = await abrir(browser, C.conta(CONTAS.mesa), CRISE);
 	await crise.getByLabel('Delegação').selectOption({ label: 'EUA' });
 	await crise.getByRole('region', { name: 'Notas', exact: true }).getByRole('button', { name: /Ação de EUA/ }).first().click();
 	const aberta = crise.getByRole('region', { name: 'Nota aberta' });
@@ -142,7 +142,7 @@ test('no notebook, a fila e a nota aberta ficam lado a lado; no celular, um toqu
 	page,
 	browser
 }) => {
-	await entrar(page, C.conta(CONTAS.crise));
+	await entrar(page, C.conta(CONTAS.mesa));
 	await page.goto(CRISE);
 	await page.getByRole('region', { name: 'Notas', exact: true }).getByRole('button', { name: /Ação de Rússia/ }).first().click();
 	const [fila, aberta] = await Promise.all([
@@ -152,7 +152,7 @@ test('no notebook, a fila e a nota aberta ficam lado a lado; no celular, um toqu
 	expect(aberta!.x).toBeGreaterThan(fila!.x + fila!.width - 1);
 	expect(Math.abs(aberta!.y - fila!.y)).toBeLessThan(5);
 
-	const celular = await abrir(browser, C.conta(CONTAS.crise), CRISE, { width: 360, height: 740 });
+	const celular = await abrir(browser, C.conta(CONTAS.mesa), CRISE, { width: 360, height: 740 });
 	await celular.getByRole('region', { name: 'Notas', exact: true }).getByRole('button', { name: /Ação de China/ }).first().click();
 	const notaAberta = celular.getByRole('region', { name: 'Nota aberta' });
 	await expect(notaAberta).toContainText('A delegação de China mobiliza a sua marinha.');
@@ -161,7 +161,7 @@ test('no notebook, a fila e a nota aberta ficam lado a lado; no celular, um toqu
 });
 
 test('várias notas parecidas são respondidas de uma vez', async ({ page }) => {
-	await entrar(page, C.conta(CONTAS.crise));
+	await entrar(page, C.conta(CONTAS.mesa));
 	await page.goto(CRISE);
 	await page.getByLabel('Delegação').selectOption({ label: 'França' });
 	await page.getByLabel('Só as que esperam').check();
@@ -181,7 +181,7 @@ test('uma atualização de crise chega ao delegado e vira plantão no telão', a
 	const telao = await abrir(browser, C.conta(CONTAS.mesa), TELAO, { width: 1920, height: 1080 });
 	const texto = `Explosão no porto de Áden às ${Date.now()}`;
 
-	await entrar(page, C.conta(CONTAS.crise));
+	await entrar(page, C.conta(CONTAS.mesa));
 	await page.goto(CRISE);
 	await abrirAcao(page, 'Nova atualização');
 	await page.getByLabel('Texto da atualização').fill(texto);
@@ -204,7 +204,7 @@ for (const tema of ['light', 'dark'] as const) {
 		await sair(page);
 		await expect(page).toHaveURL(/\/entrar$/);
 
-		await entrar(page, C.conta(CONTAS.crise));
+		await entrar(page, C.conta(CONTAS.mesa));
 		await page.goto(CRISE);
 		await expect(page.getByRole('heading', { level: 1, name: 'Fila da crise' })).toBeVisible();
 		await page.getByRole('region', { name: 'Notas', exact: true }).getByRole('button').first().click();

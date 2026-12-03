@@ -95,7 +95,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 					)
 				).then((documentos) => ({ documentos }))
 			: null,
-		papel === 'crise' && minha?.comite_id
+		// Passo 70: a mesa de um comitê com crise vê as notas esperando resposta.
+		papel === 'mesa' && minha?.comite_id && minha.crise_ligada
 			? contar(
 					ler('notas-pendentes', ['nota_crise'], () =>
 						supabase.from('nota_crise').select('id', { count: 'exact', head: true }).eq('comite_id', minha.comite_id!).eq('status', 'pendente')

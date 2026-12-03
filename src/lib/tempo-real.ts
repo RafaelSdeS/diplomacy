@@ -31,7 +31,7 @@ export const TABELAS_SESSAO = [
 	'emenda_assinatura'
 ];
 /** O que muda ao vivo na crise do comitê. */
-export const TABELAS_CRISE = ['nota_crise', 'nota_coautora', 'atualizacao_comite', 'incidente_comite', 'incidente_efeito'];
+export const TABELAS_CRISE = ['nota_crise', 'nota_coautora', 'atualizacao_comite', 'incidente_comite', 'incidente_efeito', 'crise_preparada'];
 /** Blocos e documentos do comitê. */
 export const TABELAS_BLOCOS = ['bloco_membro', 'documento'];
 

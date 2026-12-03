@@ -8,7 +8,8 @@ import { abrirAcao, clienteComo, comiteEmDebate, entrar, prazoVencido } from './
 // e aprova; o telão mostra a contagem com a cláusula em foco. Nas notas, a diretiva conjunta e o
 // "pede ajuste" que reabre a nota. A cópia do TREINO só deste arquivo.
 const C = isolado('69');
-const CRISE = C.conta('crise-treino@exemplo.test');
+// Passo 70: quem lança a crise é a mesa.
+const CRISE = C.conta('mesa-treino@exemplo.test');
 const MESA = C.conta('mesa-treino@exemplo.test');
 const BRASIL = C.conta(contaDoTreino('Brasil'));
 const CHILE = C.conta(contaDoTreino('Chile'));

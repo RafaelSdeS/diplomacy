@@ -51,7 +51,7 @@
 			{ href: `/comite/${sigla}/mensagens`, rotulo: t('Mensagens'), descricao: t('Bilhetes e conversa com a mesa'), icone: MessagesSquare },
 			minha ? { href: `/comite/${sigla}/caderno`, rotulo: t('Caderno'), descricao: t('Suas anotações sobre o debate'), icone: NotebookPen } : null,
 			data.comite.crise_ligada && minha
-				? { href: `/comite/${sigla}/crise`, rotulo: t('Notas de crise'), descricao: t('Notas da sua delegação à equipe de crise'), icone: Siren }
+				? { href: `/comite/${sigla}/crise`, rotulo: t('Notas de crise'), descricao: t('Notas da sua delegação à mesa, sobre a crise'), icone: Siren }
 				: null,
 			{ href: `/comite/${sigla}/votacoes`, rotulo: t('Votações'), descricao: t('Quem votou como, em cada votação'), icone: Vote },
 			{ href: `/comite/${sigla}/regras`, rotulo: t('Regras de procedimento'), descricao: t('Quórum, maiorias, tempos e moções'), icone: Scale },

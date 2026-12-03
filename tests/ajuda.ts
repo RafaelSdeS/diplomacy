@@ -11,7 +11,6 @@ export const SENHA = 'senha-de-teste';
 export const CONTAS = {
 	delegado: 'delegado01@exemplo.test',
 	mesa: 'mesa01@exemplo.test',
-	crise: 'crise01@exemplo.test',
 	press: 'press01@exemplo.test',
 	secretaria: 'secretaria01@exemplo.test',
 	semConvite: 'semconvite@exemplo.test'

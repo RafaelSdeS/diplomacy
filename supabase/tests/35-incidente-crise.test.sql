@@ -3,7 +3,8 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(13);
 
--- Cenário: C1 em sessão, com d1 (a1, a atingida) e d2 (a2); a3 é a crise de C1, a4 a mesa; C2 é de outro comitê (a5).
+-- Cenário: C1 em sessão, com d1 (a1, a atingida) e d2 (a2); a3 e a4 são a mesa de C1 (passo 70: a mesa
+-- conduz a crise); C2 é de outro comitê (a5).
 insert into public.evento (id, nome, ano) values ('00000000-0000-0000-0000-0000000000e1', 'Evento 1', 2027);
 insert into public.comite (id, evento_id, sigla, nome, nome_oficial, crise_ligada) values
 	('00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000e1', 'C1', 'C1', 'O Comitê 1', true),
@@ -18,7 +19,7 @@ from generate_series(1, 5) as n;
 insert into public.participacao (pessoa_id, evento_id, papel, comite_id, delegacao_id) values
 	('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000e1', 'delegado', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1'),
 	('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000e1', 'delegado', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d2'),
-	('00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-0000000000e1', 'crise', '00000000-0000-0000-0000-0000000000c1', null),
+	('00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-0000000000e1', 'mesa', '00000000-0000-0000-0000-0000000000c1', null),
 	('00000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000e1', 'mesa', '00000000-0000-0000-0000-0000000000c1', null),
 	('00000000-0000-0000-0000-0000000000a5', '00000000-0000-0000-0000-0000000000e1', 'delegado', '00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000d9');
 

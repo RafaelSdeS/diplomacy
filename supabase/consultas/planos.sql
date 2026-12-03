@@ -24,15 +24,15 @@ select id, '00000000-0000-0000-0000-00000000e7e7', 'PLANO' || n, 'Plano ' || n, 
 insert into public.delegacao (id, comite_id, nome, nome_oficial)
 select id, comite_id, 'D' || m, 'Delegação ' || m from d;
 
--- Uma pessoa por delegação, mais a crise de cada comitê.
+-- Uma pessoa por delegação, mais a mesa de cada comitê (passo 70: a mesa conduz a crise).
 insert into auth.users (id, email) select id, 'plano-' || id || '@exemplo.test' from d;
 insert into public.pessoa (id, nome) select id, 'Delegado ' || m from d;
 insert into public.participacao (pessoa_id, evento_id, papel, comite_id, delegacao_id)
 select id, '00000000-0000-0000-0000-00000000e7e7', 'delegado', comite_id, id from d;
 insert into auth.users (id, email) select id, 'plano-crise-' || n || '@exemplo.test' from c;
-insert into public.pessoa (id, nome) select id, 'Crise ' || n from c;
+insert into public.pessoa (id, nome) select id, 'Mesa ' || n from c;
 insert into public.participacao (pessoa_id, evento_id, papel, comite_id)
-select id, '00000000-0000-0000-0000-00000000e7e7', 'crise', id from c;
+select id, '00000000-0000-0000-0000-00000000e7e7', 'mesa', id from c;
 
 insert into public.sessao (id, comite_id, numero, inicio, fim)
 select id, comite_id, k, now() - (13 - k) * interval '3 hours', case when k < 12 then now() - (13 - k) * interval '3 hours' + interval '2 hours' end
@@ -85,13 +85,13 @@ select '00000000-0000-0000-0000-00000000e7e7', null, 'Aviso ' || g, now() - g * 
 set local session_replication_role = origin;
 analyze;
 
--- Quem consulta: a delegação D1 do primeiro comitê, a crise e a sessão atual dele.
+-- Quem consulta: a delegação D1 do primeiro comitê, a mesa e a sessão atual dele.
 select d.id as eu, d.comite_id as comite, (select id from s where s.comite_id = d.comite_id and k = 12) as sessao,
 	(select id from c where n = 1) as crise_c,
 	(select v.id from v join s on s.id = v.sessao_id where s.comite_id = d.comite_id and s.k = 12 limit 1) as votacao,
 	(select doc.id from doc join bloco_membro bm on bm.bloco_id = doc.bloco_id where bm.delegacao_id = d.id limit 1) as documento
 from d where d.n = 1 and d.m = 1 \gset
-select pessoa_id as crise from public.participacao where papel = 'crise' and comite_id = :'comite' \gset
+select pessoa_id as crise from public.participacao where papel = 'mesa' and comite_id = :'comite' \gset
 
 create function pg_temp.como(p uuid) returns void language sql as $$
 	select set_config('role', 'authenticated', true),

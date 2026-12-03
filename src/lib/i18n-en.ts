@@ -93,7 +93,6 @@ export const EN: Record<string, string> = {
 	'Atalhos': 'Shortcuts',
 	'Atalhos do comitê': 'Committee shortcuts',
 	'Atenção: o texto tem palavras que podem ferir o decoro ({palavras}). Você ainda pode publicar.': 'Warning: the text has words that may breach decorum ({palavras}). You can still publish.',
-	'Atualização de crise': 'Crisis update',
 	'Atualização publicada.': 'Update published.',
 	'Atualizações de crise': 'Crisis updates',
 	'Atualizações publicadas': 'Published updates',
@@ -119,13 +118,11 @@ export const EN: Record<string, string> = {
 	'Bloquear os bilhetes': 'Block notes',
 	'Briefing e diálogo interativo': 'Briefing and interactive dialogue',
 	'Cada delegação passa a vez uma vez só.': 'Each delegation may pass only once.',
-	'Cada delegação pode ter até {n} notas esperando resposta. Só a sua delegação e a equipe de crise leem as suas notas.': 'Each delegation may have up to {n} notes awaiting a reply. Only your delegation and the crisis team read your notes.',
 	'Cada emenda acrescenta, suprime ou modifica uma parte do projeto e precisa de {n} signatários para ir a voto. Aprovada, entra no projeto.': 'Each amendment adds, deletes or changes a part of the draft and needs {n} signatories to go to a vote. Once approved, it enters the draft.',
 	'Cada jornalista escolhe até 4 delegações do próprio comitê, com uma pergunta para cada. Depois da coletiva, a resposta vira matéria.': 'Each journalist picks up to 4 delegations from their own committee, with one question each. After the conference, the answer becomes an article.',
 	'Cada jornalista pergunta às delegações do próprio comitê.': 'Each journalist asks the delegations of their own committee.',
 	'Cada veículo leva até 4 perguntas à coletiva.': 'Each outlet brings up to 4 questions to the press conference.',
 	'Canal interno': 'Internal channel',
-	'Canal interno com a mesa': 'Internal channel with the dais',
 	'Cancelar': 'Cancel',
 	'Capa': 'Front page',
 	'Carregando…': 'Loading…',
@@ -148,7 +145,6 @@ export const EN: Record<string, string> = {
 	'Cláusulas': 'Clauses',
 	'Cláusulas trazidas.': 'Clauses brought in.',
 	'Coletiva de imprensa': 'Press conference',
-	'Com a equipe de crise': 'With the crisis team',
 	'Com a mesa': 'With the dais',
 	'Com a palavra': 'Has the floor',
 	'Com as delegações': 'With the delegations',
@@ -356,7 +352,6 @@ export const EN: Record<string, string> = {
 	'Marcar como acordada': 'Mark as agreed',
 	'Matérias': 'Articles',
 	'Mensagem': 'Message',
-	'Mensagem do canal interno': 'Internal channel message',
 	'Mensagem enviada à mesa.': 'Message sent to the dais.',
 	'Mensagem enviada.': 'Message sent.',
 	'Mensagem à mesa': 'Message to the dais',
@@ -433,7 +428,6 @@ export const EN: Record<string, string> = {
 	'Nota respondida.': 'Note answered.',
 	'Nota urgente': 'Breaking news',
 	'Notas': 'Notes',
-	'Notas da sua delegação à equipe de crise': 'Your delegation\'s notes to the crisis team',
 	'Notas de crise': 'Crisis notes',
 	'Notas de {delegacao}': 'Notes from {delegacao}',
 	'Notícia não encontrada.': 'Article not found.',
@@ -462,7 +456,6 @@ export const EN: Record<string, string> = {
 	'O DPO já foi enviado.': 'The position paper has already been sent.',
 	'O app travou ou ficou sem atualizar no seu aparelho? Quando?': 'Did the app freeze or stop updating on your device? When?',
 	'O bloco precisa de pelo menos um redator.': 'The bloc needs at least one penholder.',
-	'O canal interno entre a mesa e a crise começa aqui.': 'The internal channel between the dais and the crisis team starts here.',
 	'O canal interno é da mesa com a crise.': 'The internal channel is between the dais and the crisis team.',
 	'O cronograma ainda está vazio.': 'The schedule is still empty.',
 	'O documento está vazio.': 'The document is empty.',
@@ -678,7 +671,6 @@ export const EN: Record<string, string> = {
 	'Só a Diretoria da Press modera as notícias.': 'Only the Press Board moderates articles.',
 	'Só a delegação entrevistada responde.': 'Only the interviewed delegation answers.',
 	'Só a equipe de crise do comitê pode fazer isso.': 'Only the committee crisis team can do this.',
-	'Só a equipe de crise do comitê vê esta fila.': 'Only the committee crisis team sees this queue.',
 	'Só a mesa faz a chamada.': 'Only the dais takes the roll call.',
 	'Só a mesa pode fazer isso.': 'Only the dais can do this.',
 	'Só a press do comitê pede entrevistas.': 'Only the committee\'s press requests interviews.',
@@ -947,7 +939,6 @@ export const EN: Record<string, string> = {
 	'A pergunta entra na pauta da coletiva, para a delegação escolhida.': 'The question goes on the press conference agenda, for the chosen delegation.',
 	'Só a sua delegação lê, a menos que você compartilhe.': 'Only your delegation reads it, unless you share it.',
 	'Escrever fala': 'Write a speech',
-	'Uma nota (pergunta ou pedido) ou uma diretiva (ação da sua delegação) para a equipe de crise.': 'A note (question or request) or a directive (an action by your delegation) for the crisis team.',
 	'Carta formal a outras delegações ou blocos, ou pública para todo o comitê.': 'A formal letter to other delegations or blocs, or a public one to the whole committee.',
 	'Dúvidas e pedidos privados: só a mesa lê.': 'Private questions and requests: only the dais reads them.',
 	'Falar com a mesa': 'Message the dais',
@@ -1230,7 +1221,6 @@ export const EN: Record<string, string> = {
 	'Fracassou': 'Failed',
 	'Crise lançada.': 'Crisis launched.',
 	'Crise encerrada.': 'Crisis ended.',
-	'Crise com prazo': 'Timed crisis',
 	'Encerrar: {crise}': 'End: {crise}',
 	'Desfecho de {crise}': 'Outcome of {crise}',
 	'O que aconteceu': 'What happened',
@@ -1243,7 +1233,6 @@ export const EN: Record<string, string> = {
 	'Minutos (vazio: até o fim)': 'Minutes (empty: until the end)',
 	'Tirar': 'Remove',
 	'Adicionar uma delegação atingida': 'Add an affected delegation',
-	'Lançar a crise': 'Launch the crisis',
 	'Sua delegação está impedida pela crise: {motivo}': 'Your delegation is barred by the crisis: {motivo}',
 	'Sua delegação está impedida pela crise.': 'Your delegation is barred by the crisis.',
 	'impedida': 'barred',
@@ -1868,8 +1857,6 @@ export const EN: Record<string, string> = {
 		'Choose another delegation in the bloc to draft in place of yours.',
 	'Mensagens só entre as delegações deste bloco.':
 		'Messages only among the delegations in this bloc.',
-	'Escrever com o bloco uma resposta à atualização de crise.':
-		'Write a response to the crisis update with your bloc.',
 	'Sua delegação passa a fazer parte deste bloco e dos documentos dele.':
 		'Your delegation joins this bloc and its documents.',
 	'Anotações livres da sua delegação.':
@@ -2072,8 +2059,6 @@ export const EN: Record<string, string> = {
 		'The full event schedule.',
 	'Mostra os avisos mais recentes.':
 		'Shows the latest announcements.',
-	'Mostra a nota e a resposta da equipe de crise.':
-		"Shows the note and the crisis team's reply.",
 	'Mostra todas as respostas da crise à sua delegação.':
 		'Shows all the crisis replies to your delegation.',
 	'Lê a matéria sem sair desta tela.':
@@ -2126,14 +2111,10 @@ export const EN: Record<string, string> = {
 		'Say whether the crisis was resolved or failed, and what happened.',
 	'Mostra as atualizações já publicadas neste comitê.':
 		'Shows the updates already published in this committee.',
-	'A conversa privada da equipe de crise com a mesa do comitê.':
-		"The crisis team's private conversation with the committee dais.",
 	'Mostra de novo todas as notas da fila.':
 		'Shows all the notes in the queue again.',
 	'Abre a nota ao lado para ler e responder.':
 		'Opens the note alongside so you can read and reply.',
-	'Marca que você cuida desta nota, para ninguém da equipe responder junto.':
-		'Marks that you are handling this note, so no one else on the team replies too.',
 	'Põe esta resposta pronta no campo, para você completar.':
 		'Puts this ready-made reply in the field for you to complete.',
 	'Aprova o pedido e manda a resposta à delegação.':
@@ -2389,8 +2370,6 @@ export const EN: Record<string, string> = {
 		"The topic's items and the proposed changes.",
 	'Os resultados das votações do comitê.':
 		"The results of the committee's votes.",
-	'Mandar notas à equipe de crise e ler as respostas.':
-		'Send notes to the crisis team and read the replies.',
 	'A tela do projetor, para a sala.':
 		'The projector screen, for the room.',
 	'As teclas do painel: dar a palavra, pausar e passar ao próximo.':
@@ -2692,8 +2671,6 @@ export const EN: Record<string, string> = {
 	// Passo 69: a crise no padrão da sala.
 	'A crise': 'The crisis',
 	'A crise terminou: a resposta fica só para leitura.': 'The crisis is over: the response is now read-only.',
-	'A equipe de crise lança crises com prazo, que chegam ao telão e ao celular de todos; a mesa decide se pausa o debate.':
-		"The crisis team launches crises with a deadline, which reach the big screen and everyone's phone; the dais decides whether to pause the debate.",
 	'A resposta precisa de {n} assinaturas de delegações membros para ir à fase de ação. As observadoras assinam, mas não contam.':
 		'The response needs {n} signatures from member delegations to go to the action phase. Observers may sign, but do not count.',
 	'A resposta à crise está na fase de ação.': 'The crisis response is in the action phase.',
@@ -2736,13 +2713,11 @@ export const EN: Record<string, string> = {
 	'aberta a propostas': 'open to proposals',
 	'cada crise tem um documento de toda a sala, como o working paper: os redatores propõem, todas marcam posição e quem preside decide. Com 5 assinaturas, a mesa o leva à fase de ação; aprovado, é a resolução de crise, e o debate do tópico segue de onde parou.':
 		'each crisis has a document for the whole room, like the working paper: the drafters propose, everyone marks a position and the chair decides. With 5 signatures, the dais takes it to the action phase; adopted, it is the crisis resolution, and the topic debate resumes where it stopped.',
-	'cada delegação escreve à equipe de crise. Uma diretiva pode ser conjunta, assinada por várias delegações; com "pede ajuste", a delegação corrige a mesma nota e a reenvia.':
-		'each delegation writes to the crisis team. A directive can be joint, signed by several delegations; with "needs changes", the delegation fixes the same note and resends it.',
 	'conjunta': 'joint',
 	'os que a sua delegação assinou': 'the ones your delegation signed',
 	'{nome} (convidada)': '{nome} (invited)',
 	// Passo 69: mensagens do banco.
-	'A crise já respondeu esta diretiva.': 'The crisis team has already answered this directive.',
+	'A crise já respondeu esta diretiva.': 'This directive has already been answered.',
 	'A crise já terminou: a resposta fica só para leitura.': 'The crisis is over: the response is now read-only.',
 	'A resposta à crise está na fase de ação: as propostas estão fechadas.': 'The crisis response is in the action phase: proposals are closed.',
 	'A resposta à crise já está na fase de ação.': 'The crisis response is already in the action phase.',
@@ -2755,6 +2730,43 @@ export const EN: Record<string, string> = {
 	'Só a diretiva pode ser conjunta.': 'Only a directive can be joint.',
 	'Só se propõe nos documentos da sala.': "Proposals are made only in the room's documents.",
 	'Só uma nota com pedido de ajuste volta à fila.': 'Only a note that was asked for changes goes back to the queue.',
+	// Passo 70: a mesa conduz a crise.
+	'Crise preparada atualizada.': 'Prepared crisis updated.',
+	'Crise guardada para depois.': 'Crisis saved for later.',
+	'Crises preparadas': 'Prepared crises',
+	'Prazo de {n} min': '{n}-minute deadline',
+	'Lançar': 'Launch',
+	'Lançar agora: {crise}?': 'Launch now: {crise}?',
+	'O comitê vê o briefing e o prazo na hora, no telão e na sessão. Não tem volta.': 'The committee sees the briefing and the deadline right away, on the big screen and in the session. This cannot be undone.',
+	'Abre a crise no formulário abaixo para mudar o texto, o prazo ou as delegações atingidas.': 'Opens the crisis in the form below to change the text, the deadline or the affected delegations.',
+	'Apagar a crise preparada {crise}?': 'Delete the prepared crisis {crise}?',
+	'Ela sai da lista sem ter sido lançada.': 'It leaves the list without being launched.',
+	'Editando uma crise preparada.': 'Editing a prepared crisis.',
+	'Limpa o formulário para escrever uma crise nova.': 'Clears the form to write a new crisis.',
+	'Escrever outra': 'Write another',
+	'Lançar agora': 'Launch now',
+	'A crise preparada é de um comitê só. Para guardar, deixe marcado só este comitê.': 'A prepared crisis belongs to one committee. To save it, leave only this committee checked.',
+	'Fica pronta na lista, para lançar com um toque durante a sessão.': 'It stays ready in the list, to launch with one tap during the session.',
+	'Salvar a preparada': 'Save the prepared crisis',
+	'Guardar para depois': 'Save for later',
+	'1 nota esperando resposta': '1 note awaiting a reply',
+	'Mostra a nota e a resposta da mesa.': 'Shows the note and the dais\'s reply.',
+	'Notas da sua delegação à mesa, sobre a crise': 'Your delegation\'s crisis notes to the dais',
+	'A mesa lança crises com prazo, que chegam ao telão e ao celular de todos, e decide se pausa o debate.': 'The dais launches crises with a deadline, which reach the big screen and everyone\'s phone, and decides whether to pause the debate.',
+	'cada delegação escreve à mesa, que responde pela crise. Uma diretiva pode ser conjunta, assinada por várias delegações; com "pede ajuste", a delegação corrige a mesma nota e a reenvia.': 'each delegation writes to the dais, which answers for the crisis. A directive can be joint, signed by several delegations; with "needs changes", the delegation fixes the same note and resends it.',
+	'Uma nota (pergunta ou pedido) ou uma diretiva (ação da sua delegação) para a mesa, que conduz a crise.': 'A note (question or request) or a directive (an action by your delegation) for the dais, which runs the crisis.',
+	'Cada delegação pode ter até {n} notas esperando resposta. Só a sua delegação e a mesa leem as suas notas.': 'Each delegation may have up to {n} notes awaiting a reply. Only your delegation and the dais read your notes.',
+	'Mandar notas de crise à mesa e ler as respostas.': 'Send crisis notes to the dais and read the replies.',
+	'Lançar crise': 'Launch crisis',
+	'Lance uma crise preparada com um toque, ou escreva uma agora.': 'Launch a prepared crisis with one tap, or write one now.',
+	'A fila de notas da crise, para responder às delegações.': 'The crisis note queue, to reply to the delegations.',
+	'1 nota esperando': '1 note waiting',
+	'{n} notas esperando': '{n} notes waiting',
+	'Lance agora, ou guarde pronta para lançar com um toque durante a sessão.': 'Launch now, or save it ready to launch with one tap during the session.',
+	'Marca que você cuida desta nota, para ninguém da mesa responder junto.': 'Marks that you are handling this note, so no one else on the dais replies too.',
+	'Só a mesa do comitê pode fazer isso.': 'Only the committee dais can do this.',
+	'Outra pessoa da mesa já assumiu esta nota.': 'Someone else on the dais already took this note.',
+	'Crise preparada não encontrada.': 'Prepared crisis not found.',
 };
 
 /** Mensagens do banco com partes variáveis: [padrão em português, tradução]. */

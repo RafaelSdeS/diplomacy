@@ -128,7 +128,7 @@
 			<p class="sucesso" role="status">{mensagem}</p>
 		{/if}
 		<div class="acoes">
-			<AcaoEmModal bind:this={escrever} rotulo={t('Escrever à crise')} icone={Siren} descricao={t('Uma nota (pergunta ou pedido) ou uma diretiva (ação da sua delegação) para a equipe de crise.')}>
+			<AcaoEmModal bind:this={escrever} rotulo={t('Escrever à crise')} icone={Siren} descricao={t('Uma nota (pergunta ou pedido) ou uma diretiva (ação da sua delegação) para a mesa, que conduz a crise.')}>
 				<form class="formulario formulario--largo" onsubmit={enviar}>
 					<fieldset class="opcoes">
 						<legend>{t('Tipo')}</legend>
@@ -163,7 +163,7 @@
 					</div>
 				</form>
 				<p class="suave">
-					{t('Cada delegação pode ter até {n} notas esperando resposta. Só a sua delegação e a equipe de crise leem as suas notas.', {
+					{t('Cada delegação pode ter até {n} notas esperando resposta. Só a sua delegação e a mesa leem as suas notas.', {
 						n: data.regras.limite_notas_pendentes
 					})}
 				</p>
@@ -206,7 +206,7 @@
 							<span class="selo {SELO_NOTA[status]}">{STATUS_NOTA[status]}</span>
 							{#if nota.posicao}<span class="selo">{t('{n}ª na fila', { n: nota.posicao })}</span>{/if}
 							<strong
-								><button class="abre-ficha" type="button" onclick={() => (notaVista = nota.id)} {@attach dica(t('Mostra a nota e a resposta da equipe de crise.'))}
+								><button class="abre-ficha" type="button" onclick={() => (notaVista = nota.id)} {@attach dica(t('Mostra a nota e a resposta da mesa.'))}
 									>{nota.titulo}</button
 								></strong
 							>

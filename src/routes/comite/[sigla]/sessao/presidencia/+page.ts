@@ -1,4 +1,4 @@
-import { carregarIncidentes } from '#lib/crise.ts';
+import { carregarIncidentes, carregarPreparadas } from '#lib/crise.ts';
 import { carregarSessao, ultimaSessao } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
 import { lerAoVivo } from '#lib/tempo-real.ts';
@@ -6,8 +6,11 @@ import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ parent, depends }) => {
 	depends('app:sessao-ao-vivo');
-	const { comite } = await parent();
-	const [sessao, projetos, incidentes] = await Promise.all([
+	const { comite, participacoes } = await parent();
+	// Passo 70: a mesa lança a crise daqui e vê as notas esperando resposta.
+	const conduzCrise =
+		comite.crise_ligada && participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_id === comite.id));
+	const [sessao, projetos, incidentes, crise] = await Promise.all([
 		carregarSessao(comite.id),
 		// Os projetos que a mesa aprovou: esperam o consenso ou a votação.
 		lerAoVivo(`projetos:${comite.id}`, ['documento'], () =>
@@ -19,7 +22,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 				.in('status', ['aprovado_mesa', 'em_votacao', 'aprovado', 'rejeitado'])
 				.order('numero')
 		),
-		carregarIncidentes(comite.id)
+		carregarIncidentes(comite.id),
+		conduzCrise ? carregarCrise(comite.id) : null
 	]);
 	if (projetos.error) throw projetos.error;
 	// Divisão da questão: as operativas dos projetos em votação (as emendas saíram no passo 63).
@@ -33,5 +37,16 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	if (operativas.error) throw operativas.error;
 	// Sem sessão aberta, o painel mostra o resumo da última.
 	const resumo = sessao.estado ? null : await lerAoVivo(`resumo:${comite.id}`, ['estado_sessao'], () => ultimaSessao(comite.id));
-	return { ...sessao, projetos: projetos.data, operativas: operativas.data, resumo, incidentes };
+	return { ...sessao, projetos: projetos.data, operativas: operativas.data, resumo, incidentes, crise };
 };
+
+async function carregarCrise(comiteId: string) {
+	const [preparadas, notas] = await Promise.all([
+		carregarPreparadas(comiteId),
+		lerAoVivo(`notas-esperando:${comiteId}`, ['nota_crise'], () =>
+			supabase.from('nota_crise').select('status, criado_em').eq('comite_id', comiteId).eq('status', 'pendente')
+		)
+	]);
+	if (notas.error) throw notas.error;
+	return { preparadas, notas: notas.data };
+}

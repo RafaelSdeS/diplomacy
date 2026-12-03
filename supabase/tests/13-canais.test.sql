@@ -4,7 +4,7 @@ create extension if not exists pgtap with schema extensions;
 select plan(16);
 
 -- Cenário: C1 (d1, d2) e C2 (d3) no evento E1. a1 e a2 delegados de d1 e d2, a3 de d3,
--- a4 da crise de C1, a5 secretaria. E2 é outro evento.
+-- a4 da mesa de C1 (passo 70: a mesa conduz a crise), a5 secretaria. E2 é outro evento.
 insert into public.evento (id, nome, ano) values
 	('00000000-0000-0000-0000-0000000000e1', 'Evento 1', 2027),
 	('00000000-0000-0000-0000-0000000000e2', 'Evento 2', 2027);
@@ -22,7 +22,7 @@ insert into public.participacao (pessoa_id, evento_id, papel, comite_id, delegac
 	('00000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000e1', 'delegado', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1'),
 	('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000e1', 'delegado', '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d2'),
 	('00000000-0000-0000-0000-0000000000a3', '00000000-0000-0000-0000-0000000000e1', 'delegado', '00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000d3'),
-	('00000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000e1', 'crise', '00000000-0000-0000-0000-0000000000c1', null),
+	('00000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000e1', 'mesa', '00000000-0000-0000-0000-0000000000c1', null),
 	('00000000-0000-0000-0000-0000000000a5', '00000000-0000-0000-0000-0000000000e1', 'secretaria', null, null);
 
 create function pg_temp.entrar(n int) returns void language plpgsql as $$
@@ -42,7 +42,7 @@ select ok(public.pode_ouvir('comite:00000000-0000-0000-0000-0000000000c1'), 'o d
 select ok(not public.pode_ouvir('comite:00000000-0000-0000-0000-0000000000c2'), 'mas não o de outro comitê');
 select ok(public.pode_ouvir('delegacao:00000000-0000-0000-0000-0000000000d1'), 'ouve o canal da própria delegação');
 select ok(not public.pode_ouvir('delegacao:00000000-0000-0000-0000-0000000000d2'), 'mas não o de outra delegação do comitê');
-select ok(not public.pode_ouvir('crise:00000000-0000-0000-0000-0000000000c1'), 'delegados não ouvem o canal da crise');
+select ok(not public.pode_ouvir('mesa:00000000-0000-0000-0000-0000000000c1'), 'delegados não ouvem o canal da mesa');
 select ok(public.pode_ouvir('evento:00000000-0000-0000-0000-0000000000e1'), 'ouve o canal do próprio evento');
 select ok(not public.pode_ouvir('evento:00000000-0000-0000-0000-0000000000e2'), 'mas não o de outro evento');
 select ok(
@@ -50,8 +50,9 @@ select ok(
 		and not public.pode_ouvir('outro:00000000-0000-0000-0000-0000000000c1'),
 	'tópicos malformados ou desconhecidos ficam fechados');
 select pg_temp.entrar(4);
-select ok(public.pode_ouvir('crise:00000000-0000-0000-0000-0000000000c1'), 'a crise do comitê ouve o canal da crise');
-select ok(not public.pode_ouvir('crise:00000000-0000-0000-0000-0000000000c2'), 'mas não o da crise de outro comitê');
+select ok(public.pode_ouvir('mesa:00000000-0000-0000-0000-0000000000c1'), 'a mesa do comitê ouve o canal da mesa');
+select ok(not public.pode_ouvir('mesa:00000000-0000-0000-0000-0000000000c2') and not public.pode_ouvir('crise:00000000-0000-0000-0000-0000000000c1'),
+	'mas não o de outro comitê, e o canal da crise saiu (passo 70)');
 
 -- A política de realtime.messages usa o tópico da conexão.
 select pg_temp.entrar(3);
@@ -75,8 +76,8 @@ insert into public.nota_crise (id, comite_id, delegacao_id, tipo, titulo, texto)
 	(gen_random_uuid(), '00000000-0000-0000-0000-0000000000c1', '00000000-0000-0000-0000-0000000000d1', 'nota', 'T', 'X');
 select set_eq(
 	$$select topic from realtime.messages where payload ->> 'tabela' = 'nota_crise' and topic like '%-0000000000%'$$,
-	array['crise:00000000-0000-0000-0000-0000000000c1', 'delegacao:00000000-0000-0000-0000-0000000000d1'],
-	'a nota de crise avisa a crise e a própria delegação, não o comitê inteiro');
+	array['mesa:00000000-0000-0000-0000-0000000000c1', 'delegacao:00000000-0000-0000-0000-0000000000d1'],
+	'a nota de crise avisa a mesa e a própria delegação, não o comitê inteiro');
 select is(
 	(select payload - 'id' from realtime.messages where payload ->> 'tabela' = 'nota_crise' and topic like '%-0000000000%' limit 1),
 	'{"tabela": "nota_crise"}'::jsonb,

@@ -11,7 +11,6 @@ const papel = (valor: Papel, rotulo: string) => ({
 export const PAPEIS: { valor: Papel; rotulo: string }[] = [
 	papel('delegado', 'Delegado'),
 	papel('mesa', 'Mesa'),
-	papel('crise', 'Crise'),
 	papel('press', 'Press'),
 	papel('diretoria_press', 'Diretoria da Press'),
 	papel('secretaria', 'Secretaria')
@@ -20,7 +19,8 @@ export const PAPEIS: { valor: Papel; rotulo: string }[] = [
 export const rotuloPapel = (papel: Papel | null | undefined) => PAPEIS.find((p) => p.valor === papel)?.rotulo ?? '';
 
 // Passo 32: o papel que monta o Agora e o menu, quando a pessoa tem mais de um.
-const PRIORIDADE: Papel[] = ['secretaria', 'diretoria_press', 'mesa', 'crise', 'press', 'delegado'];
+// Passo 70: o papel "crise" saiu (a mesa conduz a crise); o valor fica só no enum do banco.
+const PRIORIDADE: Papel[] = ['secretaria', 'diretoria_press', 'mesa', 'press', 'delegado'];
 export const papelPrincipal = (participacoes: { papel: Papel }[]): Papel | null =>
 	PRIORIDADE.find((p) => participacoes.some((x) => x.papel === p)) ?? null;
 

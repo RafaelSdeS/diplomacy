@@ -21,7 +21,11 @@
 	import { manterTelaAcesa } from '#lib/aparelho.ts';
 	import { dica } from '#lib/dica.ts';
 	import AlertaCrise from '#lib/ui/AlertaCrise.svelte';
-	import { semVoz } from '#lib/crise.ts';
+	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
+	import LancarCrise from '#lib/ui/LancarCrise.svelte';
+	import Siren from '@lucide/svelte/icons/siren';
+	import { TABELAS_SESSAO } from '#lib/tempo-real.ts';
+	import { resumoDaFila, semVoz } from '#lib/crise.ts';
 	import { relogioDebate, restanteSeg, temDebate } from '#lib/cronometro.ts';
 	import GradeVotos from '#lib/ui/GradeVotos.svelte';
 	import FichaVotacao from '#lib/ui/FichaVotacao.svelte';
@@ -90,6 +94,12 @@
 		return () => clearInterval(relogio);
 	});
 	const comDebate = $derived(!!data.estado && temDebate(data.estado));
+	// Passo 70: a mesa lança a crise daqui; os comitês em que é mesa permitem a crise conjunta.
+	let modalCrise = $state<AcaoEmModal>();
+	const meusComites = $derived(
+		data.participacoes.filter((p) => p.papel === 'mesa' && p.comite_id && p.crise_ligada).map((p) => ({ id: p.comite_id!, sigla: p.comite_sigla! }))
+	);
+	const notasEsperando = $derived(data.crise ? resumoDaFila(data.crise.notas, agora + diferenca) : null);
 	const debatePausado = $derived(data.estado?.debate_pausado_restante_seg != null);
 	const debateEsgotado = $derived(
 		!!data.estado && comDebate && data.estado.forma === 'informal_informal'
@@ -261,7 +271,15 @@
 <!-- Passo 66: o título e a barra da sessão numa linha só: a altura que sobra vai para as colunas. -->
 <div class="topo-painel">
 	<div>
-		<p class="rotulo">{t('Comitê')} · {data.comite.sigla} <AoVivo comiteId={data.comite.id} bind:diferenca /></p>
+		<p class="rotulo">
+			{t('Comitê')} · {data.comite.sigla}
+			<AoVivo
+				comiteId={data.comite.id}
+				canais={data.crise ? [`mesa:${data.comite.id}`] : []}
+				tabelas={data.crise ? [...TABELAS_SESSAO, 'nota_crise', 'crise_preparada'] : TABELAS_SESSAO}
+				bind:diferenca
+			/>
+		</p>
 		<h1>
 			{t('Presidência')}{#if quemPreside}<span class="painel-quem">{' · '}<Bandeira codigo={quemPreside.bandeira} /> {quemPreside.nome}</span
 				>{:else if sessao}<span class="painel-quem">{' · '}{t('Mesa')}</span>{/if}
@@ -285,6 +303,34 @@
 						href={`/comite/${data.comite.sigla}/sessao/agenda`}
 						{@attach dica(t('Os itens do tópico e as alterações propostas.'))}>{t('Agenda')}</a
 					>
+					{#if data.crise}
+						<AcaoEmModal
+							bind:this={modalCrise}
+							pequeno
+							secundario
+							rotulo={t('Lançar crise')}
+							titulo={t('Lançar uma crise')}
+							icone={Siren}
+							descricao={t('Lance uma crise preparada com um toque, ou escreva uma agora.')}
+						>
+							<LancarCrise
+								comite={data.comite}
+								delegacoes={data.delegacoes}
+								comites={meusComites}
+								preparadas={data.crise.preparadas}
+								dependencia="app:sessao-ao-vivo"
+								aoLancar={() => modalCrise?.fechar()}
+							/>
+						</AcaoEmModal>
+						{#if notasEsperando?.pendentes}
+							<a
+								class={['botao botao--pequeno', !notasEsperando.alerta && 'botao--secundario']}
+								href={`/crise/${data.comite.sigla}`}
+								{@attach dica(t('A fila de notas da crise, para responder às delegações.'))}
+								>{notasEsperando.pendentes === 1 ? t('1 nota esperando') : t('{n} notas esperando', { n: notasEsperando.pendentes })}</a
+							>
+						{/if}
+					{/if}
 					<!-- Passo 59: a mesa assume só em caso excepcional, com motivo; devolver volta à mesma delegação. -->
 					{#if data.fase === 'debate' && sessao.presidencia}
 						<details class="menu-painel">

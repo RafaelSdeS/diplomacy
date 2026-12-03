@@ -272,7 +272,7 @@
 			{#if data.comite.crise_ligada && eu}<a
 					class="botao botao--secundario botao--pequeno"
 					href={`/comite/${data.comite.sigla}/crise`}
-					{@attach dica(t('Mandar notas à equipe de crise e ler as respostas.'))}
+					{@attach dica(t('Mandar notas de crise à mesa e ler as respostas.'))}
 					><Siren aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Notas de crise')}</a
 				>{/if}
 			<a class="botao botao--secundario botao--pequeno" href={`/telao/${data.comite.sigla}`} {@attach dica(t('A tela do projetor, para a sala.'))}

@@ -5,9 +5,9 @@ import { abrirAcao, clienteComo, entrar, escolher } from './ajuda.ts';
 // Passo 39: a cópia do TREINO só deste arquivo (scripts/delegacoes.ts).
 const C = isolado('35');
 
-// Passo 35: a equipe de crise lança uma crise com prazo que deixa o Brasil sem voz; o
+// Passo 35: a mesa (passo 70) lança uma crise com prazo que deixa o Brasil sem voz; o
 // telão entra em modo crise; no fim, o desfecho aparece e a voz volta. Comitê TREINO.
-const CRISE = C.conta('crise-treino@exemplo.test');
+const CRISE = C.conta('mesa-treino@exemplo.test');
 const MESA = C.conta('mesa-treino@exemplo.test');
 const BRASIL = C.conta(contaDoTreino('Brasil'));
 // Nas capturas (banco sempre novo) o título é fixo; fora delas, único a cada execução.
@@ -56,7 +56,8 @@ test('a crise deixa o Brasil sem voz, toma o telão e, no fim, devolve a voz', a
 	await lancar.getByRole('button', { name: 'Adicionar uma delegação atingida' }).click();
 	await escolher(lancar, 'Delegação', 'Brasil');
 	await lancar.getByLabel('O que aconteceu com ela').fill('Delegado sequestrado');
-	await lancar.getByRole('button', { name: 'Lançar a crise' }).click();
+	await lancar.getByRole('button', { name: 'Lançar agora' }).click();
+	await page.getByRole('dialog', { name: `Lançar agora: ${TITULO}?` }).getByRole('button', { name: 'Lançar agora' }).click();
 	await expect(page.getByRole('status').filter({ hasText: 'Crise lançada.' })).toBeVisible();
 
 	const telao = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
@@ -78,7 +79,7 @@ test('a crise deixa o Brasil sem voz, toma o telão e, no fim, devolve a voz', a
 	// Sem voz: o formulário de ponto ou moção some (e a placa, fora da plenária).
 	await expect(brasil.getByRole('button', { name: 'Fazer um ponto ou moção' })).toHaveCount(0);
 
-	// A equipe encerra a crise: resolvida.
+	// A mesa encerra a crise: resolvida.
 	await page.getByRole('button', { name: `Encerrar: ${TITULO}` }).click();
 	const encerrar = page.getByRole('form', { name: `Encerrar: ${TITULO}` });
 	await encerrar.getByLabel('O que aconteceu').fill('O delegado foi libertado.');

@@ -13,11 +13,13 @@
 		titulo?: string;
 		descricao?: string;
 		secundario?: boolean;
+		/** O botão pequeno, numa barra de botões pequenos (a da presidência). */
+		pequeno?: boolean;
 		/** A classe do modal (passo 67: o de ponto ou moção é mais largo). */
 		classe?: string;
 		children: Snippet;
 	};
-	let { rotulo, icone: Icone, titulo, descricao, secundario = false, classe = 'modal-acao', children }: Props = $props();
+	let { rotulo, icone: Icone, titulo, descricao, secundario = false, pequeno = false, classe = 'modal-acao', children }: Props = $props();
 	let modal = $state<Modal>();
 	const id = $props.id();
 
@@ -30,7 +32,7 @@
 </script>
 
 <!-- Passo 62 (lote 6): a explicação do modal é também a dica do botão. -->
-<button class={['botao', secundario && 'botao--secundario']} type="button" onclick={abrir} {@attach dica(descricao)}
+<button class={['botao', secundario && 'botao--secundario', pequeno && 'botao--pequeno']} type="button" onclick={abrir} {@attach dica(descricao)}
 	><Icone aria-hidden="true" size={18} strokeWidth={1.75} /> {rotulo}</button
 >
 <Modal bind:this={modal} rotulo={id} {classe}>

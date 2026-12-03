@@ -87,8 +87,8 @@ test('conta sem convite cai em /sem-acesso, sem menu', async ({ page }) => {
 
 const MENUS = {
 	delegado: ['Agora', 'Sessão', 'Documentos', 'Mensagens', 'Comitê', 'Press', 'Cronograma', 'Avisos'],
-	mesa: ['Agora', 'Painel', 'Documentos', 'Mensagens', 'Comitê', 'Press', 'Cronograma', 'Avisos'],
-	crise: ['Agora', 'Crise', 'Sessão', 'Mensagens', 'Documentos', 'Comitê', 'Press', 'Cronograma', 'Avisos'],
+	// Passo 70: a mesa de um comitê com crise conduz a crise.
+	mesa: ['Agora', 'Painel', 'Documentos', 'Mensagens', 'Comitê', 'Press', 'Cronograma', 'Avisos', 'Crise'],
 	press: ['Agora', 'Press', 'Escrever', 'Mensagens', 'Sessão', 'Documentos', 'Comitê', 'Cronograma', 'Avisos'],
 	secretaria: ['Agora', 'Participantes', 'Press', 'Cronograma', 'Avisos']
 } as const;

@@ -12,7 +12,7 @@ Hoje uma simulação roda sobre ferramentas soltas: inscrição no Google Forms,
 
 - revisões que não acabam e debates que não chegam a lugar nenhum;
 - documentos coletivos caóticos, com muita gente editando o mesmo arquivo;
-- a equipe de crise perde notas quando todo mundo escreve ao mesmo tempo;
+- a mesa perde notas de crise quando todo mundo escreve ao mesmo tempo;
 - nada fica de uma edição para a outra.
 
 ## Proposta de valor
@@ -133,9 +133,9 @@ npm run testar:mudou # só os testes de ponta a ponta ligados ao que mudou (buil
 SEM_RESET=1 npm run capturas -- tests/06-sessao.spec.ts  # regrava as capturas de um arquivo
 ```
 
-Contas do seed para entrar: `delegado01@exemplo.test` a `delegado16`, `mesa01`, `crise01`, `press01`, `secretaria01` e `semconvite` (sem convite), todas `@exemplo.test` com a senha `senha-de-teste`. No evento de demonstração (`npm run demo`), as contas seguem o padrão `demo.<sigla>.<nn>@exemplo.test` (delegação `nn` do comitê, em ordem; `01b` e `02b` são segundos delegados), `demo.<sigla>.mesa1`, `.press`, `.crise1`, mais `demo.secretaria` e `demo.diretoria-press`. O CSNU da demonstração tem conteúdo completo para testar: `demo.csnu.mesa1` (mesa), `demo.csnu.08` (Dinamarca, primeira presidência do sorteio), `demo.csnu.03` (França). Não há cadastro livre: as contas são criadas pelo seed ou pelo administrador, e os convites da secretaria definem o papel.
+Contas do seed para entrar: `delegado01@exemplo.test` a `delegado16`, `mesa01`, `press01`, `secretaria01` e `semconvite` (sem convite), todas `@exemplo.test` com a senha `senha-de-teste`. No evento de demonstração (`npm run demo`), as contas seguem o padrão `demo.<sigla>.<nn>@exemplo.test` (delegação `nn` do comitê, em ordem; `01b` e `02b` são segundos delegados), `demo.<sigla>.mesa1`, `.press`, mais `demo.secretaria` e `demo.diretoria-press`. O CSNU da demonstração tem conteúdo completo para testar: `demo.csnu.mesa1` (mesa), `demo.csnu.08` (Dinamarca, primeira presidência do sorteio), `demo.csnu.03` (França). Não há cadastro livre: as contas são criadas pelo seed ou pelo administrador, e os convites da secretaria definem o papel.
 
-**Versão online** (<https://diplomacy.rafesilvadesouza.workers.dev>): o CSNU-T do evento UFRGSMUN tem contas de teste, `delegado-eua`, `delegado-china`, `delegado-franca`, `delegado-russia`, `delegado-reino-unido`, `mesa-csnu`, `press-csnu` e `crise-csnu`, todas `@exemplo.test`, além de `delegado-brasil`. O comitê tem conteúdo completo (sessões, documentos, mensagens, crise e press). A conta do administrador é mesa e secretaria. A senha não fica no repositório, que é público: está em `docs/contas-online.local.md`, um arquivo só local (`*.local.md` fica fora do git), que também explica como criar e apagar contas. O seed e a demonstração recusam a produção de propósito.
+**Versão online** (<https://diplomacy.rafesilvadesouza.workers.dev>): o CSNU-T do evento UFRGSMUN tem contas de teste, `delegado-eua`, `delegado-china`, `delegado-franca`, `delegado-russia`, `delegado-reino-unido`, `mesa-csnu`, `press-csnu` e `crise-csnu` (mesa desde o passo 70, que tirou o papel de crise), todas `@exemplo.test`, além de `delegado-brasil`. O comitê tem conteúdo completo (sessões, documentos, mensagens, crise e press). A conta do administrador é mesa e secretaria. A senha não fica no repositório, que é público: está em `docs/contas-online.local.md`, um arquivo só local (`*.local.md` fica fora do git), que também explica como criar e apagar contas. O seed e a demonstração recusam a produção de propósito.
 
 Para ver uma sessão funcionando: entre como `mesa01`, abra o Painel e clique em Abrir sessão; na Chamada, sorteie o rodízio, marque as presenças e conclua (volta ao Painel). No Painel, conduza a plenária de abertura (briefing, discursos e moção do tópico no topo); em outra janela, um delegado propõe o tópico e vota. Depois da plenária, preside a delegação sorteada. O telão fica em `/telao/CSNU-T`.
 

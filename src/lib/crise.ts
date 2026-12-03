@@ -21,7 +21,7 @@ export const SELO_NOTA: Record<StatusNota, string> = {
 	pede_ajuste: 'selo--alerta'
 };
 
-/** Notas esperando há mais que isto aparecem em alerta para a equipe de crise. */
+/** Notas esperando há mais que isto aparecem em alerta para a mesa (passo 70). */
 // ponytail: um limite fixo; vira regra do comitê se a organização quiser ajustar.
 export const ESPERA_MAXIMA_MIN = 10;
 
@@ -38,7 +38,7 @@ export const esperando = (status: string) => status === 'pendente' || status ===
 export const minutosDesde = (desde: string, agoraMs: number) =>
 	Math.max(0, Math.floor((agoraMs - Date.parse(desde)) / 60_000));
 
-/** Respostas prontas da equipe de crise, no idioma da interface. */
+/** Respostas prontas da mesa às notas de crise, no idioma da interface. */
 export const respostasProntas = () => PRONTAS.map((r) => t(r));
 
 export const formatarEspera = (min: number) =>
@@ -106,6 +106,15 @@ export async function carregarIncidentes(comiteId: string, agoraMs = Date.now())
 		.filter((i) => !i.encerrado_em || agoraMs - Date.parse(i.encerrado_em) < DESFECHO_MS)
 		.map(({ respostas, ...i }) => ({ ...i, resposta: respostas.find((r) => r.comite_id === comiteId)?.id ?? null }) as Incidente)
 		.sort((a, b) => Date.parse(a.prazo) - Date.parse(b.prazo));
+}
+
+/** Passo 70: as crises que a mesa deixou prontas para lançar com um toque. */
+export async function carregarPreparadas(comiteId: string) {
+	const { data, error } = await lerAoVivo(`preparadas:${comiteId}`, ['crise_preparada'], () =>
+		supabase.from('crise_preparada').select('id, titulo, texto, minutos, efeitos').eq('comite_id', comiteId).order('criado_em')
+	);
+	if (error) throw error;
+	return data;
 }
 
 /** Segundos até o prazo (0 quando passou). */

@@ -56,6 +56,6 @@ test('press e crise têm o seu cartão no Agora', async ({ page }, info) => {
 
 	await page.context().clearCookies();
 	await page.evaluate(() => localStorage.clear());
-	await entrar(page, CONTAS.crise);
-	await expect(page.getByRole('article', { name: 'Crise · CSNU-T' })).toContainText('notas esperando resposta');
+	await entrar(page, CONTAS.mesa);
+	await expect(page.getByRole('article', { name: 'Crise · CSNU-T' })).toContainText(/notas? esperando resposta/);
 });

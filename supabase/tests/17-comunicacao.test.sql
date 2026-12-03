@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(18);
 
--- Cenário: C1 com d1, d2, d3 e o veículo V1. a1, a2, a3 delegados; a4 mesa; a5 crise;
+-- Cenário: C1 com d1, d2, d3 e o veículo V1. a1, a2, a3 delegados; a4 e a5 mesa (passo 70: a mesa conduz a crise);
 -- a6 press de C1; a7 Diretoria da Press do evento.
 insert into public.evento (id, nome, ano) values ('00000000-0000-0000-0000-0000000000e1', 'Evento 1', 2027);
 insert into public.comite (id, evento_id, sigla, nome, nome_oficial) values
@@ -21,7 +21,7 @@ select ('00000000-0000-0000-0000-0000000000a' || n)::uuid, '00000000-0000-0000-0
 from generate_series(1, 3) n;
 insert into public.participacao (pessoa_id, evento_id, papel, comite_id) values
 	('00000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000e1', 'mesa', '00000000-0000-0000-0000-0000000000c1'),
-	('00000000-0000-0000-0000-0000000000a5', '00000000-0000-0000-0000-0000000000e1', 'crise', '00000000-0000-0000-0000-0000000000c1'),
+	('00000000-0000-0000-0000-0000000000a5', '00000000-0000-0000-0000-0000000000e1', 'mesa', '00000000-0000-0000-0000-0000000000c1'),
 	('00000000-0000-0000-0000-0000000000a6', '00000000-0000-0000-0000-0000000000e1', 'press', '00000000-0000-0000-0000-0000000000c1'),
 	('00000000-0000-0000-0000-0000000000a7', '00000000-0000-0000-0000-0000000000e1', 'diretoria_press', null);
 
@@ -63,12 +63,13 @@ select throws_ok(
 	$$select public.enviar_mensagem(gen_random_uuid(), '00000000-0000-0000-0000-0000000000c1', 'bilhete', 'Oi', '00000000-0000-0000-0000-0000000000d2')$$,
 	'P0001', 'A mesa bloqueou os bilhetes neste comitê.', 'com os bilhetes bloqueados, ninguém envia');
 
--- Canal interno e conversa com a mesa
+-- Canal interno e conversa com a mesa. Passo 70: nenhuma tela cria mensagens no canal interno,
+-- mas as antigas continuam legíveis para a mesa.
 
 select pg_temp.entrar(5);
 select public.enviar_mensagem(gen_random_uuid(), '00000000-0000-0000-0000-0000000000c1', 'interno', 'Atualização às 15h?');
 select pg_temp.entrar(4);
-select is(pg_temp.vejo('interno'), 1, 'a mesa lê o canal interno da crise');
+select is(pg_temp.vejo('interno'), 1, 'a mesa lê o canal interno');
 select pg_temp.entrar(1);
 select is(pg_temp.vejo('interno'), 0, 'o canal interno não aparece para delegados');
 select throws_ok($$select public.enviar_mensagem(gen_random_uuid(), '00000000-0000-0000-0000-0000000000c1', 'interno', 'x')$$,

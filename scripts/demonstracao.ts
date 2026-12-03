@@ -81,7 +81,6 @@ for (const c of COMITES) {
 	});
 	for (const n of [1, 2, 3]) contas.push({ email: email(c.sigla, `mesa${n}`), nome: nomeFicticio(pessoa++), papel: 'mesa', sigla: c.sigla });
 	contas.push({ email: email(c.sigla, 'press'), nome: nomeFicticio(pessoa++), papel: 'press', sigla: c.sigla });
-	if (c.crise) for (const n of [1, 2]) contas.push({ email: email(c.sigla, `crise${n}`), nome: nomeFicticio(pessoa++), papel: 'crise', sigla: c.sigla });
 }
 contas.push({ email: 'demo.secretaria@exemplo.test', nome: nomeFicticio(pessoa++), papel: 'secretaria', sigla: null });
 contas.push({ email: 'demo.diretoria-press@exemplo.test', nome: nomeFicticio(pessoa++), papel: 'diretoria_press', sigla: null });
@@ -423,7 +422,8 @@ async function csnuCompleto(c: Comite, ids: { comite: string; veiculo: string; d
 	}
 	for (const x of PROJETO_B.comentarios) await chamar(await de(x.de), 'comentar', { p_clausula: b.operativas[x.operativa], p_texto: x.texto });
 
-	const crise = await como(email(c.sigla, 'crise1'));
+	// Passo 70: quem conduz a crise é a mesa do comitê.
+	const crise = await como(email(c.sigla, 'mesa1'));
 	await chamar(crise, 'publicar_atualizacao', { p_comites: [ids.comite], p_texto: CRISE.atualizacao });
 	for (const n of CRISE.notas) {
 		const notaId = randomUUID();

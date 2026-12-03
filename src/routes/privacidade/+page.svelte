@@ -32,7 +32,7 @@
 	<h2 id="t-quem-ve">Quem vê o quê</h2>
 	<ul>
 		<li>Quem está no mesmo comitê vê o seu nome e o seu papel; a secretaria do evento vê os participantes.</li>
-		<li>Notas de crise: só a sua delegação e a equipe de crise do comitê.</li>
+		<li>Notas de crise: só a sua delegação e a mesa do comitê.</li>
 		<li>
 			Bilhetes: só quem envia e quem recebe. A mesa do comitê pode ler os bilhetes se ligar essa regra, que aparece para
 			todos na tela de mensagens, e lê os bilhetes denunciados.

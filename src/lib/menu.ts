@@ -14,7 +14,7 @@ import { noComite, papelPrincipal } from './papeis.ts';
 import type { Papel } from './supabase.ts';
 
 export type Tela = { href: string; rotulo: string; descricao: string; icone: typeof House; mais: boolean; abrange?: string };
-type Participacao = { papel: Papel; comite_sigla: string | null };
+type Participacao = { papel: Papel; comite_sigla: string | null; crise_ligada?: boolean | null };
 
 /** No celular cabem 4 telas na barra de baixo; o resto vai para "Mais". */
 export const NA_BARRA = 4;
@@ -29,7 +29,8 @@ export function menu(participacoes: Participacao[]): Tela[] {
 	// Passo 54: o comitê aparece sempre que a pessoa tem um comitê, qualquer que seja o principal.
 	const meu = noComite(participacoes);
 	const sigla = meu?.comite_sigla;
-	const siglaCrise = participacoes.find((p) => p.papel === 'crise')?.comite_sigla;
+	// Passo 70: a mesa conduz a crise do próprio comitê, quando ele tem crise.
+	const siglaCrise = participacoes.find((p) => p.papel === 'mesa' && p.crise_ligada)?.comite_sigla;
 	const tela = (href: string, rotulo: string, descricao: string, icone: typeof House): Omit<Tela, 'mais'> => ({ href, rotulo, descricao, icone });
 
 	const sessao = sigla
@@ -58,11 +59,9 @@ export function menu(participacoes: Participacao[]): Tela[] {
 	const ordem =
 		principal === 'press'
 			? [agora, press, tela('/press/escrever', t('Escrever'), t('Escrever uma notícia'), PenLine), ...comite.slice(1, 2), ...(sessao ? [sessao] : []), comite[0], comite[2], ...geral]
-			: principal === 'crise'
-				? [agora, ...crise, ...(sessao ? [sessao] : []), ...comite.slice(1, 2), comite[0], comite[2], press, ...geral]
-				: principal === 'secretaria'
-					? [agora, ...(sessao ? [sessao] : []), ...comite, ...secretaria, press, ...geral]
-					: [agora, ...(sessao ? [sessao] : []), ...comite, press, ...geral, ...crise, ...secretaria];
+			: principal === 'secretaria'
+				? [agora, ...(sessao ? [sessao] : []), ...comite, ...secretaria, press, ...geral]
+				: [agora, ...(sessao ? [sessao] : []), ...comite, press, ...geral, ...crise, ...secretaria];
 	const telas = ordem.filter((x) => !!x);
 	// Com até 5 telas, todas cabem na barra e não há "Mais".
 	return telas.map((x, i) => ({ ...x, mais: telas.length > NA_BARRA + 1 && i >= NA_BARRA }));

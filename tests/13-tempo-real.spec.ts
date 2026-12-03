@@ -42,32 +42,33 @@ test('um delegado de outro comitê não entra no canal do comitê', async () => 
 	});
 });
 
-test('só a equipe de crise entra no canal da crise, e só a delegação no canal dela', async () => {
-	await comClientes([CONTAS.crise, CONTAS.delegado, contaDaDelegacao('Brasil')], async ([crise, eua, brasil]) => {
+test('só a mesa entra no canal da mesa (passo 70: o da crise saiu), e só a delegação no canal dela', async () => {
+	await comClientes([CONTAS.mesa, CONTAS.delegado, contaDaDelegacao('Brasil')], async ([mesa, eua, brasil]) => {
 		const csnu = (await eua.from('comite').select('id').eq('sigla', 'CSNU-T').single()).data!.id;
 		const delegacaoEua = (await eua.from('delegacao').select('id').eq('comite_id', csnu).eq('nome', 'EUA').single()).data!.id;
 
-		expect(await entrarNoCanal(crise, `crise:${csnu}`)).toBe('SUBSCRIBED');
-		expect(await entrarNoCanal(eua, `crise:${csnu}`)).toBe('CHANNEL_ERROR');
+		expect(await entrarNoCanal(mesa, `mesa:${csnu}`)).toBe('SUBSCRIBED');
+		expect(await entrarNoCanal(mesa, `crise:${csnu}`)).toBe('CHANNEL_ERROR');
+		expect(await entrarNoCanal(eua, `mesa:${csnu}`)).toBe('CHANNEL_ERROR');
 		expect(await entrarNoCanal(eua, `delegacao:${delegacaoEua}`)).toBe('SUBSCRIBED');
 		expect(await entrarNoCanal(brasil, `delegacao:${delegacaoEua}`)).toBe('CHANNEL_ERROR');
 	});
 });
 
-test('a nota de crise chega à crise e à delegação, sem passar pelo canal do comitê', async () => {
-	await comClientes([CONTAS.crise, CONTAS.delegado, contaDaDelegacao('Brasil')], async ([crise, eua, brasil]) => {
+test('a nota de crise chega à mesa e à delegação, sem passar pelo canal do comitê', async () => {
+	await comClientes([CONTAS.mesa, CONTAS.delegado, contaDaDelegacao('Brasil')], async ([mesa, eua, brasil]) => {
 		const csnu = (await eua.from('comite').select('id').eq('sigla', 'CSNU-T').single()).data!.id;
 		const delegacaoEua = (await eua.from('delegacao').select('id').eq('comite_id', csnu).eq('nome', 'EUA').single()).data!.id;
 		// Notas de outros testes esperando resposta não podem barrar a nova (limite de pendentes).
 		const pendentes = (
-			await crise.from('nota_crise').select('id').eq('delegacao_id', delegacaoEua).in('status', ['pendente', 'em_analise'])
+			await mesa.from('nota_crise').select('id').eq('delegacao_id', delegacaoEua).in('status', ['pendente', 'em_analise'])
 		).data!;
 		if (pendentes.length) {
-			await crise.rpc('responder_notas', { p_ids: pendentes.map((n) => n.id), p_status: 'aprovada', p_resposta: 'Ok.' });
+			await mesa.rpc('responder_notas', { p_ids: pendentes.map((n) => n.id), p_status: 'aprovada', p_resposta: 'Ok.' });
 		}
 
 		// Cada um ouve o próprio canal e anota as tabelas avisadas.
-		const ouvidos: Record<string, string[]> = { crise: [], eua: [], comite: [] };
+		const ouvidos: Record<string, string[]> = { mesa: [], eua: [], comite: [] };
 		const ouvir = (cliente: Cliente, topico: string, chave: string) =>
 			new Promise<void>((pronto) => {
 				cliente
@@ -76,7 +77,7 @@ test('a nota de crise chega à crise e à delegação, sem passar pelo canal do 
 					.subscribe((status) => status === 'SUBSCRIBED' && pronto());
 			});
 		await Promise.all([
-			ouvir(crise, `crise:${csnu}`, 'crise'),
+			ouvir(mesa, `mesa:${csnu}`, 'mesa'),
 			ouvir(eua, `delegacao:${delegacaoEua}`, 'eua'),
 			ouvir(brasil, `comite:${csnu}`, 'comite')
 		]);
@@ -86,11 +87,11 @@ test('a nota de crise chega à crise e à delegação, sem passar pelo canal do 
 			p_comite: csnu,
 			p_tipo: 'nota',
 			p_titulo: 'Canal privado',
-			p_texto: 'Só a crise e a própria delegação ficam sabendo.'
+			p_texto: 'Só a mesa e a própria delegação ficam sabendo.'
 		});
 		expect(error).toBeNull();
 
-		await expect.poll(() => ouvidos.crise, { timeout: 10_000 }).toContain('nota_crise');
+		await expect.poll(() => ouvidos.mesa, { timeout: 10_000 }).toContain('nota_crise');
 		await expect.poll(() => ouvidos.eua, { timeout: 10_000 }).toContain('nota_crise');
 		expect(ouvidos.comite).not.toContain('nota_crise');
 	});
