@@ -71,6 +71,7 @@
 						>{#if unica}<input type="radio" name={grupo} value={o.id} disabled={o.desabilitada} bind:group={valor} />{:else}<input
 								type="checkbox"
 								value={o.id}
+								disabled={o.desabilitada}
 								bind:group={escolhidos}
 							/>{/if}{#if o.bandeira !== undefined}<Bandeira codigo={o.bandeira} />{/if}
 						{o.nome}{#if o.detalhe}<span class="detalhe">{o.detalhe}</span>{/if}</label

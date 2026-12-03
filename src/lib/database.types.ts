@@ -809,14 +809,14 @@ isOneToOne: false
                   ]
                 },"delegacao": {
                   Row: {
-                    "bandeira": string | null,"comite_id": string,"id": string,"nome": string,"nome_oficial": string,"situacao": Database["public"]['Enums']["situacao_delegacao"]
+                    "bandeira": string | null,"comite_id": string,"id": string,"nome": string,"nome_oficial": string,"situacao": Database["public"]['Enums']["situacao_delegacao"],"vagas": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "bandeira"?: string | null,"comite_id": string,"id"?: string,"nome": string,"nome_oficial": string,"situacao"?: Database["public"]['Enums']["situacao_delegacao"]
+                    "bandeira"?: string | null,"comite_id": string,"id"?: string,"nome": string,"nome_oficial": string,"situacao"?: Database["public"]['Enums']["situacao_delegacao"],"vagas"?: number
                   }
                   Update: {
-                    "bandeira"?: string | null,"comite_id"?: string,"id"?: string,"nome"?: string,"nome_oficial"?: string,"situacao"?: Database["public"]['Enums']["situacao_delegacao"]
+                    "bandeira"?: string | null,"comite_id"?: string,"id"?: string,"nome"?: string,"nome_oficial"?: string,"situacao"?: Database["public"]['Enums']["situacao_delegacao"],"vagas"?: number
                   }
                   Relationships: [
                     {
@@ -2128,7 +2128,7 @@ isOneToOne: false
           Views: {
             "minhas_participacoes": {
                   Row: {
-                    "comite_id": string | null,"comite_nome": string | null,"comite_sigla": string | null,"crise_ligada": boolean | null,"delegacao_bandeira": string | null,"delegacao_id": string | null,"delegacao_nome": string | null,"evento_id": string,"evento_nome": string,"id": string,"papel": Database["public"]['Enums']["papel"]
+                    "comite_id": string | null,"comite_nome": string | null,"comite_sigla": string | null,"crise_ligada": boolean | null,"delegacao_bandeira": string | null,"delegacao_id": string | null,"delegacao_nome": string | null,"evento_ano": number,"evento_id": string,"evento_nome": string,"id": string,"papel": Database["public"]['Enums']["papel"]
                   }
                   ComputedFields: never
                   Relationships: [
@@ -2201,6 +2201,9 @@ isOneToOne: false
 { Args: Record<PropertyKey, never>; Returns: string[]
                            },
 "apagar_anotacao":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
+"apagar_comite":
 { Args: { "p_id": string }; Returns: undefined
                            },
 "apagar_dados_pessoais":
@@ -2292,6 +2295,9 @@ isOneToOne: false
                            },
 "comentar_dpo":
 { Args: { "p_dpo": string,"p_texto": string }; Returns: undefined
+                           },
+"comite_em_uso":
+{ Args: { "p_comite": string }; Returns: boolean
                            },
 "comites_onde_a_mesa_le_bilhetes":
 { Args: Record<PropertyKey, never>; Returns: string[]
@@ -2784,6 +2790,9 @@ isOneToOne: false
 "remover_clausula":
 { Args: { "p_clausula": string }; Returns: undefined
                            },
+"remover_delegacao":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "representar":
 { Args: { "p_comite": string,"p_delegacao": string }; Returns: undefined
                            },
@@ -2811,6 +2820,11 @@ isOneToOne: false
 "resultado":
 { Args: { "p_votacao": string }; Returns: {
               "a_favor": number,"abstencoes": number,"aprovada": boolean,"base": number,"contra": number,"necessario": number
+            }[]
+                           },
+"resumo_dos_comites":
+{ Args: { "p_evento": string }; Returns: {
+              "id": string,"mesa_pendente": (string)[],"teve_sessao": boolean,"topicos_em_uso": boolean
             }[]
                            },
 "resumo_sessao":
@@ -2887,6 +2901,9 @@ isOneToOne: false
                            },
 "tomar_proxima_presidencia":
 { Args: { "p_comite": string }; Returns: string
+                           },
+"topicos_validos":
+{ Args: { "p_topicos": (string)[] }; Returns: boolean
                            },
 "transformar_em_projeto":
 { Args: { "p_comite": string,"p_topico": number }; Returns: string

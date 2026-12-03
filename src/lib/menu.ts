@@ -1,5 +1,6 @@
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import FileText from '@lucide/svelte/icons/file-text';
+import Globe from '@lucide/svelte/icons/globe';
 import Gavel from '@lucide/svelte/icons/gavel';
 import House from '@lucide/svelte/icons/house';
 import Landmark from '@lucide/svelte/icons/landmark';
@@ -52,7 +53,11 @@ export function menu(participacoes: Participacao[]): Tela[] {
 	];
 	const crise = siglaCrise ? [tela(`/crise/${siglaCrise}`, t('Crise'), t('A fila de notas da crise'), Siren)] : [];
 	const secretaria = papeis.has('secretaria')
-		? [tela('/secretaria/participantes', t('Participantes'), t('Convites, check-in e dados'), Users)]
+		? [
+				tela('/secretaria/participantes', t('Participantes'), t('Convites, check-in e dados'), Users),
+				// Passo 71: montar a edição (comitês, tópicos e países).
+				tela('/secretaria/comites', t('Comitês'), t('Comitês, tópicos e países da edição'), Globe)
+			]
 		: [];
 
 	const agora = tela('/', t('Agora'), t('O que acontece e o que precisa de você'), House);

@@ -26,6 +26,7 @@ describe('menu', () => {
 	it('só secretaria continua sem o comitê', () => {
 		const m = hrefs([{ papel: 'secretaria', comite_sigla: null }]);
 		expect(m).toContain('/secretaria/participantes');
+		expect(m).toContain('/secretaria/comites');
 		expect(m.some((h) => h.startsWith('/comite/'))).toBe(false);
 	});
 });

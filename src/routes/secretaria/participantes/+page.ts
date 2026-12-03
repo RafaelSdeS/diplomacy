@@ -1,12 +1,10 @@
-import { error } from '@sveltejs/kit';
+import { eventoDaSecretaria } from '#lib/secretaria.ts';
 import { supabase, todasAsLinhas } from '#lib/supabase.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ parent, depends }) => {
 	depends('app:participantes');
-	const { participacoes } = await parent();
-	const evento = participacoes.find((p) => p.papel === 'secretaria')?.evento_id;
-	if (!evento) error(403, 'Só a secretaria do evento acessa esta página.');
+	const evento = eventoDaSecretaria((await parent()).participacoes);
 
 	const [convites, inscritos, comites, delegacoes] = await Promise.all([
 		todasAsLinhas((de, ate) =>

@@ -82,7 +82,7 @@ Um painel lateral (`<Modal lateral>`) com os países do comitê.
 
 ### 3. Testes
 
-- [ ] pgTAP `71-montar-a-edicao`:
+- [x] pgTAP `71-montar-a-edicao`:
   - a secretaria cria comitê e país, edita e marca a dupla;
   - a mesa e o delegado não;
   - `apagar_comite` recusa com participante, convite ou sessão;
@@ -90,11 +90,11 @@ Um painel lateral (`<Modal lateral>`) com os países do comitê.
   - `vagas` só aceita 1 ou 2;
   - os tópicos recusam título em branco e repetido, e não encolhem depois do uso;
   - `copiar_evento` copia as vagas.
-- [ ] Unidade:
+- [x] Unidade:
   - `paises.test`: 195 códigos sem repetição, cada um com o SVG no `flag-icons` e com nome no `Intl`;
   - `secretaria.test`: o evento mais recente;
   - `menu.test` e `trilha.test`.
-- [ ] Ponta a ponta `71-comites`:
+- [x] Ponta a ponta `71-comites`:
   - a secretaria cria um comitê com uma sigla de teste;
   - escreve dois tópicos;
   - adiciona três países pelo catálogo, um em dupla;
@@ -112,4 +112,23 @@ Um painel lateral (`<Modal lateral>`) com os países do comitê.
 
 ## Pronto quando
 
-- a secretaria monta um comitê novo, com tópicos, países (alguns em dupla) e a mesa, sem o `seed`, e ele aparece para a mesa convidada.
+- [x] A secretaria monta um comitê novo, com tópicos, países (alguns em dupla) e a mesa, sem o `seed`, e ele aparece para a mesa convidada.
+
+## Feito em 03/12/2026
+
+Diferenças em relação ao plano:
+
+- **`resumo_dos_comites(evento)`:** uma função de leitura nova devolve, por comitê:
+  - se ele já teve sessão;
+  - se os tópicos estão em uso;
+  - os convites de mesa de quem ainda não tem conta.
+
+  A tela decide com ela o que oferecer (apagar, remover, reordenar) sem esbarrar nas regras de leitura de `dpo` e `documento`. A mesa aparece pela participação, e o convite só enquanto a pessoa não tem conta, sem repetir quem já aceitou. `comite_em_uso` ficou interna, usada pelo gatilho e por essa função.
+- **A regra dos tópicos entra `not valid`:** vale para o que se grava daqui em diante, sem barrar a migração por um dado antigo.
+- **Tópicos:** aparecem também no "Novo comitê", e não só ao editar. Reordenar é só "Subir", que basta para chegar a qualquer ordem. Um campo novo deixado em branco no fim não conta; um em branco no meio, o banco recusa.
+- **Catálogo:** fica num modal próprio, com a caixa "Adicionar em dupla" e o botão de adicionar, e cada abertura começa sem filtro. O `Escolha.svelte` passou a respeitar `desabilitada` também nas caixas de marcar, e não só nos rádios.
+- **Nomes em português:** cinco nomes não vêm do navegador, porque o dele não é o usado na ONU: Santa Sé, Estado da Palestina, as duas Repúblicas do Congo e Mianmar.
+- **"Convidar para a mesa":** é uma ação de cada comitê na lista, ao lado de "Países" e "Editar".
+- **Participantes:** passa a usar `eventoDaSecretaria`, que agora escolhe o evento mais recente.
+- **README:** a linha "Equipe de crise" da tabela, que sobrou do passo 70, foi juntada à da mesa. A secretaria ganhou a montagem da edição.
+- **Teste de ponta a ponta:** cria a conta `mesa-71@exemplo.test` pelo cliente admin, como o `ajuda.ts` já faz, porque o cadastro livre está desligado. Para apagar o comitê no fim, tira o acesso e o convite pela tela de Participantes.

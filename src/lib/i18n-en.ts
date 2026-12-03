@@ -2767,6 +2767,17 @@ export const EN: Record<string, string> = {
 	'Só a mesa do comitê pode fazer isso.': 'Only the committee dais can do this.',
 	'Outra pessoa da mesa já assumiu esta nota.': 'Someone else on the dais already took this note.',
 	'Crise preparada não encontrada.': 'Prepared crisis not found.',
+	// Passo 71: montar a edição pela tela.
+	'Comitês, tópicos e países da edição': "The edition's committees, topics and countries",
+	'O comitê já usa os tópicos: renomeie ou acrescente no fim, mas não remova.': 'The committee already uses its topics: rename them or add at the end, but do not remove.',
+	'Comitê não encontrado.': 'Committee not found.',
+	'O comitê tem participantes: tire o acesso deles antes de apagar.': 'The committee has participants: remove their access before deleting it.',
+	'O comitê tem convites: remova-os antes de apagar.': 'The committee has invitations: remove them before deleting it.',
+	'O comitê já teve sessão e fica no arquivo do evento.': 'The committee has already had a session and stays in the event archive.',
+	'País não encontrado.': 'Country not found.',
+	'Alguém já representa este país: tire o acesso antes de remover.': 'Someone already represents this country: remove their access before removing it.',
+	'Há um convite para este país: remova-o antes.': 'There is an invitation for this country: remove it first.',
+	'O comitê já teve sessão: em vez de remover, marque o país como suspenso.': 'The committee has already had a session: instead of removing the country, mark it as suspended.'
 };
 
 /** Mensagens do banco com partes variáveis: [padrão em português, tradução]. */

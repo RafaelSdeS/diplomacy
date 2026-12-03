@@ -28,7 +28,7 @@ export function trilha(rota: string | null, params: Record<string, string>, data
 	}
 	if (rota === '/documento/[id]' && comite) return [comite, documentos];
 	if (DA_PRESS.includes(rota)) return [{ href: '/press', rotulo: t('Press') }];
-	if (rota.startsWith('/secretaria/') && rota !== '/secretaria/participantes')
+	if (rota.startsWith('/secretaria/') && !['/secretaria/participantes', '/secretaria/comites'].includes(rota))
 		return [{ href: '/secretaria/participantes', rotulo: t('Participantes') }];
 	if (rota === '/perfil/meus-dados') return [{ href: '/perfil', rotulo: t('Perfil') }];
 	return [];
