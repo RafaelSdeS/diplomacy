@@ -13,6 +13,8 @@ const ok = <T>(r: { data: T; error: { message: string } | null }) => {
 	return r.data as NonNullable<T>;
 };
 
+// Os dois testes levam o mesmo comitê ao debate: em paralelo, um avançava a plenária do outro.
+test.describe.configure({ mode: 'serial' });
 test.beforeEach(({}, info) => {
 	test.skip(info.project.name !== 'notebook', 'o arranjo em colunas é do notebook');
 });
