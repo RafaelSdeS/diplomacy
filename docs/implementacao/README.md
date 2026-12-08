@@ -87,6 +87,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [71](71-montar-a-edicao.md) | Montar a edição pela tela: a secretaria cria comitês, escreve os tópicos, escolhe os países num catálogo (alguns em dupla, ou outra delegação) e convida a mesa | 14, 19, 20, 26, 55 |
 | [72](72-distribuicao-dos-paises.md) | A distribuição dos países: o CSV do Forms com três opções por pessoa, por ordem de inscrição ou sorteio, vaga a vaga nos países em dupla, com prévia e troca à mão antes dos convites | 14, 71 |
 | [73](73-sala-de-controle.md) | A sala de controle da secretaria: todos os comitês ao vivo numa tela, com o que está parado em destaque | 14, 21, 35, 39, 59, 70 |
+| [74](74-cracha-e-secretaria-protegidos.md) | Crachá e secretaria protegidos (**planejado**): revogar o crachá derruba as sessões, o crachá vence e dobra, o registro de quem emite, a secretaria fora do crachá e com duas etapas, e apagar o evento só depois do fim | 14, 19, 44, 71 |
 
 ## Melhorias depois da revisão
 
