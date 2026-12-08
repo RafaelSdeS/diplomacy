@@ -1,0 +1,22 @@
+name: Manter o Supabase ativo
+
+# O Supabase gratuito pausa o projeto depois de uma semana sem uso. A cada três
+# dias, uma consulta ao banco de produção conta como uso. A chave é a pública
+# (a mesma que vai no site): o anônimo só alcança verificar_certificado.
+# O GitHub desliga agendamentos de repositório público depois de 60 dias sem
+# commit; se isso acontecer, reative em Actions → este workflow.
+on:
+  schedule:
+    - cron: '0 12 */3 * *'
+  workflow_dispatch:
+
+jobs:
+  consultar:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: >
+          curl -sf -X POST
+          -H 'apikey: sb_publishable_Cb3ZlXiU9ZxUDsyIuG_PQw_J0aIbgys'
+          -H 'Content-Type: application/json'
+          -d '{"p_codigo":"manter-ativo"}'
+          https://imheazzgomplzsvdirxt.supabase.co/rest/v1/rpc/verificar_certificado

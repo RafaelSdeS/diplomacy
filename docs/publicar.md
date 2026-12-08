@@ -37,7 +37,7 @@ O que depende das suas contas, na ordem. Tudo no plano gratuito. Nenhuma chave s
 
    O seed (`npm run seed`) só roda no Supabase local, de propósito.
 
-O projeto gratuito pausa depois de cerca de uma semana sem uso. Para voltar, clique em **Restore** no painel; os dados ficam.
+O projeto gratuito pausa depois de cerca de uma semana sem uso. O workflow `.github/workflows/manter-ativo.yml` consulta o banco a cada três dias para isso não acontecer (o GitHub desliga o agendamento depois de 60 dias sem commit: reative em **Actions**). Se pausar mesmo assim, clique em **Restore** no painel; os dados ficam.
 
 ## 2. Cloudflare (o site)
 
