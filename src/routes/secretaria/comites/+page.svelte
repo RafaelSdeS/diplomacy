@@ -2,6 +2,7 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { invalidate } from '$app/navigation';
 	import { supabase } from '#lib/supabase.ts';
+	import { mensagemDeErro } from '#lib/sessao.ts';
 	import { dica } from '#lib/dica.ts';
 	import { nomeDoPais, PAISES } from '#lib/paises.ts';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
@@ -9,6 +10,7 @@
 	import Escolha from '#lib/ui/Escolha.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
+	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import Globe from '@lucide/svelte/icons/globe';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -167,6 +169,25 @@
 		await recarregar();
 	}
 
+	// Passo 74: o último dia do evento. O crachá entra até o fim dele, e os dados pessoais
+	// só podem ser apagados depois. Pelo app, só dá para adiar (o banco recusa antecipar).
+	let modalFim = $state<Modal>();
+	let fim = $state('');
+	const diaFim = (d: string) => new Date(`${d}T12:00`).toLocaleDateString('pt-BR');
+	function abrirFim() {
+		fim = data.terminaEm ?? '';
+		erro = { onde: '', texto: '' };
+		modalFim?.abrir();
+	}
+	async function salvarFim(evento: SubmitEvent) {
+		evento.preventDefault();
+		const { error } = await supabase.from('evento').update({ termina_em: fim }).eq('id', data.evento);
+		if (error) return falhou('fim', mensagemDeErro(error));
+		ok = `O evento termina em ${diaFim(fim)}.`;
+		modalFim?.fechar();
+		await recarregar();
+	}
+
 	// Convidar para a mesa: o convite com o papel e o comitê preenchidos.
 	let modalMesa = $state<Modal>();
 	let convidado = $state({ nome: '', email: '' });
@@ -203,6 +224,14 @@
 <div class="acoes">
 	<button class="botao" type="button" onclick={() => abrirComite()} {@attach dica('Cria um comitê da edição; os países e a mesa vêm depois.')}
 		><Plus aria-hidden="true" size={18} strokeWidth={1.75} /> Novo comitê</button
+	>
+	<button
+		class="botao botao--secundario"
+		type="button"
+		onclick={abrirFim}
+		{@attach dica('O crachá entra até o fim deste dia; os dados pessoais só podem ser apagados depois dele.')}
+		><CalendarCheck aria-hidden="true" size={18} strokeWidth={1.75} />
+		{data.terminaEm ? `Último dia: ${diaFim(data.terminaEm)}` : 'Definir o último dia do evento'}</button
 	>
 </div>
 {#if ok}<p class="sucesso" role="status">{ok}</p>{/if}
@@ -384,6 +413,19 @@
 		<label class="opcao"><input type="checkbox" bind:checked={outra.dupla} /> Dupla</label>
 		{@render aviso('outra')}
 		<div class="acoes"><button class="botao">Adicionar a delegação</button></div>
+	</form>
+</Modal>
+
+<Modal bind:this={modalFim} rotulo="t-fim" classe="modal-acao">
+	<h3 id="t-fim">Último dia do evento</h3>
+	<p class="suave">
+		O crachá entra no app até o fim deste dia, e os dados pessoais só podem ser apagados depois dele. Depois de salvo, só dá para
+		adiar.
+	</p>
+	<form class="formulario" aria-labelledby="t-fim" onsubmit={salvarFim}>
+		<label class="campo campo--curto">Último dia <input type="date" required min={data.terminaEm} bind:value={fim} /></label>
+		{@render aviso('fim')}
+		<div class="acoes"><button class="botao">Salvar</button></div>
 	</form>
 </Modal>
 

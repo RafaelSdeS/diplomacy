@@ -10,6 +10,7 @@
 	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
 	import { dica } from '#lib/dica.ts';
 	import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -162,4 +163,10 @@
 			</form>
 		</AcaoEmModal>
 	</div>
+{:else if data.pedirDuasEtapas}
+	<p class="acoes">
+		<a class="botao botao--secundario" href="/secretaria/duas-etapas?volta=/cronograma" {@attach dica(t('A secretaria edita o cronograma depois de confirmar o código do aplicativo autenticador.'))}
+			><ShieldCheck aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Confirmar o código para editar')}</a
+		>
+	</p>
 {/if}

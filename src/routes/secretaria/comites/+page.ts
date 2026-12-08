@@ -6,7 +6,7 @@ import type { PageLoad } from './$types';
 export const load: PageLoad = async ({ parent, depends }) => {
 	depends('app:comites');
 	const evento = eventoDaSecretaria((await parent()).participacoes);
-	const [comites, delegacoes, participacoes, convites, resumo] = await Promise.all([
+	const [comites, delegacoes, participacoes, convites, resumo, fim] = await Promise.all([
 		supabase
 			.from('comite')
 			.select('id, sigla, nome, nome_oficial, idioma, crise_ligada, tecnologia_restrita, topicos')
@@ -20,9 +20,10 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		supabase.from('participacao').select('papel, comite_id, delegacao_id, pessoa(nome)').eq('evento_id', evento).not('comite_id', 'is', null),
 		// ponytail: sem paginar, até 1000 convites com comitê (o UFRGSMUN tem uns 300).
 		supabase.from('convite').select('email, nome, papel, comite_id, delegacao_id').eq('evento_id', evento).not('comite_id', 'is', null),
-		supabase.rpc('resumo_dos_comites', { p_evento: evento })
+		supabase.rpc('resumo_dos_comites', { p_evento: evento }),
+		supabase.from('evento').select('termina_em').eq('id', evento).single()
 	]);
-	for (const resposta of [comites, delegacoes, participacoes, convites, resumo]) {
+	for (const resposta of [comites, delegacoes, participacoes, convites, resumo, fim]) {
 		if (resposta.error) throw resposta.error;
 	}
 	return {
@@ -31,6 +32,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		delegacoes: delegacoes.data ?? [],
 		participacoes: participacoes.data ?? [],
 		convites: convites.data ?? [],
-		resumo: resumo.data ?? []
+		resumo: resumo.data ?? [],
+		terminaEm: fim.data?.termina_em ?? null
 	};
 };

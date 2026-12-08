@@ -24,7 +24,7 @@ create function pg_temp.entrar(n int) returns void language plpgsql as $$
 begin
 	perform set_config('role', 'authenticated', true);
 	perform set_config('request.jwt.claims',
-		json_build_object('sub', ('00000000-0000-0000-0000-0000000000a' || n)::uuid, 'role', 'authenticated')::text, true);
+		json_build_object('sub', ('00000000-0000-0000-0000-0000000000a' || n)::uuid, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 end $$;
 create function pg_temp.bilhete(p_para int) returns void language sql as $$
 	select public.enviar_mensagem(gen_random_uuid(), '00000000-0000-0000-0000-0000000000c1', 'bilhete', 'Olá',

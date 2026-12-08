@@ -1,8 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { expect, type Locator, type Page } from '@playwright/test';
+import { mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from '../src/lib/database.types.ts';
 import { conectarAdmin } from '../scripts/admin.ts';
+import { codigoTotp, segredoTotp } from '../scripts/totp.ts';
 
 // Contas do seed (scripts/seed.ts). Os testes de ponta a ponta precisam do
 // Supabase local com o seed: npm run db:iniciar && npm run seed.
@@ -71,17 +74,74 @@ export async function pedirSaida(page: Page) {
 }
 
 export async function sair(page: Page) {
-	await pedirSaida(page);
-	await page.getByRole('dialog').getByRole('button', { name: 'Sair', exact: true }).click();
+	// Passo 74: sair encerra todas as sessões da conta (o signOut global do app). A secretaria
+	// espera a vez (comATrava), para não derrubar a confirmação do código de outro teste.
+	const email = await page.evaluate(() => {
+		const chave = Object.keys(localStorage).find((k) => k.endsWith('-auth-token'));
+		return chave ? (JSON.parse(localStorage.getItem(chave)!)?.user?.email as string | undefined) : undefined;
+	});
+	const clicar = async () => {
+		await pedirSaida(page);
+		await page.getByRole('dialog').getByRole('button', { name: 'Sair', exact: true }).click();
+	};
+	if (!email || !segredoTotp(email)) return clicar();
+	await comATrava(email, async () => {
+		await clicar();
+		await expect(page).toHaveURL(/\/entrar$/);
+	});
+}
+
+// Passo 74: cada confirmação com o código derruba as outras sessões da conta que ainda não
+// confirmaram (o GoTrue faz isso), e confirmações ao mesmo tempo da mesma conta dão deadlock.
+// Com os testes em paralelo, cada conta da secretaria entra e confirma uma vez de cada vez:
+// uma trava em arquivo (mkdir é atômico) para todos os processos da máquina.
+export async function comATrava<T>(email: string, fazer: () => Promise<T>): Promise<T> {
+	const trava = join(tmpdir(), `diplomacy-duas-etapas-${email}`);
+	const inicio = Date.now();
+	for (;;) {
+		try {
+			mkdirSync(trava);
+			break;
+		} catch {
+			// A trava de um processo que caiu sai depois de 30 s.
+			const idade = Date.now() - (statSync(trava, { throwIfNoEntry: false })?.mtimeMs ?? Date.now());
+			if (idade > 30_000) rmSync(trava, { recursive: true, force: true });
+			await new Promise((pronto) => setTimeout(pronto, 100));
+		}
+	}
+	// A espera na fila não conta no tempo do teste (fora de um teste, não há o que somar).
+	try {
+		test.info().setTimeout(test.info().timeout + Date.now() - inicio);
+	} catch {
+		// chamada fora de um teste
+	}
+	try {
+		return await fazer();
+	} finally {
+		rmSync(trava, { recursive: true, force: true });
+	}
 }
 
 export async function entrar(page: Page, email: string) {
+	const segredo = segredoTotp(email);
 	await page.goto('/entrar');
 	await page.getByLabel('E-mail', { exact: true }).fill(email);
 	await page.getByLabel('Senha', { exact: true }).fill(SENHA);
-	await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-	// Passo 52: com 10 processos no mesmo Supabase, o login às vezes passa de 5 s.
-	await expect(page).not.toHaveURL(/\/entrar$/, { timeout: 15_000 });
+	const comSenha = async () => {
+		await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+		// Passo 52: com 10 processos no mesmo Supabase, o login às vezes passa de 5 s.
+		await expect(page).not.toHaveURL(/\/entrar$/, { timeout: 15_000 });
+	};
+	if (!segredo) return comSenha();
+	// A secretaria confirma a sessão com o código do aplicativo e volta para onde estava.
+	await comATrava(email, async () => {
+		await comSenha();
+		const volta = new URL(page.url()).pathname;
+		await page.goto(`/secretaria/duas-etapas?volta=${encodeURIComponent(volta)}`);
+		await page.getByLabel('Código do aplicativo', { exact: true }).fill(codigoTotp(segredo));
+		await page.getByRole('button', { name: 'Confirmar', exact: true }).click();
+		await expect(page).toHaveURL((url) => url.pathname === volta, { timeout: 15_000 });
+	});
 }
 
 /** Passo 52: o desfazer espera 1 s nos testes, em vez de 5 s (chamar antes de abrir a tela). */
@@ -98,12 +158,27 @@ export async function clienteComo(email: string) {
 			.filter((linha) => /^[A-Z_]+=/.test(linha))
 			.map((linha) => [linha.slice(0, linha.indexOf('=')), linha.slice(linha.indexOf('=') + 1).trim()])
 	);
-	const cliente = createClient<Database>(env.SUPABASE_URL, env.SUPABASE_CHAVE, {
-		auth: { persistSession: false, autoRefreshToken: false }
+	const segredo = segredoTotp(email);
+	const comSenha = async () => {
+		const cliente = createClient<Database>(env.SUPABASE_URL, env.SUPABASE_CHAVE, {
+			auth: { persistSession: false, autoRefreshToken: false }
+		});
+		const { error } = await cliente.auth.signInWithPassword({ email, password: SENHA });
+		if (error) throw error;
+		return cliente;
+	};
+	if (!segredo) return comSenha();
+	// Passo 74: a secretaria confirma a sessão com o código do aplicativo.
+	return comATrava(email, async () => {
+		const cliente = await comSenha();
+		const fatores = await cliente.auth.mfa.listFactors();
+		if (fatores.error) throw fatores.error;
+		const confirmada = await cliente.auth.mfa.challengeAndVerify({ factorId: fatores.data.totp[0].id, code: codigoTotp(segredo) });
+		if (confirmada.error) throw confirmada.error;
+		// O supabase-js não passa o token confirmado ao tempo real (só no login e na renovação).
+		await cliente.realtime.setAuth(confirmada.data.access_token);
+		return cliente;
 	});
-	const { error } = await cliente.auth.signInWithPassword({ email, password: SENHA });
-	if (error) throw error;
-	return cliente;
 }
 
 /**

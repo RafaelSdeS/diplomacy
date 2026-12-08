@@ -132,15 +132,26 @@ test('os crachás do comitê saem com QR, e o QR de um deles entra no app', asyn
 	await page.getByRole('combobox', { name: 'Comitê' }).selectOption({ label: 'TREINO' });
 	await page.getByRole('button', { name: 'Emitir e montar os crachás' }).click();
 	const cracha = page.getByRole('article', { name: `Crachá de Importado ${RODADA} 001` });
+	// Passo 74: quem já tem crachá (de outro teste) faz a emissão passar pela confirmação.
+	const confirmar = page.getByRole('dialog').getByRole('button', { name: 'Emitir e montar os crachás' });
+	await expect(confirmar.or(page.getByRole('button', { name: 'Emitindo…' })).or(cracha)).toBeVisible();
+	if (await confirmar.isVisible()) await confirmar.click();
 	// Emitir gera um código por pessoa do comitê: leva alguns segundos num banco cheio.
 	await expect(cracha).toContainText('Bolívia · TREINO', { timeout: 20_000 });
-	await expect(cracha.locator('svg')).toBeVisible();
+	await expect(cracha.locator('.cracha-verso svg'), 'o QR fica no verso, que dobra').toBeVisible();
 	expect(await page.getByRole('article', { name: /^Crachá de / }).count()).toBeGreaterThanOrEqual(IMPORTADOS);
 
 	const celular = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true })).newPage();
 	await celular.goto((await cracha.locator('figure').getAttribute('data-link'))!);
 	await expect(celular.getByRole('banner').getByRole('link', { name: 'Bolívia · TREINO' })).toBeVisible({ timeout: 15_000 });
 	await celular.context().close();
+
+	// Emitir de novo para o mesmo comitê pede confirmação: tira as pessoas do app.
+	await page.goto('/imprimir/crachas');
+	await page.getByRole('combobox', { name: 'Comitê' }).selectOption({ label: 'TREINO' });
+	await page.getByRole('button', { name: 'Emitir e montar os crachás' }).click();
+	await expect(page.getByRole('dialog')).toContainText(/Reemitir o crachá de \d+ pessoas\?/);
+	await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click();
 });
 
 test('check-in pela busca e código de acesso para quem perdeu o crachá', async ({ page }) => {

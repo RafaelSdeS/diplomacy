@@ -10,6 +10,9 @@ export const ssr = false;
 // Telas que abrem sem login.
 const PUBLICAS = new Set(['/entrar', '/entrar/cracha', '/estilo', '/privacidade', '/sobre']);
 const ehPublica = (caminho: string) => PUBLICAS.has(caminho) || caminho.startsWith('/verificar/');
+// Passo 74: as telas da secretaria pedem a sessão confirmada com o código do aplicativo
+// autenticador (o banco recusa os poderes da secretaria sem ele).
+const DA_SECRETARIA = /^\/(secretaria(?!\/duas-etapas)|imprimir\/(crachas|certificados|arquivo))(\/|$)/;
 
 export const load: LayoutLoad = async ({ url, depends }) => {
 	depends('app:sessao');
@@ -21,7 +24,7 @@ export const load: LayoutLoad = async ({ url, depends }) => {
 
 	if (!session) {
 		if (!publica) redirect(307, '/entrar');
-		return { usuario: null, nome: null, participacoes: [] };
+		return { usuario: null, nome: null, participacoes: [], duasEtapas: false };
 	}
 	if (url.pathname === '/entrar') redirect(307, '/');
 
@@ -32,5 +35,12 @@ export const load: LayoutLoad = async ({ url, depends }) => {
 	if (participacoes.length === 0 && !publica && url.pathname !== '/sem-acesso') redirect(307, '/sem-acesso');
 	if (participacoes.length > 0 && url.pathname === '/sem-acesso') redirect(307, '/');
 
-	return { usuario: session.user, nome, participacoes };
+	// Lido do token, sem ir à rede.
+	const secretaria = participacoes.some((p) => p.papel === 'secretaria');
+	const duasEtapas = secretaria && (await supabase.auth.mfa.getAuthenticatorAssuranceLevel()).data?.currentLevel === 'aal2';
+	if (secretaria && !duasEtapas && DA_SECRETARIA.test(url.pathname)) {
+		redirect(307, `/secretaria/duas-etapas?volta=${encodeURIComponent(url.pathname + url.search)}`);
+	}
+
+	return { usuario: session.user, nome, participacoes, duasEtapas };
 };

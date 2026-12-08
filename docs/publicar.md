@@ -149,11 +149,20 @@ npx supabase functions deploy enviar-push
 
 Trocar as chaves desliga as notificações já ativadas: cada pessoa ativa de novo no perfil. No iPhone, as notificações só funcionam com o app adicionado à tela de início.
 
+## 5c. A secretaria e os crachás no evento (passo 74)
+
+- **Duas etapas da secretaria.** O TOTP fica ligado em **Authentication → Multi-Factor** (gratuito, já ligado na produção em 08/12/2026). A secretaria entra com e-mail e senha, com o link ou o código do e-mail, ou com o Google, nunca pelo crachá. Na primeira tela da secretaria, o app pede para ativar as duas etapas: ler o QR num aplicativo autenticador (de preferência em dois aparelhos) e digitar o código. Depois, cada login pede o código de 6 dígitos para as telas da secretaria; a mesa do administrador funciona sem ele.
+- **Celular perdido.** Outra pessoa da organização abre **Authentication → Users**, escolhe a pessoa e remove o fator dela; a pessoa ativa de novo na próxima vez. O Supabase não tem códigos de recuperação.
+- **O último dia do evento.** Antes de imprimir os crachás, defina-o em **Secretaria → Comitês** ("Definir o último dia do evento"). O crachá entra até o fim desse dia (horário de São Paulo), e os dados pessoais só podem ser apagados depois dele. Pelo app, a data só é adiada; para antecipar, só pelo SQL Editor.
+- **Revogar o crachá** (no Check-in) derruba as sessões da pessoa, mas o token que está no aparelho vale até vencer: 1 hora, o padrão. Para tirar alguém mais rápido durante o evento, baixe a validade em **Project Settings → JWT Keys** (ou **Authentication → Sessions**, conforme o painel) para 15 minutos. Com todos no mesmo wi-fi, cada aparelho renova o login a cada validade: suba **Token refresh** em **Authentication → Rate Limits** (150 a cada 5 minutos no padrão) para mais que o número de aparelhos.
+- **Os crachás dobram ao meio:** dobre na linha tracejada, com o QR para dentro do porta-crachá, e peça que ninguém poste foto do verso.
+- **Backups durante o evento.** Antes do primeiro dia e no fim de cada dia, `npx supabase db dump --remote -f backup-dia-N.sql` (guarde fora do repositório). O Pro tem backup diário, mas restaurar volta o projeto inteiro; o dump deixa recuperar uma tabela.
+
 ## 6. Depois do evento (passo 19)
 
 1. Em **Secretaria → Participantes → Dados e arquivo**, imprima o arquivo da edição (PDF) e baixe os dados públicos (JSON). Entregue os dois à organização.
 2. Faça um backup final: no plano Pro, **Database → Backups** (baixe o mais recente); no gratuito, `npx supabase db dump --remote -f backup.sql` (guarde fora do repositório).
-3. No prazo combinado, apague os dados pessoais na mesma tela.
+3. No prazo combinado, apague os dados pessoais na mesma tela. O botão só funciona depois do último dia do evento (passo 74).
 4. Volte o Supabase para o plano gratuito em **Settings → Billing**.
 
 ## A cada passo novo com migração

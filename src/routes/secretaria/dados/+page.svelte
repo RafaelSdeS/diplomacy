@@ -83,6 +83,54 @@
 	let modalProxima = $state<AcaoEmModal>();
 	let modalApagar = $state<AcaoEmModal>();
 
+	// Passo 74: apagar o evento só depois do último dia (o banco recusa antes).
+	const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+	const diaFim = (d: string) => new Date(`${d}T12:00`).toLocaleDateString('pt-BR');
+	const motivoApagar = $derived(
+		!data.terminaEm
+			? 'Defina antes o último dia do evento, na tela Comitês.'
+			: hoje <= data.terminaEm
+				? `O evento termina em ${diaFim(data.terminaEm)}: os dados pessoais só podem ser apagados depois.`
+				: ''
+	);
+
+	// Crachás e códigos (passo 74): as operações, uma linha por chamada (as linhas de uma
+	// chamada têm o mesmo instante, o da transação), e o histórico de uma pessoa.
+	const ACOES: Record<string, string> = {
+		emitir_cracha: 'Crachá emitido',
+		emitir_codigo: 'Código gerado',
+		revogar_credencial: 'Crachá e códigos revogados',
+		entrar_cracha: 'Entrou pelo crachá',
+		entrar_codigo: 'Entrou pelo código'
+	};
+	type Linha = (typeof data.credenciais)[number];
+	const quando = (em: string) => new Date(em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+	const lotes = $derived(
+		data.credenciais
+			.reduce<(Linha & { n: number })[]>((grupos, r) => {
+				const ultimo = grupos.at(-1);
+				if (ultimo && ultimo.acao === r.acao && ultimo.em === r.em) ultimo.n++;
+				else grupos.push({ ...r, n: 1 });
+				return grupos;
+			}, [])
+			.slice(0, 20)
+	);
+	let emailHistorico = $state('');
+	let historico = $state<Linha[] | null>(null);
+	async function verHistorico(evento: SubmitEvent) {
+		evento.preventDefault();
+		erro = '';
+		const { data: linhas, error } = await supabase
+			.from('registro')
+			.select('acao, detalhe, em, pessoa(nome)')
+			.eq('evento_id', data.evento)
+			.eq('detalhe', emailHistorico.trim().toLowerCase())
+			.in('acao', Object.keys(ACOES))
+			.order('em', { ascending: false });
+		if (error) return falhar(error);
+		historico = linhas;
+	}
+
 	const resumo = $derived(
 		[...new Set(data.pesquisa.map((r) => r.papel))].map((papel) => {
 			const respostas = data.pesquisa.filter((r) => r.papel === papel);
@@ -148,6 +196,41 @@
 		{/if}
 	</section>
 
+	<section class="cartao" aria-labelledby="t-credenciais">
+		<h2 id="t-credenciais">Crachás e códigos</h2>
+		<p>Quem emitiu e revogou crachás e códigos. Nem a secretaria apaga este registro.</p>
+		<ul class="lista">
+			{#each lotes as l, i (i)}
+				<li>
+					<span>
+						{ACOES[l.acao]}{l.n > 1 ? ` (${l.n})` : `: ${l.detalhe ?? 'e-mail apagado'}`}
+						<span class="detalhe">{l.pessoa?.nome ?? 'conta apagada'} · {quando(l.em)}</span>
+					</span>
+				</li>
+			{:else}
+				<li class="suave">Nenhum crachá emitido ainda.</li>
+			{/each}
+		</ul>
+		<form class="formulario" onsubmit={verHistorico}>
+			<label class="campo">
+				Histórico de uma pessoa (e-mail)
+				<input type="email" required autocomplete="off" bind:value={emailHistorico} />
+			</label>
+			<button class="botao botao--secundario" {@attach dica('Mostra os crachás, os códigos e as entradas no app deste e-mail.')}>Ver o histórico</button>
+		</form>
+		{#if historico}
+			<ul class="lista" aria-label="Histórico">
+				{#each historico as h, i (i)}
+					<li>
+						<span>{ACOES[h.acao]} <span class="detalhe">{h.pessoa?.nome ?? ''}{h.pessoa ? ' · ' : ''}{quando(h.em)}</span></span>
+					</li>
+				{:else}
+					<li class="suave">Nada registrado para este e-mail.</li>
+				{/each}
+			</ul>
+		{/if}
+	</section>
+
 	<section class="cartao" aria-labelledby="t-fim">
 		<h2 id="t-fim">Depois do evento</h2>
 		<div class="acoes">
@@ -172,6 +255,11 @@
 
 				</form>
 			</AcaoEmModal>
+			{#if motivoApagar}
+				<button class="botao botao--secundario" type="button" {@attach dica(motivoApagar, true)}
+					><Eraser aria-hidden="true" size={18} strokeWidth={1.75} /> Apagar os dados pessoais</button
+				>
+			{:else}
 			<AcaoEmModal
 				bind:this={modalApagar}
 				secundario
@@ -194,6 +282,7 @@
 					>
 				</form>
 			</AcaoEmModal>
+			{/if}
 		</div>
 	</section>
 </div>

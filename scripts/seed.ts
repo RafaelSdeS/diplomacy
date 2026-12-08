@@ -5,10 +5,13 @@
 // cria a pessoa e as participações. Pode rodar várias vezes sem duplicar nada.
 // Só roda no Supabase local, a menos que SEED_PERMITIR_REMOTO=1 e SEED_PROJETO_REF=<ref>
 // (para um projeto de teste, nunca o de produção).
-import { conectarAdmin, criarContas, SENHA, tipoDoItem, verificar } from './admin.ts';
+import { writeFileSync } from 'node:fs';
+import { createClient } from '@supabase/supabase-js';
+import { conectarAdmin, criarContas, SENHA, tipoDoItem, usuariosPorEmail, verificar } from './admin.ts';
+import { ARQUIVO_TOTP, codigoTotp } from './totp.ts';
 import { DELEGACOES, DELEGACOES_TREINO, ISOLADOS, isolado, TOPICOS_TREINO } from './delegacoes.ts';
 
-const { db, url } = await conectarAdmin('SEED_PERMITIR_REMOTO');
+const { db, url, chavePublica } = await conectarAdmin('SEED_PERMITIR_REMOTO');
 
 const evento = verificar(
 	await db
@@ -349,6 +352,25 @@ if (!avisos.count) {
 	);
 }
 
+// Passo 74: a secretaria entra em duas etapas. Cada conta com participação de secretaria
+// ganha um fator TOTP novo (o anterior sai, e o seed pode ser repetido), e o segredo vai
+// para um arquivo fora do git, que os testes leem para calcular o código.
+const daSecretaria = new Set(verificar(await db.from('participacao').select('pessoa_id').eq('papel', 'secretaria'), 'secretaria').map((p) => p.pessoa_id));
+const segredos: Record<string, string> = {};
+for (const [email, id] of await usuariosPorEmail(db)) {
+	if (!daSecretaria.has(id) || !email.endsWith('@exemplo.test')) continue;
+	for (const f of verificar(await db.auth.admin.mfa.listFactors({ userId: id }), `fatores de ${email}`).factors) {
+		verificar(await db.auth.admin.mfa.deleteFactor({ id: f.id, userId: id }), `apagar o fator de ${email}`);
+	}
+	const cliente = createClient(url, chavePublica, { auth: { persistSession: false, autoRefreshToken: false } });
+	const login = await cliente.auth.signInWithPassword({ email, password: SENHA });
+	if (login.error) throw new Error(`entrar como ${email}: ${login.error.message}`);
+	const fator = verificar(await cliente.auth.mfa.enroll({ factorType: 'totp' }), `ativar as duas etapas de ${email}`);
+	verificar(await cliente.auth.mfa.challengeAndVerify({ factorId: fator.id, code: codigoTotp(fator.totp.secret) }), `confirmar o fator de ${email}`);
+	segredos[email] = fator.totp.secret;
+}
+writeFileSync(ARQUIVO_TOTP, JSON.stringify(segredos, null, '\t') + '\n');
+
 console.log(
-	`Seed pronto: ${delegacoes.length + delegacoesTreino.length} delegações, ${contas.length} contas @exemplo.test (senha "${SENHA}") e ${Object.keys(ISOLADOS).length} cópias de comitê para os testes (${contasIsoladas.length} contas) em ${url}.`
+	`Seed pronto: ${delegacoes.length + delegacoesTreino.length} delegações, ${contas.length} contas @exemplo.test (senha "${SENHA}") e ${Object.keys(ISOLADOS).length} cópias de comitê para os testes (${contasIsoladas.length} contas) em ${url}. A secretaria entra em duas etapas: \`node scripts/totp.ts <e-mail>\` dá o código.`
 );

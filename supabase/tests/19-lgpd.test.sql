@@ -51,7 +51,7 @@ begin
 	perform set_config('role', 'authenticated', true);
 	perform set_config(
 		'request.jwt.claims',
-		json_build_object('sub', ('00000000-0000-0000-0000-0000000000a' || n)::uuid, 'role', 'authenticated')::text,
+		json_build_object('sub', ('00000000-0000-0000-0000-0000000000a' || n)::uuid, 'role', 'authenticated', 'aal', 'aal2')::text,
 		true
 	);
 end $$;
@@ -103,8 +103,9 @@ select results_eq(
 		where c.evento_id = (select id from copia)$$,
 	array[2], 'os comitês e as delegações viram modelos da próxima edição');
 
--- Exclusão no prazo
+-- Exclusão no prazo (passo 74: só depois do último dia do evento)
 
+update public.evento set termina_em = current_date - 2 where id = '00000000-0000-0000-0000-0000000000e1';
 select ok(public.apagar_dados_pessoais('00000000-0000-0000-0000-0000000000e1') >= 2, 'a exclusão apaga as contas do evento');
 reset role;
 select is_empty($$select 1 from auth.users where id in ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a3')$$,

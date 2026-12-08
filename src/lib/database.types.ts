@@ -1159,14 +1159,14 @@ isOneToOne: false
                   ]
                 },"evento": {
                   Row: {
-                    "ano": number,"id": string,"nome": string,"regras_padrao": NonNullable<Json>
+                    "ano": number,"id": string,"nome": string,"regras_padrao": NonNullable<Json>,"termina_em": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "ano": number,"id"?: string,"nome": string,"regras_padrao"?: NonNullable<Json>
+                    "ano": number,"id"?: string,"nome": string,"regras_padrao"?: NonNullable<Json>,"termina_em"?: string | null
                   }
                   Update: {
-                    "ano"?: number,"id"?: string,"nome"?: string,"regras_padrao"?: NonNullable<Json>
+                    "ano"?: number,"id"?: string,"nome"?: string,"regras_padrao"?: NonNullable<Json>,"termina_em"?: string | null
                   }
                   Relationships: [
                     
@@ -2176,6 +2176,9 @@ isOneToOne: false
 "abrir_votacao_projeto":
 { Args: { "p_documento": string }; Returns: string
                            },
+"acoes_com_email":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "adiar_pergunta_coletiva":
 { Args: { "p_pergunta": string }; Returns: undefined
                            },
@@ -2371,6 +2374,9 @@ isOneToOne: false
 "eh_secretaria":
 { Args: { "p_evento": string }; Returns: boolean
                            },
+"email_da_secretaria":
+{ Args: { "p_email": string }; Returns: boolean
+                           },
 "emitir_certificados":
 { Args: { "p_evento": string }; Returns: number
                            },
@@ -2393,6 +2399,9 @@ isOneToOne: false
                            },
 "encerrar_sessao":
 { Args: { "p_comite": string }; Returns: undefined
+                           },
+"encerrar_sessoes":
+{ Args: { "p_pessoa": string }; Returns: undefined
                            },
 "encerrar_votacao":
 { Args: { "p_votacao": string }; Returns: undefined
@@ -2874,6 +2883,9 @@ isOneToOne: false
                            },
 "sessao_atual":
 { Args: { "p_comite": string }; Returns: string
+                           },
+"sessao_em_duas_etapas":
+{ Args: Record<PropertyKey, never>; Returns: boolean
                            },
 "somar_segundos":
 { Args: { "p_comite": string,"p_relogio"?: string,"p_seg": number }; Returns: undefined

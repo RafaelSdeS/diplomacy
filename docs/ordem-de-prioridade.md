@@ -1,6 +1,6 @@
 # Ordem de prioridade dos próximos planos
 
-**Atualizado:** 3 de dezembro de 2026
+**Atualizado:** 8 de dezembro de 2026
 
 Este documento consolida os planos discutidos e define uma ordem para o trabalho futuro. Cada plano virou um passo do [plano de implementação](implementacao/README.md) (passos 44 a 51; os passos 52 a 58 vieram de pedidos depois de usar o app), com esforço e dependências.
 
@@ -50,6 +50,7 @@ A sequência de execução tem o **piloto depois da interface**. Os passos 44, 4
 | 15k | [71](implementacao/71-montar-a-edicao.md) | Montar a edição pela tela (**pronto** em 03/12/2026) | M | Sem ele, cada comitê e cada país do evento real passa pelo `seed` | Comitês, tópicos, países pelo catálogo (com duplas), outra delegação e convite da mesa |
 | 15l | [72](implementacao/72-distribuicao-dos-paises.md) | A distribuição dos países (**pronto** em 03/12/2026) | M | Usa os países do 71; tira da secretaria a planilha feita à mão | Três opções do Forms, ordem de inscrição ou sorteio, duplas vaga a vaga, prévia com troca à mão |
 | 15m | [73](implementacao/73-sala-de-controle.md) | A sala de controle da secretaria (**pronto** em 03/12/2026) | M | Ajuda no evento, não no piloto; usa a crise da mesa do 70 | Todos os comitês ao vivo, com o que está parado em destaque |
+| 15n | [74](implementacao/74-cracha-e-secretaria-protegidos.md) | Crachá e secretaria protegidos (**pronto** em 08/12/2026) | M–G | Da investigação de segurança de 08/12/2026: uma foto do crachá, uma conta da secretaria ou uma senha vazada bastavam para entrar na conta de outra pessoa ou apagar o evento | Revogar o crachá derruba as sessões, o crachá vence no fim do evento e dobra (QR no verso), o registro de quem emite e de quem entra, a secretaria fora do crachá e em duas etapas, e apagar o evento só depois do fim |
 | — | [12](implementacao/12-teste-do-piloto.md) | **Sessão de teste do piloto** ([piloto.md](piloto.md)) | — | Valida o app já com a interface limpa, antes de construir mais | Roteiro, questionário e plano B em papel |
 | 16 | [53](implementacao/53-dpo-como-arquivo.md) | DPO como arquivo público (**pronto**, 26/11/2026, antes do piloto, a pedido) | M | O DPO é preparado antes do evento e é público; hoje o app o escreve num editor e esconde por regra | PDF por tópico, aberto ao comitê, sem aprovação; prévia; editor e impressão saem |
 | 17 | [48](implementacao/48-demonstracao-online.md) | Demonstração online com acesso rápido por papel | M | Depende da segurança, da coletiva e dos modais; mostra o app inteiro por papel | Projeto separado, um comitê completo, `/demo` por papel e reinício |
@@ -68,6 +69,7 @@ A sessão do piloto ([piloto.md](piloto.md), passo 12) não está registrada com
 - **Feitos antes do piloto, em 25/11/2026, a pedido:** o lote 3 do 51 (mensagens como conversa) e o 58 (documentos da mesa); o telão e o "está editando" do 58 vieram em 26/11/2026.
 - **Feito antes do piloto, em 26/11/2026, a pedido:** o 53 (DPO como arquivo).
 - **Do pedido de 02/12/2026 (a organização como administradora):** o 70 antes do piloto, porque o roteiro tem a crise e no UFRGSMUN quem a faz é a mesa (feito); o 71, o 72 e o 73 preparam o evento real e não mudam o roteiro.
+- **Da investigação de segurança de 08/12/2026:** o 74, antes de imprimir os crachás do evento real (feito); não muda o roteiro do piloto.
 - **Antes do piloto, do uso de 26/11/2026:** o 62 (lotes 1, 2 e 3, feitos), depois o 63 (um working paper por item da agenda, de toda a sala, e um projeto por tópico), depois os lotes 5 e 6 do 62 (trilha com nomes, destaque e dicas). O roteiro do piloto já descreve o fluxo do 63. Do pedido de 27/11/2026, o 64 (editar o tópico, da agenda à resolução; feito) o 65 (a ata da sessão, só para a mesa; feito) o 66 (apoio automático, debate por lista e mais espaço na tela; feito) o 67 (campos estilizados e a aba Sessão mais aproveitada; feito) e o 68 (blocos alinhados, Agora sem vãos e o menu lateral fixo; feito). Do pedido de 01/12/2026, o 69 (a crise no padrão da sala; feito).
 - **Depois do piloto:** o 48 tem requisitos claros (a 45 parte B já foi feita) e entram em seguida, ajustados ao que a sessão mostrar. A coletiva completa e a demonstração não fazem parte do roteiro do piloto.
 - **Só com dor confirmada:** **o passo 50, e o que sobrar do 49 depois do 63, só começam depois que o questionário do piloto responder às perguntas deles** (a rodada de propostas deu conta? o que faltou ao preparar a fala?). Se o piloto não mostrar dor, os dois ficam para depois do evento. O que o passo 46 já entrega (nota e próxima fala visíveis) pode bastar.

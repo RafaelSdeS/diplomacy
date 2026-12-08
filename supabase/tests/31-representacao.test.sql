@@ -20,7 +20,7 @@ insert into public.participacao (pessoa_id, evento_id, papel, comite_id, delegac
 create function pg_temp.entrar(p_usuario uuid) returns void language plpgsql as $$
 begin
 	perform set_config('role', 'authenticated', true);
-	perform set_config('request.jwt.claims', json_build_object('sub', p_usuario, 'role', 'authenticated')::text, true);
+	perform set_config('request.jwt.claims', json_build_object('sub', p_usuario, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 end $$;
 
 select pg_temp.entrar('00000000-0000-0000-0000-0000000000a3');

@@ -21,10 +21,12 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		)
 	]);
 	// Uma linha por pessoa, com todos os papéis dela.
-	const pessoas = new Map<string, { email: string; nome: string; papeis: string[] }>();
+	const pessoas = new Map<string, { email: string; nome: string; papeis: string[]; secretaria: boolean }>();
 	for (const c of convites) {
 		const email = c.email.toLowerCase();
-		const p = pessoas.get(email) ?? { email, nome: c.nome ?? email, papeis: [] };
+		const p = pessoas.get(email) ?? { email, nome: c.nome ?? email, papeis: [], secretaria: false };
+		// Passo 74: a secretaria entra com e-mail, nunca com código.
+		p.secretaria ||= c.papel === 'secretaria';
 		p.papeis.push([c.papel, c.delegacao?.nome, c.comite?.sigla].filter(Boolean).join(' · '));
 		pessoas.set(email, p);
 	}

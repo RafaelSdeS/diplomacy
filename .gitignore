@@ -4,6 +4,8 @@
 !.env.example
 # Senhas de contas de teste da versão online (o repositório é público)
 *.local.md
+# Segredos TOTP da secretaria do seed (passo 74), gerados pelo npm run seed
+*.local.json
 
 # Dados reais de inscritos ou de comitês (LGPD): nunca versionar
 dados-reais/

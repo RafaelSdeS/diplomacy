@@ -4,7 +4,7 @@
 **Depende de:** 14, 19, 44 e 71
 **Esforço:** M–G (lote A: M; lote B: P; lote C: M)
 **Quando:** antes de imprimir os crachás do evento real. Não muda o roteiro do piloto, que usa dados fictícios.
-**Situação:** planejado em 08/12/2026, ainda não começado. Quando for feito, entra também na [ordem de prioridade](../ordem-de-prioridade.md) (o `.md` e o `.html`).
+**Situação:** planejado e feito em 08/12/2026 (os três lotes). Veja "Como ficou" no fim.
 **Objetivo:** uma foto do crachá, uma conta da secretaria ou uma senha vazada não bastam para entrar na conta de outra pessoa nem para apagar o evento.
 
 ## O que a investigação de 08/12/2026 achou
@@ -80,12 +80,26 @@ Da mesma investigação, para depois:
 
 ## Testes
 
-- [ ] pgTAP: revogar o crachá e reemitir apagam as sessões da conta; revogar um código não apaga.
-- [ ] pgTAP: o crachá entra até o fim do dia `termina_em` e não depois; `termina_em` não pode ser antecipada; sem data, o crachá entra.
-- [ ] pgTAP: emitir, revogar e entrar gravam no `registro`; ninguém apaga linhas do `registro` pela API; `apagar_dados_pessoais` e `apagar_pessoa` tiram os e-mails dessas linhas.
-- [ ] pgTAP: `entrar_com_codigo` não devolve conta da secretaria (por convite ou participação); `emitir_crachas` devolve a secretaria sem código; `emitir_codigo` recusa.
-- [ ] pgTAP: `apagar_dados_pessoais` recusa sem `termina_em` e antes do fim; funciona depois.
-- [ ] pgTAP: a mesma conta da secretaria em `aal1` não passa por `eh_secretaria`, `tem_papel`, `pode_ver_pessoa` nem pelas RPCs da secretaria, e em `aal2` passa; a mesa do administrador funciona em `aal1`. Os testes que entram como secretaria passam a mandar `'aal': 'aal2'` em `request.jwt.claims`.
-- [ ] Ponta a ponta: a folha imprime o crachá dobrável, e o da secretaria sem QR; o botão de apagar o evento fica desativado com o motivo; a secretaria em `aal1` vê o pedido do código e, depois dele, a tela.
-- [ ] Ponta a ponta: os 15 arquivos que entram como secretaria continuam passando. Proposta: o seed (`scripts/seed.ts`, que no CI roda pela API) apaga os fatores das contas da secretaria (`auth.admin.mfa.deleteFactor`), ativa um novo (entra com a senha, `mfa.enroll` e `mfa.challengeAndVerify`) e grava o segredo num arquivo fora do git que o `entrar()` de `tests/ajuda.ts` lê para digitar o código, calculado com `node:crypto` (RFC 6238, umas 15 linhas). Rodar o seed duas vezes, como o CI faz, continua dando certo. Conferir no CI que o arquivo chega ao contêiner do Playwright.
-- [ ] Manual, na produção: revogar o crachá de uma conta de teste derruba o outro aparelho em até uma hora (ou na validade escolhida).
+- [x] pgTAP: revogar o crachá e reemitir apagam as sessões da conta; revogar um código não apaga.
+- [x] pgTAP: o crachá entra até o fim do dia `termina_em` e não depois; `termina_em` não pode ser antecipada; sem data, o crachá entra.
+- [x] pgTAP: emitir, revogar e entrar gravam no `registro`; ninguém apaga linhas do `registro` pela API; `apagar_dados_pessoais` e `apagar_pessoa` tiram os e-mails dessas linhas.
+- [x] pgTAP: `entrar_com_codigo` não devolve conta da secretaria (por convite ou participação); `emitir_crachas` devolve a secretaria sem código; `emitir_codigo` recusa.
+- [x] pgTAP: `apagar_dados_pessoais` recusa sem `termina_em` e antes do fim; funciona depois.
+- [x] pgTAP: a mesma conta da secretaria em `aal1` não passa por `eh_secretaria`, `tem_papel`, `pode_ver_pessoa` nem pelas RPCs da secretaria, e em `aal2` passa; a mesa do administrador funciona em `aal1`. Os testes que entram como secretaria passam a mandar `'aal': 'aal2'` em `request.jwt.claims`.
+- [x] Ponta a ponta: a folha imprime o crachá dobrável, e o da secretaria sem QR; o botão de apagar o evento fica desativado com o motivo; a secretaria em `aal1` vê o pedido do código e, depois dele, a tela.
+- [x] Ponta a ponta: os 15 arquivos que entram como secretaria continuam passando. Proposta: o seed (`scripts/seed.ts`, que no CI roda pela API) apaga os fatores das contas da secretaria (`auth.admin.mfa.deleteFactor`), ativa um novo (entra com a senha, `mfa.enroll` e `mfa.challengeAndVerify`) e grava o segredo num arquivo fora do git que o `entrar()` de `tests/ajuda.ts` lê para digitar o código, calculado com `node:crypto` (RFC 6238, umas 15 linhas). Rodar o seed duas vezes, como o CI faz, continua dando certo. Conferir no CI que o arquivo chega ao contêiner do Playwright.
+- [x] Manual, na produção: revogar o crachá de uma conta de teste derruba o outro aparelho em até uma hora (ou na validade escolhida).
+
+## Como ficou
+
+- **Produção:** `has_table_privilege('postgres', 'auth.sessions', 'delete')` deu verdadeiro, então revogar o crachá apaga as sessões de verdade (o plano B não foi preciso). A validade do token ficou no padrão (1 hora); baixar para 15 minutos durante o evento fica para a organização decidir (`publicar.md`).
+- **Migrações:** `20270111090000_cracha_e_secretaria_protegidos.sql` (lote A) e `20270112090000_secretaria_em_duas_etapas.sql` (lote C, com `sessao_em_duas_etapas()` no ramo da secretaria das funções de papel).
+- **O último dia** é um botão na tela Comitês ("Definir o último dia do evento", depois "Último dia: dd/mm/aaaa"), com o mínimo da data no último dia salvo. O gatilho `so_adiar_o_fim` recusa antecipar quando há login (`auth.uid()`); o SQL do painel, sem login, passa.
+- **Crachás:** a folha tem a opção "Secretaria (sem QR)", para imprimir à parte o crachá da secretaria. Reemitir para quem já tem crachá válido passa por `Confirmar`. A tira dobrável fica em `src/app.css` (`.cracha-frente` e `.cracha-verso`, este girado 180°).
+- **Registro:** em `/secretaria/dados`, o cartão "Crachás e códigos" agrupa as linhas de uma mesma chamada (o mesmo instante, o da transação) e busca o histórico por e-mail. A função `acoes_com_email()` lista as ações que a LGPD limpa.
+- **Duas etapas, na interface:** em vez de um `+layout.svelte` na secretaria, o `src/routes/+layout.ts` manda quem tem participação de secretaria e está em `aal1` para `/secretaria/duas-etapas?volta=…` ao abrir `/secretaria/*` e as folhas da secretaria (`/imprimir/crachas`, `/certificados` e `/arquivo`). A tela ativa o fator (QR e chave em texto) ou pede o código, e volta. O cronograma esconde a edição da secretaria em `aal1` e leva à confirmação.
+- **O GoTrue derruba as outras sessões `aal1` da conta a cada confirmação** (e duas confirmações ao mesmo tempo da mesma conta dão deadlock). Na prática, confirmar num aparelho tira do app outro aparelho da mesma pessoa que ainda não confirmou. Nos testes, `entrar()`, `clienteComo()` e `sair()` (`tests/ajuda.ts`) usam a conta da secretaria um processo de cada vez, com uma trava em arquivo (`comATrava`): o "Sair" do app é um `signOut` global, que também derruba as sessões da conta em outros aparelhos.
+- **O tempo real não recebe o token confirmado sozinho:** o supabase-js só repassa o token ao Realtime no login e na renovação, não em `MFA_CHALLENGE_VERIFIED`. A tela de duas etapas (e o `clienteComo` dos testes) chama `realtime.setAuth` com o token novo; sem isso, a sala de controle ficava sem o ao vivo até recarregar. O `tests/74` confere o "ao vivo" logo depois do código, sem recarregar.
+- **Seed:** cada conta com participação de secretaria ganha um fator novo, e o segredo vai para `tests/segredos-totp.local.json` (fora do git; o CI monta a pasta no contêiner do Playwright). `node scripts/totp.ts <e-mail>` dá o código para entrar à mão no Supabase local. O cálculo (RFC 6238) tem teste em `scripts/totp.test.ts`.
+- **Configuração:** `[auth.mfa.totp]` ligado no `supabase/config.toml` (pede `npx supabase stop` e `npm run db:iniciar`) e na produção.
+- **De passagem (do passo 72):** a tela de importar lia os convites do evento sem paginar; acima de 1000 (o banco local passou disso com várias rodadas da suíte), quem já tinha convite aparecia como novo. Agora lê todas as páginas (`todasAsLinhas`).

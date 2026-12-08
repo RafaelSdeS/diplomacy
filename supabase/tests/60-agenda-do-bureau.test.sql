@@ -28,7 +28,7 @@ create function pg_temp.entrar(n int) returns void language plpgsql as $$
 begin
 	perform set_config('role', 'authenticated', true);
 	perform set_config('request.jwt.claims',
-		json_build_object('sub', ('00000000-0000-0000-0000-0000000000a' || n)::uuid, 'role', 'authenticated')::text, true);
+		json_build_object('sub', ('00000000-0000-0000-0000-0000000000a' || n)::uuid, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 end $$;
 update public.comite set topicos = array['T1', 'T2'] where id = '00000000-0000-0000-0000-0000000000c1';
 create function pg_temp.base() returns uuid language sql as $$

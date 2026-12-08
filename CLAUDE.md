@@ -24,7 +24,7 @@ App tudo em um para simulações da ONU (piloto: UFRGSMUN). SvelteKit com Svelte
 - Depois de mudar o app, derrube o preview antes do Playwright: ele reaproveita um preview aberto, com a build antiga.
 - O `13-canais` conta os avisos de cada canal: um par novo num gatilho `transmitir` muda a conta.
 - No CI, os testes rodam no contêiner do Playwright, sem Docker. O workflow passa as chaves do Supabase local pelo ambiente (`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY`), e o `scripts/admin.ts` lê essas chaves de lá. Não dependa de `npx supabase` dentro de um teste.
-- Contas locais do seed: `@exemplo.test`, com a senha `senha-de-teste`.
+- Contas locais do seed: `@exemplo.test`, com a senha `senha-de-teste`. A secretaria entra em duas etapas (passo 74): `node scripts/totp.ts secretaria01@exemplo.test` dá o código, e o seed grava os segredos em `tests/segredos-totp.local.json`. Nos testes, `entrar()` e `clienteComo()` já confirmam o código, e eles e o `sair()` usam a secretaria uma vez de cada vez (`comATrava`): cada confirmação derruba as outras sessões sem código da mesma conta, e o "Sair" do app (signOut global) derruba todas.
 
 ## Interface
 

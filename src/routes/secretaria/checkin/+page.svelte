@@ -135,7 +135,9 @@
 				{:else}
 					<button class="botao botao--pequeno" type="button" aria-label={`Marcar presença de ${p.nome}`} onclick={() => marcar(p.email, true)} {@attach dica(t('Registra que esta pessoa chegou hoje.'))}>Marcar presença</button>
 				{/if}
-				<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Gerar código de acesso para ${p.nome}`} onclick={() => gerarCodigo(p.email, p.nome)} {@attach dica(t('Cria um código de entrada de 30 minutos para quem perdeu o crachá.'))}>Gerar código</button>
+				{#if !p.secretaria}
+					<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Gerar código de acesso para ${p.nome}`} onclick={() => gerarCodigo(p.email, p.nome)} {@attach dica(t('Cria um código de entrada de 30 minutos para quem perdeu o crachá.'))}>Gerar código</button>
+				{/if}
 				<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Revogar o crachá de ${p.nome}`} onclick={() => revogar(p.email, p.nome)} {@attach dica(t('O crachá e os códigos desta pessoa deixam de entrar no app.'))}>
 Revogar crachá</button>
 			</span>

@@ -3229,7 +3229,9 @@ dialog.escolha-modal {
 	margin: 0;
 }
 
-/* Crachás: 8 por folha A4 (2 × 4), para cortar. */
+/* Crachás (passo 74): 4 por folha A4 (2 × 2), para cortar. Cada um é uma tira que
+   dobra na linha do meio: a frente em cima e o verso, com o QR, embaixo e de cabeça
+   para baixo, que fica em pé depois de dobrado. */
 .folha-crachas {
 	display: grid;
 	grid-template-columns: repeat(2, 90mm);
@@ -3238,16 +3240,32 @@ dialog.escolha-modal {
 }
 
 .cracha {
-	display: flex;
-	flex-direction: column;
-	gap: 1mm;
-	height: 66mm;
-	padding: 4mm;
-	overflow: hidden;
+	display: grid;
+	grid-template-rows: 66mm 66mm;
 	border: 1px dashed #929292;
 	background: #ffffff;
 	color: #161616;
 	break-inside: avoid;
+}
+
+.cracha-frente,
+.cracha-verso {
+	display: flex;
+	flex-direction: column;
+	gap: 1mm;
+	padding: 4mm;
+	overflow: hidden;
+}
+
+.cracha-frente {
+	border-bottom: 1px dashed #929292;
+}
+
+.cracha-verso {
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	transform: rotate(180deg);
 }
 
 .cracha p {
@@ -3267,15 +3285,16 @@ dialog.escolha-modal {
 
 .cracha-qr {
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 3mm;
-	margin: auto 0 0;
+	gap: 2mm;
+	margin: 0;
 	font-size: 0.75rem;
 }
 
 .cracha-qr svg {
-	width: 26mm;
-	height: 26mm;
+	width: 40mm;
+	height: 40mm;
 }
 
 /* Certificados: um por página. */

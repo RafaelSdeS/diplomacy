@@ -22,7 +22,7 @@ create function pg_temp.entrar(n int) returns void language plpgsql as $$
 begin
 	perform set_config('role', 'authenticated', true);
 	perform set_config('request.jwt.claims',
-		json_build_object('sub', ('00000000-0000-0000-0000-0000000000a' || n)::uuid, 'role', 'authenticated')::text, true);
+		json_build_object('sub', ('00000000-0000-0000-0000-0000000000a' || n)::uuid, 'role', 'authenticated', 'aal', 'aal2')::text, true);
 end $$;
 create function pg_temp.ponto(p_tipo text) returns uuid language sql as $$
 	select id from public.ponto_mocao where comite_id = '00000000-0000-0000-0000-0000000000c1' and tipo = p_tipo
