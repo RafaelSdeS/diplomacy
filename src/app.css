@@ -1205,13 +1205,6 @@ dialog .formulario > .acoes:last-child {
 	gap: 0.5rem;
 }
 
-.grade {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-	gap: 0 1.5rem;
-	max-width: none;
-}
-
 .foto {
 	width: 6rem;
 	height: 6rem;
@@ -1261,11 +1254,6 @@ dialog .formulario > .acoes:last-child {
 /* Ao vivo (passo 42): "Com a palavra" e a sessão em andamento, com a listra vermelha. */
 .cartao--ao-vivo {
 	border-left: 4px solid var(--cor-vivo);
-}
-
-.cartao--discreto {
-	border-style: dashed;
-	background: transparent;
 }
 
 /* Cabeçalho do cartão no estilo papel timbrado. */
@@ -1383,22 +1371,6 @@ dialog h3 {
 	margin: 0.75rem 0;
 }
 
-.atalhos {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 0.5rem;
-	margin-top: 1.5rem;
-	padding-top: 1rem;
-	border-top: var(--linha);
-}
-
-/* Um primário por área (passo 37): os outros atalhos são links, com o mesmo alvo de toque. */
-.atalhos .botao--secundario {
-	padding-inline: 0.5rem;
-	border-color: transparent;
-	font-weight: 500;
-}
-
 kbd {
 	padding: 0.05rem 0.35rem;
 	border: var(--linha);
@@ -1421,32 +1393,6 @@ kbd {
 	gap: 0.4rem;
 	min-height: 2.75rem; /* alvo de toque */
 	margin-right: 1rem;
-}
-
-.presenca,
-.voluntarias {
-	margin: 0;
-	padding: 0;
-	border: 0;
-	min-width: 0;
-}
-
-.presenca legend {
-	float: left; /* nome e opções na mesma linha quando cabem */
-	min-width: 12rem;
-	margin-right: 1rem;
-	padding: 0.6rem 0;
-	font-weight: 600;
-}
-
-.voluntarias {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-}
-
-.voluntarias legend {
-	margin-bottom: 0.5rem;
-	font-weight: 600;
 }
 
 .quorum {
@@ -2050,36 +1996,6 @@ kbd {
 
 .propostas .cartao {
 	max-width: none;
-}
-
-/* Etapas de cada tópico: a agenda vem antes das resoluções (passo 22). */
-.etapas {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem 1.25rem;
-	margin: 0 0 1rem;
-	padding: 0;
-	list-style: none;
-	counter-reset: etapa;
-	color: var(--cor-texto-suave);
-	font-size: 0.9rem;
-}
-
-.etapas li {
-	counter-increment: etapa;
-}
-
-.etapas li::before {
-	content: counter(etapa) '. ';
-}
-
-.etapas li[aria-current='step'] {
-	color: var(--cor-marinho);
-	font-weight: 600;
-}
-
-.etapas li.feita::after {
-	content: ' ✓';
 }
 
 .andamento {
@@ -2832,55 +2748,12 @@ dialog.escolha-modal {
 	}
 }
 
-.cabecalho-documento,
-.progresso {
+.cabecalho-documento {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem 1rem;
 	margin-bottom: 0.75rem;
-}
-
-.progresso progress {
-	flex: 1;
-	max-width: 20rem;
-	height: 0.6rem;
-	accent-color: var(--cor-marinho);
-}
-
-.lista-clausulas li {
-	flex-wrap: nowrap;
-}
-
-.lista-clausulas li.subitem {
-	padding-left: 1.5rem;
-}
-
-.lista-clausulas li.em-foco {
-	border-left: 3px solid var(--cor-alerta);
-	padding-left: 0.5rem;
-}
-
-.lista-clausulas li[aria-current='true'] {
-	background: var(--cor-marinho-suave);
-}
-
-.clausula {
-	display: grid;
-	gap: 0.15rem;
-	width: 100%;
-	min-height: 2.75rem;
-	padding: 0.35rem 0;
-	border: 0;
-	background: none;
-	color: inherit;
-	font: inherit;
-	text-align: left;
-	cursor: pointer;
-}
-
-.texto-clausula {
-	white-space: pre-wrap;
 }
 
 /* O documento formatado na tela: a mesma folha da impressão (.a4), sem o tamanho A4. */
@@ -2951,12 +2824,6 @@ dialog.escolha-modal {
 	margin-top: 1.5rem;
 	font-family: var(--fonte-ui);
 	font-size: 0.9rem;
-}
-
-.documento-pronto summary {
-	margin: 1rem 0;
-	cursor: pointer;
-	font-weight: 600;
 }
 
 /* Press (passo 11) */
@@ -4529,15 +4396,6 @@ dialog.ir-para {
 	content: counters(item, '.') '.';
 	font-weight: 600;
 	color: var(--cor-marinho);
-}
-
-.outras-propostas {
-	margin: 1rem 0;
-}
-
-.outras-propostas > summary {
-	cursor: pointer;
-	font-weight: 600;
 }
 
 .editor-itens {

@@ -27,6 +27,14 @@ describe('traduções', () => {
 		expect([...chaves].filter((c) => !(c in EN))).toEqual([]);
 	});
 
+	it('toda tradução é usada no código ou no banco', () => {
+		const usos = [
+			...arquivos('src').filter((a) => !a.includes('i18n-en')).map((a) => literal(readFileSync(a, 'utf8'))),
+			...readdirSync('supabase/migrations').map((nome) => readFileSync(join('supabase/migrations', nome), 'utf8'))
+		].join('\n');
+		expect(Object.keys(EN).filter((chave) => !usos.includes(chave))).toEqual([]);
+	});
+
 	it('toda mensagem de erro do banco tem tradução', () => {
 		const faltam: string[] = [];
 		for (const nome of readdirSync('supabase/migrations').filter((f) => f.endsWith('.sql'))) {
