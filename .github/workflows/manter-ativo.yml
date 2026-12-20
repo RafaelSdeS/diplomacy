@@ -1,22 +1,34 @@
 name: Manter o Supabase ativo
 
-# O Supabase gratuito pausa o projeto depois de uma semana sem uso. A cada três
-# dias, uma consulta ao banco de produção conta como uso. A chave é a pública
+# O Supabase gratuito pausa o projeto depois de uma semana sem uso. Todo dia,
+# uma consulta ao banco de produção conta como uso. A chave é a pública
 # (a mesma que vai no site): o anônimo só alcança verificar_certificado.
+# A consulta sozinha não bastou (pausou em dezembro de 2026): se ela falhar, o
+# segundo passo pede a restauração pela API de gestão, com o token pessoal
+# guardado no segredo SUPABASE_ACCESS_TOKEN. Sem o segredo, a execução falha.
 # O GitHub desliga agendamentos de repositório público depois de 60 dias sem
 # commit; se isso acontecer, reative em Actions → este workflow.
 on:
   schedule:
-    - cron: '0 12 */3 * *'
+    - cron: '0 12 * * *'
   workflow_dispatch:
 
 jobs:
   consultar:
     runs-on: ubuntu-24.04
     steps:
-      - run: >
+      - id: consulta
+        continue-on-error: true
+        run: >
           curl -sf -X POST
           -H 'apikey: sb_publishable_Cb3ZlXiU9ZxUDsyIuG_PQw_J0aIbgys'
           -H 'Content-Type: application/json'
           -d '{"p_codigo":"manter-ativo"}'
           https://imheazzgomplzsvdirxt.supabase.co/rest/v1/rpc/verificar_certificado
+      - if: steps.consulta.outcome == 'failure'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          curl -sf -X POST -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            https://api.supabase.com/v1/projects/imheazzgomplzsvdirxt/restore
+          echo "::warning::O projeto estava pausado; a restauração foi pedida."
