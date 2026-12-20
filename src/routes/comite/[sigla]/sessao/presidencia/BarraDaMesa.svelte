@@ -1,0 +1,187 @@
+<script lang="ts">
+	// A barra da sessão no topo do painel: quem está presente, as telas da mesa, a crise, os
+	// casos excepcionais (a mesa assume, ou age no lugar de quem faltou) e encerrar a sessão.
+	import { t } from '#lib/i18n.svelte.ts';
+	import type { Acoes } from '#lib/acoes.svelte.ts';
+	import { FORMAS } from '#lib/sessao.ts';
+	import { FASES } from '#lib/votacao.ts';
+	import { resumoDaFila } from '#lib/crise.ts';
+	import { dica } from '#lib/dica.ts';
+	import Contagem from '#lib/ui/Contagem.svelte';
+	import Confirmar from '#lib/ui/Confirmar.svelte';
+	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
+	import LancarCrise from '#lib/ui/LancarCrise.svelte';
+	import ListaEscolha from '#lib/ui/Escolha.svelte';
+	import Siren from '@lucide/svelte/icons/siren';
+	import type { PageData } from './$types';
+
+	type Estado = NonNullable<PageData['estado']>;
+	type Props = {
+		data: PageData;
+		estado: Estado;
+		sessao: NonNullable<Estado['sessao']>;
+		tela: Acoes;
+		ehMesa: boolean;
+		/** Agora, no relógio do servidor. */
+		instante: number;
+	};
+	let { data, estado, sessao, tela, ehMesa, instante }: Props = $props();
+	const comite = $derived(data.comite.id);
+
+	// Passo 70: a mesa lança a crise daqui; os comitês em que é mesa permitem a crise conjunta.
+	let modalCrise = $state<AcaoEmModal>();
+	const meusComites = $derived(
+		data.participacoes.filter((p) => p.papel === 'mesa' && p.comite_id && p.crise_ligada).map((p) => ({ id: p.comite_id!, sigla: p.comite_sigla! }))
+	);
+	const notasEsperando = $derived(data.crise ? resumoDaFila(data.crise.notas, instante) : null);
+	// Passo 31: a mesa assume a delegação de quem faltou.
+	const representada = $derived(data.representacoes.find((r) => r.pessoa_id === data.usuario?.id)?.delegacao ?? null);
+	const ausentes = $derived(new Set(data.delegacoes.filter((d) => !sessao.presenca.some((p) => p.delegacao_id === d.id)).map((d) => d.id)));
+	const paraAssumir = $derived([...data.delegacoes].sort((a, b) => Number(ausentes.has(b.id)) - Number(ausentes.has(a.id))));
+	let assumir = $state('');
+	// Passo 43: o raro fica recolhido (assumir delegação, ajustes de tempo e forma), e o
+	// estado aberto sobrevive às recargas ao vivo.
+	let representarAberto = $state(false);
+	// Passo 59: o motivo de a mesa assumir (caso excepcional).
+	let motivoMesa = $state('');
+	// Passo 33: os números abrem o que contam.
+	const paginaDe = (id: string) => `/comite/${data.comite.sigla}/delegacao/${id}`;
+	const chamada = $derived(
+		data.delegacoes
+			.filter((d) => d.situacao !== 'suspensa')
+			.map((d) => ({ d, presente: !ausentes.has(d.id) }))
+			.sort((a, b) => Number(b.presente) - Number(a.presente))
+			.map(({ d, presente }) => ({ texto: `${d.nome} · ${presente ? t('presente') : t('ausente')}`, href: paginaDe(d.id) }))
+	);
+	const presentesN = $derived(chamada.length - [...ausentes].filter((id) => data.delegacoes.find((d) => d.id === id)?.situacao !== 'suspensa').length);
+	const encerrarSessao = () => tela.rpc('encerrar_sessao', { p_comite: comite });
+</script>
+
+<div class="barra-painel">
+	<p class="suave">
+		<Contagem rotulo={t('Presentes: {n} de {total}', { n: presentesN, total: chamada.length })} itens={chamada} /> ·
+		{t('Sessão {n}', { n: sessao.numero })} · {FASES[data.fase]} · {FORMAS[estado.forma]}
+	</p>
+	<div class="acoes">
+		{#if ehMesa}
+			<a
+				class="botao botao--secundario botao--pequeno"
+				href={`/comite/${data.comite.sigla}/sessao/chamada`}
+				{@attach dica(t('Confirmar as chegadas e ver a ordem da presidência.'))}>{t('Chamada')}</a
+			>
+			<a
+				class="botao botao--secundario botao--pequeno"
+				href={`/comite/${data.comite.sigla}/sessao/agenda`}
+				{@attach dica(t('Os itens do tópico e as alterações propostas.'))}>{t('Agenda')}</a
+			>
+			{#if data.crise}
+				<AcaoEmModal
+					bind:this={modalCrise}
+					pequeno
+					secundario
+					rotulo={t('Lançar crise')}
+					titulo={t('Lançar uma crise')}
+					icone={Siren}
+					descricao={t('Lance uma crise preparada com um toque, ou escreva uma agora.')}
+				>
+					<LancarCrise
+						comite={data.comite}
+						delegacoes={data.delegacoes}
+						comites={meusComites}
+						preparadas={data.crise.preparadas}
+						dependencia="app:sessao-ao-vivo"
+						aoLancar={() => modalCrise?.fechar()}
+					/>
+				</AcaoEmModal>
+				{#if notasEsperando?.pendentes}
+					<a
+						class={['botao botao--pequeno', !notasEsperando.alerta && 'botao--secundario']}
+						href={`/crise/${data.comite.sigla}`}
+						{@attach dica(t('A fila de notas da crise, para responder às delegações.'))}
+						>{notasEsperando.pendentes === 1 ? t('1 nota esperando') : t('{n} notas esperando', { n: notasEsperando.pendentes })}</a
+					>
+				{/if}
+			{/if}
+			<!-- Passo 59: a mesa assume só em caso excepcional, com motivo; devolver volta à mesma delegação. -->
+			{#if data.fase === 'debate' && sessao.presidencia}
+				<details class="menu-painel">
+					<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('O caso excepcional: a mesa assume ou devolve a presidência.'))}>{t('Mais opções')}</summary>
+					<section class="cartao" aria-label={t('Caso excepcional')}>
+						{#if estado.mesa_assumiu}
+							<button
+								class="botao botao--secundario botao--pequeno"
+								type="button"
+								{@attach dica(t('A delegação da vez volta a conduzir o debate.'))}
+								onclick={() => tela.rpc('assumir_presidencia', { p_comite: comite, p_assumir: false })}
+								>{t('Devolver a presidência a {delegacao}', { delegacao: sessao.presidencia.nome })}</button
+							>
+						{:else}
+							<label class="campo">
+								{t('Motivo (caso excepcional)')}
+								<input maxlength="200" bind:value={motivoMesa} />
+							</label>
+							<Confirmar
+								classe="botao botao--secundario botao--pequeno"
+								rotulo={t('Mesa assume a presidência')}
+								pergunta={t('A mesa assume a presidência desta sessão?')}
+								explicacao={t('Só em caso excepcional. A delegação da vez fica sem os controles até a mesa devolver.')}
+								acao={() => tela.rpc('assumir_presidencia', { p_comite: comite, p_assumir: true, p_motivo: motivoMesa })}
+							/>
+						{/if}
+					</section>
+				</details>
+			{/if}
+			<details class="menu-painel" bind:open={representarAberto}>
+				<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('A mesa age no lugar de uma delegação que faltou.'))}>{representada ? t('No lugar de {delegacao}', { delegacao: representada.nome }) : t('Assumir uma delegação')}</summary>
+				<section class="cartao" aria-labelledby="t-representar">
+					<h2 id="t-representar">{t('Assumir uma delegação')}</h2>
+					{#if representada}
+						<p>{t('Você está no lugar de {delegacao}.', { delegacao: representada.nome })}</p>
+						<div class="acoes">
+							<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/sessao`} {@attach dica(t('Vai à tela da sessão para pedir a palavra e votar por ela.'))}>{t('Agir pela delegação')}</a>
+							<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => tela.rpc('representar', { p_comite: comite, p_delegacao: null as unknown as string })}
+								{@attach dica(t('Você deixa de agir no lugar desta delegação.'))}
+								>{t('Deixar')}</button
+							>
+						</div>
+					{:else}
+						<form
+							class="acoes"
+							aria-label={t('Assumir uma delegação')}
+							onsubmit={(e) => {
+								e.preventDefault();
+								if (assumir) void tela.rpc('representar', { p_comite: comite, p_delegacao: assumir });
+							}}
+						>
+							<ListaEscolha
+								unica
+								rotulo={t('Delegação')}
+								botao={t('Escolher')}
+								opcoes={paraAssumir.map((d) => ({ ...d, detalhe: ausentes.has(d.id) ? t('ausente') : undefined }))}
+								bind:valor={assumir}
+							/>
+							<button class="botao botao--secundario botao--pequeno" {@attach dica(t('Você passa a agir pela delegação escolhida nesta sessão.'))}>{t('Assumir')}</button>
+						</form>
+					{/if}
+				</section>
+			</details>
+		{/if}
+		<details class="menu-painel">
+			<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('As teclas do painel: dar a palavra, pausar e passar ao próximo.'))}>{t('Atalhos')}</summary>
+			<p class="cartao atalhos-ajuda">
+				<kbd>{t('Espaço')}</kbd> {t('pausa ou retoma;')} <kbd>{t('Enter')}</kbd> {t('dá a palavra ao primeiro dos próximos;')} <kbd>B</kbd> {t('baixa todas as placas.')}
+			</p>
+		</details>
+		{#if ehMesa}
+			<Confirmar
+				classe="botao botao--secundario botao--pequeno"
+				rotulo={t('Encerrar sessão')}
+				pergunta={t('Encerrar a sessão {n}?', { n: sessao.numero })}
+				explicacao={data.votacao?.aberta
+					? t('Há uma votação aberta: ela fecha sem resultado (um projeto volta a esperar a mesa). Para ter o resultado, encerre a votação antes.')
+					: t('O cronômetro para e a presidência passa à próxima delegação na sessão seguinte.')}
+				acao={encerrarSessao}
+			/>
+		{/if}
+	</div>
+</div>
