@@ -1,0 +1,251 @@
+/* As impressões: a folha A4, os documentos, as cartas, os crachás, os certificados e a edição. */
+
+/* Impressão (passo 10): folha A4 com o formato dos documentos do UNOCT. A folha é
+   sempre clara, como papel, nos dois temas. */
+
+@page {
+	size: A4;
+	margin: 18mm 16mm;
+}
+
+.impressao {
+	display: grid;
+	justify-items: center;
+	gap: 1rem;
+	padding: 1rem;
+}
+
+.a4 {
+	width: 210mm;
+	max-width: 100%;
+	min-height: 297mm;
+	padding: 18mm 16mm;
+	border: 1px solid #dddddd;
+	background: #ffffff;
+	color: #161616;
+	font-family: var(--fonte-titulo);
+	font-weight: 400;
+	line-height: 1.55;
+}
+
+.a4 p {
+	max-width: none;
+}
+
+.a4 h1,
+.a4 h2,
+.a4 .faixa,
+.a4 .carta-remetente,
+.a4 .linha-do-comite {
+	font-weight: 600;
+}
+
+.a4 h1,
+.a4 h2 {
+	color: #071d41;
+	border: 0;
+}
+
+.a4 .rotulo {
+	color: #666666;
+}
+
+/* Faixa do tópico (passo 42): fios marinho e dourado em vez de fundo chapado, para gastar
+   menos tinta e sair bem em preto e branco. */
+.faixa {
+	margin: 1rem 0;
+	padding: 0.4rem 0.8rem;
+	border-top: 2px solid #071d41;
+	border-bottom: 1px solid #071d41;
+	border-left: 4px solid #c3992a;
+	color: #071d41;
+	font-family: var(--fonte-titulo);
+	font-weight: 600;
+}
+
+.assinatura {
+	margin-top: 2rem;
+	text-align: right;
+	font-style: italic;
+}
+
+.resolucao .preambular {
+	font-style: italic;
+}
+
+.resolucao .linha-do-comite {
+	font-weight: 600;
+}
+
+.resolucao .subitem-doc {
+	padding-left: 2rem;
+}
+
+.carta-cabecalho {
+	margin-bottom: 1.5rem;
+	padding-bottom: 0.5rem;
+	border-bottom: 1px solid #dddddd;
+}
+
+.carta-remetente {
+	margin: 0;
+	font-size: 1.3rem;
+	font-weight: 600;
+	color: #071d41;
+}
+
+@media (max-width: 640px) {
+	.a4 {
+		min-height: 0;
+		padding: 1.25rem;
+	}
+}
+
+@media print {
+	.nao-imprimir {
+		display: none !important;
+	}
+
+	body {
+		background: #ffffff;
+	}
+
+	.impressao {
+		display: block;
+		padding: 0;
+	}
+
+	.a4 {
+		width: auto;
+		min-height: 0;
+		padding: 0;
+		border: 0;
+	}
+}
+
+/* Crachás (passo 74): 4 por folha A4 (2 × 2), para cortar. Cada um é uma tira que
+   dobra na linha do meio: a frente em cima e o verso, com o QR, embaixo e de cabeça
+   para baixo, que fica em pé depois de dobrado. */
+.folha-crachas {
+	display: grid;
+	grid-template-columns: repeat(2, 90mm);
+	gap: 4mm;
+	justify-content: center;
+}
+
+.cracha {
+	display: grid;
+	grid-template-rows: 66mm 66mm;
+	border: 1px dashed #929292;
+	background: #ffffff;
+	color: #161616;
+	break-inside: avoid;
+}
+
+.cracha-frente,
+.cracha-verso {
+	display: flex;
+	flex-direction: column;
+	gap: 1mm;
+	padding: 4mm;
+	overflow: hidden;
+}
+
+.cracha-frente {
+	border-bottom: 1px dashed #929292;
+}
+
+.cracha-verso {
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	transform: rotate(180deg);
+}
+
+.cracha p {
+	margin: 0;
+}
+
+.cracha .rotulo {
+	color: #666666;
+}
+
+.cracha-nome {
+	font-family: var(--fonte-titulo);
+	font-size: 1.25rem;
+	font-weight: 600;
+	color: #071d41;
+}
+
+.cracha-qr {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2mm;
+	margin: 0;
+	font-size: 0.75rem;
+}
+
+.cracha-qr svg {
+	width: 40mm;
+	height: 40mm;
+}
+
+/* Certificados: um por página. */
+.certificado {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 1rem;
+	text-align: center;
+}
+
+.certificado + .certificado {
+	break-before: page;
+}
+
+.certificado h2 {
+	font-size: 2rem;
+}
+
+.certificado-texto {
+	font-size: 1.25rem;
+}
+
+.certificado-codigo {
+	margin-top: 3rem;
+	font-size: 0.85rem;
+	color: #666666;
+}
+
+@media print {
+	.certificado {
+		min-height: 250mm;
+	}
+}
+
+/* Edição do dia da press (passo 17) */
+
+.edicao-cabecalho {
+	margin-bottom: 1.5rem;
+	padding-bottom: 0.75rem;
+	border-bottom: 3px double #071d41;
+	text-align: center;
+}
+
+.edicao-cabecalho h1 {
+	margin: 0.25rem 0;
+	font-size: 2.4rem;
+}
+
+.edicao-materia {
+	break-inside: avoid;
+	margin-bottom: 1.25rem;
+	padding-bottom: 1rem;
+	border-bottom: 1px solid #dddddd;
+}
+
+/* Arquivo da edição (passo 19): cada comitê começa numa página. */
+.arquivo-comite + .arquivo-comite {
+	break-before: page;
+}

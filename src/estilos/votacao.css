@@ -1,0 +1,104 @@
+/* Os votos: a grade, quem votou como e o histórico. */
+
+.grade-votos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+	gap: 0.35rem;
+	margin: 0.75rem 0;
+	padding: 0;
+	list-style: none;
+}
+
+.voto {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	padding: 0.4rem 0.6rem;
+	border: var(--linha);
+	border-left-width: 4px;
+	border-radius: var(--raio);
+}
+
+.voto-escolha {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	font-weight: 600;
+}
+
+.voto--a_favor {
+	border-left-color: var(--cor-ok);
+}
+
+.voto--a_favor .voto-escolha {
+	color: var(--cor-ok);
+}
+
+.voto--contra {
+	border-left-color: var(--cor-erro);
+}
+
+.voto--contra .voto-escolha {
+	color: var(--cor-erro);
+}
+
+.voto--abstencao {
+	border-left-color: var(--cor-texto-suave);
+}
+
+.voto--pendente .voto-escolha {
+	font-weight: 400;
+	color: var(--cor-texto-suave);
+}
+
+/* Lista de quem votou como (passo 23): um grupo por escolha, com borda da cor dela. */
+.lista-votos {
+	display: grid;
+	gap: 0.6rem;
+	margin: 0.75rem 0;
+}
+
+.lista-votos-grupo {
+	padding-left: 0.6rem;
+	border-left: 4px solid var(--cor-linha);
+}
+
+.lista-votos-grupo .rotulo {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	margin: 0 0 0.25rem;
+}
+
+.lista-votos-grupo ul {
+	display: flex; /* passo 67: os países lado a lado, quebrando a linha quando preciso */
+	flex-wrap: wrap;
+	gap: 0.3rem 0.4rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 0.9rem;
+}
+
+.lista-votos-grupo.voto--a_favor {
+	border-left-color: var(--cor-ok);
+}
+
+.lista-votos-grupo.voto--contra {
+	border-left-color: var(--cor-erro);
+}
+
+.lista-votos-grupo.voto--abstencao {
+	border-left-color: var(--cor-texto-suave);
+}
+
+/* Histórico de votações (passo 23). */
+.votacao-historico {
+	padding: 0.5rem 0;
+	border-bottom: var(--linha);
+}
+
+.votacao-historico > summary {
+	cursor: pointer;
+	font-weight: 600;
+}

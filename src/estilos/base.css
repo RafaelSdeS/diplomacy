@@ -1,0 +1,139 @@
+/* O tema (cores, fontes, claro e escuro), a base dos elementos, o timbre de cada tela e o rótulo em versalete. */
+
+:root {
+	color-scheme: light dark;
+
+	/* Superfícies (passo 37): o papel (cartões, campos, cabeçalho), a mesa (o fundo das
+	   telas) e o destaque (--cor-marinho-suave). */
+	/* Estilo chancelaria (passo 42): marinho do DS gov.br, vermelho, mostarda e cinzas do DSFR.
+	   Protótipos em docs/estilos/b-*.html. */
+	--cor-fundo: #ffffff;
+	--cor-superficie: #f6f6f6;
+	--cor-linha: #dddddd;
+	--cor-texto: #161616;
+	--cor-texto-suave: #666666;
+	--cor-marinho: #0c326f;
+	--cor-marinho-suave: #eef1f7;
+	--cor-sobre-marinho: #ffffff;
+	--cor-dourado: #695240; /* texto dourado: presidência */
+	--cor-foco: #0c326f;
+
+	/* A faixa do timbre e do telão, o fio dourado (só enfeite no papel) e o vermelho do que
+	   está ao vivo (com a palavra, aviso dos 10 s, plantão de crise), sempre com texto. */
+	--cor-faixa: #071d41;
+	--cor-sobre-faixa: #ffffff;
+	--cor-fio-dourado: #c3992a;
+	--cor-vivo: #e1000f;
+
+	/* Situação: sempre com ícone e texto, nunca só a cor. */
+	--cor-ok: #1e6b3a;
+	--cor-ok-fundo: #e7f3eb;
+	--cor-alerta: #7a5000;
+	--cor-alerta-fundo: #fbf1dc;
+	--cor-erro: #c9191e;
+	--cor-erro-fundo: #fef4f4;
+
+	--fonte-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+	--fonte-titulo: 'Spectral', Georgia, 'Noto Serif', serif;
+	--fonte-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Noto Sans Mono', monospace;
+
+	--raio: 0;
+	--linha: 1px solid var(--cor-linha);
+	--transicao: 150ms ease;
+	--altura-nav: 3.5rem;
+	--largura-nav: 15rem;
+}
+
+/* Tema escuro: o do sistema, a não ser que a pessoa escolha no perfil (passo 38). */
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--cor-fundo: #121a29; /* no escuro, o papel fica acima da mesa */
+		--cor-superficie: #0b111c;
+		--cor-linha: #2a3448;
+		--cor-texto: #e8ecf2;
+		--cor-texto-suave: #98a2b3;
+		--cor-marinho: #a9c1e6;
+		--cor-marinho-suave: #1a2740;
+		--cor-sobre-marinho: #071d41;
+		--cor-dourado: #ddbb62;
+		--cor-foco: #a9c1e6;
+		--cor-faixa: #050c1a;
+		--cor-vivo: #ff5c5c;
+
+		--cor-ok: #8fd0a6;
+		--cor-ok-fundo: #15301f;
+		--cor-alerta: #e8c27a;
+		--cor-alerta-fundo: #33270f;
+		--cor-erro: #ff8a80;
+		--cor-erro-fundo: #3a1517;
+	}
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--cor-fundo: #121a29; /* no escuro, o papel fica acima da mesa */
+	--cor-superficie: #0b111c;
+	--cor-linha: #2a3448;
+	--cor-texto: #e8ecf2;
+	--cor-texto-suave: #98a2b3;
+	--cor-marinho: #a9c1e6;
+	--cor-marinho-suave: #1a2740;
+	--cor-sobre-marinho: #071d41;
+	--cor-dourado: #ddbb62;
+	--cor-foco: #a9c1e6;
+	--cor-faixa: #050c1a;
+	--cor-vivo: #ff5c5c;
+
+	--cor-ok: #8fd0a6;
+	--cor-ok-fundo: #15301f;
+	--cor-alerta: #e8c27a;
+	--cor-alerta-fundo: #33270f;
+	--cor-erro: #ff8a80;
+	--cor-erro-fundo: #3a1517;
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+/* Base */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+/* O timbre de cada tela: rótulo em versalete, título em serifa e a linha fina dupla. */
+.app main > h1 {
+	margin-bottom: 1.25rem;
+	padding-bottom: 0.6rem;
+	border-bottom: 3px double var(--cor-linha);
+}
+
+p {
+	margin: 0 0 1rem;
+	max-width: 70ch;
+}
+
+a {
+	color: var(--cor-marinho);
+}
+
+:focus-visible {
+	outline: 2px solid var(--cor-foco);
+	outline-offset: 2px;
+}
+
+.suave {
+	color: var(--cor-texto-suave);
+}
+
+/* Rótulo curto em versalete, como em papel oficial. */
+.rotulo {
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.08em;
+	font-weight: 600;
+	color: var(--cor-texto-suave);
+	margin: 0 0 0.25rem;
+}

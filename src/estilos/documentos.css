@@ -1,0 +1,362 @@
+/* Os documentos: o editor, a folha formatada, o documento vivo, as alterações, a prévia e o esqueleto da agenda e da sala (o texto limpo, o resumo ao lado e o painel de cada item). */
+
+/* Passo 58: as alterações de um documento da mesa. */
+.diferenca {
+	white-space: pre-wrap;
+}
+
+.diferenca ins {
+	background: var(--cor-ok-fundo);
+	text-decoration: underline;
+}
+
+.diferenca del {
+	background: var(--cor-erro-fundo);
+	text-decoration: line-through;
+}
+
+.doc-mesa-situacao {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+/* Passo 51: a escrita com a prévia ao lado (hoje, a dos documentos da mesa). */
+.dpo-escrita {
+	display: grid;
+	gap: 1rem;
+}
+
+@media (min-width: 1024px) {
+	.dpo-escrita {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+.dpo-previa {
+	max-height: 60vh;
+	overflow-y: auto;
+	padding: 1rem;
+	border: var(--linha);
+	background: var(--cor-superficie);
+}
+
+.cartoes-dpo {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* Editor de resoluções (passo 09) */
+
+.editor {
+	display: grid;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.editor .cartao {
+	max-width: none;
+	min-width: 0;
+}
+
+@media (min-width: 1024px) {
+	.editor {
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		align-items: start;
+	}
+}
+
+.cabecalho-documento {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	margin-bottom: 0.75rem;
+}
+
+/* O documento formatado na tela: a mesma folha da impressão (.a4), sem o tamanho A4. */
+/* Passo 66: a folha é sempre papel branco. Dentro dela valem as cores do tema claro, também no
+   escuro: o "em foco", os selos e o destaque das linhas ficavam ilegíveis. ponytail: os
+   valores repetem os do :root claro; mudou a paleta, mude aqui também. */
+.folha {
+	color-scheme: light;
+	--cor-fundo: #ffffff;
+	--cor-superficie: #f6f6f6;
+	--cor-linha: #dddddd;
+	--cor-texto: #161616;
+	--cor-texto-suave: #666666;
+	--cor-marinho: #0c326f;
+	--cor-marinho-suave: #eef1f7;
+	--cor-sobre-marinho: #ffffff;
+	--cor-foco: #0c326f;
+	--cor-ok: #1e6b3a;
+	--cor-ok-fundo: #e7f3eb;
+	--cor-alerta: #7a5000;
+	--cor-alerta-fundo: #fbf1dc;
+	--cor-erro: #c9191e;
+	--cor-erro-fundo: #fef4f4;
+	--linha: 1px solid var(--cor-linha);
+}
+
+.folha {
+	max-width: 46rem;
+	padding: 2.5rem 2.75rem;
+	border: 1px solid #dddddd;
+	background: #ffffff;
+	color: #161616;
+	font-family: var(--fonte-titulo);
+	line-height: 1.6;
+}
+
+.folha h2,
+.folha h1 {
+	color: #071d41;
+	border: 0;
+	text-align: center;
+}
+
+.folha .rotulo {
+	color: #666666;
+	text-align: center;
+}
+
+@media (max-width: 639px) {
+	.folha {
+		padding: 1.25rem;
+	}
+}
+
+.folha .preambular {
+	font-style: italic;
+}
+
+.folha .linha-do-comite {
+	font-weight: 600;
+}
+
+.folha .subitem-doc {
+	padding-left: 2rem;
+}
+
+.folha .signatarios {
+	margin-top: 1.5rem;
+	font-family: var(--fonte-ui);
+	font-size: 0.9rem;
+}
+
+/* Passo 56: as bandeiras dos signatários, na lista de documentos. */
+.bandeiras {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.15rem;
+	vertical-align: middle;
+}
+
+.bandeiras .bandeira {
+	width: 1.1rem;
+	height: auto;
+}
+
+/* Passo 57: o documento vivo. O texto fica como no fim (a mesma formatação da impressão). No tema
+   da tela, não na folha branca. */
+.folha.documento-vivo {
+	max-width: 52rem;
+	border-color: var(--cor-linha);
+	background: var(--cor-fundo);
+	color: var(--cor-texto);
+}
+
+.documento-vivo h2 {
+	color: var(--cor-marinho);
+}
+
+.documento-vivo .rotulo {
+	color: var(--cor-texto-suave);
+}
+
+.mais-opcoes {
+	position: relative;
+}
+
+.mais-opcoes > summary {
+	list-style: none;
+}
+
+.mais-opcoes > summary::-webkit-details-marker {
+	display: none;
+}
+
+.mais-opcoes-corpo {
+	position: absolute;
+	top: calc(100% + 0.25rem);
+	right: 0;
+	z-index: 4;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	min-width: 15rem;
+	padding: 0.75rem;
+	border: var(--linha);
+	background: var(--cor-fundo);
+	box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+}
+
+/* Passo 69: os documentos antigos dos blocos, só para leitura, com o verbo em destaque. */
+.bloco-clausula {
+	display: flex;
+	gap: 0.5rem;
+	margin: 0.15rem 0;
+}
+
+.bloco-clausula--preambular {
+	font-style: italic;
+}
+
+.bloco-clausula--preambular .verbo {
+	font-weight: 600;
+}
+
+.bloco-clausula--operativa .verbo,
+.bloco-clausula--subitem .verbo {
+	text-decoration: underline;
+}
+
+.bloco-clausula--subitem {
+	padding-left: 2.6rem;
+}
+
+.bloco-marca {
+	min-width: 1.5rem;
+}
+
+/* Passo 64: a agenda e a sala no mesmo esqueleto. O texto limpo à esquerda, na largura
+   toda; à direita, o resumo, que o painel do item (o modal lateral, da mesma largura) cobre
+   ao abrir, deixando o texto à vista. No celular, o resumo desce para depois do texto. */
+.editor-topico {
+	display: grid;
+	gap: 1rem 1.5rem;
+	align-items: start;
+	margin-top: 1rem;
+}
+
+.editor-lado {
+	display: grid;
+	gap: 1rem;
+	padding: 1rem 1.25rem;
+	border: var(--linha);
+	border-left: 3px solid var(--cor-fio-dourado);
+	background: var(--cor-fundo);
+}
+
+.editor-lado > *,
+.editor-lado .lista {
+	margin: 0;
+}
+
+.editor-lado h2 {
+	margin: 0 0 0.5rem;
+	font-size: 1.05rem;
+}
+
+@media (min-width: 1024px) {
+	.editor-topico {
+		grid-template-columns: minmax(0, 1fr) 26rem;
+	}
+
+	.editor-lado {
+		position: sticky;
+		top: 1rem;
+		max-height: calc(100dvh - 2rem);
+		overflow-y: auto;
+	}
+}
+
+.documento-sala,
+.editor-topico > .cartao {
+	max-width: none;
+}
+
+/* O item ou a cláusula: uma linha só, sem botões dentro; o clique abre o painel. */
+.linha-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 0.75rem;
+	width: 100%;
+	margin: 0;
+	padding: 0.5rem 0.6rem;
+	border: 0;
+	border-left: 3px solid transparent;
+	background: none;
+	color: inherit;
+	font: inherit;
+	line-height: inherit;
+	text-align: left;
+}
+
+button.linha-item {
+	cursor: pointer;
+}
+
+button.linha-item:hover,
+.linha-item--foco {
+	background: var(--cor-marinho-suave);
+}
+
+.linha-item--foco {
+	border-left-color: var(--cor-fio-dourado);
+}
+
+.linha-item--novas {
+	margin-top: 0.5rem;
+	border: 1px dashed var(--cor-linha);
+	font-family: var(--fonte-ui);
+}
+
+.linha-item-selos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	font-family: var(--fonte-ui);
+}
+
+.clausula-sala-texto .numero {
+	margin-right: 0.5rem;
+	font-weight: 600;
+}
+
+/* O painel: o texto em destaque, os verbos e as propostas, uma embaixo da outra. */
+.painel-texto {
+	padding: 0.5rem 0.75rem;
+	border-left: 3px solid var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+	font-family: var(--fonte-titulo);
+	white-space: pre-line;
+}
+
+/* Os blocos do painel com o mesmo respiro (só aberto: fechado, o <dialog> fica escondido). */
+dialog.modal-lateral[open] {
+	display: grid;
+	align-content: start;
+	gap: 0.75rem;
+}
+
+dialog.modal-lateral[open] > * {
+	margin: 0;
+}
+
+/* Passo 66: o menu dos documentos do tópico, no fim da fileira de ações, à direita. */
+.acoes > .documentos-do-topico {
+	margin-left: auto;
+}
+
+dialog.modal-lateral .lista li {
+	flex-direction: column;
+	align-items: stretch;
+}

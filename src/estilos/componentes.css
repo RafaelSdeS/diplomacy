@@ -1,0 +1,494 @@
+/* As peças de todas as telas: botões (também os só com ícone), selos, cartões, listas, bandeira, placa, carimbo, cronômetro, contagem, o "Ir para", os esqueletos de carregamento e a dica. */
+
+/* Código de documento: UFRGSMUN/CSNU/RES/3 */
+.codigo-doc {
+	font-family: var(--fonte-mono);
+	font-size: 0.875rem;
+	letter-spacing: 0.02em;
+	color: var(--cor-texto-suave);
+}
+
+.linha {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem;
+	margin-bottom: 1rem;
+}
+
+/* Componentes base: classes simples; componente Svelte só quando houver comportamento. */
+
+.botao {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	padding: 0.5rem 1.1rem;
+	border: 1px solid var(--cor-marinho);
+	border-radius: var(--raio);
+	background: var(--cor-marinho);
+	color: var(--cor-sobre-marinho);
+	font: inherit;
+	font-weight: 600;
+	/* Passo 51: link com cara de botão não é sublinhado (sublinhado só no texto corrido). */
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color var(--transicao);
+}
+
+.botao:hover {
+	background: color-mix(in srgb, var(--cor-marinho) 85%, var(--cor-fundo));
+}
+
+.botao--secundario {
+	background: var(--cor-marinho-suave); /* passo 51: com fundo, para não parecer link */
+	color: var(--cor-marinho);
+}
+
+.botao--secundario:hover {
+	background: color-mix(in srgb, var(--cor-marinho) 14%, var(--cor-fundo));
+}
+
+.botao--pequeno {
+	min-height: 2.25rem;
+	padding: 0.25rem 0.8rem;
+	font-size: 0.9rem;
+}
+
+.botao:disabled {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+/* Passo 62 (lote 6): a ação indisponível por um motivo fica com aria-disabled (e não disabled),
+   para receber o mouse, o foco e o toque e mostrar a dica com o porquê. */
+.botao[aria-disabled='true'] {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* Listas de registros, legíveis no celular e no notebook. */
+
+.lista {
+	max-width: 48rem;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	list-style: none;
+	border-top: var(--linha);
+}
+
+/* Passo 68: dentro de um cartão, a lista usa a largura dele (o cartão já é o limite). */
+.cartao .lista {
+	max-width: none;
+}
+
+.lista li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	padding: 0.75rem 0;
+	border-bottom: var(--linha);
+	overflow-wrap: anywhere;
+}
+
+.lista .detalhe,
+.ficha .detalhe,
+.modal-ficha .detalhe {
+	display: block;
+	font-size: 0.9rem;
+	color: var(--cor-texto-suave);
+}
+
+/* Ficha de definições (regras do comitê): rótulo e valor; empilha no celular. */
+.ficha {
+	max-width: 48rem;
+	margin: 0 0 1.5rem;
+	border-top: var(--linha);
+}
+
+.ficha div {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0.15rem 1rem;
+	padding: 0.75rem 0;
+	border-bottom: var(--linha);
+}
+
+.ficha dt {
+	font-weight: 600;
+}
+
+.ficha dd {
+	margin: 0;
+}
+
+@media (min-width: 640px) {
+	.ficha div {
+		grid-template-columns: 14rem minmax(0, 1fr);
+	}
+}
+
+.cartao h2 {
+	margin: 0 0 0.75rem;
+	padding: 0;
+	border: 0;
+	font-family: var(--fonte-ui);
+	font-size: 0.95rem;
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.08em;
+	color: var(--cor-texto-suave);
+}
+
+.destaque {
+	margin: 0 0 0.25rem;
+	font-family: var(--fonte-titulo);
+	font-size: 1.2rem;
+	font-weight: 600;
+	color: var(--cor-marinho);
+}
+
+/* Bandeira ao lado do nome do país (decorativa). */
+.bandeira {
+	flex: none;
+	width: 1.5rem;
+	height: auto;
+	border: 1px solid var(--cor-linha);
+	border-radius: var(--raio);
+	vertical-align: -0.2em;
+}
+
+.com-bandeira {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.foto {
+	width: 6rem;
+	height: 6rem;
+	border: var(--linha);
+	border-radius: var(--raio);
+	object-fit: cover;
+}
+
+.cartao {
+	max-width: 36rem;
+	padding: 1rem 1.25rem;
+	border: var(--linha);
+	border-radius: var(--raio);
+	background: var(--cor-fundo);
+}
+
+/* A placa da delegação, como o cartão dobrado em cima da mesa. */
+.placa-nome {
+	margin: 0 0 0.75rem;
+	padding: 0.6rem 1rem;
+	border: var(--linha);
+	border-bottom: 3px solid var(--cor-linha);
+	border-radius: var(--raio);
+	background: var(--cor-fundo);
+	font-family: var(--fonte-titulo);
+	font-size: 1.5rem;
+	font-weight: 600;
+	text-align: center;
+	color: var(--cor-marinho);
+}
+
+.placa-nome--levantada {
+	border-bottom-color: var(--cor-marinho);
+}
+
+/* Três pesos: destaque (o que pede atenção agora), normal e discreto. */
+.cartao--destaque {
+	border-color: var(--cor-marinho);
+	border-top-width: 3px;
+}
+
+.cartao--destaque .destaque,
+.cartao--ao-vivo .destaque {
+	font-size: 1.5rem;
+}
+
+/* Ao vivo (passo 42): "Com a palavra" e a sessão em andamento, com a listra vermelha. */
+.cartao--ao-vivo {
+	border-left: 4px solid var(--cor-vivo);
+}
+
+/* Cabeçalho do cartão no estilo papel timbrado. */
+.cartao-timbre {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 0.5rem 1rem;
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.5rem;
+	border-bottom: var(--linha);
+}
+
+.selo {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.2rem 0.6rem;
+	border-radius: var(--raio);
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+/* Passo 47: o aviso "N para enviar" é um botão que abre a lista dos não enviados. */
+.selo--botao {
+	border: 0;
+	font-family: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}
+
+.selo--ok {
+	color: var(--cor-ok);
+	background: var(--cor-ok-fundo);
+}
+
+.selo--alerta {
+	color: var(--cor-alerta);
+	background: var(--cor-alerta-fundo);
+}
+
+.selo--erro {
+	color: var(--cor-erro);
+	background: var(--cor-erro-fundo);
+}
+
+.selo--info {
+	color: var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+}
+
+.capitalizar::first-letter {
+	text-transform: uppercase;
+}
+
+/* Carimbo: para documentos e situações formais. Usar com moderação. */
+.carimbo {
+	display: inline-block;
+	padding: 0.15rem 0.6rem;
+	border: 3px double currentColor;
+	border-radius: var(--raio);
+	color: var(--cor-ok);
+	font-family: var(--fonte-titulo);
+	font-size: 0.85rem;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+}
+
+.carimbo--confidencial {
+	color: var(--cor-erro);
+}
+
+dialog {
+	max-width: min(28rem, calc(100vw - 2rem));
+	padding: 1.25rem 1.5rem;
+	border: var(--linha);
+	border-radius: var(--raio);
+	background: var(--cor-fundo);
+	color: var(--cor-texto);
+}
+
+dialog::backdrop {
+	background: rgb(14 26 43 / 0.45);
+}
+
+dialog h3 {
+	margin-top: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}
+
+.cronometro {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 1rem;
+	margin: 0.5rem 0;
+}
+
+.cronometro-tempo {
+	font-family: var(--fonte-mono);
+	font-size: 2.5rem;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1;
+}
+
+.cronometro--grande .cronometro-tempo {
+	font-size: 4.5rem;
+}
+
+.cronometro-fase {
+	font-weight: 600;
+}
+
+.cronometro--aviso .cronometro-tempo,
+.cronometro--aviso .cronometro-fase {
+	color: var(--cor-alerta);
+}
+
+.cronometro--esgotado .cronometro-tempo,
+.cronometro--esgotado .cronometro-fase {
+	color: var(--cor-erro);
+}
+
+.cronometro--pausado .cronometro-tempo {
+	color: var(--cor-texto-suave);
+}
+
+/* Números clicáveis (passo 33): o número abre a lista do que ele conta. */
+.contagem {
+	display: inline-block;
+	position: relative;
+}
+
+.contagem > summary {
+	display: inline;
+	cursor: pointer;
+	text-decoration: underline dotted;
+	text-underline-offset: 0.2em;
+}
+
+.contagem > summary::-webkit-details-marker {
+	display: none;
+}
+
+.contagem[open] > .contagem-lista {
+	position: absolute;
+	z-index: 10;
+	min-width: 14rem;
+	max-height: 18rem;
+	margin: 0.25rem 0 0;
+	padding: 0.5rem 0.75rem;
+	overflow: auto;
+	border: var(--linha);
+	border-radius: var(--raio);
+	background: var(--cor-fundo);
+	list-style: none;
+	font-size: 0.9rem;
+	font-weight: 400;
+}
+
+/* Alvos de pelo menos 24 px (WCAG 2.2). */
+.contagem-lista a {
+	display: block;
+	min-height: 1.75rem;
+	line-height: 1.75rem;
+}
+
+/* Passo 43: "Ir para…", a busca por telas, delegações e documentos. */
+.ir-para-botao {
+	gap: 0.4rem;
+}
+
+/* Passo 47: botões só com ícone (lupa, sino, tema) e o que no celular vai para "Mais". */
+.botao--icone {
+	min-width: 2.25rem;
+	padding-inline: 0.5rem;
+}
+
+@media (max-width: 639px) {
+	.so-largo {
+		display: none;
+	}
+}
+
+dialog.ir-para {
+	width: min(36rem, calc(100vw - 2rem));
+	max-width: none;
+	margin-top: 10vh;
+}
+
+.ir-para .campo input {
+	font-size: 1.1rem;
+}
+
+.ir-para h3.rotulo {
+	margin: 1rem 0 0.25rem;
+}
+
+.ir-para .lista a {
+	text-decoration: none;
+}
+
+.ir-para .lista a:hover {
+	text-decoration: underline;
+}
+
+/* Passo 56: listas curtas de pendências, uma linha cada, para a tela não rolar. */
+.lista--compacta li {
+	padding: 0.35rem 0;
+}
+
+/* Passo 51: placeholders de carregamento, só CSS (sem imagens), nas fichas e na prévia. */
+.esqueleto {
+	display: grid;
+	gap: 0.6rem;
+	padding: 0.5rem 0;
+}
+
+.esqueleto span:not(.so-leitor) {
+	height: 0.9rem;
+	border-radius: var(--raio);
+	background: linear-gradient(90deg, var(--cor-linha) 25%, var(--cor-superficie) 50%, var(--cor-linha) 75%) 0 0 / 200% 100%;
+	opacity: 0.6;
+	animation: esqueleto 1.4s ease-in-out infinite;
+}
+
+.esqueleto span:nth-child(3) {
+	width: 85%;
+}
+
+.esqueleto span:nth-child(4) {
+	width: 60%;
+}
+
+@keyframes esqueleto {
+	to {
+		background-position: -200% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.esqueleto span:not(.so-leitor) {
+		animation: none;
+	}
+}
+
+/* Passo 62 (lote 6): a dica de uma ação (src/lib/dica.ts), ao passar o mouse e no foco. */
+.dica {
+	position: fixed;
+	z-index: 50;
+	max-width: 18rem;
+	padding: 0.35rem 0.55rem;
+	border-radius: var(--raio);
+	background: var(--cor-marinho);
+	color: var(--cor-sobre-marinho);
+	font-family: var(--fonte-ui);
+	font-size: 0.8rem;
+	font-weight: 400;
+	line-height: 1.35;
+	pointer-events: none;
+	box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+.dica[hidden] {
+	display: none;
+}

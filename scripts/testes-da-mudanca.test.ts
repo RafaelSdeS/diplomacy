@@ -28,6 +28,7 @@ describe('testes da mudança', () => {
 	it('o que o layout usa, o CSS, o banco e os auxiliares dos testes pedem a suíte inteira', () => {
 		expect(testesDaMudanca(['src/lib/ui/Modal.svelte'], fontes, testes)).toBe('todos');
 		expect(testesDaMudanca(['src/app.css'], fontes, testes)).toBe('todos');
+		expect(testesDaMudanca(['src/estilos/sessao.css'], fontes, testes)).toBe('todos');
 		expect(testesDaMudanca(['supabase/migrations/x.sql'], fontes, testes)).toBe('todos');
 		expect(testesDaMudanca(['tests/ajuda.ts'], fontes, testes)).toBe('todos');
 	});

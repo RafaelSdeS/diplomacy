@@ -1,0 +1,242 @@
+/* A agenda e a ordem de cada tópico, as propostas, o momento do comitê e a agenda do bureau. */
+
+.propostas {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+	gap: 1rem;
+}
+
+.propostas .cartao {
+	max-width: none;
+}
+
+.andamento {
+	padding: 0.25rem 0.5rem;
+	font: inherit;
+	font-size: 0.85rem;
+}
+
+.arvore {
+	margin: 0 0 0.75rem;
+	padding-left: 1.25rem;
+}
+
+.arvore .arvore {
+	margin: 0.25rem 0 0;
+	list-style-type: lower-alpha;
+}
+
+.arvore li {
+	margin: 0.25rem 0;
+}
+
+/* Passo 56: a ordem do tópico (agenda → working papers → projeto → resolução). */
+.so-leitor {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.trilha-topico {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 1rem;
+	margin: 0 0 1rem;
+}
+
+.trilha-topico ol {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.trilha-etapa :is(a, button) {
+	display: inline-flex;
+	font: inherit;
+	background: none;
+	cursor: pointer;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.25rem 0.5rem;
+	border: 1px solid var(--cor-linha);
+	border-radius: var(--raio);
+	color: var(--cor-texto-suave);
+	text-decoration: none;
+}
+
+.trilha-etapa :is(a, button):hover {
+	border-color: var(--cor-marinho);
+}
+
+.trilha-etapa--feita :is(a, button) {
+	color: var(--cor-ok);
+}
+
+.trilha-etapa--atual :is(a, button) {
+	border-color: var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+	color: var(--cor-marinho);
+	font-weight: 600;
+}
+
+.trilha-etapa .detalhe {
+	font-weight: 400;
+	font-size: 0.85rem;
+}
+
+.trilha-agora {
+	margin: 0;
+	font-size: 0.9rem;
+	color: var(--cor-texto-suave);
+}
+
+.trilha-topico--compacta {
+	margin: 0.25rem 0 0.75rem;
+}
+
+.trilha-topico--compacta .trilha-etapa :is(a, button) {
+	padding: 0.25rem 0.45rem;
+}
+
+/* Passo 56: a aba Agenda, um tópico por vez, e o editor de itens. */
+.abas-topicos {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0 0 0.5rem;
+}
+
+.cartao-timbre h3,
+.cartao-timbre .acoes {
+	margin: 0;
+}
+
+.cartao > .trilha-topico:last-child {
+	margin-bottom: 0;
+}
+
+.arvore--numerada,
+.arvore--numerada .arvore {
+	padding-left: 0;
+	list-style: none;
+	counter-reset: item;
+}
+
+.arvore--numerada .arvore {
+	padding-left: 1.5rem;
+}
+
+.arvore--numerada li {
+	counter-increment: item;
+}
+
+.arvore--numerada .linha-item > span:first-child::before {
+	margin-right: 0.5rem;
+	content: counters(item, '.') '.';
+	font-weight: 600;
+	color: var(--cor-marinho);
+}
+
+.editor-itens {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.editor-item {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 0.5rem;
+	margin: 0.35rem 0;
+	padding-left: calc(var(--nivel, 0) * 1.75rem);
+}
+
+.editor-item input {
+	flex: 1 1 14rem;
+	min-width: 0;
+}
+
+.editor-item-acoes {
+	display: inline-flex;
+	gap: 0.25rem;
+}
+
+.colar-lista > summary {
+	cursor: pointer;
+}
+
+/* Passo 61: o momento do comitê, da plenária ao tópico, com o "Agora" e o "Depois". */
+.linha-comite {
+	margin: 0.5rem 0 1rem;
+	padding: 0.6rem 0.85rem;
+	border-left: 3px solid var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+}
+
+.linha-comite p {
+	margin: 0.2rem 0;
+}
+
+.linha-comite-passos,
+.trilha-topico-plenaria {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.25rem;
+	margin: 0 0 0.35rem;
+	padding: 0;
+	list-style: none;
+	color: var(--cor-texto-suave);
+	font-size: 0.9rem;
+}
+
+.linha-comite-passos li + li::before,
+.trilha-topico-plenaria li + li::before {
+	content: '→ ' / '';
+}
+
+.linha-comite-passos .atual,
+.trilha-topico-plenaria .atual {
+	color: var(--cor-marinho);
+	font-weight: 600;
+}
+
+.linha-comite-passos .feito::after,
+.trilha-topico-plenaria .feito::after {
+	content: ' ✓' / '';
+	color: var(--cor-ok);
+}
+
+.linha-comite .trilha-topico {
+	margin: 0 0 0.35rem;
+}
+
+.linha-comite-ajuda {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin-left: 0.5rem;
+	font-size: 0.9rem;
+}
+
+.linha-comite--compacta {
+	margin: 0.25rem 0 0.5rem;
+	padding: 0.35rem 0.6rem;
+	font-size: 0.92rem;
+}
+
+/* Passo 60: a agenda do bureau cabe na tela: itens próximos, ação de cada item só com ícone. */
+.arvore--numerada li {
+	margin: 0.1rem 0;
+}
+
+.arvore--numerada .botao--icone {
+	padding: 0.15rem 0.3rem;
+}

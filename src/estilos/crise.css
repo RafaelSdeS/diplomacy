@@ -1,0 +1,254 @@
+/* A crise: a fila da mesa, as notas, o telegrama e a faixa do incidente. */
+
+/* Crise (passo 08) */
+
+.crise {
+	display: grid;
+	gap: 1rem;
+	margin-bottom: 1.5rem;
+}
+
+.crise .cartao {
+	max-width: none;
+	min-width: 0;
+}
+
+@media (min-width: 1024px) {
+	.crise {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+		align-items: start;
+	}
+}
+
+/* Passo 51 (lotes da crise e da secretaria): no notebook, como no painel da presidência, a página
+   ocupa a tela e as colunas ficam com o que sobra (qualquer que seja o topo: alerta de crise,
+   filtros), cada uma rolando por dentro. */
+@media (min-width: 1024px) and (min-height: 600px) {
+	.app:has(:is(.crise, .colunas-que-rolam)) {
+		height: 100dvh;
+	}
+
+	.app:has(:is(.crise, .colunas-que-rolam)) main {
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
+		overflow: hidden;
+	}
+
+	:is(.crise, .colunas-que-rolam) {
+		flex: 1;
+		min-height: 0;
+		margin-bottom: 0;
+		grid-template-rows: minmax(0, 1fr);
+		align-items: stretch;
+	}
+
+	:is(.crise, .colunas-que-rolam) > .cartao {
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+}
+
+.contador-crise {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.fila-crise li {
+	flex-wrap: nowrap;
+	gap: 0.5rem;
+	justify-content: flex-start;
+}
+
+.fila-crise li[aria-current='true'] {
+	background: var(--cor-marinho-suave);
+}
+
+.nota-na-fila {
+	display: grid;
+	gap: 0.15rem;
+	flex: 1;
+	min-width: 0;
+	min-height: 2.75rem;
+	/* Passo 51: cada nota é um cartão clicável, não texto solto. */
+	padding: 0.4rem 0.6rem;
+	border: 1px solid var(--cor-linha);
+	border-radius: var(--raio);
+	background: var(--cor-superficie);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.nota-na-fila:hover,
+[aria-current='true'] > .nota-na-fila {
+	border-color: var(--cor-marinho);
+}
+
+.texto-nota {
+	white-space: pre-wrap;
+}
+
+/* A resposta da crise tem cara de telegrama. */
+.telegrama {
+	display: block;
+	margin-top: 0.5rem;
+	padding: 0.6rem 0.8rem;
+	border: 1px dashed var(--cor-linha);
+	border-radius: var(--raio);
+	background: var(--cor-superficie);
+	font-family: var(--fonte-mono);
+	font-size: 0.9rem;
+	text-transform: uppercase;
+	letter-spacing: 0.02em;
+	white-space: pre-wrap;
+}
+
+.opcoes {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+}
+
+.opcoes legend {
+	margin-bottom: 0.25rem;
+	font-weight: 600;
+}
+
+/* Crise com prazo (passo 35): sóbria, sem piscar. */
+.alerta-crise {
+	max-width: none;
+	border-color: var(--cor-erro);
+	border-left-width: 6px;
+}
+
+.alerta-crise .rotulo {
+	color: var(--cor-erro);
+}
+
+/* Passo 68: o resumo da crise (duas linhas) ocupa a faixa toda, sem o limite de leitura. */
+.alerta-crise p {
+	max-width: none;
+}
+
+.alerta-crise-prazo {
+	margin: 0;
+	font-family: var(--fonte-mono);
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+
+/* Passo 62: a crise é uma faixa. Título, prazo e "Ler o briefing" numa linha; quem foi
+   atingido e o começo do briefing em até duas linhas cada; o resto abre no modal. */
+.alerta-crise-topo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 1rem;
+}
+
+.alerta-crise .alerta-crise-topo > * {
+	margin: 0;
+}
+
+.alerta-crise .alerta-crise-topo > h2 {
+	color: var(--cor-texto);
+	font-size: 1rem;
+	font-variant-caps: normal;
+	font-weight: 700;
+	letter-spacing: 0;
+}
+
+.alerta-crise .alerta-crise-topo > .botao {
+	margin-left: auto;
+}
+
+.alerta-crise-resumo {
+	display: -webkit-box;
+	margin: 0.25rem 0 0;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.alerta-crise-briefing {
+	white-space: pre-line;
+}
+
+.alerta-crise--encerrada {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.75rem;
+	margin: 0;
+	padding-block: 0.5rem;
+}
+
+.alerta-crise--encerrada .rotulo {
+	margin: 0;
+}
+
+.telao-crise {
+	margin: 0.5rem 0;
+	padding: 1rem 1.5rem;
+	border-left: 8px solid var(--cor-erro);
+	background: var(--cor-erro-fundo);
+}
+
+.telao-crise .rotulo {
+	color: var(--cor-erro);
+	letter-spacing: 0.2em;
+}
+
+/* Passo 69: a crise é uma faixa (título, contagem e atingidas) e não toma o telão. A faixa é o
+   limite de leitura: a contagem vai à ponta direita. */
+.telao-crise p {
+	max-width: none;
+}
+
+.telao-crise-linha {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 1.5rem;
+	margin: 0;
+}
+
+.telao-crise-titulo {
+	font-family: var(--fonte-titulo);
+	font-size: 2rem;
+	font-weight: 600;
+}
+
+.telao-crise-prazo {
+	margin-left: auto;
+	font-family: var(--fonte-mono);
+	font-size: 2.6rem;
+	font-weight: 600;
+}
+
+.telao-crise-efeito,
+.telao-crise-foco {
+	margin: 0.25rem 0 0;
+}
+
+.telao-crise-foco {
+	font-size: 1.6rem;
+}
+
+/* O briefing inteiro fica no app ("Ler o briefing"); no telão, três linhas. */
+.telao-crise-briefing {
+	display: -webkit-box;
+	margin: 0.25rem 0 0;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
+.efeito {
+	align-items: end;
+}

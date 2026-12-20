@@ -1,0 +1,27 @@
+/* O tamanho do texto e a densidade escolhidos no Perfil. Vem por último: a escolha da pessoa vence o padrão de cada tela. */
+
+/* Passo 51 (preferências): o tamanho do texto e a densidade escolhidos no Perfil, neste
+   aparelho. Sem escolha, vale o padrão de cada tela. */
+:root[data-texto='grande'] {
+	font-size: 112.5%;
+}
+
+:root[data-texto='maior'] {
+	font-size: 125%;
+}
+
+:root[data-densidade='compacta'] .cartao {
+	padding: 0.625rem 0.875rem;
+}
+
+:root[data-densidade='compacta'] .lista li {
+	padding: 0.4rem 0;
+}
+
+:root[data-densidade='confortavel'] .cartao {
+	padding: 1.375rem 1.625rem;
+}
+
+:root[data-densidade='confortavel'] .lista li {
+	padding: 1rem 0;
+}

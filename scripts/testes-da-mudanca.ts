@@ -7,7 +7,7 @@
 const TUDO = [
 	/^src\/routes\/\+layout\./,
 	/^src\/routes\/\+page\./, // a Agora: quase todo teste passa por ela ao entrar
-	/^src\/app\.(css|html)$/,
+	/^src\/(app\.(css|html)$|estilos\/)/,
 	/^src\/(hooks|service-worker)/,
 	/^supabase\//,
 	/^tests\/(?!.*\.spec\.ts$)/,

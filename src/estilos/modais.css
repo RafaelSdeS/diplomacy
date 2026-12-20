@@ -1,0 +1,214 @@
+/* Os modais no centro, as larguras de cada tipo e as fichas na lateral. */
+
+/* Num modal, os campos usam a largura dele (fora, o formulário fica estreito para ler bem). */
+dialog .formulario {
+	max-width: none;
+	margin-bottom: 0;
+}
+
+/* Passo 67: num modal que rola (o de ponto ou moção, com muitos tipos), os botões do fim ficam
+   presos ao pé: a ação principal está sempre à vista. */
+dialog .formulario > .acoes:last-child {
+	position: sticky;
+	bottom: -1.25rem;
+	z-index: 1;
+	margin-bottom: -1.25rem;
+	padding-block: 0.75rem 1.25rem;
+	border-top: var(--linha);
+	background: var(--cor-fundo);
+}
+
+.sucesso {
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	border-radius: var(--raio);
+	background: var(--cor-ok-fundo);
+	color: var(--cor-ok);
+}
+
+.erro {
+	margin: 0;
+	padding: 0.5rem 0.75rem;
+	border-radius: var(--raio);
+	background: var(--cor-erro-fundo);
+	color: var(--cor-erro);
+}
+
+/* Passo 51: os modais de criar algo (bilhete, carta, nota de crise, anotação). */
+/* Passo 51: as fichas e a prévia no centro, como os outros modais. Passo 54: não é a
+   .ficha das regras, cujo margin: 0 anulava o margin: auto que centraliza o <dialog>. */
+dialog.modal-ficha {
+	width: min(40rem, calc(100vw - 2rem));
+	max-width: none; /* Passo 55: o max-width de 28rem dos diálogos apertava a ficha */
+}
+
+/* Passo 56: a largura de cada tipo de modal vale; o max-width de 28rem dos diálogos é só o
+   padrão (antes, ele apertava estes em 28rem). */
+dialog:is(.modal-acao, .modal-painel, .modal-largo) {
+	max-width: calc(100vw - 2rem);
+}
+
+dialog.modal-largo {
+	width: min(48rem, calc(100vw - 2rem));
+}
+
+/* Passo 51 (lote 1): os cartões do painel dentro do modal, sem moldura dupla. */
+dialog.modal-painel {
+	width: min(44rem, calc(100vw - 2rem));
+}
+
+dialog.modal-painel .cartao {
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+}
+
+.para-decidir {
+	padding-block: 0.75rem;
+}
+
+.para-decidir h2 {
+	margin-bottom: 0.4rem;
+}
+
+.para-decidir .lista li {
+	padding: 0.15rem 0;
+	border: 0;
+}
+
+.linha-decidir {
+	justify-content: space-between;
+	width: 100%;
+}
+
+/* Passo 43: nas telas ao vivo, o nome abre a ficha por cima, sem sair da tela.
+   Passo 47: o mesmo para votação, ponto e nota (.abre-ficha).
+   Passo 51: com fundo e seta, para parecer o que é (um botão), não um link. */
+.nome-delegacao--ficha,
+.abre-ficha {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.1rem 0.5rem;
+	border: 1px solid var(--cor-linha);
+	border-radius: var(--raio);
+	background: var(--cor-marinho-suave);
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.nome-delegacao--ficha::after,
+.abre-ficha::after {
+	content: '›' / ''; /* texto alternativo vazio: a seta não entra no nome do botão */
+	color: var(--cor-texto-suave);
+}
+
+.nome-delegacao--ficha:hover,
+.abre-ficha:hover {
+	border-color: var(--cor-marinho);
+}
+
+/* Modal lateral (as fichas): um painel na lateral direita. */
+dialog.modal-lateral {
+	margin: 0 0 0 auto;
+	width: min(26rem, 100vw);
+	max-width: 100vw;
+	height: 100dvh;
+	max-height: 100dvh;
+	border: 0;
+	border-left: 3px solid var(--cor-fio-dourado);
+	overflow-y: auto;
+}
+
+.ficha-texto {
+	white-space: pre-line;
+}
+
+.ficha-bandeira {
+	margin: 0 0 0.5rem;
+}
+
+.ficha-bandeira .bandeira {
+	width: 4rem;
+	height: auto;
+	box-shadow: 0 0 0 1px var(--cor-linha);
+}
+
+.modal-ficha h3 {
+	margin-bottom: 0.25rem;
+	font-size: 1.5rem;
+}
+
+.ficha-dados {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 0.4rem 1rem;
+	margin: 1rem 0;
+}
+
+.ficha-dados dt {
+	font-size: 0.8rem;
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.08em;
+	color: var(--cor-texto-suave);
+}
+
+.ficha-dados dd {
+	margin: 0;
+}
+
+.ficha-dpo {
+	display: block;
+}
+
+/* Passo 55: as minhas anotações na ficha, curtas, com o "Anotar" no topo. */
+.ficha-notas-topo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+}
+
+.ficha-notas-topo h4,
+.ficha-notas-topo .acoes {
+	margin: 0;
+}
+
+.ficha-notas .lista li {
+	padding: 0.35rem 0;
+}
+
+/* A ficha não rola: cada dado numa linha, cada nota em duas (o resto fica no caderno). */
+.ficha-dados .uma-linha {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ficha-notas .texto-nota {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+}
+
+@media (min-width: 900px) {
+	dialog.modal-ficha:has(.ficha-notas) {
+		width: min(56rem, calc(100vw - 2rem));
+	}
+
+	.ficha-corpo:has(> .ficha-notas) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 0 1.5rem;
+		align-items: start;
+	}
+
+	.ficha-corpo > .ficha-notas {
+		margin-top: 1rem;
+	}
+}

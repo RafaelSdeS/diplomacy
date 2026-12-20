@@ -1,0 +1,255 @@
+/* A Agora, o cronograma e as telas de partida (Mais, Comitê). */
+
+/* Cronograma como linha do tempo (passo 37): um fio à esquerda, um marco por item. */
+.linha-do-tempo {
+	border-top: 0;
+}
+
+.linha-do-tempo li {
+	position: relative;
+	padding-left: 1.5rem;
+	border-bottom: 0;
+	border-left: 2px solid var(--cor-linha);
+}
+
+.linha-do-tempo li::before {
+	content: '';
+	position: absolute;
+	top: 1.15rem;
+	left: -7px;
+	width: 12px;
+	height: 12px;
+	border: 2px solid var(--cor-marinho);
+	border-radius: var(--raio);
+	background: var(--cor-fundo);
+}
+
+.linha-do-tempo li[aria-current='time'] {
+	padding-left: 1.5rem;
+	border-left: 2px solid var(--cor-marinho);
+}
+
+.linha-do-tempo li[aria-current='time']::before {
+	background: var(--cor-marinho);
+}
+
+.etiqueta {
+	display: inline-block;
+	margin-left: 0.35rem;
+	padding: 0 0.4rem;
+	border: var(--linha);
+	border-radius: var(--raio);
+	font-size: 0.8rem;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+}
+
+/* Item que está acontecendo agora (cronograma). */
+.lista li[aria-current='time'] {
+	padding-left: 0.75rem;
+	border-left: 3px solid var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+}
+
+.hora {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	margin-right: 0.35rem;
+}
+
+/* Cartões da tela "Agora": uma coluna no celular, duas no notebook. */
+
+.cartoes {
+	display: grid;
+	gap: 1rem;
+}
+
+.cartoes .cartao {
+	max-width: none;
+}
+
+@media (min-width: 1024px) {
+	.cartoes {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+/* Passo 62 (lote 3): na Agora, um cartão sozinho na linha ocupa a largura toda, sem deixar
+   meia tela vazia; dois cartões dividem a linha. A crise e os cartões largos têm a linha só deles. */
+@media (min-width: 1024px) {
+	.cartoes--agora {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	.cartoes--agora > * {
+		flex: 1 1 calc(50% - 0.5rem);
+		min-width: 0;
+	}
+
+	.cartoes--agora > :is(.cartao--largo, .alerta-crise) {
+		flex-basis: 100%;
+	}
+}
+
+/* Passo 51 (lote 2): o resto do evento em linhas curtas, na Agora. */
+.no-evento h3 {
+	margin: 0;
+	font-size: 0.95rem;
+}
+
+.linha-evento {
+	display: grid;
+	/* minmax(0, …): um título longo encolhe com reticências, sem cobrir o botão (passo 51). */
+	grid-template-columns: 11rem minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0.25rem 1rem;
+	padding: 0.3rem 0;
+	border-top: var(--linha);
+}
+
+.linha-evento-resumo p {
+	margin: 0;
+}
+
+.linha-evento-texto {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+	.linha-evento {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.linha-evento-resumo {
+		grid-column: 1 / -1;
+		grid-row: 2;
+	}
+}
+
+/* Passo 51 (lote 2): a sessão ao vivo na Agora em duas colunas no notebook. */
+@media (min-width: 1024px) {
+	.ao-vivo-grade {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: start;
+		gap: 1rem 2rem;
+	}
+
+	.ao-vivo-acoes {
+		display: grid;
+		justify-items: start;
+		gap: 0.5rem;
+	}
+}
+
+/* Sem pendências, o "Precisa de você" é uma linha só. */
+.precisa-vazio {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 1rem;
+	padding-block: 0.5rem;
+}
+
+.no-evento > h2 {
+	margin-bottom: 0.25rem;
+}
+
+.precisa-vazio h2,
+.precisa-vazio .lista {
+	margin: 0;
+}
+
+.precisa-vazio .lista li {
+	border: 0;
+	padding: 0;
+}
+
+/* Agora por papel (passo 32). */
+.cartao--largo {
+	grid-column: 1 / -1;
+}
+
+.cartao--presidencia {
+	border-color: var(--cor-dourado);
+	border-left-width: 4px;
+}
+
+/* Passo 43: atalhos grandes (Mais, Comitê), cada um dizendo para que serve. */
+.grade-atalhos {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+	gap: 0.75rem;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.grade-atalhos a,
+.grade-atalhos button {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	grid-template-rows: auto auto;
+	column-gap: 0.75rem;
+	align-items: center;
+	height: 100%;
+	padding: 0.9rem 1rem;
+	border: var(--linha);
+	border-radius: var(--raio);
+	background: var(--cor-fundo);
+	color: var(--cor-texto);
+	text-decoration: none;
+}
+
+.grade-atalhos button {
+	width: 100%;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.grade-atalhos a:hover,
+.grade-atalhos button:hover {
+	border-color: var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+}
+
+.grade-atalhos svg {
+	grid-row: span 2;
+	color: var(--cor-marinho);
+}
+
+.grade-atalhos-nome {
+	font-family: var(--fonte-titulo);
+	font-weight: 600;
+	font-size: 1.1rem;
+	color: var(--cor-marinho);
+}
+
+.grade-atalhos-descricao {
+	font-size: 0.875rem;
+	color: var(--cor-texto-suave);
+}
+
+.topicos {
+	margin: 0 0 1.5rem;
+	padding-left: 1.5rem;
+	font-family: var(--fonte-titulo);
+	font-size: 1.1rem;
+}
+
+.topicos li + li {
+	margin-top: 0.35rem;
+}
+
+.mesa-do-comite {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem 1.5rem;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	list-style: none;
+}

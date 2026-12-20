@@ -1,0 +1,128 @@
+/* A press: a capa do veículo, as matérias e a escrita. */
+
+/* Capa do veículo da press, como cabeçalho de jornal (passo 37). */
+.jornal-cabecalho {
+	margin-bottom: 1.5rem;
+	padding: 0.75rem 0;
+	border-top: 3px double var(--cor-marinho);
+	border-bottom: 3px double var(--cor-marinho);
+	text-align: center;
+}
+
+.jornal-cabecalho h1 {
+	margin: 0.25rem 0;
+	font-size: 2.5rem;
+	letter-spacing: 0.01em;
+}
+
+.jornal-cabecalho p {
+	max-width: none;
+	margin: 0;
+}
+
+/* Press (passo 11) */
+
+.capa {
+	display: grid;
+	gap: 1rem;
+	margin: 0 0 1.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+@media (min-width: 720px) {
+	.capa {
+		grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+	}
+}
+
+.manchete {
+	height: 100%;
+	max-width: none;
+}
+
+.manchete h3 {
+	margin: 0.25rem 0;
+	font-family: var(--fonte-titulo);
+	font-size: 1.2rem;
+}
+
+.manchete img,
+.materia-imagem {
+	display: block;
+	width: 100%;
+	max-height: 24rem;
+	object-fit: cover;
+	border-radius: var(--raio);
+}
+
+.manchete img {
+	max-height: 12rem;
+}
+
+.linha-fina {
+	color: var(--cor-texto-suave);
+	font-size: 1.1rem;
+}
+
+.press-feed {
+	display: grid;
+	gap: 1rem;
+}
+
+.press-feed .materia {
+	max-width: none;
+	min-width: 0;
+}
+
+.press-feed a[aria-current='true'] strong {
+	text-decoration: underline;
+}
+
+@media (min-width: 1024px) {
+	.press-feed {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+		align-items: start;
+	}
+
+	/* No notebook, a lista à esquerda e a matéria aberta ao lado. */
+	.press-feed > section {
+		grid-column: 1;
+		grid-row: 1;
+	}
+
+	.press-feed > .materia {
+		grid-column: 2;
+	}
+}
+
+.aviso-palavrao:not(:empty) {
+	padding: 0.5rem 0.75rem;
+	border-radius: var(--raio);
+	background: var(--cor-alerta-fundo);
+	color: var(--cor-alerta);
+}
+
+.escrever {
+	display: grid;
+	gap: 1rem;
+}
+
+.escrever .previa {
+	max-width: none;
+	min-width: 0;
+}
+
+.previa-titulo {
+	margin: 0.25rem 0;
+	font-family: var(--fonte-titulo);
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+	.escrever {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		align-items: start;
+	}
+}

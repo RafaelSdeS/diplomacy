@@ -1,0 +1,285 @@
+/* A sessão: a palavra, os pontos e moções, os blocos, a placa e quem preside. */
+
+/* Os blocos na sessão: o nome e os membros na mesma linha. */
+/* Passo 68: o nome do bloco em cima e os membros embaixo, alinhados à esquerda. A
+   especificidade é maior que a de .lista li (que espalha os itens), que vem depois no CSS. */
+.blocos-da-sessao .lista li {
+	display: grid;
+	justify-items: start;
+	gap: 0.35rem;
+}
+
+.blocos-da-sessao .lista li.lista-minha {
+	padding-inline: 0.6rem;
+	box-shadow: inset 3px 0 0 var(--cor-fio-dourado);
+}
+
+.bloco-membros {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem 0.4rem;
+}
+
+.bloco-membro {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.15rem;
+	color: var(--cor-marinho);
+}
+
+/* Sessão (passo 06) */
+
+.botao--grande {
+	min-height: 3.5rem;
+	padding: 0.75rem 1.5rem;
+	font-size: 1.1rem;
+}
+
+.acoes {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin: 0.75rem 0;
+}
+
+kbd {
+	padding: 0.05rem 0.35rem;
+	border: var(--linha);
+	border-radius: var(--raio);
+	font-family: var(--fonte-mono);
+	font-size: 0.85em;
+}
+
+.campo--curto select {
+	max-width: 24rem;
+}
+
+.campo--curto input {
+	max-width: 8rem;
+}
+
+.opcao {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	min-height: 2.75rem; /* alvo de toque */
+	margin-right: 1rem;
+}
+
+.quorum {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	font-weight: 600;
+}
+
+/* Placa em tela cheia, para mostrar à presidência. */
+.placa {
+	width: 100vw;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	padding: 2rem 1rem;
+	border: 0;
+	background: var(--cor-fundo);
+	color: var(--cor-texto);
+	text-align: center;
+}
+
+.placa[open] {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 1.5rem;
+}
+
+.placa .bandeira {
+	width: min(70vw, 50dvh);
+}
+
+.placa p {
+	margin: 0;
+	font-family: var(--fonte-titulo);
+	font-size: clamp(2rem, 9vw, 5rem);
+	font-weight: 600;
+}
+
+/* Plenária, votação e agenda (passo 07) */
+
+.topico-atual {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0.25rem 0.75rem;
+	margin-bottom: 1rem;
+	font-weight: 600;
+}
+
+/* Próximo da lista de oradores, tópico em debate. */
+.lista li[aria-current='step'] {
+	margin: 0 -0.5rem;
+	padding-inline: 0.5rem;
+	background: var(--cor-marinho-suave);
+}
+
+/* Passo 51: quem preside a sessão, à vista de todos. */
+.quem-preside {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.6rem;
+	margin: 0.5rem 0;
+	padding: 0.5rem 0.75rem;
+	border-left: 3px solid var(--cor-fio-dourado);
+	background: var(--cor-marinho-suave);
+}
+
+.quem-preside--eu {
+	border-left-color: var(--cor-marinho);
+}
+
+dialog.modal-acao {
+	width: min(36rem, calc(100vw - 2rem));
+}
+
+/* Pontos e moções em duas etapas (passo 29). */
+.motivo {
+	width: 10rem;
+	font: inherit;
+	font-size: 0.85rem;
+}
+
+.telao-analise {
+	margin: 0.5rem 0;
+	font-size: 1.4rem;
+}
+
+/* Debate rápido (passo 30): a pausa para pontos e moções. */
+.pausa-pontos h2 {
+	color: var(--cor-marinho);
+}
+
+.telao-pausa {
+	margin: 0.5rem 0;
+	padding: 0.5rem 1rem;
+	border-left: 6px solid var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+	font-family: var(--fonte-titulo);
+	font-size: 2rem;
+}
+
+/* Nota rápida da sessão (passo 46): passo 51, um botão "Anotar" que abre o modal. */
+.nota-rapida {
+	align-items: center;
+}
+
+/* "A palavra é sua" (passo 38). */
+.sua-vez {
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border-left: 6px solid var(--cor-ok);
+	background: var(--cor-ok-fundo);
+	color: var(--cor-ok);
+	font-family: var(--fonte-titulo);
+	font-size: 1.35rem;
+	font-weight: 600;
+}
+
+/* Passo 43: a sessão do delegado. As telas da sessão numa linha no topo; no notebook,
+   a ação à esquerda e a sala à direita. */
+.nesta-sessao {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 1.25rem;
+	margin: 0 0 1rem;
+	font-size: 0.95rem;
+}
+
+.sessao-colunas {
+	display: grid;
+	gap: 1rem;
+	grid-template-areas: 'acao' 'palavra' 'sala';
+}
+
+/* Passo 67: sem delegação (mesa, press), a palavra vem primeiro. */
+.sessao-colunas--uma {
+	grid-template-areas: 'palavra' 'acao' 'sala';
+}
+
+.sessao-acao {
+	grid-area: acao;
+}
+
+.sessao-palavra {
+	grid-area: palavra;
+	min-width: 0;
+}
+
+.sessao-sala {
+	grid-area: sala;
+}
+
+.sessao-palavra .cartao {
+	max-width: none;
+}
+
+.sessao-colunas > .cartoes {
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+}
+
+@media (min-width: 1024px) {
+	/* Passo 68: também para a mesa e a press: a votação e a crise de um lado, os blocos e as
+	   votações da sessão do outro (antes, uma coluna só, com cartões largos e vazios). */
+	.sessao-colunas {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-areas: 'palavra palavra' 'acao sala';
+		align-items: start;
+	}
+
+	/* Sem nada na coluna da ação, a sala usa a largura toda (nada de meia tela vazia). */
+	.sessao-colunas:has(> .sessao-acao:empty) {
+		grid-template-areas: 'palavra palavra' 'sala sala';
+	}
+
+	/* "A palavra" em três partes: quem fala, quem vem a seguir e a placa. */
+	.a-palavra-grade {
+		display: grid;
+		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: start;
+	}
+
+	.a-palavra-grade > :not(:first-child) {
+		padding-left: 1.5rem;
+		border-left: var(--linha);
+	}
+
+	.a-palavra-grade > .a-palavra-seguir:empty {
+		display: none;
+	}
+
+	.a-palavra-grade:has(> .a-palavra-seguir:empty) {
+		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+	}
+}
+
+.a-palavra-grade > * > :first-child {
+	margin-top: 0;
+}
+
+/* Passo 54: uma coluna vazia (sem alerta nem votação) não deixa buraco. */
+.sessao-colunas > .cartoes:empty {
+	display: none;
+}
+
+/* Passo 54: a própria delegação na lista de oradores. */
+.lista-minha {
+	background: var(--cor-marinho-suave);
+	font-weight: 600;
+}

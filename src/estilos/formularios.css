@@ -1,0 +1,349 @@
+/* Campos, seletores, caixas de marcar, rádios, opções em cartões e as setas dos recolhíveis. */
+
+/* Formulários */
+
+.formulario {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr); /* campos (como o de arquivo) não esticam o formulário */
+	gap: 1rem;
+	max-width: 24rem;
+	margin-bottom: 1.5rem;
+}
+
+.campo {
+	display: grid;
+	gap: 0.35rem;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.campo input,
+.campo select,
+.campo textarea {
+	width: 100%;
+	min-width: 0;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	font: inherit;
+	font-weight: 400;
+}
+
+/* Passo 47: o <select> com o visual do app em toda tela (seta própria, foco, erro e
+   desabilitado), só em CSS. A seta usa a cor do texto, então vale nos dois temas. */
+select {
+	appearance: none;
+	border: 1px solid var(--cor-texto-suave);
+	border-radius: var(--raio);
+	background-color: var(--cor-fundo);
+	background-image:
+		linear-gradient(45deg, transparent 50%, var(--cor-texto) 50%),
+		linear-gradient(135deg, var(--cor-texto) 50%, transparent 50%);
+	background-position:
+		calc(100% - 1.1rem) 50%,
+		calc(100% - 0.75rem) 50%;
+	background-size: 0.35rem 0.35rem;
+	background-repeat: no-repeat;
+	color: var(--cor-texto);
+	cursor: pointer;
+}
+
+select,
+.campo select {
+	padding-right: 2.25rem;
+}
+
+select:hover {
+	border-color: var(--cor-texto);
+}
+
+select:focus-visible {
+	border-color: var(--cor-foco);
+}
+
+select:user-invalid {
+	border-color: var(--cor-erro);
+}
+
+select:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* Passo 67: todo campo com o visual do app, dentro ou fora de .campo (busca, comentário, chat,
+   filtro): borda, cantos e o foco com o anel marinho, nada do padrão do navegador. Com :where, a
+   especificidade é zero: o estilo próprio de uma tela continua valendo. */
+:where(input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], [type='hidden']), textarea) {
+	min-width: 0;
+	min-height: 2.75rem;
+	padding: 0.5rem 0.75rem;
+	border: 1px solid var(--cor-texto-suave);
+	border-radius: var(--raio);
+	background-color: var(--cor-fundo);
+	color: var(--cor-texto);
+	font: inherit;
+	font-weight: 400;
+	transition:
+		border-color var(--transicao),
+		box-shadow var(--transicao);
+}
+
+:where(textarea) {
+	line-height: 1.5;
+	resize: vertical;
+}
+
+:where(textarea:not([rows])) {
+	min-height: 6rem;
+}
+
+/* Passo 67: a seta de recolher desenhada pelo app em todo <details> (nada do triângulo do
+   navegador); o resumo com cara de botão (.botao) fica de fora. */
+details > summary:not(.botao) {
+	list-style: none;
+	cursor: pointer;
+}
+
+details > summary:not(.botao)::-webkit-details-marker {
+	display: none;
+}
+
+details > summary:not(.botao)::before {
+	content: '';
+	display: inline-block;
+	flex: none;
+	width: 0.45rem;
+	height: 0.45rem;
+	margin-right: 0.6rem;
+	border-right: 2px solid var(--cor-marinho);
+	border-bottom: 2px solid var(--cor-marinho);
+	vertical-align: 0.15em;
+	transform: rotate(-45deg);
+	transition: transform var(--transicao);
+}
+
+details[open] > summary:not(.botao)::before {
+	transform: rotate(45deg);
+}
+
+:where(input, textarea)::placeholder {
+	color: var(--cor-texto-suave);
+	opacity: 0.85;
+}
+
+:where(input:not([type='checkbox'], [type='radio'], [type='file']), textarea, select):hover {
+	border-color: var(--cor-texto);
+}
+
+:where(input:not([type='checkbox'], [type='radio'], [type='file']), textarea, select):focus-visible {
+	outline: none;
+	border-color: var(--cor-foco);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--cor-foco) 28%, transparent);
+}
+
+:where(input, textarea):user-invalid {
+	border-color: var(--cor-erro);
+}
+
+:where(input, textarea):disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* A caixa de marcar e o rádio desenhados pelo app: marcados, ficam cheios de marinho. */
+input:is([type='checkbox'], [type='radio']) {
+	appearance: none;
+	flex: none;
+	width: 1.15rem;
+	height: 1.15rem;
+	margin: 0;
+	border: 1.5px solid var(--cor-texto-suave);
+	border-radius: 2px;
+	background: var(--cor-fundo);
+	cursor: pointer;
+	vertical-align: -0.2em;
+	transition:
+		border-color var(--transicao),
+		background-color var(--transicao);
+}
+
+input[type='radio'] {
+	border-radius: 50%;
+}
+
+input:is([type='checkbox'], [type='radio']):hover {
+	border-color: var(--cor-marinho);
+}
+
+input:is([type='checkbox'], [type='radio']):checked {
+	border-color: var(--cor-marinho);
+	background: var(--cor-marinho);
+	box-shadow: inset 0 0 0 0.2rem var(--cor-fundo);
+}
+
+input:is([type='checkbox'], [type='radio']):disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+input[type='file']::file-selector-button {
+	margin-right: 0.75rem;
+	padding: 0.45rem 0.9rem;
+	border: 1px solid var(--cor-marinho);
+	border-radius: var(--raio);
+	background: var(--cor-marinho-suave);
+	color: var(--cor-marinho);
+	font: inherit;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+/* Os grupos de rádio viram botões de escolha: a opção marcada fica em marinho. */
+fieldset.opcoes:has(> .opcao > input[type='radio']) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+fieldset.opcoes:has(> .opcao > input[type='radio']) > legend {
+	width: 100%;
+	margin-bottom: 0.35rem;
+}
+
+fieldset.opcoes:has(> .opcao > input[type='radio']) > .opcao {
+	margin: 0;
+	padding: 0.35rem 0.85rem;
+	min-height: 2.5rem;
+	border: 1px solid var(--cor-linha);
+	border-radius: var(--raio);
+	background: var(--cor-fundo);
+	font-weight: 500;
+	cursor: pointer;
+	transition:
+		border-color var(--transicao),
+		background-color var(--transicao);
+}
+
+fieldset.opcoes:has(> .opcao > input[type='radio']) > .opcao:hover {
+	border-color: var(--cor-marinho);
+}
+
+fieldset.opcoes:has(> .opcao > input[type='radio']) > .opcao:has(input:checked) {
+	border-color: var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+	color: var(--cor-marinho);
+	font-weight: 600;
+}
+
+fieldset.opcoes:has(> .opcao > input[type='radio']) > .opcao:has(input:disabled) {
+	opacity: 0.55;
+	cursor: not-allowed;
+}
+
+/* Passo 67: cartões de escolha, com o nome e uma frase de quando usar (o ponto ou moção). */
+fieldset.opcoes.opcoes--cartoes:has(> .opcao > input[type='radio']) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 13.5rem), 1fr));
+	gap: 0.5rem;
+}
+
+fieldset.opcoes.opcoes--cartoes:has(> .opcao > input[type='radio']) > .opcao {
+	align-items: flex-start;
+	gap: 0.6rem;
+	padding: 0.5rem 0.7rem;
+}
+
+.opcoes--cartoes .opcao input {
+	margin-top: 0.2rem;
+}
+
+.opcoes--cartoes .opcao > span {
+	display: grid;
+	gap: 0.15rem;
+}
+
+.opcoes--cartoes .opcao .detalhe {
+	font-size: 0.85rem;
+	font-weight: 400;
+	color: var(--cor-texto-suave);
+}
+
+/* Passo 67: o que recolhe (a última votação, os blocos): o resumo com a seta, clicável. */
+.recolhivel > summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.6rem;
+	list-style: none;
+	cursor: pointer;
+}
+
+.recolhivel > summary::before {
+	margin-right: 0;
+}
+
+.recolhivel[open] > summary {
+	margin-bottom: 0.6rem;
+}
+
+.recolhivel > summary h2 {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.formulario--largo {
+	max-width: 36rem;
+}
+
+/* Passo 47: a lista com filtro do Escolha (delegações, blocos) e o resumo do que foi escolhido. */
+.escolha-lista {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+	max-height: 55vh;
+	margin: 0.5rem 0 0;
+	padding: 0;
+	overflow-y: auto;
+	list-style: none;
+}
+
+/* Contador de caracteres (passo 38). */
+.contador {
+	display: block;
+	margin-top: -0.65rem;
+	font-size: 0.85rem;
+	color: var(--cor-texto-suave);
+	text-align: right;
+}
+
+.contador--perto {
+	color: var(--cor-alerta);
+	font-weight: 600;
+}
+
+/* Passo 66: o olho da senha, dentro do campo, à direita. */
+.campo-senha {
+	position: relative;
+	display: block;
+}
+
+.campo-senha input {
+	padding-right: 2.75rem;
+}
+
+.campo-senha-olho {
+	position: absolute;
+	top: 0;
+	right: 0;
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	height: 100%;
+	border: 0;
+	background: none;
+	color: var(--cor-texto-suave);
+	cursor: pointer;
+}
+
+.campo-senha-olho:hover {
+	color: var(--cor-marinho);
+}
