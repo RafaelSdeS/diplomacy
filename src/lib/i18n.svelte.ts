@@ -1,8 +1,9 @@
 import { EN, EN_PADROES } from './i18n-en.ts';
 
 // Idiomas da interface (passo 18). O texto em português é a própria chave: t('Levantar
-// placa') devolve o inglês quando o idioma é inglês. As traduções ficam em i18n-en.ts, e
-// um teste confere que todo texto marcado tem tradução.
+// placa') devolve o inglês quando o idioma é inglês. As traduções ficam em i18n-en/, um
+// arquivo por área (o i18n-en.ts as junta), e um teste confere que todo texto marcado tem
+// tradução e que toda tradução é usada.
 
 export type Idioma = 'pt' | 'en';
 export const idioma = $state({ atual: 'pt' as Idioma });

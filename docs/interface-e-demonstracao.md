@@ -177,7 +177,7 @@ Após confirmação:
 
 ## Aparência das modals
 
-Manter os padrões já definidos em [src/app.css](../src/app.css#L871):
+Manter os padrões já definidos em [src/estilos/componentes.css](../src/estilos/componentes.css) (o `dialog` base) e [src/estilos/modais.css](../src/estilos/modais.css) (as larguras e as fichas):
 
 - borda fina;
 - fundo sólido;
