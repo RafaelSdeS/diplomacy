@@ -79,7 +79,7 @@ function arquivos(pasta: string): string[] {
 	);
 }
 for (const arquivo of arquivos('src')) {
-	if (/\.test\.ts$|i18n-en\.ts$|database\.types\.ts$/.test(arquivo)) continue;
+	if (/\.test\.ts$|i18n-en(\.ts$|\/)|database\.types\.ts$/.test(arquivo)) continue;
 	const semComentarios = readFileSync(arquivo, 'utf8').replace(/<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (m) =>
 		m.replace(/[^\n]/g, ' ')
 	);
