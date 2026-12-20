@@ -5,7 +5,7 @@ App tudo em um para simulações da ONU (piloto: UFRGSMUN). SvelteKit com Svelte
 ## Idioma e textos
 
 - Código, comentários, telas e docs em português.
-- Todo texto de tela passa por `t('…')`, e o inglês fica em `src/lib/i18n-en.ts`; `src/lib/i18n.test.ts` cobra a tradução de cada texto novo e de cada mensagem de erro do banco. `npm run textos` (roda no CI) recusa texto fixo nas telas.
+- Todo texto de tela passa por `t('…')`, e o inglês fica em `src/lib/i18n-en/<área>.ts` (o `i18n-en.ts` só junta as áreas; a chave usada em mais de uma vai para `comum.ts`, e a que só o banco usa, para `banco.ts`); `src/lib/i18n.test.ts` cobra a tradução de cada texto novo e de cada mensagem de erro do banco. `npm run textos` (roda no CI) recusa texto fixo nas telas.
 - Exceção: as telas da secretaria (`src/routes/secretaria/`) ficam só em português, sem `t()`. O menu e a Agora da secretaria passam por `t()`.
 
 ## Comandos
@@ -28,8 +28,10 @@ App tudo em um para simulações da ONU (piloto: UFRGSMUN). SvelteKit com Svelte
 
 ## Interface
 
-- Nada com cara de padrão do navegador (passo 67): campos, caixas de marcar, rádios e setas de `<details>` têm estilo base global em `src/app.css` (seletores `:where`, então uma tela pode sobrescrever). Grupo de rádio é `fieldset.opcoes` (vira botões de escolha; `.opcoes--cartoes` para cartões com descrição). Nos modais, a última `.acoes` do formulário fica presa ao pé.
-- CSS: uma regra nova que contradiz uma antiga de mesma especificidade perde se vier antes no arquivo. Dê a ela especificidade maior (ex.: `.blocos-da-sessao .lista li` contra `.lista li`). Para regra de largura de modal, use `dialog.modal-acao.x`. Dentro de `.cartao`, listas e parágrafos não têm limite de leitura: o cartão é o limite.
+- Nada com cara de padrão do navegador (passo 67): campos, caixas de marcar, rádios e setas de `<details>` têm estilo base global em `src/estilos/formularios.css` (seletores `:where`, então uma tela pode sobrescrever). Grupo de rádio é `fieldset.opcoes` (vira botões de escolha; `.opcoes--cartoes` para cartões com descrição). Nos modais, a última `.acoes` do formulário fica presa ao pé.
+- CSS: um arquivo por área em `src/estilos/`, e o `src/app.css` só importa, do geral ao específico. Regra nova vai no arquivo da área dela, nunca no fim do `app.css`. Uma regra nova que contradiz uma antiga de mesma especificidade perde se vier antes (no arquivo, ou num arquivo importado antes). Dê a ela especificidade maior (ex.: `.blocos-da-sessao .lista li` contra `.lista li`). Para regra de largura de modal, use `dialog.modal-acao.x`. Dentro de `.cartao`, listas e parágrafos não têm limite de leitura: o cartão é o limite.
+- Ação no banco a partir de uma tela: `const tela = new Acoes('app:…')` de `#lib/acoes.svelte.ts` (limpa os avisos, mostra o erro ou a confirmação em `tela.erro` e `tela.mensagem` e recarrega a tela). `mensagemDeErro` mora lá também.
+- Arquivo que cresce demais (perto de 1000 linhas) se divide por área ou em componentes na pasta da tela (ex.: `sessao/presidencia/`).
 - Toda ação é um botão com fundo e ícone, nunca com cara de link. Criar algo abre um modal no centro (`src/lib/ui/Modal.svelte`). Ação sem volta passa por `Confirmar`.
 - Na agenda, no working paper e no projeto, o texto fica limpo, o resumo fica ao lado, e cada item abre o painel à direita (`<Modal lateral>`), com os verbos e as propostas (passo 64). Quem propõe já apoia a própria proposta (no banco, passo 66).
 - O cabeçalho mostra primeiro o país e o comitê, e quem preside, ao vivo. O menu lateral pode ficar recolhido (`definirAparencia('menu', 'recolhido')`, restaurado no `app.html`) e abre no hover ou no foco do teclado (`:has(:focus-visible)`, nunca `:focus-within`, que segura aberto depois de um clique). A `.folha` é sempre branca e redeclara as cores do tema claro (passo 66).

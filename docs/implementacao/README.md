@@ -88,6 +88,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [72](72-distribuicao-dos-paises.md) | A distribuição dos países: o CSV do Forms com três opções por pessoa, por ordem de inscrição ou sorteio, vaga a vaga nos países em dupla, com prévia e troca à mão antes dos convites | 14, 71 |
 | [73](73-sala-de-controle.md) | A sala de controle da secretaria: todos os comitês ao vivo numa tela, com o que está parado em destaque | 14, 21, 35, 39, 59, 70 |
 | [74](74-cracha-e-secretaria-protegidos.md) | Crachá e secretaria protegidos (**pronto** em 08/12/2026): revogar o crachá derruba as sessões, o crachá vence e dobra, o registro de quem emite, a secretaria fora do crachá e com duas etapas, e apagar o evento só depois do fim | 14, 19, 44, 71 |
+| [75](75-organizacao-do-codigo.md) | Organização do código (**pronto** em 20/12/2026): o CSS e as traduções num arquivo por área, a presidência em componentes, uma ação no banco num lugar só, e nada morto | — |
 
 ## Melhorias depois da revisão
 
@@ -133,7 +134,7 @@ src/
     tempo-real.ts      todas as assinaturas de tempo real
     regras/            leitura e exibição das regras de procedimento
     impressao/         modelos de impressão (DPO, resolução, carta)
-    ui/                componentes com comportamento (o visual base são classes em src/app.css)
+    ui/                componentes com comportamento (o visual base são classes em src/estilos/)
 supabase/
   migrations/          uma migração por mudança no banco
   tests/               testes pgTAP (regras de acesso e funções)

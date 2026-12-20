@@ -84,8 +84,8 @@ Para quem quiser os detalhes técnicos. Os números são de 03/12/2026.
 ### Interface
 
 - Svelte 5 com runes; componentes em `src/lib/ui/`; a lógica pura em `src/lib/*.ts`, com testes de unidade ao lado.
-- Ícones [Lucide](https://lucide.dev), bandeiras [flag-icons](https://flagicons.lipis.dev), fonte Spectral nos títulos, CSS próprio com variáveis de cor e tema escuro (`src/app.css`).
-- Idiomas: português e inglês, com o dicionário em `src/lib/i18n-en.ts`; um teste confere que todo texto da tela e toda mensagem de erro do banco têm tradução.
+- Ícones [Lucide](https://lucide.dev), bandeiras [flag-icons](https://flagicons.lipis.dev), fonte Spectral nos títulos, CSS próprio com variáveis de cor e tema escuro (`src/estilos/`, um arquivo por área).
+- Idiomas: português e inglês, com o dicionário em `src/lib/i18n-en/`, um arquivo por área; um teste confere que todo texto da tela e toda mensagem de erro do banco têm tradução.
 - Ações em botões com ícone; criar algo abre um modal no centro. Na agenda, no working paper e no projeto, o texto fica limpo na largura toda, o resumo fica ao lado, e cada item ou cláusula abre um painel à direita com o que dá para fazer nele (passo 64).
 - Acessibilidade (WCAG 2.2 AA): o axe roda nos testes de ponta a ponta, nos dois temas; toda ação tem dica ao passar o mouse e no foco do teclado (`src/lib/dica.ts`).
 
