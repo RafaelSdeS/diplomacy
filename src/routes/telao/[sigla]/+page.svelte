@@ -18,7 +18,7 @@
 	import { marcacaoParaHtml } from '#lib/marcacao.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { dica } from '#lib/dica.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import type { PageProps } from './$types';
 
 	// O telão roda no notebook do projetor, logado com a conta da mesa, sem botões:

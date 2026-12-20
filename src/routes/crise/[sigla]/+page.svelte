@@ -16,7 +16,7 @@
 		STATUS_NOTA,
 		type StatusNota
 	} from '#lib/crise.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes, mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { pedirNotificacao } from '#lib/push.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { TABELAS_CRISE } from '#lib/tempo-real.ts';
@@ -53,8 +53,8 @@
 	let aberta = $state<string | null>(null);
 	let selecionadas = $state<string[]>([]);
 	let resposta = $state('');
-	let erro = $state('');
-	let mensagem = $state('');
+	const tela = new Acoes('app:crise');
+	const { executar } = tela;
 	let atualizacao = $state('');
 	let comitesDaAtualizacao = $state<string[]>(untrack(() => [data.comite.id]));
 
@@ -76,12 +76,12 @@
 	});
 
 	async function encerrar(id: string) {
-		erro = erroModal = mensagem = '';
+		tela.erro = erroModal = tela.mensagem = '';
 		const d = desfecho[id] ?? { resultado: 'resolvido', texto: '' };
 		const { error } = await supabase.rpc('encerrar_incidente', { p_id: id, p_desfecho: d.resultado, p_texto: d.texto });
 		if (error) erroModal = mensagemDeErro(error);
 		else {
-			mensagem = t('Crise encerrada.');
+			tela.mensagem = t('Crise encerrada.');
 			modalEncerrar?.fechar();
 		}
 		await invalidate('app:crise');
@@ -100,15 +100,6 @@
 	);
 	const notaAberta = $derived(data.notas.find((n) => n.id === aberta));
 	const alvos = $derived(selecionadas.length ? selecionadas : aberta ? [aberta] : []);
-
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok = '') {
-		erro = mensagem = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		else mensagem = ok;
-		await invalidate('app:crise');
-		return !error;
-	}
 
 	async function abrir(id: string) {
 		aberta = id;
@@ -131,11 +122,11 @@
 
 	async function publicar(evento: SubmitEvent) {
 		evento.preventDefault();
-		erro = erroModal = mensagem = '';
+		tela.erro = erroModal = tela.mensagem = '';
 		const { error } = await supabase.rpc('publicar_atualizacao', { p_comites: comitesDaAtualizacao, p_texto: atualizacao });
 		if (error) erroModal = mensagemDeErro(error);
 		else {
-			mensagem = t('Atualização publicada.');
+			tela.mensagem = t('Atualização publicada.');
 			atualizacao = '';
 			modalAtualizar?.fechar();
 		}
@@ -184,7 +175,7 @@
 			dependencia="app:crise"
 			aoLancar={(m) => {
 				modalLancar?.fechar();
-				mensagem = m;
+				tela.mensagem = m;
 			}}
 		/>
 	</AcaoEmModal>
@@ -234,11 +225,11 @@
 {/each}
 <AlertaCrise incidentes={data.incidentes} {diferenca} />
 
-{#if erro}
-	<p class="erro" role="alert">{erro}</p>
+{#if tela.erro}
+	<p class="erro" role="alert">{tela.erro}</p>
 {/if}
-{#if mensagem}
-	<p class="sucesso" role="status">{mensagem}</p>
+{#if tela.mensagem}
+	<p class="sucesso" role="status">{tela.mensagem}</p>
 {/if}
 
 <div class="crise">

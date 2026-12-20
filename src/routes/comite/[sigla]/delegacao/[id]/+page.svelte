@@ -3,7 +3,7 @@
 	import { bilingue, locale, t } from '#lib/i18n.svelte.ts';
 	import { invalidateAll } from '$app/navigation';
 	import { STATUS_DPO } from '#lib/impressao.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import { abrirAnotacao, abrirPrevia } from '#lib/ficha.svelte.ts';

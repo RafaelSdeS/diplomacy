@@ -9,7 +9,7 @@
 	import { invalidate } from '$app/navigation';
 	import { caixa, mensagemDoEnvio } from '#lib/caixa.ts';
 	import { esperando, formatarEspera, minutosDesde, SELO_NOTA, STATUS_NOTA, type StatusNota } from '#lib/crise.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes, mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { TABELAS_CRISE } from '#lib/tempo-real.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
@@ -35,8 +35,8 @@
 	let coautoras = $state<string[]>([]);
 	const outras = $derived(data.delegacoes.filter((d) => d.id !== minha));
 	let erro = $state('');
-	let mensagem = $state('');
-	let erroNaTela = $state('');
+	const tela = new Acoes('app:crise');
+	const { executar } = tela;
 	// Passo 47: a nota inteira (texto e resposta) na ficha, sem sair da página.
 	let notaVista = $state<string | null>(null);
 	let escrever = $state<AcaoEmModal>();
@@ -57,7 +57,7 @@
 
 	async function enviar(evento: SubmitEvent) {
 		evento.preventDefault();
-		erro = mensagem = '';
+		erro = tela.mensagem = '';
 		enviando = true;
 		// Pela caixa de saída: sem internet, a nota fica no aparelho e vai sozinha depois.
 		const resultado = await caixa.enviar({
@@ -67,22 +67,13 @@
 			rotulo: `${tipo === 'nota' ? t('Nota') : t('Diretiva')}: ${titulo}`
 		});
 		enviando = false;
-		({ erro, mensagem } = mensagemDoEnvio(resultado, tipo === 'nota' ? t('Nota enviada à crise.') : t('Diretiva enviada à crise.')));
+		({ erro, mensagem: tela.mensagem } = mensagemDoEnvio(resultado, tipo === 'nota' ? t('Nota enviada à crise.') : t('Diretiva enviada à crise.')));
 		if (erro) return;
 		titulo = texto = '';
 		coautoras = [];
 		id = crypto.randomUUID();
 		escrever?.fechar();
 		await invalidate('app:crise');
-	}
-
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok: string) {
-		erroNaTela = mensagem = '';
-		const { error } = await acao;
-		if (error) erroNaTela = mensagemDeErro(error);
-		else mensagem = ok;
-		await invalidate('app:crise');
-		return !error;
 	}
 
 	// Passo 69: "pede ajuste" reabre a mesma nota, que a delegação corrige e reenvia.
@@ -96,7 +87,7 @@
 		if (error) erroAjuste = mensagemDeErro(error);
 		else {
 			ajuste = null;
-			mensagem = t('Nota corrigida e reenviada: ela voltou à fila.');
+			tela.mensagem = t('Nota corrigida e reenviada: ela voltou à fila.');
 		}
 		await invalidate('app:crise');
 	}
@@ -121,11 +112,11 @@
 	<p class="suave">{t('Este comitê não tem crise.')}</p>
 {:else}
 	{#if eu}
-		{#if erroNaTela}
-			<p class="erro" role="alert">{erroNaTela}</p>
+		{#if tela.erro}
+			<p class="erro" role="alert">{tela.erro}</p>
 		{/if}
-		{#if mensagem}
-			<p class="sucesso" role="status">{mensagem}</p>
+		{#if tela.mensagem}
+			<p class="sucesso" role="status">{tela.mensagem}</p>
 		{/if}
 		<div class="acoes">
 			<AcaoEmModal bind:this={escrever} rotulo={t('Escrever à crise')} icone={Siren} descricao={t('Uma nota (pergunta ou pedido) ou uma diretiva (ação da sua delegação) para a mesa, que conduz a crise.')}>

@@ -4,7 +4,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { dica } from '#lib/dica.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { pedirNotificacao } from '#lib/push.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import Confirmar from './Confirmar.svelte';

@@ -3,7 +3,7 @@ import { diferencaRelogio } from './cronometro.ts';
 import type { Regras } from './regras.ts';
 import { supabase } from './supabase.ts';
 import { lerAoVivo } from './tempo-real.ts';
-import { bilingue, t, traduzirMensagem } from './i18n.svelte.ts';
+import { bilingue, t } from './i18n.svelte.ts';
 
 /** O comitê pela sigla; 404 se não existe ou a pessoa não participa do evento (RLS). */
 export async function comitePorSigla(sigla: string) {
@@ -133,18 +133,6 @@ export async function medirRelogio(): Promise<number> {
 	const antes = Date.now();
 	const { data, error } = await supabase.rpc('agora');
 	return error ? 0 : diferencaRelogio(antes, data, Date.now());
-}
-
-/**
- * Mensagem para mostrar quando uma ação falha. As regras do banco já explicam o
- * motivo em português (exceções com código P0001, 42501, 22023, 23505, 23514, P0002);
- * o resto vira uma mensagem genérica.
- */
-export function mensagemDeErro(erro: { code?: string; message?: string } | null, padrao = 'Não foi possível. Tente de novo.') {
-	if (!erro) return '';
-	return ['P0001', 'P0002', '42501', '22023', '23505', '23514'].includes(erro.code ?? '') && erro.message
-		? traduzirMensagem(erro.message)
-		: t(padrao);
 }
 
 export const FORMAS = bilingue({

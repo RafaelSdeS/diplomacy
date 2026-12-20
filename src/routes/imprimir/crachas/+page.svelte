@@ -3,7 +3,7 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import qrcode from 'qrcode-generator';
 	import { rotuloPapel } from '#lib/papeis.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import BotaoImprimir from '#lib/ui/BotaoImprimir.svelte';

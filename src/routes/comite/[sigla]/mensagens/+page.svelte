@@ -16,7 +16,7 @@
 	import { page } from '$app/state';
 	import { caixa, mensagemDoEnvio } from '#lib/caixa.ts';
 	import { formatarQuando } from '#lib/cronograma.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import ResponderEntrevista from '#lib/ui/ResponderEntrevista.svelte';
@@ -172,8 +172,8 @@
 	});
 	let respostaDaMesa = $state<AcaoEmModal>();
 
-	let erro = $state('');
-	let mensagem = $state('');
+	const tela = new Acoes('app:mensagens');
+	const { executar } = tela;
 	let novoBilhete = $state<AcaoEmModal>();
 	// Vindo de "Mandar bilhete" (?para=), o bilhete já abre com o destinatário escolhido.
 	$effect(() => {
@@ -197,7 +197,7 @@
 		);
 
 	async function enviarTexto(tipo: Conversa['tipo'], conteudo: string, destino: string | null, enviado: string) {
-		erro = mensagem = '';
+		tela.erro = tela.mensagem = '';
 		const id = crypto.randomUUID();
 		const resultado = await caixa.enviar({
 			id,
@@ -205,13 +205,13 @@
 			args: { p_id: id, p_comite: data.comite.id, p_tipo: tipo, p_texto: conteudo, p_para: destino ?? undefined },
 			rotulo: tipo === 'bilhete' ? t('Bilhete para {delegacao}', { delegacao: nome(destino) }) : t('Mensagem')
 		});
-		({ erro, mensagem } = mensagemDoEnvio(resultado, enviado));
+		Object.assign(tela, mensagemDoEnvio(resultado, enviado));
 		await invalidate('app:mensagens');
-		return !erro;
+		return !tela.erro;
 	}
 	async function enviar(tipo: 'bilhete' | 'mesa', campo: string, destino: string | null, enviado: string) {
 		await enviarTexto(tipo, texto[campo], destino, enviado);
-		if (!erro) {
+		if (!tela.erro) {
 			texto[campo] = '';
 			// Passo 51 (lote 3): enviado o bilhete novo, a conversa com a delegação abre.
 			if (destino) abrir(tipo === 'bilhete' ? `b:${destino}` : `m:${destino}`);
@@ -219,14 +219,6 @@
 			if (tipo === 'bilhete') novoBilhete?.fechar();
 			if (tipo === 'mesa') respostaDaMesa?.fechar();
 		}
-		await invalidate('app:mensagens');
-	}
-
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok: string) {
-		erro = mensagem = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		else mensagem = ok;
 		await invalidate('app:mensagens');
 	}
 
@@ -366,11 +358,11 @@
 	{/if}
 </div>
 
-{#if erro}
-	<p class="erro" role="alert">{erro}</p>
+{#if tela.erro}
+	<p class="erro" role="alert">{tela.erro}</p>
 {/if}
-{#if mensagem}
-	<p class="sucesso" role="status">{mensagem}</p>
+{#if tela.mensagem}
+	<p class="sucesso" role="status">{tela.mensagem}</p>
 {/if}
 
 {#if eu}
@@ -391,8 +383,8 @@
 							<ResponderEntrevista
 								entrevista={e}
 								onfeito={(m) => {
-									erro = '';
-									mensagem = m;
+									tela.erro = '';
+									tela.mensagem = m;
 									invalidate('app:mensagens');
 								}}
 							/>
@@ -439,7 +431,7 @@
 						{t('Bilhete')}
 						<textarea required rows="3" maxlength="1000" bind:value={texto.bilhete} {@attach contador(texto.bilhete)}></textarea>
 					</label>
-					{#if erro}<p class="erro">{erro}</p>{/if}
+					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
 						<button class="botao">{t('Enviar bilhete')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => novoBilhete?.fechar()}>{t('Cancelar')}</button>
@@ -461,7 +453,7 @@
 						{t('Resposta')}
 						<textarea required rows="3" maxlength="1000" bind:value={texto.resposta} {@attach contador(texto.resposta)}></textarea>
 					</label>
-					{#if erro}<p class="erro">{erro}</p>{/if}
+					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
 						<button class="botao">{t('Enviar')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => respostaDaMesa?.fechar()}>{t('Cancelar')}</button>

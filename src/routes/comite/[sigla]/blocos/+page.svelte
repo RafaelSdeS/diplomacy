@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { invalidate } from '$app/navigation';
 	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { TABELAS_BLOCOS } from '#lib/tempo-real.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
@@ -53,15 +52,8 @@
 	const outrosDocumentos = $derived(data.documentos.filter((d) => !d.bloco_id || !meusBlocos.has(d.bloco_id)));
 
 	let nomeBloco = $state('');
-	let erro = $state('');
-
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>) {
-		erro = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		await invalidate('app:blocos');
-		return !error;
-	}
+	const tela = new Acoes('app:blocos');
+	const { executar } = tela;
 
 	async function criarBloco(evento: SubmitEvent) {
 		evento.preventDefault();
@@ -82,8 +74,8 @@
 </p>
 <h1>{t('Blocos e documentos')}</h1>
 
-{#if erro}
-	<p class="erro" role="alert">{erro}</p>
+{#if tela.erro}
+	<p class="erro" role="alert">{tela.erro}</p>
 {/if}
 
 <section aria-labelledby="t-blocos">
@@ -97,7 +89,7 @@
 						<input required maxlength="80" bind:value={nomeBloco} placeholder={t('Aliança dos Estados do Sahel')} />
 					</label>
 					{#if meuBloco}<p class="suave">{t('Sua delegação sai do bloco {nome}: cada delegação fica num bloco por vez.', { nome: meuBloco.nome })}</p>{/if}
-					{#if erro}<p class="erro">{erro}</p>{/if}
+					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
 						<button class="botao">{t('Criar bloco')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => novoBloco?.fechar()}>{t('Cancelar')}</button>
@@ -134,7 +126,7 @@
 							type="button"
 							{@attach dica(t('Escolher outra delegação do bloco para redigir no lugar da sua.'))}
 							onclick={() => {
-								erro = '';
+								tela.erro = '';
 								para = '';
 								passando = bloco;
 							}}>{t('Passar a redação')}</button
@@ -208,7 +200,7 @@
 					>
 				{/each}
 			</fieldset>
-			{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
+			{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
 			<div class="acoes">
 				<button class="botao" type="button" onclick={passarRedacao} {@attach dica(para ? t('A delegação escolhida passa a ser a redatora do bloco.') : t('Escolha a delegação que recebe a redação.'), !para)}>{t('Confirmar: passar a redação')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => (passando = null)}>{t('Cancelar')}</button>

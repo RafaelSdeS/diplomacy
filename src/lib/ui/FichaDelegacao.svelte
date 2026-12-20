@@ -6,7 +6,7 @@
 	import { caixa, mensagemDoEnvio } from '#lib/caixa.ts';
 	import { contador } from '#lib/contador.ts';
 	import { guardarRascunho, lerRascunho } from '#lib/rascunho.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { STATUS_DPO } from '#lib/impressao.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { ESCOLHAS } from '#lib/votacao.ts';

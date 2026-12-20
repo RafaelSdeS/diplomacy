@@ -4,7 +4,7 @@
 	import { abrirPrevia } from '#lib/ficha.svelte.ts';
 	import { lerLidas, seloDaPublicacao } from '#lib/nao-lidas.ts';
 	import { goto } from '$app/navigation';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { formatarHora } from '#lib/cronograma.ts';
 	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';

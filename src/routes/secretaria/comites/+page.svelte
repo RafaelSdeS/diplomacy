@@ -2,7 +2,7 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { invalidate } from '$app/navigation';
 	import { supabase } from '#lib/supabase.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { nomeDoPais, PAISES } from '#lib/paises.ts';
 	import Bandeira from '#lib/ui/Bandeira.svelte';

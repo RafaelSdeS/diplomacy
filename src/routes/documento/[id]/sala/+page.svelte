@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { goto, invalidate } from '$app/navigation';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { goto } from '$app/navigation';
+	import { Acoes, mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { formatarDocumento } from '#lib/formatacao.ts';
 	import { doTopico } from '#lib/ordem.ts';
@@ -125,16 +125,8 @@
 						: t('Mover para o começo')
 					: t('Incluir ({tipo}): "{texto}"', { tipo: TIPO[p.tipo ?? 'operativa'], texto: p.texto_novo ?? '' });
 
-	let erro = $state('');
-	let mensagem = $state('');
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok = '') {
-		erro = mensagem = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		else mensagem = ok;
-		await invalidate('app:sala');
-		return !error;
-	}
+	const tela = new Acoes('app:sala');
+	const { executar } = tela;
 	const marcar = (p: Proposta, x: Posicao) =>
 		executar(supabase.rpc('marcar_posicao_proposta', { p_proposta: p.id, p_posicao: (minha(p) === x ? null : x) as string }));
 	const decidir = (p: Proposta, aceitar: boolean) =>
@@ -157,13 +149,13 @@
 	let correcao = $state('');
 	function abrir(id: string | null, novoModo: Modo = 'ver') {
 		alvoId = id;
-		mensagem = '';
+		tela.mensagem = '';
 		irPara(novoModo);
 		painelAberto = true;
 	}
 	function irPara(novoModo: Modo) {
 		modo = novoModo;
-		erro = '';
+		tela.erro = '';
 		texto = novoModo === 'alterar' ? (alvo?.texto ?? '') : '';
 		tipo = alvo?.tipo === 'preambular' ? 'preambular' : 'operativa';
 		depois = '';
@@ -220,9 +212,9 @@
 	const levoAAcao = $derived(ehMesa && (d.tipo === 'projeto' ? d.status === 'enviado' : ehCrise && aberto));
 
 	async function transformar() {
-		erro = mensagem = '';
+		tela.erro = tela.mensagem = '';
 		const { data: id, error } = await supabase.rpc('transformar_em_projeto', { p_comite: d.comite_id, p_topico: d.topico ?? 0 });
-		if (error) erro = mensagemDeErro(error);
+		if (error) tela.erro = mensagemDeErro(error);
 		else await goto(`/documento/${id}/sala`);
 	}
 	const situacao = $derived(
@@ -249,8 +241,8 @@
 </script>
 
 {#snippet avisos()}
-	{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
-	{#if mensagem}<p class="sucesso" role="status">{mensagem}</p>{/if}
+	{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
+	{#if tela.mensagem}<p class="sucesso" role="status">{tela.mensagem}</p>{/if}
 {/snippet}
 
 {#snippet proposta(p: Proposta)}

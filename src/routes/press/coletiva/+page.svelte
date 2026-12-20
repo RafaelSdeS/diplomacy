@@ -5,8 +5,7 @@
 	import Confirmar from '#lib/ui/Confirmar.svelte';
 	// "Encerrar a coletiva" fica fora do formulário de abrir: o modal tem o próprio
 	// <form method="dialog">, e formulário não se aninha.
-	import { invalidate } from '$app/navigation';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import Escolha from '#lib/ui/Escolha.svelte';
@@ -26,17 +25,8 @@
 	let titulo = $state('Coletiva de imprensa');
 	let delegacao = $state('');
 	let pergunta = $state('');
-	let erro = $state('');
-	let mensagem = $state('');
-
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok: string) {
-		erro = mensagem = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		else mensagem = ok;
-		await invalidate('app:coletiva');
-		return !error;
-	}
+	const tela = new Acoes('app:coletiva');
+	const { executar } = tela;
 
 	// Passo 45, parte B: o que está em andamento, a próxima e o cartão da delegação chamada.
 	const andamento = $derived(andamentoDaPauta(data.perguntas));
@@ -82,11 +72,11 @@
 	{t('Cada jornalista escolhe até 4 delegações do próprio comitê, com uma pergunta para cada. Depois da coletiva, a resposta vira matéria.')}
 </p>
 
-{#if erro}
-	<p class="erro" role="alert">{erro}</p>
+{#if tela.erro}
+	<p class="erro" role="alert">{tela.erro}</p>
 {/if}
-{#if mensagem}
-	<p class="sucesso" role="status">{mensagem}</p>
+{#if tela.mensagem}
+	<p class="sucesso" role="status">{tela.mensagem}</p>
 {/if}
 
 {#if data.diretoria}
@@ -142,7 +132,7 @@
 							{t('Pergunta')}
 							<input required maxlength="300" bind:value={pergunta} {@attach contador(pergunta)} />
 						</label>
-						{#if erro}<p class="erro">{erro}</p>{/if}
+						{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 						<div class="acoes">
 							<button class="botao" {@attach dica(t('Põe a pergunta na fila da coletiva; a delegação só a ouve na hora.'))}>{t('Pôr na pauta')}</button>
 							<button class="botao botao--secundario" type="button" onclick={() => novaPergunta?.fechar()}>{t('Cancelar')}</button>

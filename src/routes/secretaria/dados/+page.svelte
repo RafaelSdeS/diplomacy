@@ -6,7 +6,7 @@
 	import { contador } from '#lib/contador.ts';
 	import { invalidate } from '$app/navigation';
 	import { rotuloPapel } from '#lib/papeis.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase, todasAsLinhas } from '#lib/supabase.ts';
 	import type { PageProps } from './$types';
 	import { t } from '#lib/i18n.svelte.ts';

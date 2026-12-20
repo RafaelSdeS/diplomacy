@@ -3,7 +3,7 @@
 	import { onDestroy } from 'svelte';
 	import { invalidate } from '$app/navigation';
 	import { semAcentos } from '#lib/palavroes.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import type { PageProps, Snapshot } from './$types';
 	import { t } from '#lib/i18n.svelte.ts';

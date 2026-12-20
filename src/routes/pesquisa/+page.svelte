@@ -4,7 +4,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { rotuloPapel } from '#lib/papeis.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase, type Papel } from '#lib/supabase.ts';
 	import type { PageProps } from './$types';
 

@@ -10,7 +10,7 @@
 	import { reduzirImagem } from '#lib/imagem.ts';
 	import { palavroes } from '#lib/palavroes.ts';
 	import { TIPOS_NOTICIA } from '#lib/press.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import Escolha from '#lib/ui/Escolha.svelte';
 	import type { PageProps } from './$types';

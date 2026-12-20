@@ -15,7 +15,7 @@
 		type Mapa,
 		type Origem
 	} from '#lib/importar.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import Escolha from '#lib/ui/Escolha.svelte';
 	import Modal from '#lib/ui/Modal.svelte';

@@ -3,7 +3,7 @@
 	import { dica } from '#lib/dica.ts';
 	import Hand from '@lucide/svelte/icons/hand';
 	import { invalidate } from '$app/navigation';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 
 	// A placa da delegação: levantar e baixar, com a posição na fila (passo 32: a

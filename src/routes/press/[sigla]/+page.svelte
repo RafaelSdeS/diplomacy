@@ -4,12 +4,11 @@
 	import { contador } from '#lib/contador.ts';
 	import { locale, t } from '#lib/i18n.svelte.ts';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
-	import { invalidate } from '$app/navigation';
 	import { paragrafos } from '#lib/impressao.ts';
 	import { gerarImagem, hashtags, type Formato } from '#lib/imagem-redes.ts';
 	import { APP, marca } from '#lib/titulo.svelte.ts';
 	import { legendaDaNoticia, linkWhatsApp, linkX, TIPOS_NOTICIA } from '#lib/press.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import type { PageProps } from './$types';
@@ -28,19 +27,11 @@
 	};
 
 	let motivo = $state('');
-	let erro = $state('');
-	let mensagem = $state('');
-
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok: string) {
-		erro = mensagem = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		else {
-			mensagem = ok;
-			motivo = '';
-		}
-		await invalidate('app:press');
-	}
+	const tela = new Acoes('app:press');
+	// Depois de uma ação que deu certo, o motivo escrito sai do campo.
+	const executar = async (acao: Parameters<typeof tela.executar>[0], ok: string) => {
+		if (await tela.executar(acao, ok)) motivo = '';
+	};
 
 	// Imagem para as redes: no celular, o botão de compartilhar do sistema; no notebook, o download.
 	let legenda = $state('');
@@ -95,11 +86,11 @@
 	</p>
 {/if}
 
-{#if erro}
-	<p class="erro" role="alert">{erro}</p>
+{#if tela.erro}
+	<p class="erro" role="alert">{tela.erro}</p>
 {/if}
-{#if mensagem}
-	<p class="sucesso" role="status">{mensagem}</p>
+{#if tela.mensagem}
+	<p class="sucesso" role="status">{tela.mensagem}</p>
 {/if}
 
 <div class="press-feed">

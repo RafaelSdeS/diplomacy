@@ -3,8 +3,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { untrack } from 'svelte';
 	import { filtrarDelegacoes, LISTA_LONGA } from '#lib/filtro.ts';
-	import { invalidate } from '$app/navigation';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { dica } from '#lib/dica.ts';
 	import { FASES, presidenciaEmVigor } from '#lib/votacao.ts';
@@ -16,7 +15,8 @@
 	let { data }: PageProps = $props();
 	let busca = $state('');
 
-	let erro = $state('');
+	const tela = new Acoes('app:sessao-ao-vivo');
+	const { executar } = tela;
 	// A preparação (sorteio do rodízio) fica recolhida depois que a ordem existe.
 	let preparacaoAberta = $state(untrack(() => !data.rodizio.length));
 
@@ -27,13 +27,6 @@
 	const presentes = $derived(new Set((data.sessao?.presenca ?? []).map((p) => p.delegacao_id)));
 	const haQuorum = $derived(presentes.size >= data.quorum);
 
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, falha: string) {
-		erro = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error, falha);
-		await invalidate('app:sessao-ao-vivo');
-	}
-
 	// Um toque alterna entre ausente e presente (no UFRGSMUN, "presente e votando" é o mesmo).
 	function alternar(delegacao: string) {
 		const sessao = data.sessao!.id;
@@ -41,6 +34,7 @@
 			presentes.has(delegacao)
 				? supabase.from('presenca').delete().eq('sessao_id', sessao).eq('delegacao_id', delegacao)
 				: supabase.from('presenca').upsert({ sessao_id: sessao, comite_id: data.comite.id, delegacao_id: delegacao }),
+			'',
 			t('Não foi possível marcar a presença.')
 		);
 	}
@@ -60,8 +54,8 @@
 	<p class="suave">{t('Só a mesa faz a chamada.')}</p>
 {:else}
 	<p class="suave">{t('Abra a sessão, faça a chamada e conclua: o painel da presidência conduz o resto.')}</p>
-	{#if erro}
-		<p class="erro" role="alert">{erro}</p>
+	{#if tela.erro}
+		<p class="erro" role="alert">{tela.erro}</p>
 	{/if}
 
 	<details class="preparacao" bind:open={preparacaoAberta}>
@@ -87,7 +81,7 @@
 			<button
 				class="botao botao--secundario"
 				type="button"
-				onclick={() => executar(supabase.rpc('sortear_presidencia', { p_comite: data.comite.id }), t('Não foi possível sortear.'))}
+				onclick={() => executar(supabase.rpc('sortear_presidencia', { p_comite: data.comite.id }), '', t('Não foi possível sortear.'))}
 				{@attach dica(t('Sorteia a ordem em que as delegações membros presidem as sessões.'))}
 			>
 				{data.rodizio.length ? t('Sortear de novo') : t('Sortear a ordem')}
@@ -110,7 +104,7 @@
 			<button
 				class="botao"
 				type="button"
-				onclick={() => executar(supabase.rpc('abrir_sessao', { p_comite: data.comite.id }), t('Não foi possível abrir a sessão.'))}
+				onclick={() => executar(supabase.rpc('abrir_sessao', { p_comite: data.comite.id }), '', t('Não foi possível abrir a sessão.'))}
 				{@attach dica(t('Começa uma nova sessão; em seguida, faça a chamada aqui.'))}
 				>{t('Abrir sessão')}</button
 			>
@@ -129,7 +123,7 @@
 					class="botao botao--secundario botao--pequeno"
 					type="button"
 					onclick={() =>
-						executar(supabase.rpc('marcar_todas_presentes', { p_comite: data.comite.id }), t('Não foi possível marcar a presença.'))}
+						executar(supabase.rpc('marcar_todas_presentes', { p_comite: data.comite.id }), '', t('Não foi possível marcar a presença.'))}
 					{@attach dica(t('Para começar rápido; depois, toque nas que faltaram.'))}
 					>{t('Marcar todas como presentes')}</button
 				>

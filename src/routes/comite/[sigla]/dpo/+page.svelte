@@ -12,7 +12,7 @@
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import { invalidate } from '$app/navigation';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import type { PageProps } from './$types';
 

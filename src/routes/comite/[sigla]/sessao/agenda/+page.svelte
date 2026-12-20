@@ -2,9 +2,8 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
 	import { bilingue, t } from '#lib/i18n.svelte.ts';
-	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { dica } from '#lib/dica.ts';
 	import { doTopico } from '#lib/ordem.ts';
@@ -55,16 +54,8 @@
 	const respondidas = $derived(alteracoes.filter((a) => a.status !== 'aberta'));
 	const textoDe = (id: string | null) => agenda?.pontos.find((p) => p.id === id)?.texto ?? '';
 
-	let erro = $state('');
-	let mensagem = $state('');
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok = '') {
-		erro = mensagem = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		else mensagem = ok;
-		await invalidate('app:agenda');
-		return !error;
-	}
+	const tela = new Acoes('app:agenda');
+	const { executar } = tela;
 
 	/** Os pontos com o nível de cada um, na ordem, para o editor. */
 	function niveis(pontos: Ponto[]): ItemEsboco[] {
@@ -81,7 +72,7 @@
 	let itens = $state<ItemEsboco[]>([{ texto: '', nivel: 0 }]);
 	function abrirEditor() {
 		itens = base?.pontos.length ? niveis(base.pontos) : [{ texto: '', nivel: 0 }];
-		erro = mensagem = '';
+		tela.erro = tela.mensagem = '';
 		editor?.abrir();
 	}
 	async function salvarBase(evento: SubmitEvent) {
@@ -107,13 +98,13 @@
 	let motivo = $state('');
 	function abrir(id: string | null, novoModo: 'ver' | Acao = 'ver') {
 		alvoId = id;
-		mensagem = '';
+		tela.mensagem = '';
 		irPara(novoModo);
 		painelAberto = true;
 	}
 	function irPara(novoModo: 'ver' | Acao) {
 		modo = novoModo;
-		erro = '';
+		tela.erro = '';
 		texto = novoModo === 'alterar' ? (alvo?.texto ?? '') : '';
 		depois = '';
 		dentro = false;
@@ -176,8 +167,8 @@
 </script>
 
 {#snippet avisos()}
-	{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
-	{#if mensagem}<p class="sucesso" role="status">{mensagem}</p>{/if}
+	{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
+	{#if tela.mensagem}<p class="sucesso" role="status">{tela.mensagem}</p>{/if}
 {/snippet}
 
 <!-- Passo 64: cada item é uma linha limpa, com o andamento e as alterações; clicar abre o painel. -->
@@ -409,7 +400,7 @@
 		<h3 id="editor-agenda-titulo">{t('Agenda do bureau')}</h3>
 		<p class="suave">{t('Tópico {n}', { n: topico })}: {titulo}</p>
 		<EditorDeItens bind:itens />
-		{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
+		{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
 		<div class="acoes">
 			<button class="botao" {@attach dica(preenchidos(itens).length ? t('Guarda a agenda; as delegações só a veem depois de liberada.') : t('Escreva pelo menos um item.'), !preenchidos(itens).length)}>{t('Salvar a agenda do bureau')}</button>
 			<button class="botao botao--secundario" type="button" onclick={() => editor?.fechar()}>{t('Cancelar')}</button>

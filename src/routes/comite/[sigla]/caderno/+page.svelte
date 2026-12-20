@@ -7,7 +7,7 @@
 	import { estimarDuracao } from '#lib/caderno.ts';
 	import { formatarTempo } from '#lib/cronometro.ts';
 	import { formatarQuando } from '#lib/cronograma.ts';
-	import { mensagemDeErro } from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
@@ -45,8 +45,8 @@
 	const achadas = $derived(daAba.filter(casa));
 	const recebidasAchadas = $derived(recebidas.filter(casa));
 
-	let erro = $state('');
-	let mensagem = $state('');
+	const tela = new Acoes('app:caderno');
+	const { executar } = tela;
 	let texto = $state('');
 	let titulo = $state('');
 	let sobre = $state('');
@@ -57,7 +57,7 @@
 
 	async function salvar(evento: SubmitEvent) {
 		evento.preventDefault();
-		erro = mensagem = '';
+		tela.erro = tela.mensagem = '';
 		const id = crypto.randomUUID();
 		const resultado = await caixa.enviar({
 			id,
@@ -72,19 +72,11 @@
 			},
 			rotulo: t('Anotação')
 		});
-		({ erro, mensagem } = mensagemDoEnvio(resultado, t('Anotação salva.')));
-		if (!erro) {
+		Object.assign(tela, mensagemDoEnvio(resultado, t('Anotação salva.')));
+		if (!tela.erro) {
 			texto = titulo = '';
 			nova?.fechar();
 		}
-		await invalidate('app:caderno');
-	}
-
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok: string) {
-		erro = mensagem = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		else mensagem = ok;
 		await invalidate('app:caderno');
 	}
 
@@ -115,8 +107,8 @@
 	<p class="suave">{t('O caderno é das delegações. A mesa não lê o caderno.')}</p>
 {:else}
 	<p class="suave">{t('Só a sua delegação lê. Cada anotação pode ser compartilhada, só para leitura, com as delegações que você escolher.')}</p>
-	{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
-	{#if mensagem}<p class="sucesso" role="status">{mensagem}</p>{/if}
+	{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
+	{#if tela.mensagem}<p class="sucesso" role="status">{tela.mensagem}</p>{/if}
 
 	<div class="abas" role="tablist" aria-label={t('Partes do caderno')}>
 		{#each ABAS as a (a.chave)}
@@ -149,7 +141,7 @@
 							{t('~{tempo} de {limite} de tempo de fala', { tempo: formatarTempo(seg), limite: formatarTempo(data.tempoFalaSeg) })}
 						</p>
 					{/if}
-					{#if erro}<p class="erro">{erro}</p>{/if}
+					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
 						<button class="botao">{t('Salvar no caderno')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => nova?.fechar()}>{t('Cancelar')}</button>

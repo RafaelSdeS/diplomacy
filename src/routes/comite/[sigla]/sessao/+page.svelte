@@ -3,13 +3,11 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import {
 		descreverPonto,
 		ehPonto,
 		FORMAS,
-		mensagemDeErro,
 		PARA_QUE_SERVE_PONTO,
 		PONTOS,
 		pontosEmOrdem,
@@ -17,6 +15,7 @@
 		momentoDoDebate,
 		type TipoPonto
 	} from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { dica } from '#lib/dica.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
@@ -55,8 +54,8 @@
 	let { data }: PageProps = $props();
 
 	let diferenca = $state(0);
-	let erro = $state('');
-	let mensagem = $state('');
+	const tela = new Acoes('app:sessao-ao-vivo');
+	const { executar } = tela;
 	let tipoPonto = $state<TipoPonto>('ponto_duvida');
 	let detalhe = $state(lerRascunho(`ponto:${untrack(() => data.comite.sigla)}`));
 	let topico = $state(1);
@@ -157,15 +156,6 @@
 		if (!tiposEmOrdem.includes(tipoPonto)) tipoPonto = 'ponto_duvida';
 	});
 
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>, ok = '') {
-		erro = mensagem = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		else mensagem = ok;
-		await invalidate('app:sessao-ao-vivo');
-		return !error;
-	}
-
 	const inscrever = (lado: 'a_favor' | 'contra') =>
 		executar(supabase.rpc('inscrever_lista', { p_ponto: emDiscussao!.id, p_lado: lado }), t('Sua delegação entrou na lista.'));
 
@@ -239,7 +229,7 @@
 					<textarea maxlength="300" rows="2" placeholder={t('O que a mesa precisa saber, se houver.')} bind:value={detalhe} {@attach contador(detalhe)}></textarea>
 				</label>
 				<RascunhoGuardado texto={detalhe} />
-				{#if erro}<p class="erro">{erro}</p>{/if}
+				{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 				<div class="acoes">
 					<button class="botao">{t('Enviar à mesa')}</button>
 					<button class="botao botao--secundario" type="button" onclick={() => novoPonto?.fechar()}>{t('Cancelar')}</button>
@@ -282,7 +272,7 @@
 	</details>
 	<!-- Passo 46: anotar sem sair da sessão. Passo 54: na barra, não no meio dos cartões. -->
 	{#if eu && data.estado && !restrita && !representada}
-		<NotaRapida comite={data.comite} estado={data.estado} onresultado={(r) => ({ erro, mensagem } = r)} />
+		<NotaRapida comite={data.comite} estado={data.estado} onresultado={(r) => Object.assign(tela, r)} />
 	{/if}
 </nav>
 
@@ -310,11 +300,11 @@
 		topicos={data.comite.topicos}
 	/>
 
-	{#if erro}
-		<p class="erro" role="alert">{erro}</p>
+	{#if tela.erro}
+		<p class="erro" role="alert">{tela.erro}</p>
 	{/if}
-	{#if mensagem}
-		<p class="sucesso" role="status">{mensagem}</p>
+	{#if tela.mensagem}
+		<p class="sucesso" role="status">{tela.mensagem}</p>
 	{/if}
 
 	{#if representada}
@@ -415,7 +405,7 @@
 					{#if impedida}
 						<p class="suave">{t('Sua delegação está impedida pela crise.')}</p>
 					{:else if meuVoto || posso.length}
-						<Votar votacaoId={data.votacao.id} escolhas={posso} {meuVoto} representada={representada?.id} onerro={(m) => (erro = m)} />
+						<Votar votacaoId={data.votacao.id} escolhas={posso} {meuVoto} representada={representada?.id} onerro={(m) => (tela.erro = m)} />
 					{:else if eu}
 						<p class="suave">{t('Sua delegação não vota nesta questão (ausente na chamada, observadora ou suspensa).')}</p>
 					{/if}
@@ -582,7 +572,7 @@
 			</p>
 		{/if}
 		{#if eu && !restrita && !impedida && data.fase !== 'plenaria'}
-			<BotaoPlaca compacto comiteId={data.comite.id} {posicao} nome={eu.delegacao_nome ?? ''} onerro={(m) => (erro = m)} />
+			<BotaoPlaca compacto comiteId={data.comite.id} {posicao} nome={eu.delegacao_nome ?? ''} onerro={(m) => (tela.erro = m)} />
 			<p>
 				<button
 					class="botao botao--secundario botao--pequeno"

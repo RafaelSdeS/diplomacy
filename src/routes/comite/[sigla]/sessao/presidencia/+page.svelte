@@ -3,12 +3,13 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { goto, invalidate } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import type { Database } from '#lib/database.types.ts';
 	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
 	import { assinaturasDesconfianca, REGRAS_VOTACAO } from '#lib/votacao.ts';
-	import { bureauPreside, momentoDoDebate, pausaRestanteSeg, descreverPonto, ehPonto, FORMAS, mensagemDeErro, MOCOES_COM_LISTA, SITUACAO_PONTO, type TipoPonto } from '#lib/sessao.ts';
+	import { bureauPreside, momentoDoDebate, pausaRestanteSeg, descreverPonto, ehPonto, FORMAS, MOCOES_COM_LISTA, SITUACAO_PONTO, type TipoPonto } from '#lib/sessao.ts';
+	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
@@ -49,7 +50,8 @@
 	type Funcoes = Database['public']['Functions'];
 
 	let diferenca = $state(0);
-	let erro = $state('');
+	const tela = new Acoes('app:sessao-ao-vivo');
+	const { executar, rpc } = tela;
 	let tempoFala = $state(0);
 	let forma = $state<'formal_informal' | 'formal_formal' | 'informal_informal'>('formal_informal');
 	let minutos = $state<number | null>(null);
@@ -198,12 +200,6 @@
 		if (tempoGravado) tempoFala = tempoGravado;
 	});
 
-	async function executar(acao: PromiseLike<{ error: { code?: string; message?: string } | null }>) {
-		erro = '';
-		const { error } = await acao;
-		if (error) erro = mensagemDeErro(error);
-		await invalidate('app:sessao-ao-vivo');
-	}
 	// Chama uma função do banco com nome e argumentos checados pelos tipos gerados.
 	let pedidoDe = $state('');
 	// A lista de votos de placa fica aberta entre as recargas ao vivo (e abre sozinha na nominal).
@@ -212,7 +208,6 @@
 		if (votacao?.aberta && votacao.nominal) chamadaAberta = true;
 	});
 	let parte = $state<string[]>([]);
-	const rpc = <F extends keyof Funcoes>(funcao: F, args: Funcoes[F]['Args']) => executar(supabase.rpc(funcao, args));
 
 	// Abrir, encerrar e aceitar quem chegou depois (passo 21).
 	$effect(manterTelaAcesa);
@@ -224,8 +219,7 @@
 	const confirmarPresenca = (delegacao: string) =>
 		executar(supabase.from('presenca').upsert({ sessao_id: sessao!.id, comite_id: comite, delegacao_id: delegacao }));
 	async function abrirSessao() {
-		await executar(supabase.rpc('abrir_sessao', { p_comite: comite }));
-		if (!erro) await goto(`/comite/${data.comite.sigla}/sessao/chamada`);
+		if (await rpc('abrir_sessao', { p_comite: comite })) await goto(`/comite/${data.comite.sigla}/sessao/chamada`);
 	}
 	const duracaoMin = (r: { inicio: string; fim: string }) => Math.max(1, Math.round((Date.parse(r.fim) - Date.parse(r.inicio)) / 60_000));
 
@@ -420,8 +414,8 @@
 {#if !data.podePresidir && !ehMesa}
 	<p class="suave">{t('Você não preside esta sessão. Quando for a vez da sua delegação, o painel aparece aqui.')}</p>
 {:else if !data.estado || !sessao}
-	{#if erro}
-		<p class="erro" role="alert">{erro}</p>
+	{#if tela.erro}
+		<p class="erro" role="alert">{tela.erro}</p>
 	{/if}
 	{#if data.resumo}
 		{@const r = data.resumo}
@@ -461,8 +455,8 @@
 	{/if}
 {:else}
 
-	{#if erro}
-		<p class="erro" role="alert">{erro}</p>
+	{#if tela.erro}
+		<p class="erro" role="alert">{tela.erro}</p>
 	{/if}
 
 	<!-- Passo 62: a crise é uma faixa acima das colunas; "Com a palavra" fica sempre à vista. -->
@@ -760,7 +754,7 @@
 					<h2 id="t-sua-delegacao">{t('Sua delegação')} · {minha.delegacao_nome}</h2>
 					{#if votacao?.aberta}
 						<p class="rotulo">{votacao.objeto}</p>
-						<Votar votacaoId={votacao.id} escolhas={possoVotar} {meuVoto} onerro={(m) => (erro = m)} />
+						<Votar votacaoId={votacao.id} escolhas={possoVotar} {meuVoto} onerro={(m) => (tela.erro = m)} />
 					{/if}
 					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => darPalavra(minha.delegacao_id!)}
 						{@attach dica(t('Sua delegação passa a falar, e o cronômetro começa.'))}
