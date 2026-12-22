@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { menu } from './menu.ts';
+import { menu, telaMarcada } from './menu.ts';
 
 const hrefs = (ps: Parameters<typeof menu>[0]) => menu(ps).map((m) => m.href);
 
@@ -22,6 +22,18 @@ describe('menu', () => {
 		expect(hrefs([{ papel: 'mesa', comite_sigla: 'CSNU', crise_ligada: true }])).toContain('/crise/CSNU');
 		expect(hrefs([{ papel: 'mesa', comite_sigla: 'AGNU', crise_ligada: false }]).some((h) => h.startsWith('/crise/'))).toBe(false);
 		expect(hrefs([{ papel: 'delegado', comite_sigla: 'CSNU', crise_ligada: true }]).some((h) => h.startsWith('/crise/'))).toBe(false);
+	});
+	it('marca o item em que a tela mora, como na trilha (passo 79)', () => {
+		const mesa = menu([{ papel: 'mesa', comite_sigla: 'CSNU' }]);
+		const onde = (caminho: string) => telaMarcada(mesa, caminho);
+		for (const p of ['/comite/CSNU/blocos', '/comite/CSNU/dpo', '/comite/CSNU/cartas', '/comite/CSNU/caderno', '/documento/1/sala'])
+			expect(onde(p)).toBe('/comite/CSNU/documentos');
+		expect(onde('/comite/CSNU/sessao/chamada')).toBe('/comite/CSNU/sessao/presidencia');
+		expect(onde('/comite/CSNU/regras')).toBe('/comite/CSNU');
+		expect(onde('/perfil')).toBeUndefined();
+		const secretaria = menu([{ papel: 'secretaria', comite_sigla: null }]);
+		expect(telaMarcada(secretaria, '/secretaria/checkin')).toBe('/secretaria/participantes');
+		expect(telaMarcada(secretaria, '/secretaria')).toBe('/secretaria');
 	});
 	it('só secretaria continua sem o comitê', () => {
 		const m = hrefs([{ papel: 'secretaria', comite_sigla: null }]);

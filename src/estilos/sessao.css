@@ -373,13 +373,11 @@ dialog.modal-acao {
 /* No celular, a frase e as ações presas ao pé da tela, logo acima do menu: à mão, sem rolar. */
 @media (max-width: 1023px) {
 	.minha-vez-barra {
-		position: fixed;
-		inset: auto 0 calc(var(--altura-nav) + env(safe-area-inset-bottom)) 0;
-		z-index: 4;
 		gap: 0.4rem;
-		padding: 0.5rem 0.75rem;
-		border-top: 2px solid var(--cor-marinho);
-		background: var(--cor-fundo);
+	}
+
+	html:has(.minha-vez-barra) {
+		--altura-pe: 8.5rem;
 	}
 
 	.minha-vez-barra .minha-vez-frase {
@@ -412,19 +410,6 @@ dialog.modal-acao {
 		overflow: hidden;
 		clip-path: inset(50%);
 		white-space: nowrap;
-	}
-
-	/* O fim da tela, o que recebe foco (WCAG 2.4.11) e o aviso do que chegou param acima delas. */
-	main:has(.minha-vez-barra) {
-		padding-bottom: calc(var(--altura-nav) + 9rem + env(safe-area-inset-bottom));
-	}
-
-	html:has(.minha-vez-barra) {
-		scroll-padding-bottom: calc(var(--altura-nav) + 8.5rem + env(safe-area-inset-bottom));
-	}
-
-	.app:has(.minha-vez-barra) .aviso-chegou {
-		bottom: calc(var(--altura-nav) + 7.5rem + env(safe-area-inset-bottom));
 	}
 }
 

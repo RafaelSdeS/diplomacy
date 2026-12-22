@@ -151,6 +151,10 @@ dialog.escolha-modal {
 	cursor: pointer;
 }
 
+.chat-vazio {
+	padding: 0.75rem;
+}
+
 .chat-item:hover,
 .chat-item--aberto {
 	background: var(--cor-marinho-suave);

@@ -70,16 +70,15 @@
 /* Listas de registros, legíveis no celular e no notebook. */
 
 .lista {
-	max-width: 48rem;
 	margin: 0 0 1.5rem;
 	padding: 0;
 	list-style: none;
 	border-top: var(--linha);
 }
 
-/* Passo 68: dentro de um cartão, a lista usa a largura dele (o cartão já é o limite). */
-.cartao .lista {
-	max-width: none;
+/* Passo 79: o título da seção já traz a linha; a da lista logo abaixo seria a segunda. */
+h2:not(.cartao h2, .rotulo) + :is(.lista, .ficha) {
+	border-top: 0;
 }
 
 .lista li {
@@ -103,7 +102,6 @@
 
 /* Ficha de definições (regras do comitê): rótulo e valor; empilha no celular. */
 .ficha {
-	max-width: 48rem;
 	margin: 0 0 1.5rem;
 	border-top: var(--linha);
 }

@@ -118,6 +118,19 @@
 	white-space: nowrap;
 }
 
+/* Passo 79: o título longo no botão da ficha também termina em reticências. */
+.linha-evento-texto .abre-ficha {
+	display: inline-block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	vertical-align: bottom;
+}
+
+.linha-evento-texto .abre-ficha::after {
+	margin-left: 0.35rem;
+}
+
 @media (max-width: 639px) {
 	.linha-evento {
 		grid-template-columns: minmax(0, 1fr) auto;

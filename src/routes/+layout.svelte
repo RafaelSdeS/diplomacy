@@ -20,7 +20,7 @@
 	import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
 	import PanelLeftOpen from '@lucide/svelte/icons/panel-left-open';
 	import { abrirIrPara, irPara } from '#lib/ir-para.svelte.ts';
-	import { menu } from '#lib/menu.ts';
+	import { menu, telaMarcada } from '#lib/menu.ts';
 	import { caixa } from '#lib/caixa.ts';
 	import { dica } from '#lib/dica.ts';
 	import { ehCacheDeDados } from '#lib/cache-dados.ts';
@@ -92,15 +92,8 @@
 	const comMenu = $derived(data.participacoes.length > 0);
 	// O telão e as páginas de impressão ocupam a tela inteira, sem cabeçalho nem menu.
 	const semMoldura = $derived(/^\/(telao|imprimir)\//.test(page.url.pathname));
-	// O item do menu mais específico que contém a tela atual: "page" se é a própria
-	// tela; "true" numa subtela (as regras do comitê ficam sob "Comitê").
-	// Uma tela pode abranger outra pasta: o Painel da mesa abrange as telas da sessão.
-	const dentro = (caminho: string, h: string) => caminho === h || (h !== '/' && caminho.startsWith(`${h}/`));
-	const marcado = $derived(
-		itens
-			.flatMap((i) => [i.href, ...(i.abrange ? [i.abrange] : [])].filter((h) => dentro(page.url.pathname, h)).map((h) => ({ href: i.href, h })))
-			.sort((a, b) => b.h.length - a.h.length)[0]?.href
-	);
+	// O item marcado no menu: "page" se é a própria tela; "true" numa subtela dela.
+	const marcado = $derived(telaMarcada(itens, page.url.pathname));
 	// No celular, a tela atual que está em "Mais" marca o próprio "Mais".
 	const maisMarcado = $derived(
 		page.url.pathname === '/mais' ? 'page' : itens.some((i) => i.mais && i.href === marcado) ? 'true' : undefined
@@ -417,7 +410,7 @@
 					{/if}
 					{#if !online}<span class="selo selo--alerta">{t('Sem conexão')}</span>{/if}
 					<CaixaDeSaida {pendentes} />
-					<!-- Passo 47: no celular, tema, idioma, Perfil e Sair ficam em "Mais" (.so-largo). -->
+					<!-- Passos 47 e 79: no celular, tema, idioma, Perfil e Sair ficam em "Mais" (.so-largo). -->
 					<button
 						class={['botao botao--secundario botao--pequeno botao--icone', temMais && 'so-largo']}
 						type="button"
@@ -439,7 +432,7 @@
 					</button>
 					{#if comMenu}
 						<a
-							class="botao botao--secundario botao--pequeno botao--icone"
+							class={['botao botao--secundario botao--pequeno botao--icone', temMais && 'so-largo']}
 							href="/perfil"
 							aria-label={t('Perfil')}
 							aria-current={page.url.pathname === '/perfil' ? 'page' : undefined}
@@ -447,9 +440,9 @@
 							><CircleUser aria-hidden="true" size={16} strokeWidth={1.75} /></a
 						>
 					{/if}
-					<!-- Passo 51: Sair só com o ícone, também no celular (a confirmação evita sair sem querer). -->
+					<!-- Passo 51: Sair só com o ícone (a confirmação evita sair sem querer). -->
 					<button
-						class="botao botao--secundario botao--pequeno botao--icone"
+						class={['botao botao--secundario botao--pequeno botao--icone', temMais && 'so-largo']}
 						type="button"
 						aria-label={t('Sair')}
 						{@attach dica(t('Sai da sua conta neste aparelho; antes, pede para confirmar.'))}

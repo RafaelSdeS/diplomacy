@@ -492,7 +492,16 @@
 					</button>
 				</li>
 			{:else}
-				<li class="suave">{busca ? t('Nenhuma conversa encontrada.') : t('Nenhum bilhete ainda. "Novo bilhete" escreve a outra delegação.')}</li>
+				<!-- Passo 79: a frase cita o botão que a pessoa tem. -->
+				<li class="suave chat-vazio">
+					{busca
+						? t('Nenhuma conversa encontrada.')
+						: eu && !data.regras.bilhetes_bloqueados
+							? t('Nenhum bilhete ainda. "Novo bilhete" escreve a outra delegação.')
+							: ehMesa
+								? t('Nenhuma conversa ainda. "Escrever a uma delegação" começa uma.')
+								: t('Nenhuma mensagem ainda.')}
+				</li>
 			{/each}
 		</ul>
 	</section>

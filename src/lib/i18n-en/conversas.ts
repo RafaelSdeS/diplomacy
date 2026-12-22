@@ -93,6 +93,7 @@ export const CONVERSAS: Record<string, string> = {
 	'Nenhum bilhete ainda. "Novo bilhete" escreve a outra delegação.': 'No notes yet. "New note" writes to another delegation.',
 	'Nenhum delegado nesta delegação ainda.': 'No delegates in this delegation yet.',
 	'Nenhum documento aberto desta delegação.': 'No open documents from this delegation.',
+	'Nenhuma conversa ainda. "Escrever a uma delegação" começa uma.': 'No conversations yet. "Write to a delegation" starts one.',
 	'Nenhuma conversa encontrada.': 'No conversation found.',
 	'Nenhuma delegação bloqueada.': 'No delegation blocked.',
 	'Nenhuma mensagem ainda.': 'No messages yet.',

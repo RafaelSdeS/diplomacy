@@ -203,7 +203,7 @@
 
 	{#if delegacao}
 		<div class="minha-vez minha-vez--{minha.tom}">
-			<div class="minha-vez-barra">
+			<div class="minha-vez-barra presa-ao-pe">
 				<p class="minha-vez-frase" role={impedida ? 'alert' : undefined} aria-live={impedida ? undefined : 'polite'}>{minha.texto}</p>
 				{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
 				{#if votando}

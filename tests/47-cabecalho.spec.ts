@@ -18,9 +18,10 @@ test('a lupa e o sino têm nome; tema e idioma trocam na hora; Tab percorre tudo
 	await expect(cabecalho.getByRole('button', { name: 'Ir para…' })).toBeVisible();
 	await expect(cabecalho.getByRole('link', { name: 'Avisos' })).toHaveAttribute('href', '/avisos');
 	if (info.project.name === 'celular') {
-		// Passo 51: Perfil e Sair só com o ícone, também no celular; tema e idioma ficam em "Mais".
-		await expect(cabecalho.getByRole('button', { name: 'Sair', exact: true })).toBeVisible();
-		await expect(cabecalho.getByRole('link', { name: 'Perfil' })).toBeVisible();
+		// Passo 79: o cabeçalho cabe numa linha; Perfil, Sair, tema e idioma ficam em "Mais".
+		await expect(cabecalho.getByRole('button', { name: 'Sair', exact: true })).toBeHidden();
+		await expect(cabecalho.getByRole('link', { name: 'Perfil' })).toBeHidden();
+		expect((await cabecalho.boundingBox())!.height).toBeLessThan(60);
 		await expect(cabecalho.getByRole('button', { name: /^Usar o tema/ })).toBeHidden();
 		await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Mais', exact: true }).click();
 		await page.getByRole('main').getByRole('button', { name: /^Usar o tema/ }).click();
