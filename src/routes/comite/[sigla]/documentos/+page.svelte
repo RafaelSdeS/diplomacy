@@ -8,10 +8,8 @@
 	import { supabase } from '#lib/supabase.ts';
 	import { formatarHora } from '#lib/cronograma.ts';
 	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
-	import { STATUS_DPO } from '#lib/impressao.ts';
 	import { doTopico } from '#lib/ordem.ts';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
-	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import GradeAtalhos, { type Atalho } from '#lib/ui/GradeAtalhos.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
 	import { dica } from '#lib/dica.ts';
@@ -22,9 +20,8 @@
 	import Users from '@lucide/svelte/icons/users';
 	import type { PageProps } from './$types';
 
-	// Passo 56: a aba Documentos pela ordem do tópico, sem rolar. Em cima, só o que espera a
-	// pessoa ("Para você"); depois, cada tópico com a trilha e uma linha por etapa, que abre a
-	// lista num modal; por fim, os DPOs e as cartas, uma linha cada.
+	// Passo 81: primeiro o que espera a pessoa ("Para você"), depois os tópicos (o que está em
+	// debate na frente), cada um com a trilha; por fim, o da mesa, os assinados e os atalhos.
 	let { data }: PageProps = $props();
 
 	const sigla = $derived(data.comite.sigla);
@@ -50,8 +47,11 @@
 	);
 	const semMinhaAssinatura = $derived(data.minha ? respostas.filter((d) => aberta(d) && !assinadoPorMim(d)) : []);
 	const nadaParaVoce = $derived(!paraAvaliar && !dposPorFazer.length && !semMinhaAssinatura.length);
-	// Passo 53: enviado, o DPO é do comitê.
-	const dposVisiveis = $derived(data.dpos.filter((d) => d.status === 'enviado' || d.status === 'aprovado'));
+	// Passo 53: enviado, o DPO é do comitê. Passo 81: um por delegação e por tópico.
+	const dposEnviados = $derived(data.dpos.filter((d) => d.status === 'enviado' || d.status === 'aprovado').length);
+	const topicos = $derived(
+		data.comite.topicos.map((titulo, i) => ({ titulo, topico: i + 1 })).sort((a, b) => Number(b.topico === data.topicoAtual) - Number(a.topico === data.topicoAtual))
+	);
 
 	// As listas de cada etapa, por tópico, num modal.
 	type Etapa = 'working_paper' | 'projeto' | 'resolucao';
@@ -65,7 +65,6 @@
 	let lista = $state<{ topico: number; etapa: Etapa } | null>(null);
 	let modalLista = $state<Modal>();
 	let modalAvaliar = $state<Modal>();
-	let modalDpos = $state<Modal>();
 	let modalSeus = $state<Modal>();
 	let modalRespostas = $state<Modal>();
 	// Passo 58: os documentos da mesa, com "Novo" e "Alterado" pela publicação lida no aparelho.
@@ -93,14 +92,12 @@
 	}
 
 	// Passo 51: as ações da área em cartões, como na aba Comitê.
-	const atalhos = $derived(
-		[
-			{ href: `/comite/${sigla}/dpo`, rotulo: t('DPO'), descricao: data.minha ? t('Enviar o seu DPO e ler os do comitê') : t('Ler os DPOs do comitê'), icone: ScrollText },
-			{ href: `/comite/${sigla}/blocos`, rotulo: t('Blocos'), descricao: t('Formar blocos e escrever documentos'), icone: Users },
-			{ href: `/comite/${sigla}/cartas`, rotulo: t('Cartas'), descricao: t('Ler e escrever cartas diplomáticas'), icone: Mail },
-			data.minha ? { href: `/comite/${sigla}/caderno`, rotulo: t('Caderno'), descricao: t('Suas anotações sobre as outras delegações e o debate'), icone: NotebookPen } : null
-		].filter((a): a is Atalho => !!a)
-	);
+	const atalhos = $derived<Atalho[]>([
+		{ href: `/comite/${sigla}/dpo`, rotulo: t('DPO'), conta: t('{n} de {total}', { n: dposEnviados, total: data.totalDelegacoes * data.comite.topicos.length }), descricao: data.minha ? t('Enviar o seu DPO e ler os do comitê') : t('Ler os DPOs do comitê'), icone: ScrollText },
+		{ href: `/comite/${sigla}/blocos`, rotulo: t('Blocos'), conta: data.contas.blocos, descricao: t('Formar blocos e escrever documentos'), icone: Users },
+		{ href: `/comite/${sigla}/cartas`, rotulo: t('Cartas'), conta: data.contas.cartas, descricao: t('Ler e escrever cartas diplomáticas'), icone: Mail },
+		...(data.minha ? [{ href: `/comite/${sigla}/caderno`, rotulo: t('Caderno'), conta: data.contas.caderno, descricao: t('Suas anotações sobre as outras delegações e o debate'), icone: NotebookPen }] : [])
+	]);
 </script>
 
 {#snippet documento(d: Documento)}
@@ -127,8 +124,6 @@
 
 <p class="rotulo">{t('Comitê')} · {sigla}</p>
 <h1>{t('Documentos')}</h1>
-
-<GradeAtalhos nome={t('Atalhos de documentos')} {atalhos} />
 
 <div class="cartoes">
 	{#if data.ehMesa || data.minha}
@@ -173,92 +168,12 @@
 		</section>
 	{/if}
 
-	<section class="cartao no-evento" aria-label={t('Seus documentos, DPOs e cartas')}>
-		{#if data.ehMesa || data.daMesa.length}
-			{@const primeiro = data.daMesa[0]}
-			<article class="linha-evento" aria-labelledby="t-da-mesa">
-				<h3 id="t-da-mesa">{t('Da mesa')} <span class="selo">{data.daMesa.length}</span></h3>
-				<div class="linha-evento-resumo">
-					{#if primeiro}
-						<p class="linha-evento-texto">
-							<a href={`/comite/${sigla}/documentos/mesa/${primeiro.id}`}>{primeiro.titulo}</a>
-							{@render seloMesa(primeiro)}
-						</p>
-					{:else}
-						<p class="suave">{t('Nada publicado pela mesa ainda.')}</p>
-					{/if}
-				</div>
-				<button
-					class="botao botao--secundario botao--pequeno"
-					type="button"
-					{@attach dica(t('Tudo o que a mesa publicou para o comitê.'))}
-					onclick={() => modalDaMesa?.abrir()}>{t('Ver todos')}</button>
-			</article>
-		{/if}
-		<!-- Passo 61: o que é do bloco não some ao assinar: uma linha fixa, que abre a lista. -->
-		{#if data.minha}
-			<article class="linha-evento" aria-labelledby="t-seus">
-				<h3 id="t-seus">{t('Seus documentos')} <span class="selo">{seus.length}</span></h3>
-				<div class="linha-evento-resumo">
-					<p class="suave">{t('os que a sua delegação assinou')}</p>
-				</div>
-				<button
-					class="botao botao--secundario botao--pequeno"
-					type="button"
-					{@attach dica(t('Os documentos da sala que a sua delegação assinou, e os antigos do seu bloco.'))}
-					onclick={() => modalSeus?.abrir()}>{t('Ver todos')}</button>
-			</article>
-		{/if}
-		<!-- Passo 69: a resposta à crise é da sala, como o working paper; a mais nova à vista. -->
-		{#if respostas.length}
-			{@const ultima = respostas[0]}
-			<article class="linha-evento" aria-labelledby="t-respostas">
-				<h3 id="t-respostas">{t('Resposta à crise')} <span class="selo">{respostas.length}</span></h3>
-				<div class="linha-evento-resumo">
-					<p class="linha-evento-texto">
-						<a href={`/documento/${ultima.id}/sala`}>{ultima.titulo}</a>
-						<span class="selo {STATUS_DOCUMENTO[ultima.status].selo}">{STATUS_DOCUMENTO[ultima.status].rotulo}</span>
-					</p>
-				</div>
-				<button
-					class="botao botao--secundario botao--pequeno"
-					type="button"
-					{@attach dica(t('As respostas à crise do comitê, cada uma com o seu prazo.'))}
-					onclick={() => modalRespostas?.abrir()}>{t('Ver todas')}</button>
-			</article>
-		{/if}
-		<article class="linha-evento" aria-labelledby="t-dpos">
-			<h3 id="t-dpos">{t('DPOs')} <span class="selo">{t('{n} de {total}', { n: dposVisiveis.length, total: data.totalDelegacoes })}</span></h3>
-			<div class="linha-evento-resumo"></div>
-			<button
-				class="botao botao--secundario botao--pequeno"
-				type="button"
-				{@attach dica(t('Os DPOs que as delegações já enviaram.'))}
-				onclick={() => modalDpos?.abrir()}>{t('Ver todos')}</button>
-		</article>
-		<article class="linha-evento" aria-labelledby="t-cartas">
-			<h3 id="t-cartas">{t('Cartas')} <span class="selo">{data.cartas.length}</span></h3>
-			<div class="linha-evento-resumo">
-				{#if data.cartas[0]}
-					<p class="linha-evento-texto">
-						<button class="abre-ficha" type="button" onclick={() => abrirPrevia('carta', data.cartas[0].id)} {@attach dica(t('Uma prévia ao lado, sem sair desta tela.'))}>{data.cartas[0].titulo}</button>
-						<span class="detalhe">{data.cartas[0].remetente?.nome}</span>
-					</p>
-				{:else}
-					<p class="suave">{t('Nenhuma carta ainda.')}</p>
-				{/if}
-			</div>
-			<a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/cartas`} {@attach dica(t('A tela das cartas, para ler e escrever.'))}>{t('Ver todas')}</a>
-		</article>
-	</section>
-
-	{#each data.comite.topicos as titulo, i (titulo)}
-		{@const topico = i + 1}
+	{#each topicos as { titulo, topico } (topico)}
 		{@const resumo = doTopico(data.ordem, topico)}
 		{@const daSala = salaDoTopico(topico)}
 		{@const wps = daSala.filter((d) => d.tipo === 'working_paper')}
 		<article class="cartao" aria-labelledby={`t-topico-${topico}`}>
-			<h2 id={`t-topico-${topico}`}>{t('Tópico {n}', { n: topico })} <span class="detalhe">{titulo}</span></h2>
+			<h2 id={`t-topico-${topico}`}>{t('Tópico {n}', { n: topico })} <span class="detalhe">{titulo}</span>{#if topico === data.topicoAtual}{' '}<span class="selo selo--info">{t('em debate')}</span>{/if}</h2>
 			<!-- Cada etapa da trilha abre a lista dela; a agenda leva à aba Agenda. -->
 			<TrilhaDoTopico {sigla} mesa={data.ehMesa} {...resumo} onetapa={(etapa) => {
 					// Passo 63: com documentos da sala, a etapa leva direto a eles (a tela de cada um tem
@@ -271,7 +186,66 @@
 		</article>
 	{/each}
 
+	{#if data.ehMesa || data.minha || data.daMesa.length || respostas.length}
+		<section class="cartao no-evento" aria-label={t('Da mesa e assinados')}>
+			{#if data.ehMesa || data.daMesa.length}
+				{@const primeiro = data.daMesa[0]}
+				<article class="linha-evento" aria-labelledby="t-da-mesa">
+					<h3 id="t-da-mesa">{t('Da mesa')} <span class="selo">{data.daMesa.length}</span></h3>
+					<div class="linha-evento-resumo">
+						{#if primeiro}
+							<p class="linha-evento-texto">
+								<a href={`/comite/${sigla}/documentos/mesa/${primeiro.id}`}>{primeiro.titulo}</a>
+								{@render seloMesa(primeiro)}
+							</p>
+						{:else}
+							<p class="suave">{t('Nada publicado pela mesa ainda.')}</p>
+						{/if}
+					</div>
+					<button
+						class="botao botao--secundario botao--pequeno"
+						type="button"
+						{@attach dica(t('Tudo o que a mesa publicou para o comitê.'))}
+						onclick={() => modalDaMesa?.abrir()}>{t('Ver todos')}</button>
+				</article>
+			{/if}
+			<!-- Passo 61: o que é do bloco não some ao assinar: uma linha fixa, que abre a lista. -->
+			{#if data.minha}
+				<article class="linha-evento" aria-labelledby="t-seus">
+					<h3 id="t-seus">{t('Seus documentos')} <span class="selo">{seus.length}</span></h3>
+					<div class="linha-evento-resumo">
+						<p class="suave">{t('os que a sua delegação assinou')}</p>
+					</div>
+					<button
+						class="botao botao--secundario botao--pequeno"
+						type="button"
+						{@attach dica(t('Os documentos da sala que a sua delegação assinou, e os antigos do seu bloco.'))}
+						onclick={() => modalSeus?.abrir()}>{t('Ver todos')}</button>
+				</article>
+			{/if}
+			<!-- Passo 69: a resposta à crise é da sala, como o working paper; a mais nova à vista. -->
+			{#if respostas.length}
+				{@const ultima = respostas[0]}
+				<article class="linha-evento" aria-labelledby="t-respostas">
+					<h3 id="t-respostas">{t('Resposta à crise')} <span class="selo">{respostas.length}</span></h3>
+					<div class="linha-evento-resumo">
+						<p class="linha-evento-texto">
+							<a href={`/documento/${ultima.id}/sala`}>{ultima.titulo}</a>
+							<span class="selo {STATUS_DOCUMENTO[ultima.status].selo}">{STATUS_DOCUMENTO[ultima.status].rotulo}</span>
+						</p>
+					</div>
+					<button
+						class="botao botao--secundario botao--pequeno"
+						type="button"
+						{@attach dica(t('As respostas à crise do comitê, cada uma com o seu prazo.'))}
+						onclick={() => modalRespostas?.abrir()}>{t('Ver todas')}</button>
+				</article>
+			{/if}
+		</section>
+	{/if}
 </div>
+
+<GradeAtalhos nome={t('Atalhos de documentos')} {atalhos} />
 
 <Modal bind:this={modalLista} nome={lista ? `${ROTULO()[lista.etapa]} · ${t('Tópico {n}', { n: lista.topico })}` : ''} classe="modal-acao">
 	{#if lista}
@@ -351,27 +325,6 @@
 				<span class="selo {STATUS_DOCUMENTO[d.status].selo}">{STATUS_DOCUMENTO[d.status].rotulo}</span>
 				{#if assinadoPorMim(d)}<span class="selo selo--ok">{t('assinado por você')}</span>{/if}
 			</li>
-		{/each}
-	</ul>
-	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
-</Modal>
-
-<Modal bind:this={modalDpos} nome={t('DPOs')} classe="modal-acao">
-	<h3>{t('DPOs')}</h3>
-	<ul class="lista">
-		{#each dposVisiveis as dpo (dpo.id)}
-			<li>
-				<span><NomeDelegacao {sigla} delegacao={dpo.delegacao} /> · {t('Tópico')} {dpo.topico} <span class="selo {STATUS_DPO[dpo.status].selo}">{STATUS_DPO[dpo.status].rotulo}</span></span>
-				<button
-					class="botao botao--secundario botao--pequeno"
-					type="button"
-					aria-label={`${t('Ler')}: ${t('DPO de {delegacao}', { delegacao: dpo.delegacao?.nome ?? '' })}, ${t('Tópico')} ${dpo.topico}`}
-					{@attach dica(t('Uma prévia ao lado, sem sair desta tela.'))}
-					onclick={() => abrirPrevia('dpo', dpo.id)}>{t('Ler')}</button
-				>
-			</li>
-		{:else}
-			<li class="suave">{t('Nenhum DPO enviado ainda.')}</li>
 		{/each}
 	</ul>
 	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>

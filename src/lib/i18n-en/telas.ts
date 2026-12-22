@@ -3,7 +3,6 @@
 export const TELAS: Record<string, string> = {
 	'1 aviso novo': '1 new notice',
 	'1 proposta com consenso para decidir': '1 proposal with consensus to decide',
-	'A agenda de cada tópico': 'The agenda of each topic',
 	'A ata de cada sessão, pronta para imprimir': 'The minutes of each session, ready to print',
 	'A de cada tela': "Each screen's own",
 	'A fila de notas deu conta? Alguma nota se perdeu ou chegou duplicada?': 'Did the notes queue keep up? Was any note lost or duplicated?',
@@ -150,6 +149,7 @@ export const TELAS: Record<string, string> = {
 	'Cria um código de entrada de 30 minutos para quem perdeu o crachá.':
 		'Creates a 30-minute sign-in code for someone who lost their badge.',
 	'Criado e desenvolvido por': 'Created and developed by',
+	'Da mesa e assinados': 'From the dais and signed',
 	'De 1 a 5, o app ajudou ou atrapalhou o evento?': 'From 1 to 5, did the app help or get in the way?',
 	'Densidade': 'Density',
 	'Desativar notificações neste aparelho': 'Turn off notifications on this device',
@@ -162,8 +162,6 @@ export const TELAS: Record<string, string> = {
 	'Documentos para avaliar': 'Documents to review',
 	'DPO do tópico {n}': 'Position paper for topic {n}',
 	'DPO, projetos, cartas e caderno': 'Position papers, drafts, letters and notebook',
-	'DPOs, projetos, cartas e os documentos da mesa, numa lista só.':
-		'Position papers, drafts, letters and dais documents, in one list.',
 	'E-mail': 'E-mail',
 	'E-mail da sua conta': 'Your account e-mail',
 	'E-mail ou senha incorretos.': 'Wrong e-mail or password.',
@@ -440,7 +438,6 @@ export const TELAS: Record<string, string> = {
 	'Sua delegação foi chamada na coletiva': 'Your delegation was called at the press conference',
 	'Sua foto': 'Your photo',
 	'Sua participação': 'Your participation',
-	'Suas anotações sobre o debate': 'Your notes on the debate',
 	'Suas propostas em debate': 'Your proposals in debate',
 	'Tamanho do texto': 'Text size',
 	'Tela, delegação, documento ou matéria': 'Screen, delegation, document or article',
@@ -467,7 +464,6 @@ export const TELAS: Record<string, string> = {
 	'Todos os avisos': 'All notices',
 	'Todos os comitês ao vivo, numa tela só': 'Every committee live, on one screen',
 	'Todos os comitês ao vivo: onde a sessão está parada e o que espera a mesa.': 'Every committee live: where a session is stuck and what is waiting for the dais.',
-	'Todos os documentos': 'All documents',
 	'Todos os horários do evento.':
 		'The full event schedule.',
 	'Tópico em debate': 'Topic under debate',

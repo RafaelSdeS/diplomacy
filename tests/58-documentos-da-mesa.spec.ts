@@ -22,7 +22,7 @@ test('a mesa publica, a delegação lê ao vivo e vê as alterações; o conflit
 	const titulo = `Roteiro do dia ${Date.now()}`;
 	await entrar(page, MESA);
 	await page.goto(DOCUMENTOS);
-	await page.getByRole('region', { name: 'Seus documentos, DPOs e cartas' }).getByRole('article', { name: /^Da mesa/ }).getByRole('button', { name: 'Ver todos' }).click();
+	await page.getByRole('region', { name: 'Da mesa e assinados' }).getByRole('article', { name: /^Da mesa/ }).getByRole('button', { name: 'Ver todos' }).click();
 	const lista = page.getByRole('dialog', { name: 'Da mesa' });
 	await lista.getByRole('textbox', { name: 'Novo documento da mesa' }).fill(titulo);
 	await lista.getByRole('button', { name: 'Criar e escrever' }).click();

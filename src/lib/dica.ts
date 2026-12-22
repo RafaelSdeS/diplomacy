@@ -55,6 +55,9 @@ export function dica(texto: string | null | undefined, indisponivel = false) {
 		if (indisponivel) {
 			alvo.setAttribute('aria-disabled', 'true');
 			eventos.push(['click', barrar]);
+		} else {
+			// Passo 81: feito o clique, a dica sai da frente do que ele abriu (um menu, por exemplo).
+			eventos.push(['click', esconder]);
 		}
 		for (const [nome, f] of eventos) alvo.addEventListener(nome, f);
 		return () => {

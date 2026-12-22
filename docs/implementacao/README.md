@@ -94,6 +94,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [78](78-minha-sessao.md) | A sessão de quem não preside (**pronto** em 22/12/2026): uma frase diz a situação da delegação, as duas ações ficam sempre no mesmo lugar, e o resto recolhe, igual na Sessão e na Agora | 30, 59, 61, 67, 76 |
 | [79](79-base-das-telas.md) | O que vale para todas as telas (**pronto** em 22/12/2026): o cabeçalho do celular numa linha, as listas na largura da tela, o menu marca o item certo, e as ações presas ao pé viram uma peça comum | 43, 47, 66, 78 |
 | [80](80-a-mesa.md) | A mesa: o que espera por ela, já aberto (**pronto** em 22/12/2026): painel do bureau com o palco e as pendências abertas, Agora da mesa com uma ação principal e chamada com "Concluir" à vista | 59, 61, 78 e 79 |
+| [81](81-comite-e-documentos.md) | Comitê, Documentos, DPO e Blocos: primeiro o que se procura (**pronto** em 22/12/2026): Comitê com os tópicos primeiro, Documentos com "Para você" e a conta certa de DPOs, DPO em uma linha por delegação e o bloco da delegação na frente | 56, 61, 62, 69 e 79 |
 
 ## Melhorias depois da revisão
 

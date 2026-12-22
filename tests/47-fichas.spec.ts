@@ -112,25 +112,23 @@ test('a ficha da nota mostra o texto inteiro, na página da crise', async ({ pag
 	await noCentro(ficha);
 });
 
-test('a prévia da carta abre na central de Documentos e na página de cartas, sem mudar a URL', async ({ page }) => {
+test('a prévia da carta abre na página de cartas, sem mudar a URL', async ({ page }) => {
 	const paraguai = await clienteComo(PARAGUAI);
 	const titulo = `Convite ao diálogo ${Date.now()}`;
 	const corpo = 'O Paraguai convida as delegações para uma reunião.\n\nAguardamos as respostas.';
 	expect((await paraguai.rpc('enviar_carta', { p_comite: comite, p_titulo: titulo, p_corpo: corpo, p_publica: true })).error).toBeNull();
 
 	await entrar(page, PARAGUAI);
-	for (const rota of [`/comite/${C.sigla}/documentos`, `/comite/${C.sigla}/cartas`]) {
-		await page.goto(rota);
-		await page.getByRole('button', { name: titulo }).click();
-		const previa = page.getByRole('dialog', { name: titulo });
-		await expect(previa).toContainText('Aguardamos as respostas.');
-		await expect(previa.getByRole('link', { name: 'Imprimir ou salvar como PDF' })).toHaveAttribute('href', /^\/imprimir\/carta\//);
-		expect(page.url()).toContain(rota);
-		await semErrosDeAcessibilidade(page);
-		await noCentro(previa);
-		await page.keyboard.press('Escape');
-		await expect(previa).toBeHidden();
-	}
+	await page.goto(`/comite/${C.sigla}/cartas`);
+	await page.getByRole('button', { name: titulo }).click();
+	const previa = page.getByRole('dialog', { name: titulo });
+	await expect(previa).toContainText('Aguardamos as respostas.');
+	await expect(previa.getByRole('link', { name: 'Imprimir ou salvar como PDF' })).toHaveAttribute('href', /^\/imprimir\/carta\//);
+	expect(page.url()).toContain(`/comite/${C.sigla}/cartas`);
+	await semErrosDeAcessibilidade(page);
+	await noCentro(previa);
+	await page.keyboard.press('Escape');
+	await expect(previa).toBeHidden();
 });
 
 test('na matéria, a delegação citada sai só pelo teclado, digitando parte do nome', async ({ page }) => {
@@ -195,6 +193,7 @@ test('o redator divide a redação do bloco com outra delegação (passo 51)', a
 	await entrar(page, PARAGUAI);
 	await page.goto(`/comite/${C.sigla}/blocos`);
 	const cartao = page.getByRole('article', { name: `Bloco ${nome}` });
+	await cartao.getByText('Opções do bloco').click();
 	await cartao.getByRole('button', { name: 'Mudar: Redatores' }).click();
 	const lista = page.getByRole('dialog', { name: 'Redatores' });
 	await lista.getByRole('checkbox', { name: /^Chile/ }).check();
@@ -214,6 +213,7 @@ test('o redator passa a redação a outro membro e deixa de ser redator (passo 5
 	await entrar(page, PARAGUAI);
 	await page.goto(`/comite/${C.sigla}/blocos`);
 	const cartao = page.getByRole('article', { name: `Bloco ${nome}` });
+	await cartao.getByText('Opções do bloco').click();
 	await cartao.getByRole('button', { name: 'Passar a redação' }).click();
 	const modal = page.getByRole('dialog', { name: `Passar a redação · ${nome}` });
 	await expect(modal.getByRole('button', { name: 'Confirmar: passar a redação' })).toBeDisabled();

@@ -120,6 +120,12 @@
 	list-style: none;
 }
 
+@media (max-width: 639px) {
+	.grade-delegacoes {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
 .grade-delegacoes li {
 	position: relative;
 	display: grid;

@@ -128,6 +128,10 @@ h2:not(.cartao h2, .rotulo) + :is(.lista, .ficha) {
 	}
 }
 
+.cartao > h3:first-child {
+	margin-top: 0;
+}
+
 .cartao h2 {
 	margin: 0 0 0.75rem;
 	padding: 0;

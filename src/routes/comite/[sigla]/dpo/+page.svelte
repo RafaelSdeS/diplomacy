@@ -11,6 +11,7 @@
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import FileUp from '@lucide/svelte/icons/file-up';
 	import FileText from '@lucide/svelte/icons/file-text';
+	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import { invalidate } from '$app/navigation';
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
@@ -24,7 +25,13 @@
 	const eu = $derived(data.participacoes.find((p) => p.comite_id === data.comite.id && p.papel === 'delegado'));
 	const ehMesa = $derived(data.participacoes.some((p) => p.papel === 'mesa' && p.comite_id === data.comite.id));
 	const meu = (topico: number) => data.dpos.find((d) => d.topico === topico && d.delegacao?.id === eu?.delegacao_id);
-	const outros = $derived(data.dpos.filter((d) => d.delegacao?.id !== eu?.delegacao_id));
+	// Passo 81: uma linha por delegação, com um grupo de botões por tópico.
+	const outros = $derived(
+		[...Map.groupBy(data.dpos.filter((d) => d.delegacao && d.delegacao.id !== eu?.delegacao_id), (d) => d.delegacao!.id).values()].sort((a, b) =>
+			a[0].delegacao!.nome.localeCompare(b[0].delegacao!.nome, 'pt')
+		)
+	);
+	const nomeDoDpo = (d: Dpo) => `${t('DPO de {delegacao}', { delegacao: d.delegacao?.nome ?? '' })}, ${t('Tópico')} ${d.topico}`;
 	const enviado = (d: Dpo | undefined) => d?.status === 'enviado' || d?.status === 'aprovado';
 	const atrasado = (d: Dpo) => !!data.prazo && !!d.enviado_em && Date.parse(d.enviado_em) > Date.parse(data.prazo);
 
@@ -177,50 +184,48 @@
 
 <section aria-labelledby="t-dpos">
 	<h2 id="t-dpos">{t('DPOs do comitê')}</h2>
-	<ul class="cartoes-dpo">
-		{#each outros as d (d.id)}
-			<li class="cartao">
-				<p><NomeDelegacao sigla={data.comite.sigla} delegacao={d.delegacao} /></p>
-				<p class="detalhe">
-					{t('Tópico')} {d.topico} · <span class="selo {STATUS[d.status].selo}">{STATUS[d.status].rotulo}</span>
-					{#if d.enviado_em && enviado(d)}· <Quando iso={d.enviado_em} />{/if}
-					{#if enviado(d) && atrasado(d)}<span class="selo selo--alerta">{t('depois do prazo')}</span>{/if}
-				</p>
-				<div class="acoes">
-					{#if d.arquivo && data.links.get(d.arquivo)}
-						<a
-							class="botao botao--secundario botao--pequeno"
-							href={data.links.get(d.arquivo)}
-							target="_blank"
-							rel="noopener"
-							aria-label={`${t('Abrir o PDF')}: ${t('DPO de {delegacao}', { delegacao: d.delegacao?.nome ?? '' })}, ${t('Tópico')} ${d.topico}`}
-							{@attach dica(t('O arquivo abre numa aba nova do navegador.'))}
-							><FileText aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o PDF')}</a
-						>
-					{:else if d.texto.trim()}
-						<button
-							class="botao botao--secundario botao--pequeno"
-							type="button"
-							{@attach dica(t('Uma prévia ao lado, sem sair desta tela.'))}
-							onclick={() => abrirPrevia('dpo', d.id)}>{t('Ler o texto')}</button>
-					{/if}
-					{#if ehMesa && d.status !== 'retirado'}
-						<button
-							class="botao botao--secundario botao--pequeno"
-							type="button"
-							aria-label={`${data.comentarios.has(d.id) ? t('Ver o comentário') : t('Comentar')}: ${t('DPO de {delegacao}', { delegacao: d.delegacao?.nome ?? '' })}, ${t('Tópico')} ${d.topico}`}
-							{@attach dica(t('Um recado da mesa que só esta delegação lê.'))}
-							onclick={() => abrir(d, 'comentar')}>{data.comentarios.has(d.id) ? t('Ver o comentário') : t('Comentar')}</button
-						>
-						<button
-							class="botao botao--secundario botao--pequeno"
-							type="button"
-							aria-label={`${t('Retirar')}: ${t('DPO de {delegacao}', { delegacao: d.delegacao?.nome ?? '' })}, ${t('Tópico')} ${d.topico}`}
-							{@attach dica(t('Tira o arquivo do comitê, com um motivo que a delegação vê.'))}
-							onclick={() => abrir(d, 'retirar')}>{t('Retirar')}</button
-						>
-					{/if}
-				</div>
+	<ul class="lista lista-dpo">
+		{#each outros as dpos (dpos[0].delegacao!.id)}
+			<li>
+				<NomeDelegacao sigla={data.comite.sigla} delegacao={dpos[0].delegacao} />
+				{#each dpos as d (d.id)}
+					<span class="dpo-do-topico">
+						{#if d.arquivo && data.links.get(d.arquivo)}
+							<a
+								class="botao botao--secundario botao--pequeno"
+								href={data.links.get(d.arquivo)}
+								target="_blank"
+								rel="noopener"
+								aria-label={`${t('Abrir o PDF')}: ${nomeDoDpo(d)}`}
+								{@attach dica(t('O arquivo abre numa aba nova do navegador.'))}
+								><FileText aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Tópico {n}', { n: d.topico })}</a
+							>
+						{:else if d.texto.trim()}
+							<button
+								class="botao botao--secundario botao--pequeno"
+								type="button"
+								aria-label={`${t('Ler o texto')}: ${nomeDoDpo(d)}`}
+								{@attach dica(t('Uma prévia ao lado, sem sair desta tela.'))}
+								onclick={() => abrirPrevia('dpo', d.id)}><FileText aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Tópico {n}', { n: d.topico })}</button
+							>
+						{:else}
+							{t('Tópico {n}', { n: d.topico })}
+						{/if}
+						{#if !enviado(d)}<span class="selo {STATUS[d.status].selo}">{STATUS[d.status].rotulo}</span>
+						{:else if atrasado(d)}<span class="selo selo--alerta">{t('depois do prazo')}</span>{/if}
+						{#if ehMesa && d.status !== 'retirado'}
+							<button
+								class="botao botao--secundario botao--pequeno"
+								type="button"
+								aria-label={`${data.comentarios.has(d.id) ? t('Ver o comentário') : t('Comentar')}: ${nomeDoDpo(d)}`}
+								{@attach dica(t('Um recado da mesa que só esta delegação lê, ou retirar o arquivo.'))}
+								onclick={() => abrir(d, 'comentar')}
+								><MessageSquare aria-hidden="true" size={16} strokeWidth={1.75} />
+								<span class="so-largo">{data.comentarios.has(d.id) ? t('Ver o comentário') : t('Comentar')}</span></button
+							>
+						{/if}
+					</span>
+				{/each}
 			</li>
 		{:else}
 			<li class="suave">{t('Nenhum DPO enviado ainda.')}</li>
@@ -237,6 +242,7 @@
 				? t('Só a delegação lê o comentário. Deixe vazio para apagar.')
 				: t('O arquivo sai do comitê e fica no registro da mesa. A delegação vê o motivo e pode enviar outro.')}
 		</p>
+		{#if acao.dpo.enviado_em}<p class="detalhe">{t('enviado')} <Quando iso={acao.dpo.enviado_em} /></p>{/if}
 		<label class="campo">
 			{acao.tipo === 'comentar' ? t('Comentário para a delegação') : t('Motivo')}
 			<textarea rows="3" maxlength="1000" bind:value={texto} {@attach contador(texto)}></textarea>
@@ -244,6 +250,14 @@
 		{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 		<div class="acoes">
 			<button class="botao" type="button" onclick={confirmar}>{acao.tipo === 'comentar' ? t('Salvar') : t('Retirar o arquivo')}</button>
+			{#if acao.tipo === 'comentar'}
+				<button
+					class="botao botao--secundario"
+					type="button"
+					{@attach dica(t('Tira o arquivo do comitê, com um motivo que a delegação vê.'))}
+					onclick={() => acao && abrir(acao.dpo, 'retirar')}>{t('Retirar o DPO')}</button
+				>
+			{/if}
 			<button class="botao botao--secundario" type="button" onclick={() => modal?.fechar()}>{t('Fechar')}</button>
 		</div>
 	{/if}

@@ -21,8 +21,6 @@ export const DOCUMENTOS: Record<string, string> = {
 	'A resposta precisa de {n} assinaturas de delegações membros para ir à fase de ação. As observadoras assinam, mas não contam.':
 		'The response needs {n} signatures from member delegations to go to the action phase. Observers may sign, but do not count.',
 	'A sala e o telão passam a debater esta cláusula.': 'The room and the big screen move on to this clause.',
-	'A tela das cartas, para ler e escrever.':
-		'The letters screen, to read and write.',
 	'A tela do projetor volta a mostrar a sessão.':
 		'The projector screen goes back to showing the session.',
 	'aberta a propostas': 'open to proposals',
@@ -96,13 +94,11 @@ export const DOCUMENTOS: Record<string, string> = {
 		'Old bloc document, read-only: the working paper, the draft resolution and the crisis response now belong to the room.',
 	'Documento assinado.': 'Document signed.',
 	'Documento formatado': 'Formatted document',
-	'Documentos do comitê': 'Committee documents',
 	'Documentos do tópico': "The topic's documents",
 	'Documentos do tópico ({n})': 'Topic documents ({n})',
 	'DPO enviado. O comitê já pode ler.': 'Position paper sent. The committee can read it now.',
 	'DPO retirado. A delegação vê o motivo e pode enviar de novo.': 'Position paper withdrawn. The delegation sees the reason and can send it again.',
 	'DPOs do comitê': 'Committee position papers',
-	'DPOs e cartas': 'Position papers and letters',
 	'DPOs enviados': 'Position papers submitted',
 	'Em nome do bloco {nome}.': 'On behalf of the bloc {nome}.',
 	'Entrar no bloco': 'Join the bloc',
@@ -160,7 +156,6 @@ export const DOCUMENTOS: Record<string, string> = {
 		'Nothing has changed since the last save.',
 	'Nada nesta etapa ainda.': 'Nothing at this stage yet.',
 	'Nada publicado pela mesa ainda.': 'Nothing published by the dais yet.',
-	'Nenhum documento aprovado pela mesa ainda.': 'No documents approved by the dais yet.',
 	'Nenhum DPO enviado ainda.': 'No position paper submitted yet.',
 	'Nenhuma cláusula ainda.': 'No clauses yet.',
 	'Nenhuma cláusula ainda. Os redatores propõem as primeiras.': 'No clauses yet. The drafters propose the first ones.',
@@ -204,14 +199,14 @@ export const DOCUMENTOS: Record<string, string> = {
 		'The text and the signatures stop changing, and the proposals still under debate are left out. The dais asks whether any delegation objects; with an objection, it goes to a vote.',
 	'O texto está fechado: só a mesa faz correções de forma. Com {n} assinaturas, a mesa o leva à fase de ação.':
 		'The text is closed: only the dais makes corrections of form. With {n} signatures, the dais takes it to the action phase.',
+	'Opções do bloco': 'Bloc options',
 	'Os documentos da sala que a sua delegação assinou, e os antigos do seu bloco.':
 		"The room's documents your delegation signed, and your bloc's old ones.",
 	'Os documentos que as delegações enviaram e esperam a decisão da mesa.':
 		"The documents delegations submitted that await the dais's decision.",
-	'Os DPOs que as delegações já enviaram.':
-		'The position papers (DPO) delegations have already submitted.',
 	'Os outros working papers e o projeto deste tópico.': 'The other working papers and the draft resolution of this topic.',
 	'os que a sua delegação assinou': 'the ones your delegation signed',
+	'Os redatores do bloco e a saída da sua delegação.': "The bloc's drafters and leaving the bloc.",
 	'Para avaliar': 'To review',
 	'Para você': 'For you',
 	'Passar a redação': 'Hand over drafting',
@@ -247,6 +242,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Retirar a cláusula': 'Remove the clause',
 	'Retirar do texto': 'Remove from the text',
 	'Retirar o arquivo': 'Withdraw the file',
+	'Retirar o DPO': 'Withdraw the position paper',
 	'Sair do bloco': 'Leave the bloc',
 	'Salva o seu texto por cima do que a outra pessoa salvou.':
 		'Saves your text over what the other person saved.',
@@ -256,9 +252,9 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Sem delegação contra e com o apoio de pelo menos metade da sala.':
 		'No delegation against, and support from at least half the room.',
 	'Sem texto: veja o PDF.': 'No text: see the PDF.',
+	'Seu bloco': 'Your bloc',
 	'Seu DPO': 'Your position paper',
 	'Seus documentos': 'Your documents',
-	'Seus documentos, DPOs e cartas': 'Your documents, position papers and letters',
 	'Signatários: {nomes}': 'Signatories: {nomes}',
 	'Só a delegação lê o comentário. Deixe vazio para apagar.': 'Only the delegation reads the comment. Leave it empty to delete it.',
 	'Só correções de forma: gramática e digitação.': 'Only corrections of form: grammar and typos.',
@@ -304,8 +300,8 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Um grupo de delegações que escreve documentos juntas. Quem cria é o redator.': 'A group of delegations that writes documents together. Whoever creates it is the drafter.',
 	'Um PDF que o comitê pode abrir junto com o texto.':
 		'A PDF the committee can open along with the text.',
-	'Um recado da mesa que só esta delegação lê.':
-		'A note from the dais that only this delegation reads.',
+	'Um recado da mesa que só esta delegação lê, ou retirar o arquivo.':
+		'A note from the dais that only this delegation reads, or withdraw the file.',
 	'Ver alterações': 'See changes',
 	'Ver o comentário': 'See the comment',
 	'Verbos sugeridos': 'Suggested verbs',

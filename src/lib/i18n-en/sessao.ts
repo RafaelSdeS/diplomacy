@@ -115,7 +115,6 @@ export const SESSAO: Record<string, string> = {
 		'Moves the opening plenary on to the next stage.',
 	'baixa todas as placas.': 'lowers all placards.',
 	'Baixar todas as placas': 'Lower all placards',
-	'Blocos do comitê': 'Committee blocs',
 	'Bureau · pedidos para aprovar': 'Dais · requests to approve',
 	'cada crise tem um documento de toda a sala, como o working paper: os redatores propõem, todas marcam posição e quem preside decide. Com 5 assinaturas, a mesa o leva à fase de ação; aprovado, é a resolução de crise, e o debate do tópico segue de onde parou.':
 		'each crisis has a document for the whole room, like the working paper: the drafters propose, everyone marks a position and the chair decides. With 5 signatures, the dais takes it to the action phase; adopted, it is the crisis resolution, and the topic debate resumes where it stopped.',

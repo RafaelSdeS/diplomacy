@@ -72,7 +72,9 @@ test('o DPO em PDF: enviado no celular, lido por outra delegação, trocado, com
 	await expect(mesa.getByRole('status')).toHaveText('Comentário salvo. Só a delegação lê.');
 	await expect(meu.getByRole('note', { name: 'Comentário da mesa' })).toHaveText('Cite as fontes do segundo parágrafo.');
 
-	await mesa.getByRole('button', { name: 'Retirar: DPO de EUA, Tópico 1' }).click();
+	// Passo 81: retirar fica dentro do modal do comentário.
+	await mesa.getByRole('button', { name: 'Ver o comentário: DPO de EUA, Tópico 1' }).click();
+	await mesa.getByRole('dialog', { name: /^Comentar: DPO de EUA/ }).getByRole('button', { name: 'Retirar o DPO' }).click();
 	const retirar = mesa.getByRole('dialog', { name: /^Retirar: DPO de EUA/ });
 	await retirar.getByRole('button', { name: 'Retirar o arquivo' }).click();
 	await expect(retirar.getByRole('alert')).toHaveText('Diga por que o DPO foi retirado.');

@@ -243,9 +243,43 @@
 	color: var(--cor-marinho);
 }
 
+.grade-atalhos-nome .selo {
+	padding-inline: 0.2rem;
+}
+
+.cartoes + nav .grade-atalhos {
+	margin-top: 1rem;
+}
+
 .grade-atalhos-descricao {
 	font-size: 0.875rem;
 	color: var(--cor-texto-suave);
+}
+
+/* Passo 81: no celular, os atalhos em duas colunas, só com o nome e a conta. */
+@media (max-width: 639px) {
+	.grade-atalhos {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.5rem;
+	}
+
+	.grade-atalhos a {
+		padding: 0.6rem 0.75rem;
+	}
+
+	.grade-atalhos-descricao {
+		display: none;
+	}
+
+	.grade-atalhos-nome {
+		font-size: 1rem;
+	}
+}
+
+.topicos .trilha-topico {
+	margin: 0.4rem 0 0;
+	font-family: var(--fonte-ui);
+	font-size: 1rem;
 }
 
 .topicos {
@@ -255,8 +289,8 @@
 	font-size: 1.1rem;
 }
 
-.topicos li + li {
-	margin-top: 0.35rem;
+.topicos > li + li {
+	margin-top: 0.75rem;
 }
 
 .mesa-do-comite {

@@ -6,21 +6,15 @@
 	import { dica } from '#lib/dica.ts';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
-	import FileText from '@lucide/svelte/icons/file-text';
-	import Gavel from '@lucide/svelte/icons/gavel';
-	import ListOrdered from '@lucide/svelte/icons/list-ordered';
-	import Mail from '@lucide/svelte/icons/mail';
-	import MessagesSquare from '@lucide/svelte/icons/messages-square';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Presentation from '@lucide/svelte/icons/presentation';
 	import Scale from '@lucide/svelte/icons/scale';
-	import ScrollText from '@lucide/svelte/icons/scroll-text';
 	import Siren from '@lucide/svelte/icons/siren';
-	import Users from '@lucide/svelte/icons/users';
 	import Vote from '@lucide/svelte/icons/vote';
 	import GradeAtalhos, { type Atalho } from '#lib/ui/GradeAtalhos.svelte';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import { lerLidas, seloDaPublicacao } from '#lib/nao-lidas.ts';
+	import { doTopico } from '#lib/ordem.ts';
+	import TrilhaDoTopico from '#lib/ui/TrilhaDoTopico.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -35,21 +29,11 @@
 	const SELO = (): Record<string, string> => ({ novo: t('Novo'), alterado: t('Alterado') });
 	const minha = $derived(data.participacoes.find((p) => p.papel === 'delegado' && p.comite_id === data.comite.id)?.delegacao_id);
 
-	// Passo 43: o que se faz no comitê, em atalhos que dizem para que servem.
+	// Passo 81: só o que não está no menu, nos tópicos ou em Documentos.
 	const atalhos = $derived(
 		[
-			ehMesa
-				? { href: `/comite/${sigla}/sessao/presidencia`, rotulo: t('Painel'), descricao: t('Conduzir a sessão: palavra, pontos e votações'), icone: Gavel }
-				: { href: `/comite/${sigla}/sessao`, rotulo: t('Sessão'), descricao: t('A sessão ao vivo: placa, pontos e votos'), icone: Gavel },
 			// Passo 61: o caminho do comitê explicado, para quem chega.
 			{ href: `/comite/${sigla}/como-funciona`, rotulo: t('Como funciona'), descricao: t('A ordem do comitê e o que cada um faz'), icone: CircleHelp },
-			{ href: `/comite/${sigla}/sessao/agenda`, rotulo: t('Agenda'), descricao: t('A agenda de cada tópico'), icone: ListOrdered },
-			{ href: `/comite/${sigla}/documentos`, rotulo: t('Documentos'), descricao: t('DPO, projetos, cartas e caderno'), icone: FileText },
-			{ href: `/comite/${sigla}/blocos`, rotulo: t('Blocos'), descricao: t('Formar blocos e escrever documentos'), icone: Users },
-			{ href: `/comite/${sigla}/dpo`, rotulo: t('DPO'), descricao: t('Documento de posição oficial'), icone: ScrollText },
-			{ href: `/comite/${sigla}/cartas`, rotulo: t('Cartas'), descricao: t('Cartas diplomáticas'), icone: Mail },
-			{ href: `/comite/${sigla}/mensagens`, rotulo: t('Mensagens'), descricao: t('Bilhetes e conversa com a mesa'), icone: MessagesSquare },
-			minha ? { href: `/comite/${sigla}/caderno`, rotulo: t('Caderno'), descricao: t('Suas anotações sobre o debate'), icone: NotebookPen } : null,
 			data.comite.crise_ligada && minha
 				? { href: `/comite/${sigla}/crise`, rotulo: t('Notas de crise'), descricao: t('Notas da sua delegação à mesa, sobre a crise'), icone: Siren }
 				: null,
@@ -75,10 +59,44 @@
 <section aria-labelledby="t-topicos">
 	<h2 id="t-topicos">{t('Tópicos')}</h2>
 	<ol class="topicos">
-		{#each data.comite.topicos as topico (topico)}
-			<li>{topico}</li>
+		{#each data.comite.topicos as topico, i (topico)}
+			<li>
+				{topico}
+				<!-- Passo 81: a trilha do tópico leva à agenda, aos working papers e ao projeto. -->
+				<TrilhaDoTopico compacta {sigla} mesa={ehMesa} {...doTopico(data.ordem, i + 1)} />
+			</li>
 		{/each}
 	</ol>
+</section>
+
+<GradeAtalhos nome={t('Atalhos do comitê')} {atalhos} />
+
+<section aria-labelledby="t-delegacoes">
+	<h2 id="t-delegacoes">{t('Delegações')} ({data.delegacoes.length})</h2>
+	<ul class="grade-delegacoes">
+		{#each data.delegacoes as d (d.id)}
+			<!-- O cartão todo é clicável (o botão cobre o cartão), mas o nome do botão é só o país.
+			     Passo 55: abre a ficha, como o país em qualquer tela; a página fica a um clique dela. -->
+			<li class:minha={d.id === minha}>
+				<Bandeira codigo={d.bandeira} />
+				<button class="grade-delegacoes-nome" type="button" onclick={() => abrirFicha(data.comite.sigla, d.id)} {@attach dica(t('Abre a ficha da delegação: delegados, votos, documentos e anotações.'))}
+					>{d.nome}</button
+				>
+				<span class="detalhe"><span class="so-largo">{d.nome_oficial}{SITUACOES[d.situacao] ? ' · ' : ''}</span>{SITUACOES[d.situacao]}</span>
+			</li>
+		{/each}
+	</ul>
+</section>
+
+<section aria-labelledby="t-mesa">
+	<h2 id="t-mesa">{t('Mesa')}</h2>
+	<ul class="mesa-do-comite">
+		{#each data.mesa as membro (membro.id)}
+			<li>{membro.pessoa?.nome}</li>
+		{:else}
+			<li class="suave">{t('A mesa ainda não foi definida.')}</li>
+		{/each}
+	</ul>
 </section>
 
 {#if data.daMesa.length}
@@ -96,38 +114,5 @@
 				</li>
 			{/each}
 		</ul>
-		<p><a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/documentos`} {@attach dica(t('DPOs, projetos, cartas e os documentos da mesa, numa lista só.'))}
-				>{t('Todos os documentos')}</a
-			></p>
 	</section>
 {/if}
-
-<GradeAtalhos nome={t('Atalhos do comitê')} {atalhos} />
-
-<section aria-labelledby="t-mesa">
-	<h2 id="t-mesa">{t('Mesa')}</h2>
-	<ul class="mesa-do-comite">
-		{#each data.mesa as membro (membro.id)}
-			<li>{membro.pessoa?.nome}</li>
-		{:else}
-			<li class="suave">{t('A mesa ainda não foi definida.')}</li>
-		{/each}
-	</ul>
-</section>
-
-<section aria-labelledby="t-delegacoes">
-	<h2 id="t-delegacoes">{t('Delegações')} ({data.delegacoes.length})</h2>
-	<ul class="grade-delegacoes">
-		{#each data.delegacoes as d (d.id)}
-			<!-- O cartão todo é clicável (o botão cobre o cartão), mas o nome do botão é só o país.
-			     Passo 55: abre a ficha, como o país em qualquer tela; a página fica a um clique dela. -->
-			<li class:minha={d.id === minha}>
-				<Bandeira codigo={d.bandeira} />
-				<button class="grade-delegacoes-nome" type="button" onclick={() => abrirFicha(data.comite.sigla, d.id)} {@attach dica(t('Abre a ficha da delegação: delegados, votos, documentos e anotações.'))}
-					>{d.nome}</button
-				>
-				<span class="detalhe">{d.nome_oficial}{SITUACOES[d.situacao] ? ` · ${SITUACOES[d.situacao]}` : ''}</span>
-			</li>
-		{/each}
-	</ul>
-</section>

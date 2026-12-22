@@ -1,9 +1,10 @@
+import { carregarOrdem } from '#lib/ordem.ts';
 import { supabase } from '#lib/supabase.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = async ({ parent }) => {
 	const { comite } = await parent();
-	const [delegacoes, mesa, daMesa] = await Promise.all([
+	const [delegacoes, mesa, daMesa, ordem] = await Promise.all([
 		supabase
 			.from('delegacao')
 			.select('id, nome, nome_oficial, bandeira, situacao')
@@ -18,9 +19,10 @@ export const load: PageLoad = async ({ parent }) => {
 			.gt('versao', 0)
 			.order('fixado', { ascending: false })
 			.order('publicado_em', { ascending: false })
-			.limit(4)
+			.limit(4),
+		carregarOrdem(comite.id)
 	]);
 	for (const r of [delegacoes, mesa, daMesa]) if (r.error) throw r.error;
 
-	return { delegacoes: delegacoes.data!, mesa: mesa.data!, daMesa: daMesa.data! };
+	return { delegacoes: delegacoes.data!, mesa: mesa.data!, daMesa: daMesa.data!, ordem };
 };

@@ -10,8 +10,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	const minha = participacoes.find((p) => p.comite_id === comite.id && p.papel === 'delegado')?.delegacao_id ?? null;
 	const ehMesa = participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_id === comite.id));
 
-	const [dpos, documentos, meusBlocos, cartas, delegacoes, ordem, daMesa] = await Promise.all([
-		supabase.from('dpo').select('id, topico, status, delegacao(id, nome, bandeira)').eq('comite_id', comite.id).order('topico'),
+	const [dpos, documentos, meusBlocos, blocos, cartas, caderno, delegacoes, estado, ordem, daMesa] = await Promise.all([
+		supabase.from('dpo').select('id, topico, status, delegacao(id)').eq('comite_id', comite.id).order('topico'),
 		supabase
 			.from('documento')
 			.select(
@@ -20,13 +20,12 @@ export const load: PageLoad = async ({ parent, depends }) => {
 			.eq('comite_id', comite.id)
 			.order('criado_em', { ascending: false }),
 		minha ? supabase.from('bloco_membro').select('bloco_id').eq('delegacao_id', minha) : Promise.resolve({ data: [], error: null }),
-		supabase
-			.from('carta')
-			.select('id, titulo, enviada_em, remetente:delegacao(nome)')
-			.eq('comite_id', comite.id)
-			.order('enviada_em', { ascending: false })
-			.limit(5),
+		// Passo 81: as contas dos atalhos.
+		supabase.from('bloco').select('id', { count: 'exact', head: true }).eq('comite_id', comite.id),
+		supabase.from('carta').select('id', { count: 'exact', head: true }).eq('comite_id', comite.id),
+		minha ? supabase.from('anotacao').select('id', { count: 'exact', head: true }).eq('comite_id', comite.id) : Promise.resolve({ count: 0, error: null }),
 		supabase.from('delegacao').select('id', { count: 'exact', head: true }).eq('comite_id', comite.id),
+		supabase.from('estado_sessao').select('sessao_id, topico_atual').eq('comite_id', comite.id).maybeSingle(),
 		// Passo 56: a ordem de cada tópico (agenda adotada e documentos).
 		carregarOrdem(comite.id),
 		// Passo 58: os documentos da mesa (a RLS mostra ao comitê só os publicados), fixados primeiro.
@@ -37,7 +36,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 			.order('fixado', { ascending: false })
 			.order('publicado_em', { ascending: false, nullsFirst: true })
 	]);
-	for (const r of [dpos, documentos, meusBlocos, cartas, daMesa]) if (r.error) throw r.error;
+	for (const r of [dpos, documentos, meusBlocos, blocos, cartas, caderno, delegacoes, estado, daMesa]) if (r.error) throw r.error;
 
 	return {
 		minha,
@@ -45,7 +44,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		dpos: dpos.data!,
 		documentos: documentos.data!,
 		meusBlocos: meusBlocos.data!.map((b) => b.bloco_id),
-		cartas: cartas.data!,
+		contas: { blocos: blocos.count ?? 0, cartas: cartas.count ?? 0, caderno: caderno.count ?? 0 },
+		topicoAtual: estado.data?.sessao_id ? estado.data.topico_atual : null,
 		totalDelegacoes: delegacoes.count ?? 0,
 		ordem,
 		daMesa: daMesa.data!

@@ -4,8 +4,7 @@ import type { PageLoad } from './$types';
 export const load: PageLoad = async ({ parent, depends }) => {
 	depends('app:blocos');
 	const { comite } = await parent();
-	// A RLS mostra os documentos do bloco da pessoa, os enviados à mesa (para a mesa)
-	// e os aprovados (para todo o comitê).
+	// Passo 69: os documentos antigos dos blocos, só para leitura; a RLS decide quais a pessoa vê.
 	const [blocos, documentos] = await Promise.all([
 		supabase
 			.from('bloco')
@@ -16,6 +15,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 			.from('documento')
 			.select('id, tipo, numero, titulo, status, bloco_id, assinaturas:assinatura(count)')
 			.eq('comite_id', comite.id)
+			.not('bloco_id', 'is', null)
 			.order('criado_em', { ascending: false })
 	]);
 	for (const r of [blocos, documentos]) if (r.error) throw r.error;

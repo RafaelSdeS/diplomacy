@@ -42,13 +42,37 @@
 	background: var(--cor-superficie);
 }
 
-.cartoes-dpo {
-	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-	gap: 0.75rem;
-	margin: 0;
+/* Passo 81: os DPOs, uma linha por delegação: o nome e, à direita, um grupo por tópico. */
+.lista-dpo > li {
+	justify-content: flex-start;
+	gap: 0.5rem 0.75rem;
+}
+
+.lista-dpo .nome-delegacao {
+	margin-right: auto;
+}
+
+.dpo-do-topico {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem;
+}
+
+/* Passo 81: os membros do bloco, lado a lado. */
+.membros-do-bloco {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 0.75rem;
+	margin: 0 0 1rem;
 	padding: 0;
 	list-style: none;
+}
+
+.membros-do-bloco li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
 }
 
 /* Editor de resoluções (passo 09) */
@@ -212,6 +236,12 @@
 		right: auto;
 		left: 0;
 	}
+}
+
+/* No cartão do bloco o botão fica à esquerda: o menu abre para a direita. */
+.propostas .mais-opcoes-corpo {
+	right: auto;
+	left: 0;
 }
 
 /* Passo 69: os documentos antigos dos blocos, só para leitura, com o verbo em destaque. */

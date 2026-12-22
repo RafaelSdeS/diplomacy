@@ -93,7 +93,7 @@ test('o documento assinado continua em "Seus documentos"; "Como funciona" abre p
 
 	await page.reload();
 	await expect(page.getByRole('region', { name: 'Para você' })).not.toContainText(`Rios ${marca}`);
-	await page.getByRole('region', { name: 'Seus documentos, DPOs e cartas' }).getByRole('button', { name: 'Ver todos' }).first().click();
+	await page.getByRole('article', { name: /^Seus documentos/ }).getByRole('button', { name: 'Ver todos' }).click();
 	const seus = page.getByRole('dialog', { name: 'Seus documentos' });
 	await expect(seus.getByRole('listitem').filter({ hasText: `Rios ${marca}` })).toContainText('assinado por você');
 	await page.keyboard.press('Escape');

@@ -48,8 +48,8 @@
 	const eu = $derived(data.participacoes.find((p) => p.comite_id === data.comite.id && p.papel === 'delegado'));
 	const souDo = (bloco: (typeof data.blocos)[number]) => bloco.membros.some((m) => m.delegacao?.id === eu?.delegacao_id);
 	const meuBloco = $derived(data.blocos.find(souDo)); // um bloco por vez (passo 62)
-	const meusBlocos = $derived(new Set(data.blocos.filter(souDo).map((b) => b.id)));
-	const outrosDocumentos = $derived(data.documentos.filter((d) => !d.bloco_id || !meusBlocos.has(d.bloco_id)));
+	// Passo 81: o bloco da delegação vem primeiro.
+	const blocos = $derived([...data.blocos].sort((a, b) => Number(souDo(b)) - Number(souDo(a))));
 
 	let nomeBloco = $state('');
 	const tela = new Acoes('app:blocos');
@@ -72,14 +72,14 @@
 	{t('Comitê')} · {data.comite.sigla}
 	<AoVivo comiteId={data.comite.id} tabelas={TABELAS_BLOCOS} dependencia="app:blocos" />
 </p>
-<h1>{t('Blocos e documentos')}</h1>
+<h1>{t('Blocos')}</h1>
 
 {#if tela.erro}
 	<p class="erro" role="alert">{tela.erro}</p>
 {/if}
 
 <section aria-labelledby="t-blocos">
-	<h2 id="t-blocos">{t('Blocos')}</h2>
+	<h2 id="t-blocos" class="so-leitor">{t('Blocos do comitê')}</h2>
 	{#if eu}
 		<div class="acoes">
 			<AcaoEmModal bind:this={novoBloco} rotulo={t('Novo bloco')} icone={Users} descricao={t('Um grupo de delegações que escreve documentos juntas. Quem cria é o redator.')}>
@@ -99,11 +99,11 @@
 		</div>
 	{/if}
 	<div class="propostas">
-		{#each data.blocos as bloco (bloco.id)}
+		{#each blocos as bloco (bloco.id)}
 			{@const membro = souDo(bloco)}
-			<article class="cartao" aria-label={`Bloco ${bloco.nome}`}>
-				<h3>{bloco.nome}</h3>
-				<ul class="lista">
+			<article class={['cartao', membro && 'cartao--destaque']} aria-label={`Bloco ${bloco.nome}`}>
+				<h3>{bloco.nome}{#if membro}{' '}<span class="selo selo--ok">{t('Seu bloco')}</span>{/if}</h3>
+				<ul class="membros-do-bloco">
 					{#each bloco.membros as m (m.delegacao?.id)}
 						<li>
 							<NomeDelegacao sigla={data.comite.sigla} delegacao={m.delegacao} />
@@ -111,28 +111,6 @@
 						</li>
 					{/each}
 				</ul>
-				<!-- Passo 51: o redator passa ou divide a redação (definir_redator, passo 09). -->
-				{#if souRedator(bloco)}
-					<Escolha
-						rotulo={t('Redatores')}
-						botao={t('Mudar')}
-						opcoes={bloco.membros.flatMap((m) => (m.delegacao ? [{ id: m.delegacao.id, nome: m.delegacao.nome, bandeira: m.delegacao.bandeira }] : []))}
-						bind:escolhidos={() => redatores[bloco.id] ?? redatoresDe(bloco), (v) => (redatores[bloco.id] = v)}
-						onpronto={() => salvarRedatores(bloco)}
-					/>
-					{#if bloco.membros.length > 1}
-						<button
-							class="botao botao--secundario botao--pequeno"
-							type="button"
-							{@attach dica(t('Escolher outra delegação do bloco para redigir no lugar da sua.'))}
-							onclick={() => {
-								tela.erro = '';
-								para = '';
-								passando = bloco;
-							}}>{t('Passar a redação')}</button
-						>
-					{/if}
-				{/if}
 				{#each data.documentos.filter((d) => d.bloco_id === bloco.id) as d (d.id)}
 					<p>
 						<a href={`/documento/${d.id}`}>{nomeDoDocumento(d)}</a>
@@ -144,24 +122,52 @@
 				{#if eu}
 					<div class="acoes">
 						{#if membro}
+							<!-- Passo 62: o bloco nunca fica sem redator (o banco passa a redação a quem está há mais tempo). -->
+							{@const unicoRedator = souRedator(bloco) && redatoresDe(bloco).length === 1 && bloco.membros.length > 1}
 							<!-- Passo 63: a conversa do bloco, só dos membros, na tela de mensagens. -->
 							<a
 								class="botao botao--pequeno"
 								href={`/comite/${data.comite.sigla}/mensagens?conversa=bl:${bloco.id}`}
 								{@attach dica(t('Mensagens só entre as delegações deste bloco.'))}>{t('Conversa do bloco')}</a
 							>
-							<!-- Passo 62: o bloco nunca fica sem redator (o banco passa a redação a quem está há mais tempo). -->
-							{@const unicoRedator = souRedator(bloco) && redatoresDe(bloco).length === 1 && bloco.membros.length > 1}
-							<button
-								class="botao botao--secundario botao--pequeno"
-								type="button"
-								{@attach dica(
-									unicoRedator
-										? t('Sua delegação deixa o bloco. A redação passa à delegação que está no bloco há mais tempo.')
-										: t('Sua delegação deixa o bloco e os documentos dele.')
-								)}
-								onclick={() => executar(supabase.rpc('sair_bloco', { p_bloco: bloco.id }))}>{t('Sair do bloco')}</button
-							>
+							<!-- Passo 81: o que se faz de vez em quando fica num menu. -->
+							<details class="mais-opcoes">
+								<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Os redatores do bloco e a saída da sua delegação.'))}>{t('Opções do bloco')}</summary>
+								<div class="mais-opcoes-corpo">
+									<!-- Passo 51: o redator passa ou divide a redação (definir_redator, passo 09). -->
+									{#if souRedator(bloco)}
+										<Escolha
+											rotulo={t('Redatores')}
+											botao={t('Mudar')}
+											opcoes={bloco.membros.flatMap((m) => (m.delegacao ? [{ id: m.delegacao.id, nome: m.delegacao.nome, bandeira: m.delegacao.bandeira }] : []))}
+											bind:escolhidos={() => redatores[bloco.id] ?? redatoresDe(bloco), (v) => (redatores[bloco.id] = v)}
+											onpronto={() => salvarRedatores(bloco)}
+										/>
+										{#if bloco.membros.length > 1}
+											<button
+												class="botao botao--secundario botao--pequeno"
+												type="button"
+												{@attach dica(t('Escolher outra delegação do bloco para redigir no lugar da sua.'))}
+												onclick={() => {
+													tela.erro = '';
+													para = '';
+													passando = bloco;
+												}}>{t('Passar a redação')}</button
+											>
+										{/if}
+									{/if}
+									<button
+										class="botao botao--secundario botao--pequeno"
+										type="button"
+										{@attach dica(
+											unicoRedator
+												? t('Sua delegação deixa o bloco. A redação passa à delegação que está no bloco há mais tempo.')
+												: t('Sua delegação deixa o bloco e os documentos dele.')
+										)}
+										onclick={() => executar(supabase.rpc('sair_bloco', { p_bloco: bloco.id }))}>{t('Sair do bloco')}</button
+									>
+								</div>
+							</details>
 						{:else}
 							<button
 								class="botao botao--pequeno"
@@ -207,19 +213,4 @@
 			</div>
 		{/if}
 	</Modal>
-
-</section>
-
-<section aria-labelledby="t-documentos">
-	<h2 id="t-documentos">{t('Documentos do comitê')}</h2>
-	<ul class="lista">
-		{#each outrosDocumentos as d (d.id)}
-			<li>
-				<a href={`/documento/${d.id}`}>{nomeDoDocumento(d)}</a>
-				<span class="selo {STATUS_DOCUMENTO[d.status].selo}">{STATUS_DOCUMENTO[d.status].rotulo}</span>
-			</li>
-		{:else}
-			<li class="suave">{t('Nenhum documento aprovado pela mesa ainda.')}</li>
-		{/each}
-	</ul>
 </section>

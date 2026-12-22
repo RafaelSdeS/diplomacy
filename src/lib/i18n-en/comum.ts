@@ -107,7 +107,7 @@ export const COMUM: Record<string, string> = {
 	'Bilhetes': 'Notes',
 	'Bloco': 'Bloc',
 	'Blocos': 'Blocs',
-	'Blocos e documentos': 'Blocs and documents',
+	'Blocos do comitê': 'Committee blocs',
 	'Briefing': 'Briefing',
 	'Briefing e diálogo interativo': 'Briefing and interactive dialogue',
 	'Briefing: a mesa apresenta os tópicos e responde às perguntas.': 'Briefing: the dais presents the topics and answers questions.',
