@@ -59,6 +59,7 @@ export const PRESS: Record<string, string> = {
 	'Copiar legenda': 'Copy caption',
 	'Copie a legenda': 'Copy the caption',
 	'Data na simulação (opcional, para comitês históricos)': 'Date in the simulation (optional, for historical committees)',
+	'data, imagem e delegações citadas': 'date, image, and delegations mentioned',
 	'Delegação chamada.': 'Delegation called.',
 	'Delegações citadas': 'Delegations mentioned',
 	'Denúncia enviada à Diretoria da Press.': "Report sent to the Press Board.",
@@ -87,6 +88,7 @@ export const PRESS: Record<string, string> = {
 	'Legenda': 'Caption',
 	'Legenda copiada.': 'Caption copied.',
 	'Linha fina (opcional)': 'Subheading (optional)',
+	'Mais detalhes': 'More details',
 	'Manchetes': 'Headlines',
 	'Manda esta pergunta para o fim da fila e segue com a próxima.':
 		'Moves this question to the end of the list and goes on to the next one.',

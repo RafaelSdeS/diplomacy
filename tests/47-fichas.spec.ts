@@ -135,6 +135,8 @@ test('na matéria, a delegação citada sai só pelo teclado, digitando parte do
 	// O CSNU-T tem mais de seis delegações (a lista ganha o filtro); a tela só lê, nada publica.
 	await entrar(page, CONTAS.press);
 	await page.goto('/press/escrever');
+	await page.getByText('Mais detalhes').focus();
+	await page.keyboard.press('Enter');
 	await page.getByRole('button', { name: 'Escolher: Delegações citadas' }).focus();
 	await page.keyboard.press('Enter');
 	const modal = page.getByRole('dialog', { name: 'Delegações citadas' });

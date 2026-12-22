@@ -398,3 +398,27 @@ dialog.modal-lateral .lista li {
 	flex-direction: column;
 	align-items: stretch;
 }
+
+/* Passo 82: propor e assinar. No notebook, na linha das outras ações; no celular, lado a lado,
+   presas ao pé (.presa-ao-pe). */
+.sala-acoes {
+	display: contents;
+}
+
+@media (max-width: 1023px) {
+	.sala-acoes {
+		display: flex;
+		gap: 0.5rem;
+	}
+
+	html:has(.sala-acoes) {
+		--altura-pe: 5.5rem;
+	}
+
+	.sala-acoes .botao {
+		flex: 1 1 auto;
+		justify-content: center;
+		padding-inline: 0.6rem;
+		font-size: 0.9rem;
+	}
+}

@@ -84,6 +84,23 @@ test('a redatora propõe no working paper da sala, a sala marca posição e quem
 	const texto = mesa.getByRole('article', { name: 'Texto do documento' });
 	await expect(texto).toContainText(`Decide cooperar ${marca}`);
 
+	// Passo 82: no celular, propor e assinar ficam à vista ao abrir e no fim do texto, acima do menu.
+	const celular = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+	await entrar(celular, PARAGUAI);
+	await celular.goto(`/documento/${wp.id}/sala`);
+	const menu = celular.getByRole('navigation', { name: 'Principal' });
+	for (const onde of ['ao abrir', 'no fim da tela']) {
+		await expect(celular.getByRole('article', { name: 'Texto do documento' })).toContainText(`Decide cooperar ${marca}`);
+		if (onde === 'no fim da tela') await celular.evaluate(() => scrollTo(0, document.body.scrollHeight));
+		for (const nome of ['Propor uma cláusula nova', 'Assinar']) await expect(celular.getByRole('button', { name: nome, exact: true }), onde).toBeInViewport({ ratio: 1 });
+		const [barra, nav] = [(await celular.locator('.sala-acoes').boundingBox())!, (await menu.boundingBox())!];
+		expect(barra.y + barra.height, onde).toBeLessThanOrEqual(nav.y + 1);
+	}
+	const [fim, topo] = [(await celular.locator('.editor-topico').boundingBox())!, (await celular.locator('.sala-acoes').boundingBox())!];
+	expect(fim.y + fim.height, 'nada fica embaixo da barra').toBeLessThanOrEqual(topo.y);
+	expect(await celular.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sem rolagem lateral').toBeLessThanOrEqual(0);
+	await celular.context().close();
+
 	// A redatora propõe mudar o texto em 3 cliques: a cláusula, "Mudar o texto" e "Propor".
 	await page.reload();
 	const linha = (p: typeof page) => p.getByRole('article', { name: 'Texto do documento' }).getByRole('button', { name: new RegExp(`Decide cooperar ${marca}`) });

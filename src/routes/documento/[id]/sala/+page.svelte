@@ -337,20 +337,25 @@
 
 <!-- A ação principal de cada papel, sem rolar. -->
 <div class="acoes">
-	{#if possoPropor}
-		<button class="botao" type="button" aria-haspopup="dialog" onclick={() => abrir(null, 'incluir')} {@attach dica(t('Sugerir um texto novo, que a sala debate antes de entrar.'))}
-			><ListPlus aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Propor uma cláusula nova')}</button
-		>
-	{/if}
-	{#if possoAssinar}
-		<button
-			class={['botao', assinei && 'botao--secundario']}
-			type="button"
-			{@attach dica(assinei ? t('Sua delegação deixa de apoiar o documento.') : t('Sua delegação mostra acordo com o texto e apoia o documento.'))}
-			onclick={() =>
-				executar(supabase.rpc('assinar', { p_documento: d.id, p_assinar: !assinei }), assinei ? t('Assinatura retirada.') : t('Documento assinado.'))}
-			>{assinei ? t('Retirar a assinatura') : t('Assinar')}</button
-		>
+	<!-- Passo 82: no celular, as duas ações da delegação ficam presas ao pé: o texto é comprido. -->
+	{#if possoPropor || possoAssinar}
+		<div class="sala-acoes presa-ao-pe">
+			{#if possoPropor}
+				<button class="botao" type="button" aria-haspopup="dialog" onclick={() => abrir(null, 'incluir')} {@attach dica(t('Sugerir um texto novo, que a sala debate antes de entrar.'))}
+					><ListPlus aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Propor uma cláusula nova')}</button
+				>
+			{/if}
+			{#if possoAssinar}
+				<button
+					class={['botao', assinei && 'botao--secundario']}
+					type="button"
+					{@attach dica(assinei ? t('Sua delegação deixa de apoiar o documento.') : t('Sua delegação mostra acordo com o texto e apoia o documento.'))}
+					onclick={() =>
+						executar(supabase.rpc('assinar', { p_documento: d.id, p_assinar: !assinei }), assinei ? t('Assinatura retirada.') : t('Documento assinado.'))}
+					>{assinei ? t('Retirar a assinatura') : t('Assinar')}</button
+				>
+			{/if}
+		</div>
 	{/if}
 	{#if ehMesa && ehWp && aberto}
 		<Confirmar

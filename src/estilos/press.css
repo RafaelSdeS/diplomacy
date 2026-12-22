@@ -108,6 +108,27 @@
 	gap: 1rem;
 }
 
+/* Passo 82: no notebook, "Publicar" gruda no pé da janela enquanto o formulário rola, como nos
+   modais; no celular, é a .presa-ao-pe. */
+@media (min-width: 1024px) {
+	.acoes.publicar {
+		position: sticky;
+		bottom: 0;
+		padding-block: 0.75rem;
+		border-top: var(--linha);
+		background: var(--cor-superficie);
+	}
+}
+
+.acoes.publicar {
+	margin: 0;
+}
+
+.publicar > p {
+	flex: 1 1 100%;
+	margin: 0;
+}
+
 .escrever .previa {
 	max-width: none;
 	min-width: 0;

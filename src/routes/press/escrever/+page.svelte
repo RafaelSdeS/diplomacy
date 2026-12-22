@@ -32,6 +32,9 @@
 	let erro = $state('');
 	let aviso = $state('');
 	let enviando = $state(false);
+	// Passo 82: data, imagem e citadas ficam recolhidas; um erro ali (a descrição que falta) as abre.
+	let detalhes = $state(false);
+	const comDetalhes = $derived(!!dataSimulacao || !!arquivos?.length || citadas.length > 0);
 
 	const veiculo = $derived(data.veiculos.find((v) => v.id === veiculoId) ?? data.veiculos[0]);
 	const delegacoes = $derived(data.delegacoes.filter((d) => d.comite_id === veiculo.comite_id));
@@ -75,6 +78,7 @@
 			const envio = mensagemDoEnvio(resultado, '');
 			if (envio.erro) {
 				erro = envio.erro;
+				detalhes ||= comDetalhes;
 				return;
 			}
 			const publicada = id;
@@ -103,7 +107,7 @@
 <h1>{t('Escrever matéria')}</h1>
 
 <div class="escrever">
-	<form class="formulario formulario--largo" onsubmit={publicar}>
+	<form class="formulario formulario--largo" onsubmit={publicar} oninvalidcapture={(e) => (detalhes ||= !!(e.target as HTMLElement).closest('details'))}>
 		{#if data.veiculos.length > 1}
 			<label class="campo">
 				{t('Veículo')}
@@ -135,39 +139,45 @@
 				{t('Atenção: o texto tem palavras que podem ferir o decoro ({palavras}). Você ainda pode publicar.', { palavras: achados.join(', ') })}
 			{/if}
 		</p>
-		<label class="campo">
-			{t('Data na simulação (opcional, para comitês históricos)')}
-			<input type="date" bind:value={dataSimulacao} />
-		</label>
-		<label class="campo">
-			{t('Imagem (opcional)')}
-			<input type="file" accept="image/*" bind:files={arquivos} />
-		</label>
-		{#if arquivos?.[0]}
-			<label class="campo">
-				{t('Descrição da imagem (para quem usa leitor de tela)')}
-				<input required maxlength="300" bind:value={descricao} {@attach contador(descricao)} />
-			</label>
-		{/if}
-		{#if delegacoes.length}
-			<Escolha rotulo={t('Delegações citadas')} botao={t('Escolher')} opcoes={delegacoes} bind:escolhidos={citadas} />
-		{/if}
-		{#if erro}
-			<p class="erro" role="alert">{erro}</p>
-		{/if}
-		{#if aviso}
-			<p class="sucesso" role="status">{aviso}</p>
-		{/if}
-		<button class="botao" disabled={enviando} {@attach dica(t('Publica a matéria no seu veículo; sem internet, ela sai depois sozinha.'))}>
-{enviando ? t('Publicando…') : t('Publicar')}</button>
+		<details class="recolhivel" bind:open={detalhes}>
+			<summary>{t('Mais detalhes')} <span class="recolhivel-ultimo">{t('data, imagem e delegações citadas')}</span></summary>
+			<div class="formulario formulario--largo">
+				<label class="campo">
+					{t('Data na simulação (opcional, para comitês históricos)')}
+					<input type="date" bind:value={dataSimulacao} />
+				</label>
+				<label class="campo">
+					{t('Imagem (opcional)')}
+					<input type="file" accept="image/*" bind:files={arquivos} />
+				</label>
+				{#if arquivos?.[0]}
+					<label class="campo">
+						{t('Descrição da imagem (para quem usa leitor de tela)')}
+						<input required maxlength="300" bind:value={descricao} {@attach contador(descricao)} />
+					</label>
+				{/if}
+				{#if delegacoes.length}
+					<Escolha rotulo={t('Delegações citadas')} botao={t('Escolher')} opcoes={delegacoes} bind:escolhidos={citadas} />
+				{/if}
+			</div>
+		</details>
+		<div class="acoes publicar presa-ao-pe">
+			{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
+			{#if aviso}<p class="sucesso" role="status">{aviso}</p>{/if}
+			<button class="botao" disabled={enviando} {@attach dica(t('Publica a matéria no seu veículo; sem internet, ela sai depois sozinha.'))}
+				>{enviando ? t('Publicando…') : t('Publicar')}</button
+			>
+		</div>
 	</form>
 
-	<section class="cartao materia previa" aria-labelledby="t-previa">
-		<h2 id="t-previa" class="rotulo">{t('Prévia')} · {veiculo.nome}</h2>
-		<p class="rotulo">{TIPOS_NOTICIA[tipo]}</p>
-		<p class="previa-titulo">{titulo || t('Título da matéria')}</p>
-		{#if linhaFina}<p class="linha-fina">{linhaFina}</p>{/if}
-		{#if previa}<img class="materia-imagem" src={previa} alt={descricao} />{/if}
-		{#each paragrafos(texto) as p, i (i)}<p>{p}</p>{/each}
-	</section>
+	{#if titulo.trim() || texto.trim()}
+		<section class="cartao materia previa" aria-labelledby="t-previa">
+			<h2 id="t-previa" class="rotulo">{t('Prévia')} · {veiculo.nome}</h2>
+			<p class="rotulo">{TIPOS_NOTICIA[tipo]}</p>
+			<p class="previa-titulo">{titulo || t('Título da matéria')}</p>
+			{#if linhaFina}<p class="linha-fina">{linhaFina}</p>{/if}
+			{#if previa}<img class="materia-imagem" src={previa} alt={descricao} />{/if}
+			{#each paragrafos(texto) as p, i (i)}<p>{p}</p>{/each}
+		</section>
+	{/if}
 </div>

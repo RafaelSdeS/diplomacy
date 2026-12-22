@@ -42,13 +42,21 @@ test('a matéria publicada no celular chega à capa sem recarregar, e a delegaç
 	await aoVivo(leitor);
 
 	const press = await abrir(browser, CONTAS.press, '/press/escrever', { width: 360, height: 740 });
+	// Passo 82: "Publicar" fica à vista desde o começo, e a prévia só vem com o texto.
+	await expect(press.getByRole('button', { name: 'Publicar' })).toBeInViewport({ ratio: 1 });
+	await expect(press.getByRole('region', { name: /^Prévia/ })).toHaveCount(0);
 	await press.getByLabel('Título').fill(TITULO);
 	await press
 		.getByLabel(/^Texto/)
 		.fill('O Brasil propôs um cessar-fogo. "Que merda de proposta", disse um diplomata.\n\nO debate continua.');
 	// O aviso de palavrão não bloqueia a publicação.
 	await expect(press.getByText(/^Atenção: o texto tem palavras/)).toContainText('(merda)');
+	await press.getByText('Mais detalhes').click();
 	await press.getByLabel('Imagem (opcional)').setInputFiles({ name: 'foto.png', mimeType: 'image/png', buffer: PNG });
+	// Com a imagem sem descrição, publicar abre os detalhes em vez de falhar calado.
+	await press.getByText('Mais detalhes').click();
+	await expect(press.getByLabel(/^Descrição da imagem/)).toBeHidden();
+	await press.getByRole('button', { name: 'Publicar' }).click();
 	await press.getByLabel(/^Descrição da imagem/).fill('Plenário do Conselho');
 	await press.getByRole('button', { name: 'Escolher: Delegações citadas' }).click();
 	await press.getByRole('group', { name: 'Delegações citadas' }).getByLabel('Brasil', { exact: true }).check();
