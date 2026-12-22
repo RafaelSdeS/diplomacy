@@ -12,6 +12,15 @@ test.beforeEach(({}, info) => {
 	test.skip(info.project.name === 'telao', 'o telão não tem cabeçalho');
 });
 
+// Passo 84: com só quatro telas no menu, a Diretoria da Press também tem o "Mais", e o cabeçalho cabe numa linha.
+test('no celular, o cabeçalho da Diretoria da Press cabe numa linha', async ({ page }, info) => {
+	test.skip(info.project.name !== 'celular', 'só no celular');
+	await entrar(page, 'diretoria-press@exemplo.test');
+	expect((await page.getByRole('banner').boundingBox())!.height).toBeLessThan(60);
+	await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Mais', exact: true }).click();
+	await expect(page.getByRole('main').getByRole('button', { name: /^Sair/ })).toBeVisible();
+});
+
 test('a lupa e o sino têm nome; tema e idioma trocam na hora; Tab percorre tudo', async ({ page }, info) => {
 	await entrar(page, CHILE);
 	const cabecalho = page.getByRole('banner');

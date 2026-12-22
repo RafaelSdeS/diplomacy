@@ -5,6 +5,7 @@
 	import { semAcentos } from '#lib/palavroes.ts';
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
+	import Confirmar from '#lib/ui/Confirmar.svelte';
 	import type { PageProps, Snapshot } from './$types';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
@@ -120,7 +121,7 @@
 	<input type="search" autocomplete="off" bind:value={busca} />
 </label>
 
-<ul class="lista" aria-label="Pessoas encontradas">
+<ul class="lista pessoas-checkin" aria-label="Pessoas encontradas">
 	{#each encontrados as p (p.email)}
 		{@const presente = data.presentes.has(p.email)}
 		<li>
@@ -135,11 +136,22 @@
 				{:else}
 					<button class="botao botao--pequeno" type="button" aria-label={`Marcar presença de ${p.nome}`} onclick={() => marcar(p.email, true)} {@attach dica(t('Registra que esta pessoa chegou hoje.'))}>Marcar presença</button>
 				{/if}
-				{#if !p.secretaria}
-					<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Gerar código de acesso para ${p.nome}`} onclick={() => gerarCodigo(p.email, p.nome)} {@attach dica(t('Cria um código de entrada de 30 minutos para quem perdeu o crachá.'))}>Gerar código</button>
-				{/if}
-				<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Revogar o crachá de ${p.nome}`} onclick={() => revogar(p.email, p.nome)} {@attach dica(t('O crachá e os códigos desta pessoa deixam de entrar no app.'))}>
-Revogar crachá</button>
+				<details class="mais-opcoes">
+					<summary class="botao botao--secundario botao--pequeno" aria-label={`Perdeu o crachá? ${p.nome}`} {@attach dica('Gera um código de entrada ou revoga o crachá desta pessoa.')}>Perdeu o crachá?</summary>
+					<div class="mais-opcoes-corpo">
+						{#if !p.secretaria}
+							<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Gerar código de acesso para ${p.nome}`} onclick={() => gerarCodigo(p.email, p.nome)} {@attach dica(t('Cria um código de entrada de 30 minutos para quem perdeu o crachá.'))}>Gerar código</button>
+						{/if}
+						<Confirmar
+							rotulo="Revogar crachá"
+							nome={`Revogar o crachá de ${p.nome}`}
+							classe="botao botao--secundario botao--pequeno"
+							pergunta={`Revogar o crachá de ${p.nome}?`}
+							explicacao="O crachá e os códigos desta pessoa deixam de entrar no app. Para ela entrar de novo, gere um código ou emita outro crachá."
+							acao={() => revogar(p.email, p.nome)}
+						/>
+					</div>
+				</details>
 			</span>
 		</li>
 	{:else}

@@ -37,6 +37,8 @@ test.afterAll(async ({}, info) => {
 });
 
 const cartao = (page: Page) => page.locator(`[data-sigla="${C.sigla}"]`);
+// Passo 84: o comitê muda de grupo. O "Sem sessão aberta" vem recolhido, então conta mesmo escondido.
+const noGrupo = (page: Page, nome: RegExp) => page.getByRole('list', { name: nome, includeHidden: true }).locator(`[data-sigla="${C.sigla}"]`);
 const aoVivo = (page: Page) => expect(page.locator('[data-ao-vivo="sim"]')).toBeVisible({ timeout: 10_000 });
 
 test('a sessão aberta e a nota parada aparecem no cartão sem recarregar, e o toque abre a sessão', async ({ page }) => {
@@ -44,11 +46,10 @@ test('a sessão aberta e a nota parada aparecem no cartão sem recarregar, e o t
 	await entrar(page, CONTAS.secretaria);
 	await page.goto('/secretaria');
 	await aoVivo(page);
-	await expect(cartao(page)).toContainText('Sem sessão aberta');
+	await expect(noGrupo(page, /^Sem sessão aberta/)).toHaveCount(1);
 
 	expect((await mesa.rpc('abrir_sessao', { p_comite: comite })).error).toBeNull();
-	await expect(cartao(page)).toContainText(/Sessão \d+ aberta/);
-	await expect(cartao(page)).not.toHaveClass(/sala-comite--parado/);
+	await expect(noGrupo(page, /^Em sessão/)).toContainText(/Sessão \d+ ·/);
 
 	// A nota gravada direto no banco, como se esperasse há 11 minutos.
 	const brasil = (await db.from('delegacao').select('id').eq('comite_id', comite).eq('nome', 'Brasil').single()).data!.id;
@@ -62,7 +63,8 @@ test('a sessão aberta e a nota parada aparecem no cartão sem recarregar, e o t
 	});
 	expect(nota.error).toBeNull();
 	await expect(cartao(page).getByRole('list', { name: `O que está parado no ${C.sigla}` })).toContainText('Nota de crise esperando');
-	await expect(cartao(page)).toHaveClass(/sala-comite--parado/);
+	await expect(noGrupo(page, /^Precisam de ajuda/)).toHaveCount(1);
+	await expect(noGrupo(page, /^Em sessão/)).toHaveCount(0);
 	await expect(cartao(page)).toContainText('1 nota esperando');
 
 	// O cartão inteiro abre a sessão do comitê (o canto do cartão, longe dos botões).

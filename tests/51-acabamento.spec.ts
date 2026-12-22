@@ -104,9 +104,13 @@ test('o "Voltar" devolve a tela com a busca, o filtro e a rolagem da coluna (pas
 	await page.getByLabel('Filtrar por papel').selectOption('delegado');
 	await page.getByRole('searchbox', { name: 'Buscar' }).fill('de');
 	const coluna = page.locator('.colunas-que-rolam > .cartao').first();
-	await coluna.evaluate((e) => (e.scrollTop = 600));
+	// Passo 84: 15 por vez; quantas estavam à mostra também volta.
+	await expect(coluna.getByRole('listitem')).toHaveCount(15);
+	await coluna.getByRole('button', { name: /^Mostrar mais/ }).click();
+	await expect(coluna.getByRole('listitem')).toHaveCount(65);
+	await coluna.evaluate((e) => (e.scrollTop = 1500));
 	const antes = await coluna.evaluate((e) => e.scrollTop);
-	expect(antes).toBeGreaterThan(100);
+	expect(antes).toBeGreaterThan(1000);
 
 	await page.getByRole('link', { name: 'Check-in' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Check-in' })).toBeVisible();

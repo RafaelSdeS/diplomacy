@@ -64,8 +64,6 @@ export const TELAS: Record<string, string> = {
 	'Anotado sobre {delegacao}': 'Notes about {delegacao}',
 	'Antes de enviar, o app pede para você confirmar.':
 		'The app asks you to confirm before sending.',
-	'Apaga a conta e os dados pessoais de quem pediu a exclusão.':
-		'Deletes the account and personal data of the person who asked for deletion.',
 	'Apaga este aviso para todos, na hora.':
 		'Deletes this announcement for everyone, right away.',
 	'Apaga o convite; quem já recebeu o papel continua com ele.':
@@ -312,8 +310,6 @@ export const TELAS: Record<string, string> = {
 	'O aviso aparece na Agora de quem você escolher e, para quem ativou, como notificação.': 'The notice shows up on the Now screen of whoever you choose and, for those who turned them on, as a notification.',
 	'O banco avisa na hora o que mudou (Supabase Realtime), e a tela relê só aquilo, para gastar pouco dado móvel.':
 		'The database announces right away what changed (Supabase Realtime), and the screen rereads only that, to use little mobile data.',
-	'O crachá e os códigos desta pessoa deixam de entrar no app.':
-		"This person's badge and codes stop signing in to the app.",
 	'O cronograma ainda está vazio.': 'The schedule is still empty.',
 	'O do meu comitê': "My committee's",
 	'O DPO é um arquivo PDF. Abra para ler.': 'The position paper is a PDF file. Open it to read.',

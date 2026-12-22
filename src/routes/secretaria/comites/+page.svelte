@@ -11,7 +11,7 @@
 	import Modal from '#lib/ui/Modal.svelte';
 	import ArrowUp from '@lucide/svelte/icons/arrow-up';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
-	import Globe from '@lucide/svelte/icons/globe';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import UserPlus from '@lucide/svelte/icons/user-plus';
@@ -31,8 +31,9 @@
 		await invalidate('app:comites');
 	}
 
-	// O comitê aberto no painel dos países, no convite da mesa e nos modais de adicionar.
+	// O comitê aberto no painel (passo 84) e nos modais que saem dele.
 	let atualId = $state('');
+	let noPainel = $state(false);
 	const atual = $derived(data.comites.find((c) => c.id === atualId));
 	const paisesDe = (id: string) => data.delegacoes.filter((d) => d.comite_id === id);
 	const resumoDe = (id: string) => data.resumo.find((r) => r.id === id);
@@ -95,26 +96,29 @@
 	}
 	async function apagarComite(c: Comite) {
 		const { error } = await supabase.rpc('apagar_comite', { p_id: c.id });
-		if (error) return falhou('pagina', error.message);
+		if (error) return falhou('painel', error.message);
 		ok = `${c.sigla} apagado.`;
+		painel?.fechar();
 		await recarregar();
 	}
 
-	// Os países do comitê, num painel lateral.
+	// O painel do comitê: a mesa, os tópicos, as ações e os países.
 	let painel = $state<Modal>();
-	function abrirPaises(c: Comite) {
+	function abrirPainel(c: Comite) {
 		atualId = c.id;
+		noPainel = true;
+		ok = '';
 		erro = { onde: '', texto: '' };
 		painel?.abrir();
 	}
 	async function mudarPais(d: Delegacao, mudanca: { vagas?: number; situacao?: Delegacao['situacao'] }) {
 		const { error } = await supabase.from('delegacao').update(mudanca).eq('id', d.id);
-		if (error) return falhou('paises', `Não foi possível mudar ${d.nome}.`);
+		if (error) return falhou('painel', `Não foi possível mudar ${d.nome}.`);
 		await recarregar();
 	}
 	async function removerPais(d: Delegacao) {
 		const { error } = await supabase.rpc('remover_delegacao', { p_id: d.id });
-		if (error) return falhou('paises', error.message);
+		if (error) return falhou('painel', error.message);
 		await recarregar();
 	}
 
@@ -191,8 +195,7 @@
 	// Convidar para a mesa: o convite com o papel e o comitê preenchidos.
 	let modalMesa = $state<Modal>();
 	let convidado = $state({ nome: '', email: '' });
-	function abrirMesa(c: Comite) {
-		atualId = c.id;
+	function abrirMesa() {
 		convidado = { nome: '', email: '' };
 		erro = { onde: '', texto: '' };
 		modalMesa?.abrir();
@@ -234,55 +237,27 @@
 		{data.terminaEm ? `Último dia: ${diaFim(data.terminaEm)}` : 'Definir o último dia do evento'}</button
 	>
 </div>
-{#if ok}<p class="sucesso" role="status">{ok}</p>{/if}
-{@render aviso('pagina')}
+<!-- Com o painel aberto, o aviso aparece nele. -->
+{#if ok && !noPainel}<p class="sucesso" role="status">{ok}</p>{/if}
 
 <ul class="lista comites">
 	{#each data.comites as c (c.id)}
-		{@const paises = paisesDe(c.id)}
+		{@const paises = paisesDe(c.id).length}
+		{@const inscritos = pessoas(c.id, 'delegado').length}
+		{@const mesa = mesaDe(c.id)}
 		<li>
-			<span>
-				<strong>{c.sigla}</strong> · {c.nome}
-				<span class="detalhe">
-					{paises.length}
-					{paises.length === 1 ? 'país' : 'países'} · {vagasDe(c.id)}
-					{vagasDe(c.id) === 1 ? 'vaga' : 'vagas'} · {pessoas(c.id, 'delegado').length} inscritos · {c.topicos.length}
-					{c.topicos.length === 1 ? 'tópico' : 'tópicos'}
+			<button class="comite-linha" type="button" onclick={() => abrirPainel(c)} {@attach dica('Abre o comitê: a mesa, os tópicos e os países.')}>
+				<span>
+					<strong>{c.sigla}</strong> · {c.nome}
+					{#if !paises}<span class="selo selo--alerta">sem países</span>{/if}
+					{#if !mesa}<span class="selo selo--alerta">sem mesa</span>{/if}
+					{#if !c.topicos.length}<span class="selo selo--alerta">sem tópicos</span>{/if}
+					<span class="detalhe">
+						{paises} {paises === 1 ? 'país' : 'países'} · {inscritos} {inscritos === 1 ? 'inscrito' : 'inscritos'}{#if mesa}<span class="mesa-na-linha">{' '}· Mesa: {mesa}</span>{/if}
+					</span>
 				</span>
-				<span class="detalhe">Mesa: {mesaDe(c.id) || 'ninguém ainda'}</span>
-			</span>
-			<span class="acoes">
-				<button
-					class="botao botao--secundario botao--pequeno"
-					type="button"
-					aria-label={`Países do ${c.sigla}`}
-					onclick={() => abrirPaises(c)}
-					{@attach dica('Adiciona, ajusta e remove os países, e marca as duplas.')}><Globe aria-hidden="true" size={16} /> Países</button
-				>
-				<button
-					class="botao botao--secundario botao--pequeno"
-					type="button"
-					aria-label={`Convidar para a mesa do ${c.sigla}`}
-					onclick={() => abrirMesa(c)}
-					{@attach dica('Cria o convite com o papel de mesa deste comitê.')}><UserPlus aria-hidden="true" size={16} /> Convidar para a mesa</button
-				>
-				<button
-					class="botao botao--secundario botao--pequeno"
-					type="button"
-					aria-label={`Editar ${c.sigla}`}
-					onclick={() => abrirComite(c)}
-					{@attach dica('Muda o nome, o idioma, a crise e os tópicos.')}><Pencil aria-hidden="true" size={16} /> Editar</button
-				>
-				{#if apagavel(c.id)}
-					<Confirmar
-						rotulo="Apagar"
-						classe="botao botao--secundario botao--pequeno"
-						pergunta={`Apagar o comitê ${c.sigla}?`}
-						explicacao="Os países e os tópicos dele saem junto. Só aparece enquanto o comitê não tem participantes, convites nem sessões."
-						acao={() => apagarComite(c)}
-					/>
-				{/if}
-			</span>
+				<ChevronRight aria-hidden="true" size={18} />
+			</button>
 		</li>
 	{:else}
 		<li class="suave">Nenhum comitê ainda: use "Novo comitê".</li>
@@ -339,13 +314,45 @@
 	</form>
 </Modal>
 
-<Modal lateral bind:this={painel} rotulo="t-paises">
+<Modal lateral bind:this={painel} rotulo="t-painel" onclose={() => (noPainel = false)}>
 	{#if atual}
-		{@const paises = paisesDe(atual.id)}
-		<h3 id="t-paises">Países do {atual.sigla}</h3>
+		{@const c = atual}
+		{@const paises = paisesDe(c.id)}
+		<h3 id="t-painel">{c.sigla} · {c.nome}</h3>
+		{#if ok}<p class="sucesso" role="status">{ok}</p>{/if}
+		{@render aviso('painel')}
+		<dl class="ficha ficha-do-painel">
+			<div><dt>Mesa</dt><dd>{mesaDe(c.id) || 'Ninguém ainda'}</dd></div>
+			<div>
+				<dt>{c.topicos.length === 1 ? '1 tópico' : `${c.topicos.length} tópicos`}</dt>
+				<dd>{#each c.topicos as topico, i (i)}<span class="topico">{i + 1}. {topico}</span>{:else}Nenhum ainda{/each}</dd>
+			</div>
+		</dl>
+		<div class="acoes">
+			<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Editar ${c.sigla}`} onclick={() => abrirComite(c)} {@attach dica('Muda o nome, o idioma, a crise e os tópicos.')}
+				><Pencil aria-hidden="true" size={16} /> Editar</button
+			>
+			<button
+				class="botao botao--secundario botao--pequeno"
+				type="button"
+				aria-label={`Convidar para a mesa do ${c.sigla}`}
+				onclick={abrirMesa}
+				{@attach dica('Cria o convite com o papel de mesa deste comitê.')}><UserPlus aria-hidden="true" size={16} /> Convidar para a mesa</button
+			>
+			{#if apagavel(c.id)}
+				<Confirmar
+					rotulo="Apagar"
+					classe="botao botao--secundario botao--pequeno"
+					pergunta={`Apagar o comitê ${c.sigla}?`}
+					explicacao="Os países e os tópicos dele saem junto. Só aparece enquanto o comitê não tem participantes, convites nem sessões."
+					acao={() => apagarComite(c)}
+				/>
+			{/if}
+		</div>
+		<h4>Países</h4>
 		<p class="suave">
 			{paises.length}
-			{paises.length === 1 ? 'país' : 'países'}, {vagasDe(atual.id)} vagas. O país em dupla recebe duas pessoas, que dividem o voto e o DPO.
+			{paises.length === 1 ? 'país' : 'países'}, {vagasDe(c.id)} {vagasDe(c.id) === 1 ? 'vaga' : 'vagas'}. O país em dupla recebe duas pessoas, que dividem o voto e o DPO.
 		</p>
 		<div class="acoes">
 			<button class="botao" type="button" onclick={abrirCatalogo} {@attach dica('Abre os 193 Estados-membros e os 2 observadores da ONU, para marcar vários de uma vez.')}
@@ -355,8 +362,7 @@
 				><Plus aria-hidden="true" size={18} strokeWidth={1.75} /> Outra delegação</button
 			>
 		</div>
-		{@render aviso('paises')}
-		<ul class="lista">
+		<ul class="lista" aria-label="Países">
 			{#each paises as d (d.id)}
 				<li>
 					<span class="com-bandeira"
@@ -441,13 +447,44 @@
 </Modal>
 
 <style>
-	/* As ações sempre embaixo do comitê, na mesma posição em todas as linhas. */
-	.comites li {
-		flex-direction: column;
-		align-items: flex-start;
+	/* O painel é estreito: o valor embaixo do rótulo. */
+	.ficha-do-painel div {
+		grid-template-columns: minmax(0, 1fr);
 	}
-	.comites li > .acoes {
-		margin: 0;
+	/* Passo 84: a linha inteira abre o painel do comitê. */
+	.comites li {
+		padding: 0;
+	}
+	.comite-linha {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		width: 100%;
+		padding: 0.55rem 0.25rem;
+		border: 0;
+		background: none;
+		color: inherit;
+		font: inherit;
+		line-height: 1.35;
+		text-align: left;
+		cursor: pointer;
+	}
+	.comite-linha:hover {
+		background: var(--cor-marinho-suave);
+	}
+	.comite-linha > :global(svg) {
+		flex: none;
+		color: var(--cor-marinho);
+	}
+	/* No celular, uma linha de detalhe: quem é a mesa está no painel, e a falta dela, no selo. */
+	@media (max-width: 639px) {
+		.mesa-na-linha {
+			display: none;
+		}
+	}
+	.topico {
+		display: block;
 	}
 	.situacao {
 		min-height: 2.75rem;

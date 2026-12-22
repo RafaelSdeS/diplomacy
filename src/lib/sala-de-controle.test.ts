@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertas, type ComiteNaSala } from './sala-de-controle.ts';
+import { agrupar, alertas, type ComiteNaSala } from './sala-de-controle.ts';
 
 const AGORA = Date.parse('2027-05-10T12:00:00Z');
 const minutosAtras = (min: number) => new Date(AGORA - min * 60_000).toISOString();
@@ -45,5 +45,17 @@ describe('alertas da sala de controle', () => {
 	});
 	it('presidência vazia não alerta', () => {
 		expect(alertas(comite({ presidencia: null }), AGORA)).toEqual([]);
+	});
+});
+
+describe('os grupos da sala de controle', () => {
+	it('o parado vem primeiro, mesmo sem sessão; os outros se dividem por sessão', () => {
+		const parado = comite({ id: 'p', numero: null, notas: 1, nota_mais_antiga: minutosAtras(11) });
+		const emSessao = comite({ id: 's' });
+		const fechado = comite({ id: 'f', numero: null });
+		const g = agrupar([fechado, emSessao, parado], AGORA);
+		expect(g.ajuda.map((x) => x.c.id)).toEqual(['p']);
+		expect(g.emSessao.map((c) => c.id)).toEqual(['s']);
+		expect(g.semSessao.map((c) => c.id)).toEqual(['f']);
 	});
 });

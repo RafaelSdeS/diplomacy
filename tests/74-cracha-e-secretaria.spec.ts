@@ -48,6 +48,7 @@ test('emitir um crachá e entrar com ele ficam no registro da secretaria', async
 	await entrar(page, CONTAS.secretaria);
 	await page.goto('/secretaria/dados');
 	const cartao = page.getByRole('region', { name: 'Crachás e códigos' });
+	await cartao.getByText(/^Últimas emissões/).click();
 	await expect(cartao.getByRole('listitem').filter({ hasText: `Crachá emitido: ${EMAIL}` })).toBeVisible();
 	await cartao.getByLabel('Histórico de uma pessoa (e-mail)').fill(EMAIL);
 	await cartao.getByRole('button', { name: 'Ver o histórico' }).click();

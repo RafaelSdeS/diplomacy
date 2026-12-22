@@ -258,7 +258,7 @@ main.main-sem-moldura {
 	list-style: none;
 }
 
-/* Os itens dividem a largura; com pouco espaço, o rótulo encurta em vez de vazar. */
+/* Os itens dividem a largura; na lateral recolhida, o rótulo encurta em vez de vazar. */
 .navegacao li {
 	flex: 1 1 0;
 	min-width: 0;
@@ -269,6 +269,25 @@ main.main-sem-moldura {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* Passo 84: na barra de baixo, o nome inteiro, em até duas linhas. */
+@media (max-width: 1023px) {
+	.navegacao ul a {
+		padding-inline: 0;
+		font-size: 0.7rem;
+	}
+
+	.navegacao ul a[aria-current] {
+		letter-spacing: -0.03em;
+	}
+
+	.navegacao ul a span {
+		overflow: visible;
+		line-height: 1.15;
+		text-align: center;
+		white-space: normal;
+	}
 }
 
 .navegacao a {

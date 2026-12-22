@@ -33,7 +33,9 @@ test.afterAll(async ({}, info) => {
 	if (info.project.name === 'notebook') await limpar();
 });
 
-const linhaDoComite = (page: Page) => page.getByRole('main').getByRole('listitem').filter({ hasText: SIGLA });
+const linhaDoComite = (page: Page) => page.getByRole('main').getByRole('button', { name: new RegExp(`^${SIGLA} ·`) });
+// Passo 84: a linha abre o painel do comitê, com a mesa, as ações e os países.
+const painelDoComite = (page: Page) => page.getByRole('dialog', { name: `${SIGLA} · Comitê de teste`, exact: true });
 
 test('a secretaria monta um comitê, a mesa convidada o vê, e ele sai no fim', async ({ page, browser }) => {
 	await entrar(page, CONTAS.secretaria);
@@ -52,11 +54,14 @@ test('a secretaria monta um comitê, a mesa convidada o vê, e ele sai no fim', 
 	await form.getByRole('textbox', { name: 'Tópico 2', exact: true }).fill('Energia');
 	await form.getByRole('button', { name: 'Criar comitê' }).click();
 	await expect(page.getByRole('status')).toHaveText(`${SIGLA} criado. Agora, os países e a mesa.`);
-	await expect(linhaDoComite(page)).toContainText('2 tópicos');
+	await expect(linhaDoComite(page)).toContainText('sem países');
+	await expect(linhaDoComite(page)).toContainText('sem mesa');
 
 	// Três países pelo catálogo (a busca ignora acentos e acha pelo nome oficial).
-	await linhaDoComite(page).getByRole('button', { name: `Países do ${SIGLA}` }).click();
-	const painel = page.getByRole('dialog', { name: `Países do ${SIGLA}` });
+	await linhaDoComite(page).click();
+	const painel = painelDoComite(page);
+	const paises = painel.getByRole('list', { name: 'Países' }).getByRole('listitem');
+	await expect(painel).toContainText('2 tópicos');
 	await painel.getByRole('button', { name: 'Adicionar países' }).click();
 	const catalogo = page.getByRole('dialog', { name: `Adicionar países ao ${SIGLA}` });
 	await catalogo.getByLabel('Filtrar').fill('cote');
@@ -67,7 +72,7 @@ test('a secretaria monta um comitê, a mesa convidada o vê, e ele sai no fim', 
 	await catalogo.getByRole('checkbox', { name: 'Japão' }).check();
 	await catalogo.getByRole('button', { name: 'Adicionar 3 países' }).click();
 	await expect(catalogo).toBeHidden();
-	await expect(painel.getByRole('listitem')).toHaveCount(3);
+	await expect(paises).toHaveCount(3);
 
 	// O Brasil em dupla; no catálogo, ele vem desabilitado.
 	await painel.getByRole('checkbox', { name: 'Dupla: Brasil' }).check();
@@ -82,20 +87,22 @@ test('a secretaria monta um comitê, a mesa convidada o vê, e ele sai no fim', 
 	await outra.getByLabel('Nome', { exact: true }).fill('Cruz Vermelha');
 	await outra.getByLabel('Nome oficial').fill('International Committee of the Red Cross');
 	await outra.getByRole('button', { name: 'Adicionar a delegação' }).click();
-	await expect(painel.getByRole('listitem')).toHaveCount(4);
-	await painel.getByRole('listitem').filter({ hasText: 'Japão' }).getByRole('button', { name: 'Remover' }).click();
+	await expect(paises).toHaveCount(4);
+	await paises.filter({ hasText: 'Japão' }).getByRole('button', { name: 'Remover' }).click();
 	await page.getByRole('dialog', { name: `Remover Japão do ${SIGLA}?` }).getByRole('button', { name: 'Remover' }).click();
-	await expect(painel.getByRole('listitem')).toHaveCount(3);
-	await painel.press('Escape');
+	await expect(paises).toHaveCount(3);
 
 	// A mesa: a conta já existe, então recebe o papel na hora.
-	await linhaDoComite(page).getByRole('button', { name: `Convidar para a mesa do ${SIGLA}` }).click();
+	await painel.getByRole('button', { name: `Convidar para a mesa do ${SIGLA}` }).click();
 	const convite = page.getByRole('dialog', { name: `Convidar para a mesa do ${SIGLA}` });
 	await convite.getByLabel('Nome').fill('Mesa do 71');
 	await convite.getByLabel('E-mail').fill(MESA);
 	await convite.getByRole('button', { name: 'Convidar', exact: true }).click();
+	await expect(painel.getByRole('status')).toContainText(`Convite para a mesa do ${SIGLA} criado`);
+	await expect(painel.getByRole('button', { name: 'Apagar' })).toHaveCount(0);
+	await painel.press('Escape');
 	await expect(linhaDoComite(page)).toContainText('Mesa: Mesa do 71');
-	await expect(linhaDoComite(page).getByRole('button', { name: 'Apagar' })).toHaveCount(0);
+	await expect(linhaDoComite(page)).not.toContainText('sem mesa');
 
 	// A mesa convidada vê o comitê, com os tópicos e os países.
 	const outraAba = await (await browser.newContext()).newPage();
@@ -108,12 +115,13 @@ test('a secretaria monta um comitê, a mesa convidada o vê, e ele sai no fim', 
 	// Para apagar: tirar o acesso e o convite (em Participantes), e o comitê sai.
 	await irPeloMenu(page, 'Participantes');
 	await page.getByLabel('Filtrar por comitê').selectOption({ label: SIGLA });
-	await page.getByRole('region', { name: /^Com acesso/ }).getByRole('button', { name: 'Remover acesso' }).click();
-	await page.getByRole('dialog', { name: /^Remover o acesso de Mesa do 71/ }).getByRole('button', { name: 'Remover acesso' }).click();
+	await page.getByRole('region', { name: /^Com acesso/ }).getByRole('button', { name: /^Remover o acesso de Mesa do 71/ }).click();
+	await page.getByRole('dialog', { name: /^Remover o acesso de Mesa do 71/ }).getByRole('button', { name: 'Remover', exact: true }).click();
 	await page.getByRole('button', { name: `Remover o convite de ${MESA}` }).click();
 	await expect(page.getByRole('region', { name: /^Convites/ })).toContainText('Nenhum convite neste filtro.');
 	await irPeloMenu(page, 'Comitês');
-	await linhaDoComite(page).getByRole('button', { name: 'Apagar' }).click();
+	await linhaDoComite(page).click();
+	await painel.getByRole('button', { name: 'Apagar' }).click();
 	await page.getByRole('dialog', { name: `Apagar o comitê ${SIGLA}?` }).getByRole('button', { name: 'Apagar' }).click();
 	await expect(page.getByRole('status')).toHaveText(`${SIGLA} apagado.`);
 	await expect(linhaDoComite(page)).toHaveCount(0);
@@ -127,10 +135,11 @@ for (const tema of ['light', 'dark'] as const) {
 		await expect(page.getByRole('heading', { level: 1, name: 'Comitês' })).toBeVisible();
 		const axe = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
 		expect((await axe()).violations).toEqual([]);
-		await page.getByRole('button', { name: /^Países do / }).first().click();
-		await expect(page.getByRole('dialog', { name: /^Países do / })).toBeVisible();
+		await page.getByRole('main').getByRole('button', { name: /^CE-T ·/ }).click();
+		const painel = page.getByRole('dialog', { name: /^CE-T ·/ });
+		await expect(painel).toBeVisible();
 		expect((await axe()).violations).toEqual([]);
-		await page.getByRole('dialog', { name: /^Países do / }).getByRole('button', { name: 'Adicionar países' }).click();
+		await painel.getByRole('button', { name: 'Adicionar países' }).click();
 		await expect(page.getByRole('dialog', { name: /^Adicionar países ao / })).toBeVisible();
 		expect((await axe()).violations).toEqual([]);
 	});

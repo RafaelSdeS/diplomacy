@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { dica } from '#lib/dica.ts';
-	import { minutosDesde, segundosAtePrazo } from '#lib/crise.ts';
+	import { segundosAtePrazo } from '#lib/crise.ts';
 	import { formatarQuando, proximoItem } from '#lib/cronograma.ts';
-	import { alertas, TABELAS_SALA } from '#lib/sala-de-controle.ts';
+	import { agrupar, TABELAS_SALA, type ComiteNaSala } from '#lib/sala-de-controle.ts';
+	import { bureauPreside } from '#lib/sessao.ts';
 	import { FASES, type Fase } from '#lib/votacao.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
-	import QuemPreside from '#lib/ui/QuemPreside.svelte';
 	import Megaphone from '@lucide/svelte/icons/megaphone';
 	import Siren from '@lucide/svelte/icons/siren';
 	import type { PageProps } from './$types';
@@ -27,10 +27,8 @@
 	const agora = $derived(relogio + diferenca);
 
 	const comites = $derived(data.sala.comites);
-	// Os parados primeiro, para a secretaria ver sem rolar; os outros seguem pela sigla.
-	const cartoes = $derived(
-		comites.map((c) => ({ c, parado: alertas(c, agora) })).sort((a, b) => Number(!!b.parado.length) - Number(!!a.parado.length))
-	);
+	// Passo 84: só o comitê parado ganha um cartão; os outros são uma linha cada.
+	const grupos = $derived(agrupar(comites, agora));
 	const emSessao = $derived(comites.filter((c) => c.numero !== null).length);
 	const crises = $derived(comites.filter((c) => c.crise).length);
 	const proximo = $derived(proximoItem(data.cronograma, new Date(agora)));
@@ -62,84 +60,88 @@
 	>
 </section>
 
-<ul class="cartoes sala">
-	{#each cartoes as { c, parado } (c.id)}
-		<li class={['cartao', 'sala-comite', parado.length && 'sala-comite--parado', c.numero !== null && 'cartao--ao-vivo']} data-sigla={c.sigla}>
-			<h2>
+{#snippet dados(c: ComiteNaSala)}
+	{#if c.numero !== null}
+		<span class="sala-dado">
+			<span class="suave">Preside</span>
+			{#if bureauPreside(c.fase, c.mesa_assumiu, c.presidencia?.id)}Mesa{c.mesa_assumiu && c.fase === 'debate' ? ' (excepcional)' : ''}{:else}<NomeDelegacao sigla={c.sigla} delegacao={c.presidencia} link={false} />{/if}
+		</span>
+		{#if c.orador}
+			<span class="sala-dado"><span class="suave">Fala</span> <NomeDelegacao sigla={c.sigla} delegacao={c.orador} link={false} /></span>
+		{/if}
+	{/if}
+	{#if c.numero !== null || c.presentes}
+		<span class="sala-dado">{c.presentes} de {c.delegacoes} <span class="suave">{c.numero === null ? 'na última sessão' : 'presentes'}</span></span>
+	{/if}
+	{#if c.votacao}<span class="selo">Em votação: {c.votacao}</span>{/if}
+	{#if c.enviados}<span class="selo">{c.enviados} {c.enviados === 1 ? 'documento enviado' : 'documentos enviados'}</span>{/if}
+	{#if c.crise || c.notas}
+		{@const resta = c.crise ? segundosAtePrazo(c.crise.prazo, agora) : 0}
+		<a class="botao botao--secundario botao--pequeno" href={`/crise/${c.sigla}`} {@attach dica('Abre a fila de notas e as crises do comitê.')}
+			><Siren aria-hidden="true" size={16} />
+			<span
+				><span class="so-leitor">{c.sigla}: </span>{[
+					c.crise && `${c.crise.titulo}: ${resta ? `faltam ${minutos(Math.ceil(resta / 60))}` : 'prazo esgotado'}`,
+					c.notas && `${c.notas} ${c.notas === 1 ? 'nota esperando' : 'notas esperando'}`
+				]
+					.filter(Boolean)
+					.join(' · ')}</span
+			></a
+		>
+	{/if}
+{/snippet}
+
+{#snippet fase(c: ComiteNaSala)}{c.numero === null ? 'Sem sessão aberta' : `Sessão ${c.numero} · ${FASES[c.fase as Fase] ?? c.fase}${c.topico ? ` · Tópico ${c.topico_atual}: ${c.topico}` : ''}`}{/snippet}
+
+{#snippet linha(c: ComiteNaSala)}
+	<li class="sala-comite sala-linha" data-sigla={c.sigla}>
+		<a class="sala-comite-link" href={`/comite/${c.sigla}/sessao`} {@attach dica(`Abre a sessão do comitê: ${c.nome}.`)}>{c.sigla}</a>
+		<span class="sala-fase">{#if c.numero === null}{c.nome}{:else}{@render fase(c)}{/if}</span>
+		{@render dados(c)}
+	</li>
+{/snippet}
+
+{#if !comites.length}
+	<p class="suave">Nenhum comitê ainda: monte a edição em Comitês.</p>
+{:else}
+<h2 id="t-ajuda">Precisam de ajuda ({grupos.ajuda.length})</h2>
+{#if !grupos.ajuda.length}
+	<p class="suave">Nenhum comitê parado.</p>
+{:else}
+<ul class="cartoes sala" aria-labelledby="t-ajuda">
+	{#each grupos.ajuda as { c, parado } (c.id)}
+		<li class="cartao sala-comite sala-comite--parado" data-sigla={c.sigla}>
+			<h3>
 				<a class="sala-comite-link" href={`/comite/${c.sigla}/sessao`} {@attach dica('Abre a sessão do comitê.')}>{c.sigla}</a>
 				<span class="suave">{c.nome}</span>
-			</h2>
-			{#if parado.length}
-				<ul class="sala-alertas" aria-label={`O que está parado no ${c.sigla}`}>
-					{#each parado as a (a)}<li class="selo selo--erro">{a}</li>{/each}
-				</ul>
-			{/if}
-			<dl class="ficha">
-				<div>
-					<dt>Sessão</dt>
-					<dd>
-						{c.numero !== null ? `Sessão ${c.numero} aberta` : 'Sem sessão aberta'} · {FASES[c.fase as Fase] ?? c.fase}{#if c.topico}
-							· Tópico {c.topico_atual}: {c.topico}{/if}
-					</dd>
-				</div>
-				{#if c.numero !== null}
-					<div>
-						<dt>Presidência</dt>
-						<dd><QuemPreside fase={c.fase} mesaAssumiu={c.mesa_assumiu} presidencia={c.presidencia} sigla={c.sigla} motivo={c.motivo_mesa} /></dd>
-					</div>
-					<div>
-						<dt>Com a palavra</dt>
-						<dd>{#if c.orador}<NomeDelegacao sigla={c.sigla} delegacao={c.orador} link={false} />{:else}<span class="suave">Ninguém</span>{/if}</dd>
-					</div>
-				{/if}
-				{#if c.votacao}
-					<div>
-						<dt>Em votação</dt>
-						<dd>{c.votacao}</dd>
-					</div>
-				{/if}
-				{#if c.crise || c.notas}
-					<div>
-						<dt>Crise</dt>
-						<dd>
-							{#if c.crise}
-								{@const resta = segundosAtePrazo(c.crise.prazo, agora)}
-								<strong>{c.crise.titulo}</strong> · {resta ? `faltam ${minutos(Math.ceil(resta / 60))}` : 'prazo esgotado'}
-							{/if}
-							{#if c.notas}
-								<span class="detalhe-sala">
-									{c.notas}
-									{c.notas === 1 ? 'nota esperando' : 'notas esperando'}{c.nota_mais_antiga ? `, a mais antiga há ${minutos(minutosDesde(c.nota_mais_antiga, agora))}` : ''}
-								</span>
-							{/if}
-							<a class="botao botao--secundario botao--pequeno" href={`/crise/${c.sigla}`} {@attach dica('Abre a fila de notas e as crises do comitê.')}
-								><Siren aria-hidden="true" size={16} /> Crise do {c.sigla}</a
-							>
-						</dd>
-					</div>
-				{/if}
-				<div>
-					<dt>Presença</dt>
-					<dd>
-						{#if c.numero === null && !c.presentes}
-							<span class="suave">Sem chamada</span>
-						{:else}
-							{c.presentes} de {c.delegacoes}{c.numero === null ? ' na última sessão' : ''}
-						{/if}
-					</dd>
-				</div>
-				{#if c.enviados}
-					<div>
-						<dt>Documentos</dt>
-						<dd>{c.enviados} {c.enviados === 1 ? 'enviado à mesa' : 'enviados à mesa'}</dd>
-					</div>
-				{/if}
-			</dl>
+			</h3>
+			<ul class="sala-alertas" aria-label={`O que está parado no ${c.sigla}`}>
+				{#each parado as a (a)}<li class="selo selo--erro">{a}</li>{/each}
+			</ul>
+			<p class="sala-fase">{@render fase(c)}</p>
+			<div class="sala-dados">{@render dados(c)}</div>
 		</li>
-	{:else}
-		<li class="suave">Nenhum comitê ainda: monte a edição em Comitês.</li>
 	{/each}
 </ul>
+{/if}
+
+{#if grupos.emSessao.length}
+	<h2 id="t-em-sessao">Em sessão ({grupos.emSessao.length})</h2>
+	<ul class="lista" aria-labelledby="t-em-sessao">
+		{#each grupos.emSessao as c (c.id)}{@render linha(c)}{/each}
+	</ul>
+{/if}
+
+{#if grupos.semSessao.length}
+	<!-- Sem nenhum comitê em sessão (antes do evento), a lista já vem aberta. -->
+	<details class="recolhivel" open={!emSessao}>
+		<summary><h2 id="t-sem-sessao">Sem sessão aberta ({grupos.semSessao.length})</h2></summary>
+		<ul class="lista" aria-labelledby="t-sem-sessao">
+			{#each grupos.semSessao as c (c.id)}{@render linha(c)}{/each}
+		</ul>
+	</details>
+{/if}
+{/if}
 
 <style>
 	.sala-topo {
@@ -170,9 +172,10 @@
 		list-style: none;
 	}
 	/* O cartão inteiro abre a sessão: o link do título cobre o cartão, e o que é ação dentro
-	   dele (a crise, a ficha de quem preside) fica por cima. */
+	   dele (a crise) fica por cima. */
 	.sala-comite {
 		position: relative;
+		min-width: 0;
 	}
 	.sala-comite-link::after {
 		content: '';
@@ -184,11 +187,47 @@
 		position: relative;
 		z-index: 1;
 	}
-	.sala-comite h2 {
+	.sala-comite h3 {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: baseline;
 		gap: 0 0.5rem;
+	}
+	/* Uma linha por comitê: a sigla e a fase, e os dados lado a lado. */
+	.sala-linha {
+		justify-content: flex-start;
+		gap: 0.15rem 0.9rem;
+		padding: 0.6rem 0;
+	}
+	.sala-linha .sala-comite-link {
+		font-weight: 600;
+	}
+	.sala-dado {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.9rem;
+	}
+	@media (max-width: 639px) {
+		.sala-evento ul {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			width: 100%;
+		}
+		/* A sigla e a fase na primeira linha, os dados na segunda. O tópico comprido corta: o resto
+		   está na sessão. */
+		.sala-fase {
+			flex: 1 1 65%;
+			min-width: 0;
+			overflow: hidden;
+			white-space: nowrap;
+			text-overflow: ellipsis;
+		}
+	}
+	@media (min-width: 640px) {
+		.sala-fase {
+			flex: 1 1 18rem;
+		}
 	}
 	.sala-comite--parado {
 		border-color: var(--cor-erro);
@@ -198,22 +237,17 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 0.35rem;
-		margin: 0 0 0.75rem;
+		margin: 0 0 0.5rem;
 		padding: 0;
 		list-style: none;
 	}
-	.sala .ficha {
-		margin: 0;
+	.sala-comite--parado .sala-fase {
+		margin: 0 0 0.5rem;
 	}
-	.sala .ficha div {
-		grid-template-columns: 8rem minmax(0, 1fr);
-		padding: 0.5rem 0;
-	}
-	.sala .ficha dd :global(.quem-preside) {
-		margin: 0;
-	}
-	.detalhe-sala {
-		display: block;
-		margin-bottom: 0.35rem;
+	.sala-dados {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.9rem;
 	}
 </style>

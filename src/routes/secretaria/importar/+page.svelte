@@ -15,6 +15,7 @@
 		type Mapa,
 		type Origem
 	} from '#lib/importar.ts';
+	import { rotuloPapel } from '#lib/papeis.ts';
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import Escolha from '#lib/ui/Escolha.svelte';
@@ -210,7 +211,7 @@
 							<tr>
 								<td>{c.nome ?? ''}</td>
 								<td>{c.email}</td>
-								<td>{c.papel}</td>
+								<td>{rotuloPapel(c.papel)}</td>
 								<td>{siglaDe(c.comite_id)}</td>
 								<td>{nomeDe(c.delegacao_id)}</td>
 							</tr>
@@ -261,6 +262,10 @@
 				{#each resultado.problemas as p (p.linha)}<li>Linha {p.linha}: {p.mensagem}</li>{/each}
 			</ul>
 		{/if}
+	</section>
+
+	<!-- Passo 84: a prévia pode ter centenas de linhas; a ação fica sempre à vista. -->
+	<div class="acoes publicar presa-ao-pe">
 		<button
 			class="botao"
 			type="button"
@@ -270,7 +275,7 @@
 		>
 			Criar {convites.length} convites
 		</button>
-	</section>
+	</div>
 {/if}
 
 <Modal bind:this={modalTroca} rotulo="t-troca" classe="escolha-modal">

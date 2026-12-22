@@ -53,7 +53,6 @@
 	// notebook, todas na lateral.
 	const principal = $derived(papelPrincipal(data.participacoes));
 	const itens = $derived(menu(data.participacoes));
-	const temMais = $derived(itens.some((i) => i.mais));
 	// Passo 43: quem a pessoa é no evento fica sempre à vista na faixa (país ou papel).
 	// Passo 54: o papel no comitê primeiro, e os outros papéis depois ("Mesa · CSNU-T · Secretaria").
 	const eu = $derived(noComite(data.participacoes) ?? data.participacoes.find((p) => p.papel === principal) ?? data.participacoes[0]);
@@ -412,7 +411,7 @@
 					<CaixaDeSaida {pendentes} />
 					<!-- Passos 47 e 79: no celular, tema, idioma, Perfil e Sair ficam em "Mais" (.so-largo). -->
 					<button
-						class={['botao botao--secundario botao--pequeno botao--icone', temMais && 'so-largo']}
+						class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
 						type="button"
 						aria-label={escuro ? t('Usar o tema claro') : t('Usar o tema escuro')}
 						onclick={alternarTema}
@@ -421,7 +420,7 @@
 						{#if escuro}<Sun aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Moon aria-hidden="true" size={16} strokeWidth={1.75} />{/if}
 					</button>
 					<button
-						class={['botao botao--secundario botao--pequeno', temMais && 'so-largo']}
+						class={['botao botao--secundario botao--pequeno', comMenu && 'so-largo']}
 						type="button"
 						aria-label={idioma.atual === 'en' ? `EN · ${TROCAR_IDIOMA.pt}` : `PT · ${TROCAR_IDIOMA.en}`}
 						onclick={() => data.usuario && alternarIdioma(data.usuario.id)}
@@ -432,7 +431,7 @@
 					</button>
 					{#if comMenu}
 						<a
-							class={['botao botao--secundario botao--pequeno botao--icone', temMais && 'so-largo']}
+							class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
 							href="/perfil"
 							aria-label={t('Perfil')}
 							aria-current={page.url.pathname === '/perfil' ? 'page' : undefined}
@@ -442,7 +441,7 @@
 					{/if}
 					<!-- Passo 51: Sair só com o ícone (a confirmação evita sair sem querer). -->
 					<button
-						class={['botao botao--secundario botao--pequeno botao--icone', temMais && 'so-largo']}
+						class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
 						type="button"
 						aria-label={t('Sair')}
 						{@attach dica(t('Sai da sua conta neste aparelho; antes, pede para confirmar.'))}
@@ -494,15 +493,14 @@
 							</a>
 						</li>
 					{/each}
-					{#if temMais}
-						<li class="item-mais">
-							<a href="/mais" aria-current={maisMarcado}>
-								<Ellipsis aria-hidden="true" size={20} strokeWidth={1.5} />
-								<span>{t('Mais')}</span>
-								{#if mensagensEmMais && mensagensNovas.n}{@render contagemNovas()}{/if}
-							</a>
-						</li>
-					{/if}
+					<!-- Sempre à vista no celular: guarda também o Perfil, o tema, o idioma e o Sair (passo 84). -->
+					<li class="item-mais">
+						<a href="/mais" aria-current={maisMarcado}>
+							<Ellipsis aria-hidden="true" size={20} strokeWidth={1.5} />
+							<span>{t('Mais')}</span>
+							{#if mensagensEmMais && mensagensNovas.n}{@render contagemNovas()}{/if}
+						</a>
+					</li>
 					<!-- Passo 66: no notebook, o menu se recolhe e abre ao passar o mouse (ou no foco do teclado). -->
 					<li class="item-recolher">
 						<button type="button" aria-pressed={!!aparencia.menu} onclick={() => definirAparencia('menu', aparencia.menu ? '' : 'recolhido')}>

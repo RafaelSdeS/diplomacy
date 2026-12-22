@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
+	import Confirmar from '#lib/ui/Confirmar.svelte';
 	import CopyPlus from '@lucide/svelte/icons/copy-plus';
 	import Eraser from '@lucide/svelte/icons/eraser';
 	import { contador } from '#lib/contador.ts';
@@ -156,21 +157,26 @@
 <div class="cartoes">
 	<section class="cartao" aria-labelledby="t-pedidos">
 		<h2 id="t-pedidos">Pedidos de exclusão</h2>
-		<ul class="lista">
-			{#each data.pedidos as p (p.id)}
-				<li>
-					<span>{p.nome} <span class="detalhe">pedido em {new Date(p.criado_em).toLocaleDateString('pt-BR')}</span></span>
-					{#if p.pessoa_id}
-						<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => apagarPessoa(p.pessoa_id!, p.nome)}
-							{@attach dica(t('Apaga a conta e os dados pessoais de quem pediu a exclusão.'))}
-							>Apagar a conta de {p.nome}</button
-						>
-					{/if}
-				</li>
-			{:else}
-				<li class="suave">Nenhum pedido. Quem pede a exclusão no Perfil aparece aqui.</li>
-			{/each}
-		</ul>
+		{#if data.pedidos.length}
+			<ul class="lista">
+				{#each data.pedidos as p (p.id)}
+					<li>
+						<span>{p.nome} <span class="detalhe">pedido em {new Date(p.criado_em).toLocaleDateString('pt-BR')}</span></span>
+						{#if p.pessoa_id}
+							<Confirmar
+								rotulo={`Apagar a conta de ${p.nome}`}
+								classe="botao botao--secundario botao--pequeno"
+								pergunta={`Apagar a conta de ${p.nome}?`}
+								explicacao="A conta e os dados pessoais de quem pediu a exclusão são apagados agora. Não dá para desfazer."
+								acao={() => apagarPessoa(p.pessoa_id!, p.nome)}
+							/>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="suave">Nenhum pedido. Quem pede a exclusão no Perfil aparece aqui.</p>
+		{/if}
 	</section>
 
 	<section class="cartao" aria-labelledby="t-arquivo">
@@ -186,7 +192,7 @@
 		<h2 id="t-pesquisa">Pesquisa de satisfação</h2>
 		<ul class="lista">
 			{#each resumo as r (r.papel)}
-				<li><span>{rotuloPapel(r.papel)}: {r.n} respostas, nota média {r.media.toFixed(1)}</span></li>
+				<li><span>{rotuloPapel(r.papel)}: {r.n} {r.n === 1 ? 'resposta' : 'respostas'}, nota média {r.media.toFixed(1)}</span></li>
 			{:else}
 				<li class="suave">Nenhuma resposta ainda. A pesquisa aparece no Perfil de cada pessoa.</li>
 			{/each}
@@ -199,18 +205,6 @@
 	<section class="cartao" aria-labelledby="t-credenciais">
 		<h2 id="t-credenciais">Crachás e códigos</h2>
 		<p>Quem emitiu e revogou crachás e códigos. Nem a secretaria apaga este registro.</p>
-		<ul class="lista">
-			{#each lotes as l, i (i)}
-				<li>
-					<span>
-						{ACOES[l.acao]}{l.n > 1 ? ` (${l.n})` : `: ${l.detalhe ?? 'e-mail apagado'}`}
-						<span class="detalhe">{l.pessoa?.nome ?? 'conta apagada'} · {quando(l.em)}</span>
-					</span>
-				</li>
-			{:else}
-				<li class="suave">Nenhum crachá emitido ainda.</li>
-			{/each}
-		</ul>
 		<form class="formulario" onsubmit={verHistorico}>
 			<label class="campo">
 				Histórico de uma pessoa (e-mail)
@@ -229,6 +223,21 @@
 				{/each}
 			</ul>
 		{/if}
+		<details class="recolhivel emissoes">
+			<summary>Últimas emissões ({lotes.length})</summary>
+			<ul class="lista">
+				{#each lotes as l, i (i)}
+					<li>
+						<span>
+							{ACOES[l.acao]}{l.n > 1 ? ` (${l.n})` : `: ${l.detalhe ?? 'e-mail apagado'}`}
+							<span class="detalhe">{l.pessoa?.nome ?? 'conta apagada'} · {quando(l.em)}</span>
+						</span>
+					</li>
+				{:else}
+					<li class="suave">Nenhum crachá emitido ainda.</li>
+				{/each}
+			</ul>
+		</details>
 	</section>
 
 	<section class="cartao" aria-labelledby="t-fim">

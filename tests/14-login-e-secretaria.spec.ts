@@ -160,8 +160,16 @@ test('check-in pela busca e código de acesso para quem perdeu o crachá', async
 	await page.getByLabel('Buscar por nome ou e-mail').fill(`Importado ${RODADA} 002`);
 	await page.getByRole('button', { name: `Marcar presença de Importado ${RODADA} 002` }).click();
 	await expect(page.getByRole('list', { name: 'Pessoas encontradas' })).toContainText('Presente');
+	await page.locator('summary', { hasText: 'Perdeu o crachá?' }).click();
 	await page.getByRole('button', { name: `Gerar código de acesso para Importado ${RODADA} 002` }).click();
 	await expect(page.getByRole('status')).toHaveText(/^Código de Importado \d+ 002: [A-Z2-9]{8} \(vale por 30 minutos/);
+
+	// Passo 84: revogar tira a pessoa do app, então pede confirmação; cancelar não muda nada.
+	await page.getByRole('button', { name: `Revogar o crachá de Importado ${RODADA} 002` }).click();
+	const confirmar = page.getByRole('dialog', { name: `Revogar o crachá de Importado ${RODADA} 002?` });
+	await confirmar.getByRole('button', { name: 'Cancelar' }).click();
+	await expect(confirmar).toBeHidden();
+	await expect(page.getByRole('status')).toHaveText(/^Código de Importado/);
 });
 
 test('150 certificados saem numa única impressão', async ({ page }) => {

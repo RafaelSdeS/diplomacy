@@ -106,11 +106,14 @@
 				Cada crachá tem um QR que entra no app. Os códigos só aparecem agora: imprima logo. Emitir de novo invalida os
 				crachás anteriores das mesmas pessoas e tira essas pessoas do app (para quem perdeu um só, use o código da secretaria).
 			</p>
-			<p class="suave">
-				Cada crachá é uma tira: dobre na linha tracejada, com o QR para dentro do porta-crachá, virado para o peito. Peça que
-				ninguém poste foto do verso: o QR entra na conta da pessoa até o fim do evento. A secretaria entra com e-mail, e o
-				crachá dela sai sem QR.
-			</p>
+			<details class="recolhivel">
+				<summary>Como dobrar e entregar</summary>
+				<p class="suave">
+					Cada crachá é uma tira: dobre na linha tracejada, com o QR para dentro do porta-crachá, virado para o peito. Peça que
+					ninguém poste foto do verso: o QR entra na conta da pessoa até o fim do evento. A secretaria entra com e-mail, e o
+					crachá dela sai sem QR.
+				</p>
+			</details>
 			<label class="campo">
 				Comitê
 				<select bind:value={comite}>
@@ -134,7 +137,7 @@
 			{:else}
 				<button class="botao" type="button" onclick={emitir} {@attach dica(t('Gera um código novo para cada pessoa e monta os crachás com QR para imprimir.'))}>{ROTULO}</button>
 			{/if}
-			<p><a href="/secretaria/participantes">Voltar</a></p>
+			<a class="botao botao--secundario" href="/secretaria/participantes" {@attach dica('Volta para Participantes sem emitir nada.')}>Voltar</a>
 		</div>
 	{/if}
 </div>

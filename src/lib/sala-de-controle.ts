@@ -47,3 +47,14 @@ export function alertas(c: ComiteNaSala, agoraMs: number): string[] {
 		a.push(`${c.presidencia?.nome} preside e não está na chamada`);
 	return a;
 }
+
+/** Passo 84: quem precisa de ajuda primeiro (com sessão ou não), depois os que estão em sessão e os outros. */
+export function agrupar(comites: ComiteNaSala[], agoraMs: number) {
+	const todos = comites.map((c) => ({ c, parado: alertas(c, agoraMs) }));
+	const andando = todos.filter((x) => !x.parado.length).map((x) => x.c);
+	return {
+		ajuda: todos.filter((x) => x.parado.length),
+		emSessao: andando.filter((c) => c.numero !== null),
+		semSessao: andando.filter((c) => c.numero === null)
+	};
+}

@@ -1,3 +1,4 @@
+import { rotuloPapel } from '#lib/papeis.ts';
 import { eventoDaSecretaria } from '#lib/secretaria.ts';
 import { supabase, todasAsLinhas } from '#lib/supabase.ts';
 import type { PageLoad } from './$types';
@@ -27,7 +28,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		const p = pessoas.get(email) ?? { email, nome: c.nome ?? email, papeis: [], secretaria: false };
 		// Passo 74: a secretaria entra com e-mail, nunca com código.
 		p.secretaria ||= c.papel === 'secretaria';
-		p.papeis.push([c.papel, c.delegacao?.nome, c.comite?.sigla].filter(Boolean).join(' · '));
+		p.papeis.push([rotuloPapel(c.papel), c.delegacao?.nome, c.comite?.sigla].filter(Boolean).join(' · '));
 		pessoas.set(email, p);
 	}
 	return {

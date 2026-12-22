@@ -63,6 +63,8 @@ test('uma pessoa responde à pesquisa, baixa os próprios dados e pede a exclus�
 	await entrar(sec, CONTAS.secretaria);
 	await sec.goto('/secretaria/dados');
 	await sec.getByRole('button', { name: `Apagar a conta de ${NOME}` }).click();
+	// Passo 84: apagar uma conta não tem volta, então pede confirmação.
+	await sec.getByRole('dialog', { name: `Apagar a conta de ${NOME}?` }).getByRole('button', { name: `Apagar a conta de ${NOME}` }).click();
 	await expect(sec.getByRole('status')).toHaveText(`A conta de ${NOME} foi apagada.`);
 	const restou = await secretaria.from('convite').select('id').eq('email', EMAIL);
 	expect(restou.data).toEqual([]);

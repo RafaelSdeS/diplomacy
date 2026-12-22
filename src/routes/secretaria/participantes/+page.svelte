@@ -43,16 +43,19 @@
 		texto.toLocaleLowerCase('pt-BR').includes(busca.trim().toLocaleLowerCase('pt-BR'));
 	const convites = $derived(data.convites.filter((c) => passa(c, c.email)));
 	const inscritos = $derived(data.inscritos.filter((p) => passa(p, p.pessoa?.nome ?? '')));
+	// Passo 84: 15 de cada lista, e o resto a pedido. A busca e os filtros valem para todas.
+	let aMostra = $state({ inscritos: 15, convites: 15 });
 	function limpar() {
 		busca = filtroComite = filtroPapel = '';
 	}
 
 	function descrever(item: { papel: Papel; comite_id: string | null; delegacao_id: string | null }) {
-		const partes = [PAPEIS.find((p) => p.valor === item.papel)?.rotulo ?? item.papel];
+		// Com o país, "Delegado" sobra: a linha fica curta (passo 84).
+		const partes = item.delegacao_id ? [] : [PAPEIS.find((p) => p.valor === item.papel)?.rotulo ?? item.papel];
 		const sigla = data.comites.find((c) => c.id === item.comite_id)?.sigla;
 		const delegacao = data.delegacoes.find((d) => d.id === item.delegacao_id)?.nome;
-		if (sigla) partes.push(sigla);
 		if (delegacao) partes.push(delegacao);
+		if (sigla) partes.push(sigla);
 		return partes.join(' · ');
 	}
 
@@ -102,9 +105,9 @@
 	}
 
 	// O "Voltar" devolve a busca e os filtros (snapshot do SvelteKit).
-	export const snapshot: Snapshot<[string, string, string]> = {
-		capture: () => [busca, filtroComite, filtroPapel],
-		restore: (v) => ([busca, filtroComite, filtroPapel] = v)
+	export const snapshot: Snapshot<[string, string, string, typeof aMostra]> = {
+		capture: () => [busca, filtroComite, filtroPapel, $state.snapshot(aMostra)],
+		restore: (v) => ([busca, filtroComite, filtroPapel, aMostra] = v)
 	};
 </script>
 
@@ -154,10 +157,10 @@
 			<button class="botao" disabled={enviando}>{enviando ? 'Enviando…' : 'Convidar'}</button>
 		</form>
 	</AcaoEmModal>
-	<nav class="acoes" aria-label="Ferramentas da secretaria">
+	<nav class="acoes ferramentas" aria-label="Ferramentas da secretaria">
+		<a class="botao botao--secundario" href="/secretaria/checkin" {@attach dica(t('Marca quem chegou, pela lista ou pelo QR do crachá.'))}>Check-in</a>
 		<a class="botao botao--secundario" href="/secretaria/importar" {@attach dica(t('Cria os convites a partir da planilha CSV das inscrições.'))}>Importar inscrições</a>
 		<a class="botao botao--secundario" href="/imprimir/crachas" {@attach dica(t('Abre os crachás de todos os participantes para imprimir.'))}>Crachás</a>
-		<a class="botao botao--secundario" href="/secretaria/checkin" {@attach dica(t('Marca quem chegou, pela lista ou pelo QR do crachá.'))}>Check-in</a>
 		<a class="botao botao--secundario" href="/secretaria/certificados" {@attach dica(t('Emite e imprime os certificados de quem fez check-in.'))}>Certificados</a>
 		<a class="botao botao--secundario" href="/secretaria/dados" {@attach dica(t('Baixa o arquivo do evento e apaga os dados pessoais no fim.'))}>Dados e arquivo</a>
 	</nav>
@@ -171,7 +174,7 @@
 	<label class="campo">
 		Filtrar por comitê
 		<select bind:value={filtroComite}>
-			<option value="">Todos os comitês</option>
+			<option value="">Todos</option>
 			{#each data.comites as c (c.id)}
 				<option value={c.id}>{c.sigla}</option>
 			{/each}
@@ -180,7 +183,7 @@
 	<label class="campo">
 		Filtrar por papel
 		<select bind:value={filtroPapel}>
-			<option value="">Todos os papéis</option>
+			<option value="">Todos</option>
 			{#each PAPEIS as p (p.valor)}
 				<option value={p.valor}>{p.rotulo}</option>
 			{/each}
@@ -194,19 +197,28 @@
 	<p class="erro" role="alert">{erro}</p>
 {/if}
 
+{#snippet mais(lista: keyof typeof aMostra, total: number)}
+	{#if total > aMostra[lista]}
+		<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => (aMostra[lista] += 50)} {@attach dica('Mostra mais 50; a busca procura em todas.')}
+			>Mostrar mais ({total - aMostra[lista]})</button
+		>
+	{/if}
+{/snippet}
+
 <div class="colunas-que-rolam">
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<section class="cartao" aria-labelledby="t-inscritos" tabindex="0">
 		<h2 id="t-inscritos">Com acesso ({filtrando ? `${inscritos.length} de ${data.inscritos.length}` : data.inscritos.length})</h2>
 		<ul class="lista">
-			{#each inscritos as p (p.id)}
+			{#each inscritos.slice(0, aMostra.inscritos) as p (p.id)}
 				<li>
 					<span>
 						{p.pessoa?.nome}
 						<span class="detalhe">{descrever(p)}</span>
 					</span>
 					<Confirmar
-						rotulo="Remover acesso"
+						rotulo="Remover"
+						nome={`Remover o acesso de ${p.pessoa?.nome ?? 'esta pessoa'} (${descrever(p)})`}
 						classe="botao botao--secundario botao--pequeno"
 						pergunta={`Remover o acesso de ${p.pessoa?.nome ?? 'esta pessoa'} (${descrever(p)})?`}
 						explicacao="A pessoa sai do app em todos os aparelhos agora e para de receber notificações. Para voltar, precisa de um convite novo."
@@ -217,13 +229,14 @@
 				<li class="suave">{filtrando ? 'Ninguém com acesso neste filtro.' : 'Ninguém tem acesso ainda: crie convites ou importe as inscrições.'}</li>
 			{/each}
 		</ul>
+		{@render mais('inscritos', inscritos.length)}
 	</section>
 
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<section class="cartao" aria-labelledby="t-convites" tabindex="0">
 		<h2 id="t-convites">Convites ({filtrando ? `${convites.length} de ${data.convites.length}` : data.convites.length})</h2>
 		<ul class="lista">
-			{#each convites as c (c.id)}
+			{#each convites.slice(0, aMostra.convites) as c (c.id)}
 				<li>
 					<span>
 						{c.email}
@@ -241,5 +254,6 @@
 				<li class="suave">{filtrando ? 'Nenhum convite neste filtro.' : 'Nenhum convite ainda: use "Novo convite" ou "Importar inscrições".'}</li>
 			{/each}
 		</ul>
+		{@render mais('convites', convites.length)}
 	</section>
 </div>

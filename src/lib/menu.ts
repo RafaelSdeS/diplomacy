@@ -78,8 +78,7 @@ export function menu(participacoes: Participacao[]): Tela[] {
 				? [agora, ...(sessao ? [sessao] : []), ...comite, ...secretaria, press, ...geral]
 				: [agora, ...(sessao ? [sessao] : []), ...comite, press, ...geral, ...crise, ...secretaria];
 	const telas = ordem.filter((x) => !!x);
-	// Com até 5 telas, todas cabem na barra e não há "Mais".
-	return telas.map((x, i) => ({ ...x, mais: telas.length > NA_BARRA + 1 && i >= NA_BARRA }));
+	return telas.map((x, i) => ({ ...x, mais: i >= NA_BARRA }));
 }
 
 const dentro = (caminho: string, h: string) => caminho === h || (h !== '/' && caminho.startsWith(`${h}/`));
