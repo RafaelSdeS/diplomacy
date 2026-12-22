@@ -152,6 +152,9 @@ export const REGRAS_VOTACAO: Record<string, string> = bilingue({
 	unanimidade: 'unanimidade das delegações previstas'
 });
 
+/** Os votos a favor que uma votação procedimental pede, com estes presentes (como no banco). */
+export const maiorias = (presentes: number) => ({ simples: Math.floor(presentes / 2) + 1, doisTercos: Math.floor((2 * presentes + 2) / 3) });
+
 /** Assinaturas que a não-confiança pede: a fração das regras, das delegações previstas, para cima. */
 export function assinaturasDesconfianca(fracao: [number, number], delegacoes: { situacao: string }[]) {
 	return Math.ceil((delegacoes.filter((d) => d.situacao !== 'suspensa').length * fracao[0]) / fracao[1]);

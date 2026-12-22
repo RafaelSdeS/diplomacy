@@ -63,22 +63,41 @@ dialog.modal-painel .cartao {
 	box-shadow: none;
 }
 
+/* Passo 76: "Para decidir" é uma faixa: o título e as contagens numa linha. */
 .para-decidir {
-	padding-block: 0.75rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 1rem;
+}
+
+/* Só bureau e nada esperando: o título sozinho não diz nada. */
+.para-decidir:not(:has(li)) {
+	display: none;
 }
 
 .para-decidir h2 {
-	margin-bottom: 0.4rem;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	font-family: var(--fonte-ui);
+	font-size: 0.95rem;
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.08em;
+	color: var(--cor-texto-suave);
 }
 
-.para-decidir .lista li {
-	padding: 0.15rem 0;
+.para-decidir .lista {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin: 0;
 	border: 0;
 }
 
-.linha-decidir {
-	justify-content: space-between;
-	width: 100%;
+.para-decidir .lista li {
+	padding: 0;
+	border: 0;
 }
 
 /* Passo 43: nas telas ao vivo, o nome abre a ficha por cima, sem sair da tela.

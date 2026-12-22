@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { contaDaDelegacao, isolado } from '../scripts/delegacoes.ts';
-import { CONTAS, entrar, sair, abrirAcao, abrirPainel } from './ajuda.ts';
+import { abrirMenuDoPainel, CONTAS, entrar, sair, abrirAcao, abrirPainel } from './ajuda.ts';
 
 // Passo 39: a cópia do CSNU-T só deste arquivo (scripts/delegacoes.ts).
 const C = isolado('06');
@@ -75,6 +75,7 @@ test('a mesa sorteia o rodízio, abre a sessão e faz a chamada', async ({ page 
 	const sessao = page.getByRole('region', { name: 'Sessão' });
 	if (await sessao.getByText(/Sessão \d+ aberta/).isVisible()) {
 		await page.goto(PRESIDENCIA);
+		await abrirMenuDoPainel(page);
 		await page.getByRole('button', { name: 'Encerrar sessão' }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Encerrar sessão' }).click();
 		await expect(page.getByRole('heading', { name: /Sessão \d+ encerrada/ })).toBeVisible();
@@ -196,8 +197,7 @@ test('Enter dá a palavra ao próximo, e os dois aparelhos mostram o mesmo tempo
 	// Passo 59: a placa não é ordem; o Enter dá a palavra ao primeiro dos próximos, que a
 	// presidência escolhe.
 	const placas = painel.getByRole('region', { name: 'Placas levantadas' });
-	await placas.getByRole('button', { name: `Escolher para a lista curta: ${outra}` }).click();
-	await placas.getByRole('button', { name: /^Definir os próximos/ }).click();
+	await placas.getByRole('button', { name: outra, exact: true }).click();
 	await expect(painel.getByRole('region', { name: 'Próximos' })).toContainText(outra);
 	await painel.keyboard.press('Enter');
 	await expect(painel.getByRole('region', { name: 'Com a palavra' })).toContainText(outra);
@@ -368,7 +368,9 @@ for (const tema of ['light', 'dark'] as const) {
 test('uma presidência por vez: a delegação conduz e vota no painel; a mesa vê o bureau', async ({ browser }) => {
 	const painel = await abrir(browser, C.conta(contaDaDelegacao(preside)), PRESIDENCIA);
 	await expect(painel.getByRole('button', { name: 'Passar a presidência' })).toHaveCount(0);
-	await expect(painel.getByRole('region', { name: /^Sua delegação/ })).toBeVisible();
+	// Passo 76: quem preside também está na lista das delegações, para se dar a palavra.
+	await expect(painel.locator('.painel-delegacoes button.delegacao-linha', { hasText: preside })).toBeVisible();
+	await expect(painel.getByRole('button', { name: 'Pausar' })).toBeVisible();
 	const mesa = await abrir(browser, C.conta(CONTAS.mesa), PRESIDENCIA);
 	await expect(mesa.getByRole('region', { name: 'A mesa como bureau' })).toContainText(preside);
 	await expect(mesa.getByRole('button', { name: 'Pausar' })).toHaveCount(0);

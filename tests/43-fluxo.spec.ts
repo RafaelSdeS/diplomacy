@@ -86,7 +86,7 @@ test('no painel, o nome da delegação abre a ficha sem sair da tela', async ({ 
 	await entrar(page, MESA);
 	await page.goto(PAINEL);
 	await aoVivo(page);
-	await page.getByRole('region', { name: 'Placas levantadas' }).getByRole('button', { name: 'EUA', exact: true }).click();
+	await page.getByRole('region', { name: 'Placas levantadas' }).getByRole('button', { name: 'Abrir a ficha de EUA' }).click();
 	const ficha = page.getByRole('dialog', { name: 'EUA' });
 	await expect(ficha).toBeVisible();
 	await expect(ficha.getByRole('link', { name: 'Abrir a página da delegação' })).toBeVisible();

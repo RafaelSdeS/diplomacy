@@ -65,11 +65,11 @@ test('com mais de 12 placas, a presidência filtra a fila pelo nome', async ({ p
 	await expect(fila.getByRole('listitem')).toHaveCount(levantadas.length);
 
 	// Sem acento e sem maiúsculas, como nas outras listas longas (passo 38).
-	await fila.getByLabel('Filtrar').fill(busca);
+	await page.getByRole('searchbox', { name: 'Filtrar' }).fill(busca);
 	await expect(fila.getByRole('listitem')).toHaveCount(1);
 	await expect(fila.getByRole('listitem')).toContainText(alvo);
-	await fila.getByLabel('Filtrar').fill('xyz');
+	await page.getByRole('searchbox', { name: 'Filtrar' }).fill('xyz');
 	await expect(fila.getByRole('listitem')).toHaveText('Nenhuma delegação encontrada.');
-	await fila.getByLabel('Filtrar').fill('');
+	await page.getByRole('searchbox', { name: 'Filtrar' }).fill('');
 	await expect(fila.getByRole('listitem')).toHaveCount(levantadas.length);
 });

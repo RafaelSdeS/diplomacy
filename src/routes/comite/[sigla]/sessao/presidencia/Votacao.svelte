@@ -18,12 +18,11 @@
 		sessao: NonNullable<NonNullable<PageData['estado']>['sessao']>;
 		tela: Acoes;
 		ehMesa: boolean;
-		darPalavra: (delegacao: string | null) => unknown;
 	};
-	let { data, sessao, tela, ehMesa, darPalavra }: Props = $props();
+	let { data, sessao, tela, ehMesa }: Props = $props();
 
 	const votacao = $derived(data.votacao);
-	// Passo 59: a delegação que preside também é delegação: vota e discursa daqui.
+	// Passo 59: a delegação que preside também é delegação: vota daqui (e se dá a palavra pela lista).
 	const minha = $derived(data.participacoes.find((p) => p.comite_id === data.comite.id && p.papel === 'delegado'));
 	const souDaVez = $derived(!!minha?.delegacao_id && sessao.presidencia?.id === minha.delegacao_id && data.podePresidir);
 	const meuVoto = $derived(votacao?.votos.find((v) => v.delegacao_id === minha?.delegacao_id)?.escolha);
@@ -59,21 +58,15 @@
 		tela.rpc('registrar_voto', { p_votacao: votacao!.id, p_delegacao: delegacao, p_escolha: escolha });
 </script>
 
-{#if souDaVez && minha}
+{#if souDaVez && minha && votacao?.aberta}
 	<section class="cartao" aria-labelledby="t-sua-delegacao">
 		<h2 id="t-sua-delegacao">{t('Sua delegação')} · {minha.delegacao_nome}</h2>
-		{#if votacao?.aberta}
-			<p class="rotulo">{votacao.objeto}</p>
-			<Votar votacaoId={votacao.id} escolhas={possoVotar} {meuVoto} onerro={(m) => (tela.erro = m)} />
-		{/if}
-		<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => darPalavra(minha.delegacao_id!)}
-			{@attach dica(t('Sua delegação passa a falar, e o cronômetro começa.'))}
-			>{t('Dar a palavra a si mesma')}</button
-		>
+		<p class="rotulo">{votacao.objeto}</p>
+		<Votar votacaoId={votacao.id} escolhas={possoVotar} {meuVoto} onerro={(m) => (tela.erro = m)} />
 	</section>
 {/if}
 {#if votacao}
-	<section class="cartao cartao--destaque cartao-votacao" aria-labelledby="t-votacao">
+	<section class={['cartao cartao-votacao', votacao.aberta ? 'cartao--destaque' : 'cartao-votacao--ultima']} aria-labelledby="t-votacao">
 		<h2 id="t-votacao">{votacao.aberta ? t('Votação aberta') : t('Última votação')}</h2>
 		<!-- Passo 51 (lote 1): encerrada, a votação ocupa pouco; aberta, ganha destaque. -->
 		<p class={votacao.aberta ? 'destaque' : undefined}><button class="abre-ficha" type="button" onclick={() => (verVotacao = true)} {@attach dica(t('Ver os detalhes e os votos desta votação.'))}>{votacao.objeto}</button></p>

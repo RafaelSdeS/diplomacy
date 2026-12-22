@@ -67,8 +67,10 @@ test('a moção de debate por lista, aprovada, põe o debate em lista: a palavra
 	await entrar(page, MESA);
 	await page.goto(`/comite/${C.sigla}/sessao/presidencia`);
 	const lista = page.getByRole('region', { name: 'Lista de oradores, pela ordem das placas' });
-	await expect(lista.getByRole('button', { name: 'Dar a palavra a Chile' })).toBeVisible();
-	await expect(lista.getByRole('button', { name: /^Escolher/ })).toHaveCount(0);
+	await expect(lista.getByRole('listitem').first()).toContainText('Chile');
+	await expect(page.getByRole('button', { name: 'Dar a palavra a Chile' })).toBeVisible();
+	// A ordem é a das placas: a linha não escolhe.
+	await expect(lista.locator('button.delegacao-linha')).toHaveCount(0);
 
 	// A presidência pode voltar ao formal-informal quando quiser.
 	ok(await mesa.rpc('mudar_forma', { p_comite: comite, p_forma: 'formal_informal' }));

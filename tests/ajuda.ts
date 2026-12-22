@@ -30,6 +30,9 @@ export async function abrirPainel(page: Page, nome: string) {
 	await expect(page.getByRole('dialog', { name: nome })).toBeVisible();
 }
 
+/** Passo 76: abre o "Mais opções" do painel (assumir, atalhos e encerrar a sessão). */
+export const abrirMenuDoPainel = (page: Page) => page.locator('.menu-painel:not([open]) > summary').click();
+
 /** Passo 54: o modal fica no centro da janela (a menos de 2 px), no notebook e no celular. */
 export async function noCentro(dialogo: Locator) {
 	const page = dialogo.page();

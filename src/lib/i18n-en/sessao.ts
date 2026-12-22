@@ -26,8 +26,6 @@ export const SESSAO: Record<string, string> = {
 	'A delegação passou a vez e será chamada de novo no fim.':
 		'The delegation passed and will be called again at the end.',
 	'A fila de notas da crise, para responder às delegações.': 'The crisis note queue, to reply to the delegations.',
-	'A mesa age no lugar de uma delegação que faltou.':
-		'The dais acts on behalf of a delegation that is absent.',
 	'a mesa apresenta os tópicos e responde às perguntas. A lista de presidências é sorteada.': 'the dais presents the topics and answers questions. The chairing order is drawn.',
 	'A mesa aprova os pontos e moções, confirma as chegadas e avalia os documentos. Num caso excepcional, assume em "Mais opções".': 'The dais approves points and motions, confirms arrivals and reviews documents. In an exceptional case, it takes over under "More options".',
 	'A mesa assume a presidência desta sessão?': 'Should the dais take over the chair of this session?',
@@ -71,6 +69,7 @@ export const SESSAO: Record<string, string> = {
 	'Abre uma nota rápida ou o rascunho da sua próxima fala, sem sair da sessão.':
 		'Opens a quick note or the draft of your next speech, without leaving the session.',
 	'Abrir a aba Blocos': 'Open the Blocs tab',
+	'Abrir a ficha de {delegacao}': 'Open the file for {delegacao}',
 	'Abrir a sessão {n}': 'Open session {n}',
 	'Abrir a votação final': 'Open the final vote',
 	'Abrir lista especial': 'Open special list',
@@ -112,11 +111,11 @@ export const SESSAO: Record<string, string> = {
 		'Delegations vote on the whole draft now.',
 	'As delegações votam só as operativas marcadas.':
 		'Delegations vote only on the checked operative clauses.',
-	'As teclas do painel: dar a palavra, pausar e passar ao próximo.':
-		"The panel's keys: give the floor, pause and move to the next.",
 	'Assinar o pedido': 'Sign the request',
 	'Assumir uma delegação': 'Stand in for a delegation',
 	'Até 2 discursos a favor e 2 contra.': 'Up to 2 speeches in favour and 2 against.',
+	'Ausente na chamada: só delegações presentes entram nos próximos.':
+		'Absent at roll call: only delegations present can be next speakers.',
 	'Avança a plenária de abertura para a próxima etapa.':
 		'Moves the opening plenary on to the next stage.',
 	'baixa todas as placas.': 'lowers all placards.',
@@ -159,15 +158,13 @@ export const SESSAO: Record<string, string> = {
 	'Confirmar presença: {delegacao}': 'Confirm presence: {delegacao}',
 	'Corrigir os itens antes de liberar a agenda.':
 		'Fix the items before releasing the agenda.',
-	'dá a palavra ao primeiro dos próximos;': 'gives the floor to the first of the next speakers;',
+	'dá a palavra a quem está no botão;': 'gives the floor to the delegation on the button;',
 	'Dá mais 1 minuto ao debate.':
 		'Gives the debate 1 more minute.',
 	'Dá mais 30 segundos à fala.':
 		'Gives the speech 30 more seconds.',
-	'Dar a palavra a si mesma': 'Give the floor to itself',
 	'Dar a palavra a {delegacao}': 'Give the floor to {delegacao}',
 	'Debatido': 'Debated',
-	'Definir os próximos ({n})': 'Set the next speakers ({n})',
 	'Deixar': 'Leave',
 	'Delegação que levantou a placa': 'Delegation that raised the placard',
 	'Descer': 'Move down',
@@ -180,6 +177,7 @@ export const SESSAO: Record<string, string> = {
 	'Devolver a presidência a {delegacao}': 'Return the chair to {delegacao}',
 	'Divisão da questão: operativas votadas em separado': 'Division of the question: operative clauses voted separately',
 	'Do guia de regras do evento, com os ajustes deste comitê.': 'From the event rules guide, with this committee adjustments.',
+	'Dois terços: {n}': 'Two thirds: {n}',
 	'Em ordem': 'In order',
 	'Em ordem: {pedido}, {delegacao}': 'In order: {pedido}, {delegacao}',
 	'Encerrar a pausa': 'End the pause',
@@ -188,14 +186,13 @@ export const SESSAO: Record<string, string> = {
 	'Encerrar sessão': 'Close session',
 	'Enter cria o próximo item; Tab põe o item dentro do de cima, e Shift+Tab o tira.': 'Enter adds the next item; Tab nests the item under the one above, and Shift+Tab un-nests it.',
 	'Enviar à mesa': 'Send to the dais',
-	'Escolha pelo menos uma delegação entre as placas.':
-		'Choose at least one delegation among the placards.',
-	'Escolher para a lista curta: {delegacao}': 'Choose for the short list: {delegacao}',
+	'Escolha uma delegação na lista para ser a próxima.':
+		'Choose a delegation from the list to be next.',
 	'Escreva a fala; ela fica guardada até você usar.': 'Write the speech; it stays saved until you use it.',
 	'Escreva pelo menos um item.':
 		'Write at least one item.',
-	'Esta delegação passa a falar, e o cronômetro começa.':
-		'This delegation takes the floor, and the timer starts.',
+	'Esta delegação passa a falar, e o cronômetro começa (atalho: Enter).':
+		'This delegation takes the floor and the timer starts (shortcut: Enter).',
 	'Fala guardada no caderno.': 'Speech saved in the notebook.',
 	'Falar a favor': 'Speak in favour',
 	'Falar contra': 'Speak against',
@@ -235,6 +232,8 @@ export const SESSAO: Record<string, string> = {
 		'It is already the first item.',
 	'Já é o último item.':
 		'It is already the last item.',
+	'Já há quatro próximos: tire um para pôr outro.':
+		'There are already four next speakers: remove one to add another.',
 	'Lançar crise': 'Launch crisis',
 	'Lance uma crise preparada com um toque, ou escreva uma agora.': 'Launch a prepared crisis with one tap, or write one now.',
 	'Levanta a placa para pedir a palavra (a presidência escolhe quem fala: as placas não são uma fila), faz pontos e moções pelo botão do topo da Sessão, vota, marca posição nas propostas e assina; no bloco, quem propõe é o redator.':
@@ -242,6 +241,7 @@ export const SESSAO: Record<string, string> = {
 	'Liberar a agenda': 'Release the agenda',
 	'Liberar a agenda do tópico {n} para as delegações?': 'Release the agenda of topic {n} to the delegations?',
 	'Lista de oradores, pela ordem das placas': 'Speakers list, in the order placards were raised',
+	'Maioria: {n}': 'Majority: {n}',
 	'Mandar notas de crise à mesa e ler as respostas.': 'Send crisis notes to the dais and read the replies.',
 	'Marca ou desmarca a delegação como parte na disputa, que se abstém.':
 		'Marks or unmarks the delegation as a party to the dispute, which abstains.',
@@ -276,6 +276,8 @@ export const SESSAO: Record<string, string> = {
 	'Não foi possível sortear.': 'Could not draw.',
 	'Não há fala em andamento.':
 		'No speech is under way.',
+	'Nas votações procedimentais. Nas substantivas, as observadoras não contam, e o comitê pode ter regra própria.':
+		'For procedural votes. In substantive votes, observers do not count, and the committee may have its own rule.',
 	'Nenhum bloco ainda.': 'No blocs yet.',
 	'Nenhum pedido esperando o bureau.': 'No requests awaiting the dais.',
 	'Nenhuma alteração esperando.': 'No change waiting.',
@@ -288,12 +290,9 @@ export const SESSAO: Record<string, string> = {
 	'Ninguém avisou que chegou.': 'No one has checked in.',
 	'Ninguém está com a palavra.':
 		'Nobody has the floor.',
-	'No debate por lista, a palavra segue a ordem das placas.': 'In a speakers-list debate, the floor follows the order of the placards.',
 	'No lugar de {delegacao}': 'Standing in for {delegacao}',
 	'Nota rápida': 'Quick note',
 	'Notas e diretivas': 'Notes and directives',
-	'O caso excepcional: a mesa assume ou devolve a presidência.':
-		'The exceptional case: the dais takes over or hands back the chair.',
 	'O comitê segue sempre a mesma ordem. Na Sessão, a linha do topo mostra em que momento ele está, o que fazer agora e o que vem depois.': 'The committee always follows the same order. In the Session, the line at the top shows where it is, what to do now and what comes next.',
 	'O cronômetro para e a presidência passa à próxima delegação na sessão seguinte.': 'The timer stops and the chair passes to the next delegation in the next session.',
 	'O debate de cada tópico': 'The debate of each topic',
@@ -305,14 +304,14 @@ export const SESSAO: Record<string, string> = {
 	'O que anotar': 'What to note',
 	'O que cada um faz': 'Who does what',
 	'O que fazer neste item': 'What to do with this item',
+	'O que se usa pouco: assumir, os atalhos do teclado e encerrar a sessão.':
+		'Rarely used: taking over, keyboard shortcuts and closing the session.',
 	'O que você quer lembrar?': 'What do you want to remember?',
 	'O tempo acabou: o debate volta à forma formal-informal.':
 		'Time is up: the debate goes back to the formal-informal format.',
 	'O texto que a sala escreve sobre este item.': 'The text the room writes on this item.',
 	'oculta das delegações': 'hidden from the delegations',
 	'Ordem sorteada': 'Drawn order',
-	'Os escolhidos passam a ser os próximos, nesta ordem.':
-		'The chosen delegations become the next speakers, in this order.',
 	'Os itens do tópico e as alterações propostas.':
 		"The topic's items and the proposed changes.",
 	'Os pedidos das delegações para aceitar, votar ou recusar.':
@@ -353,8 +352,8 @@ export const SESSAO: Record<string, string> = {
 	'Pedido retirado.': 'Request withdrawn.',
 	'Pela mesa: você está no lugar de {delegacao}.': 'For the dais: you are standing in for {delegacao}.',
 	'pergunte se alguma delegação se opõe: sem objeção, consenso; com objeção, votação': 'ask whether any delegation objects: no objection, consensus; with an objection, a vote',
-	'Põe a delegação na lista curta dos próximos, até quatro.':
-		'Adds the delegation to the short list of next speakers, up to four.',
+	'Põe a delegação entre os próximos, até quatro.':
+		'Adds the delegation to the next speakers, up to four.',
 	'Põe o item dentro do item de cima, como subitem.':
 		'Puts the item inside the one above, as a sub-item.',
 	'Ponto ou moção': 'Point or motion',
@@ -422,8 +421,6 @@ export const SESSAO: Record<string, string> = {
 	'Sua delegação está impedida pela crise.': 'Your delegation is barred by the crisis.',
 	'Sua delegação está impedida pela crise: {motivo}': 'Your delegation is barred by the crisis: {motivo}',
 	'Sua delegação não vota nesta questão (ausente na chamada, observadora ou suspensa).': 'Your delegation does not vote on this question (absent at roll call, observer or suspended).',
-	'Sua delegação passa a falar, e o cronômetro começa.':
-		'Your delegation starts speaking, and the timer starts.',
 	'Sua posição sobre: {alteracao}': 'Your position on: {alteracao}',
 	'Subir um nível': 'Outdent',
 	'Subir um nível: item {n}': 'Outdent: item {n}',
@@ -431,20 +428,22 @@ export const SESSAO: Record<string, string> = {
 		'Suggests a new item at the end of the agenda, for the room to debate.',
 	'Tecnologia restrita: durante a sessão, a mesa registra as falas e os votos.': 'Restricted technology: during the session, the dais records speeches and votes.',
 	'Telas da sessão': 'Session screens',
+	'Tempo de fala': 'Speaking time',
 	'Tempo de fala (segundos)': 'Speaking time (seconds)',
 	'Tempo do informal-informal esgotado': 'Unmoderated caucus time is up',
-	'Tempos rápidos': 'Quick times',
 	'Termina a pausa para pontos e moções e volta ao debate.':
 		'Ends the pause for points and motions and returns to the debate.',
 	'Tira 1 minuto do debate.':
 		'Takes 1 minute off the debate.',
 	'Tira 10 segundos da fala.':
 		'Takes 10 seconds off the speech.',
+	'Tira a delegação dos próximos.': 'Removes the delegation from the next speakers.',
 	'Tira o item de dentro do item de cima.':
 		'Moves the item out of the one above.',
 	'Tira o pedido da mesa; dá para desfazer logo em seguida.':
 		'Takes the request back from the dais; you can undo it right after.',
 	'Tirar: item {n}': 'Remove: item {n}',
+	'Todas estão com a placa levantada.': 'All of them have their placard raised.',
 	'Troca o item de lugar com o de baixo.':
 		'Swaps the item with the one below.',
 	'Troca o item de lugar com o de cima.':

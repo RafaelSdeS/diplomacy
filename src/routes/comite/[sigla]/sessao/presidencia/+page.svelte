@@ -3,7 +3,7 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { goto } from '$app/navigation';
-	import { bureauPreside, SITUACAO_PONTO } from '#lib/sessao.ts';
+	import { bureauPreside, quemFalaASeguir, SITUACAO_PONTO } from '#lib/sessao.ts';
 	import { Acoes } from '#lib/acoes.svelte.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
@@ -34,8 +34,32 @@
 	);
 	const emDiscussao = $derived(sessao?.pontos.find((p) => p.status === 'em_discussao'));
 	const lista = $derived(listaAtiva(data.lista, emDiscussao?.id, data.fase));
-	const proximo = $derived(proximoDaLista(lista));
-	const proximos = $derived(sessao?.proximos ?? []);
+	const daLista = $derived(proximoDaLista(lista));
+	// Passo 66: no debate por lista (formal-formal), a palavra segue a ordem das placas.
+	const porLista = $derived(data.fase === 'debate' && data.estado?.forma === 'formal_formal');
+
+	// Passo 76: os próximos, escolhidos na coluna das delegações. O banco troca a lista inteira de
+	// cada vez; por isso, enquanto grava, vale a lista da tela, e as gravações vão uma de cada vez:
+	// dois cliques rápidos não apagam um ao outro.
+	let escolhidos = $state.raw<string[] | null>(null);
+	let gravando: Promise<unknown> = Promise.resolve();
+	const idsProximos = $derived(escolhidos ?? (sessao?.proximos ?? []).flatMap((p) => p.delegacao?.id ?? []));
+	const proximos = $derived(idsProximos.flatMap((id) => data.delegacoes.find((d) => d.id === id) ?? []));
+	function alternarProximo(delegacao: string) {
+		const novos = idsProximos.includes(delegacao) ? idsProximos.filter((d) => d !== delegacao) : [...idsProximos, delegacao];
+		escolhidos = novos;
+		gravando = gravando
+			.catch(() => {})
+			.then(() => rpc('definir_proximos', { p_comite: comite, p_delegacoes: novos }))
+			.finally(() => {
+				if (escolhidos === novos) escolhidos = null;
+			});
+	}
+	// Quem recebe a palavra pelo botão do palco e pelo Enter: sempre a mesma delegação.
+	const seguinte = $derived(
+		quemFalaASeguir({ daLista: daLista?.delegacao, porLista, placas: (sessao?.pedidos ?? []).map((p) => p.delegacao), proximos })
+	);
+	const votando = $derived(!!data.podePresidir && !!data.votacao?.aberta);
 	const pausado = $derived(data.estado?.cronometro_pausado_restante_seg !== null);
 	const correndo = $derived(!!data.estado?.cronometro_inicio && !pausado);
 	// O relógio de cada segundo, para os prazos, a pausa e o tempo do debate (passo 28).
@@ -73,25 +97,26 @@
 	const duracaoMin = (r: { inicio: string; fim: string }) => Math.max(1, Math.round((Date.parse(r.fim) - Date.parse(r.inicio)) / 60_000));
 
 	// Sem delegação (null), encerra a fala. Os tipos gerados não sabem que o argumento aceita null.
-	const darPalavra = (delegacao: string | null) =>
-		rpc('dar_palavra', { p_comite: comite, p_delegacao: delegacao as string, p_seg: tempoFala });
+	// Espera a gravação dos próximos: ela, chegando depois, devolveria quem acabou de receber a palavra.
+	const darPalavra = async (delegacao: string | null) => {
+		await gravando.catch(() => {});
+		return rpc('dar_palavra', { p_comite: comite, p_delegacao: delegacao as string, p_seg: tempoFala });
+	};
 	const pausarOuRetomar = () =>
 		pausado ? rpc('retomar', { p_comite: comite }) : correndo ? rpc('pausar', { p_comite: comite }) : undefined;
 	const baixarTodas = () => rpc('baixar_todas_placas', { p_comite: comite });
 
-	// Atalhos: Espaço pausa ou retoma; Enter dá a palavra ao primeiro dos próximos (ou ao
-	// próximo da lista de oradores), nunca à placa mais antiga (passo 59); B baixa todas as
-	// placas. Só fora de campos e botões.
+	// Atalhos: Espaço pausa ou retoma; Enter dá a palavra a quem o botão do palco mostra; B baixa
+	// todas as placas. Só fora de campos e botões.
 	function atalho(evento: KeyboardEvent) {
 		const alvo = evento.target as HTMLElement;
 		if (alvo.closest('input, textarea, select, button:not([aria-disabled="true"]), a, summary, dialog, [contenteditable]')) return;
-		const seguinte = proximos[0]?.delegacao?.id ?? proximo?.delegacao?.id;
 		if (evento.key === ' ') {
 			evento.preventDefault();
 			void pausarOuRetomar();
 		} else if (evento.key === 'Enter' && seguinte) {
 			evento.preventDefault();
-			void darPalavra(seguinte);
+			if (!evento.repeat) void darPalavra(seguinte.id);
 		} else if (evento.key.toLowerCase() === 'b') {
 			evento.preventDefault();
 			void baixarTodas();
@@ -177,50 +202,52 @@
 
 	<!-- Passo 62: a crise é uma faixa acima das colunas; "Com a palavra" fica sempre à vista. -->
 	<AlertaCrise compacta incidentes={data.incidentes} {diferenca} />
-	<!-- Passo 51: com a votação aberta, ninguém fala; o painel mostra só a votação e o que decidir. -->
-	<div class={['painel', data.podePresidir && data.votacao?.aberta && 'painel--votacao']}>
-		{#if !data.podePresidir}
-			<!-- Passo 59: com a delegação da vez conduzindo, a mesa é só bureau. -->
-			<div class="painel-coluna">{@render bureau()}</div>
-		{:else}
+	<!-- Passo 76: as delegações à esquerda e um palco no centro. Com a votação aberta, ninguém fala:
+		 ficam só a votação e o que decidir (passo 51). Quem é só bureau não escolhe oradores. -->
+	<div class={['painel', votando && 'painel--votacao', (votando || !data.podePresidir) && 'painel--sem-delegacoes']}>
 		<div class="painel-coluna">
-			<ColunaFila
-				{data}
-				{sessao}
-				{tela}
-				{ehMesa}
-				instante={agora + diferenca}
-				{lista}
-				{proximo}
-				emDiscussao={!!emDiscussao}
-				{darPalavra}
-				{baixarTodas}
-			/>
-		</div>
-
-		<div class="painel-coluna">
-			<ColunaPalavra
-				{data}
-				estado={data.estado}
-				{sessao}
-				{tela}
-				{ehMesa}
-				instante={agora + diferenca}
-				{diferenca}
-				bind:tempoFala
-				{pausado}
-				{correndo}
-				{pausarOuRetomar}
-				{darPalavra}
-			/>
-		</div>
-		{/if}
-
-		<div class="painel-coluna painel-coluna--decisao">
-			<Votacao {data} {sessao} {tela} {ehMesa} {darPalavra} />
-
 			<ParaDecidir {data} {sessao} {tela} {ehMesa} />
+			{#if !data.podePresidir}
+				<!-- Passo 59: com a delegação da vez conduzindo, a mesa é só bureau. -->
+				{@render bureau()}
+			{:else if !votando}
+				<ColunaPalavra
+					{data}
+					estado={data.estado}
+					{sessao}
+					{tela}
+					{ehMesa}
+					instante={agora + diferenca}
+					{diferenca}
+					bind:tempoFala
+					{pausado}
+					{correndo}
+					{pausarOuRetomar}
+					{darPalavra}
+					{seguinte}
+					proximos={porLista || daLista ? [] : proximos}
+					{lista}
+					emDiscussao={!!emDiscussao}
+				/>
+			{/if}
+			<Votacao {data} {sessao} {tela} {ehMesa} />
 		</div>
+		{#if data.podePresidir && !votando}
+			<div class="painel-delegacoes">
+				<ColunaFila
+					{data}
+					{sessao}
+					{tela}
+					{ehMesa}
+					instante={agora + diferenca}
+					proximos={idsProximos}
+					{alternarProximo}
+					{porLista}
+					comLista={!!daLista}
+					{baixarTodas}
+				/>
+			</div>
+		{/if}
 	</div>
 {/if}
 

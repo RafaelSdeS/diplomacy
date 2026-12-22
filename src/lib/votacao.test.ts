@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparVotos, assinaturasDesconfianca, escolhasPermitidas, escreverEsboco, lerEsboco, listaAtiva, presidenciaEmVigor, proximoDaLista, textoResultado } from './votacao.ts';
+import { agruparVotos, assinaturasDesconfianca, escolhasPermitidas, escreverEsboco, lerEsboco, listaAtiva, maiorias, presidenciaEmVigor, proximoDaLista, textoResultado } from './votacao.ts';
 
 describe('escolhasPermitidas', () => {
 	it('questão procedimental: só a favor ou contra, e observadora vota', () => {
@@ -97,5 +97,13 @@ describe('agruparVotos', () => {
 	it('"sem voto" só tem quem podia votar: presente, não suspensa e, na substantiva, membro', () => {
 		expect(nomes(agruparVotos(delegacoes, votos, 'procedimental', presentes).sem_voto)).toEqual(['Espanha']);
 		expect(agruparVotos(delegacoes, votos, 'substantiva', presentes).sem_voto).toEqual([]);
+	});
+});
+
+describe('maiorias (passo 76)', () => {
+	it('a primeira acima da metade, e dois terços para cima', () => {
+		expect(maiorias(32)).toEqual({ simples: 17, doisTercos: 22 });
+		expect(maiorias(15)).toEqual({ simples: 8, doisTercos: 10 });
+		expect(maiorias(4)).toEqual({ simples: 3, doisTercos: 3 });
 	});
 });

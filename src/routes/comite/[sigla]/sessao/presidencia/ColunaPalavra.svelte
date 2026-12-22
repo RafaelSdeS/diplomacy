@@ -1,12 +1,13 @@
 <script lang="ts">
-	// A coluna da palavra: a pausa para pontos, a plenária de abertura, quem fala, os dois
-	// cronômetros e os ajustes do tempo de fala e da forma de debate.
+	// Passo 76: o palco. Quem fala e o tempo no centro, três botões sempre no mesmo lugar, o tempo
+	// de fala com um toque e quem vem a seguir. Na pausa, os pontos e moções tomam o lugar do orador.
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Acoes } from '#lib/acoes.svelte.ts';
 	import { FORMAS, momentoDoDebate, pausaRestanteSeg } from '#lib/sessao.ts';
 	import { ETAPAS } from '#lib/votacao.ts';
 	import { relogioDebate, restanteSeg, temDebate } from '#lib/cronometro.ts';
 	import { dica } from '#lib/dica.ts';
+	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import Cronometro from '#lib/ui/Cronometro.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
@@ -14,6 +15,7 @@
 	import type { PageData } from './$types';
 
 	type Estado = NonNullable<PageData['estado']>;
+	type Delegacao = { id: string; nome: string; bandeira: string | null };
 	type Props = {
 		data: PageData;
 		estado: Estado;
@@ -29,6 +31,13 @@
 		correndo: boolean;
 		pausarOuRetomar: () => unknown;
 		darPalavra: (delegacao: string | null) => unknown;
+		/** Quem recebe a palavra agora, pelo botão ou pelo Enter. */
+		seguinte: Delegacao | null;
+		/** Vazio quando a ordem é a de uma lista (de oradores, especial ou das placas). */
+		proximos: Delegacao[];
+		/** A lista de oradores, ou a especial do ponto em discussão. */
+		lista: PageData['lista'];
+		emDiscussao: boolean;
 	};
 	let {
 		data,
@@ -42,7 +51,11 @@
 		pausado,
 		correndo,
 		pausarOuRetomar,
-		darPalavra
+		darPalavra,
+		seguinte,
+		proximos,
+		lista,
+		emDiscussao
 	}: Props = $props();
 	const comite = $derived(data.comite.id);
 
@@ -59,22 +72,18 @@
 	const momento = $derived(momentoDoDebate(estado, instante));
 	let modalAjustes = $state<Modal>();
 
+	// Depois de um clique, solta o foco: o Espaço seguinte pausa a fala, em vez de repetir o botão. E o
+	// segundo clique de um duplo não conta: "Dar a palavra" já traria a delegação seguinte.
+	const umaVez = (acao: () => unknown) => (e: MouseEvent & { currentTarget: HTMLButtonElement }) => {
+		if (e.detail) e.currentTarget.blur();
+		if (e.detail < 2) void acao();
+	};
+
 	function mudarForma(evento: SubmitEvent) {
 		evento.preventDefault();
 		void tela.rpc('mudar_forma', { p_comite: comite, p_forma: forma, p_minutos: minutos ?? undefined });
 	}
 </script>
-
-{#if momento === 'pausa' && estado}
-	<section class="cartao cartao--destaque pausa-pontos" aria-labelledby="t-pausa">
-		<h2 id="t-pausa">{t('Há pontos ou moções?')}</h2>
-		<p class="destaque" aria-live="polite">{t('{n} s', { n: pausaRestanteSeg(estado.pausa_ate, instante) })}</p>
-		<button class="botao botao--secundario" type="button" onclick={() => tela.rpc('encerrar_pausa', { p_comite: comite })}
-			{@attach dica(t('Termina a pausa para pontos e moções e volta ao debate.'))}
-			>{t('Encerrar a pausa')}</button
-		>
-	</section>
-{/if}
 
 {#if debateEsgotado}
 	<section class="cartao cartao--destaque" aria-labelledby="t-esgotado">
@@ -109,40 +118,81 @@
 		{/if}
 	</section>
 {/if}
-<section class="cartao cartao--ao-vivo" aria-labelledby="t-palavra">
+<section class="cartao cartao--ao-vivo palco" aria-labelledby="t-palavra">
 	<h2 id="t-palavra">{t('Com a palavra')}</h2>
-	{#if estado.orador}
-		<p class="destaque"><NomeDelegacao sigla={data.comite.sigla} delegacao={estado.orador} /></p>
+	{#if momento === 'pausa'}
+		<section class="palco-pausa" aria-labelledby="t-pausa">
+			<h3 id="t-pausa" class="palco-nome">{t('Há pontos ou moções?')}</h3>
+			<p class="palco-contagem" aria-live="polite">{t('{n} s', { n: pausaRestanteSeg(estado.pausa_ate, instante) })}</p>
+			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => tela.rpc('encerrar_pausa', { p_comite: comite })}
+				{@attach dica(t('Termina a pausa para pontos e moções e volta ao debate.'))}
+				>{t('Encerrar a pausa')}</button
+			>
+		</section>
 	{:else}
-		<p class="suave">{t('Ninguém com a palavra.')}</p>
+		{#if estado.orador}
+			<p class="palco-nome"><Bandeira codigo={estado.orador.bandeira} /> {estado.orador.nome}</p>
+		{:else}
+			<p class="palco-nome palco-nome--vazio">{t('Ninguém com a palavra.')}</p>
+		{/if}
+		<Cronometro cronometro={estado} avisoSeg={data.regras.aviso_fala_seg} {diferenca} grande />
 	{/if}
-	<Cronometro cronometro={estado} avisoSeg={data.regras.aviso_fala_seg} {diferenca} grande />
-	<div class="acoes">
+	<div class="palco-acoes">
 		<button
-			class="botao"
+			class="botao botao--secundario"
 			type="button"
-			onclick={pausarOuRetomar}
+			onclick={umaVez(pausarOuRetomar)}
 			{@attach dica(
 				!pausado && !correndo ? t('Não há fala em andamento.') : t('Para ou continua o cronômetro da fala (atalho: Espaço).'),
 				!pausado && !correndo
 			)}>
 			{pausado ? t('Retomar') : t('Pausar')}
 		</button>
-		<button
-			class="botao botao--secundario"
-			type="button"
-			{@attach dica(!estado.cronometro_inicio ? t('Não há fala em andamento.') : t('Dá mais 30 segundos à fala.'), !estado.cronometro_inicio)}
-			onclick={() => tela.rpc('somar_segundos', { p_comite: comite, p_seg: 30 })}>{t('+30 s')}</button
-		>
-		<button
-			class="botao botao--secundario"
-			type="button"
-			{@attach dica(!estado.cronometro_inicio ? t('Não há fala em andamento.') : t('Tira 10 segundos da fala.'), !estado.cronometro_inicio)}
-			onclick={() => tela.rpc('somar_segundos', { p_comite: comite, p_seg: -10 })}>{t('−10 s')}</button
-		>
-		<button class="botao botao--secundario" type="button" onclick={() => darPalavra(null)}
+		<button class={['botao', !estado.orador && 'botao--secundario']} type="button" onclick={umaVez(() => darPalavra(null))}
 			{@attach dica(estado.orador ? t('A delegação deixa de falar, e o cronômetro para.') : t('Ninguém está com a palavra.'), !estado.orador)}
 			>{t('Encerrar fala')}</button
+		>
+		<button class={['botao', estado.orador && 'botao--secundario']} type="button" onclick={umaVez(() => seguinte && darPalavra(seguinte.id))}
+			{@attach dica(
+				seguinte ? t('Esta delegação passa a falar, e o cronômetro começa (atalho: Enter).') : t('Escolha uma delegação na lista para ser a próxima.'),
+				!seguinte
+			)}
+			>{seguinte ? t('Dar a palavra a {delegacao}', { delegacao: seguinte.nome }) : t('Dar a palavra')}</button
+		>
+	</div>
+	<div class="palco-tempo">
+		<span class="acoes">
+			<button
+				class="botao botao--secundario botao--pequeno"
+				type="button"
+				{@attach dica(!estado.cronometro_inicio ? t('Não há fala em andamento.') : t('Tira 10 segundos da fala.'), !estado.cronometro_inicio)}
+				onclick={() => tela.rpc('somar_segundos', { p_comite: comite, p_seg: -10 })}>{t('−10 s')}</button
+			>
+			<button
+				class="botao botao--secundario botao--pequeno"
+				type="button"
+				{@attach dica(!estado.cronometro_inicio ? t('Não há fala em andamento.') : t('Dá mais 30 segundos à fala.'), !estado.cronometro_inicio)}
+				onclick={() => tela.rpc('somar_segundos', { p_comite: comite, p_seg: 30 })}>{t('+30 s')}</button
+			>
+		</span>
+		<span class="acoes" role="group" aria-label={t('Tempo de fala')}>
+			<span class="rotulo" aria-hidden="true">{t('Tempo de fala')}</span>
+			{#each [30, 60, 90, 120] as seg (seg)}
+				<button
+					class="botao botao--secundario botao--pequeno"
+					type="button"
+					aria-pressed={estado.tempo_fala_seg === seg}
+					{@attach dica(t('Vale para as próximas falas e ajusta a fala em curso.'))}
+					onclick={() => {
+						tempoFala = seg;
+						void aplicarTempo(seg);
+					}}>{seg} s</button
+				>
+			{/each}
+		</span>
+		<button class="botao botao--secundario botao--pequeno" type="button" aria-label={t('Ajustes da fala e do debate')} onclick={() => modalAjustes?.abrir()}
+			{@attach dica(t('Mudar o tempo de fala e a forma de debate.'))}
+			><SlidersHorizontal aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ajustes')}</button
 		>
 	</div>
 	{#if comDebate}
@@ -172,11 +222,31 @@
 			</div>
 		</div>
 	{/if}
+	{#if lista.length}
+		<section class="palco-seguir" aria-labelledby="t-lista">
+			<h3 id="t-lista">{emDiscussao ? t('Lista especial') : t('Lista de oradores')}</h3>
+			<ol>
+				{#each lista as inscricao (inscricao.id)}
+					<li aria-current={!inscricao.falou && inscricao.delegacao?.id === seguinte?.id ? 'step' : undefined}>
+						<NomeDelegacao ficha sigla={data.comite.sigla} delegacao={inscricao.delegacao} />
+						{#if inscricao.lado}<span class="selo">{inscricao.lado === 'a_favor' ? t('A favor') : t('Contra')}</span>{/if}
+						{#if inscricao.falou}<span class="selo selo--ok">{t('Falou')}</span>{/if}
+					</li>
+				{/each}
+			</ol>
+		</section>
+	{/if}
+	{#if proximos.length}
+		<section class="palco-seguir" aria-labelledby="t-proximos">
+			<h3 id="t-proximos">{t('Próximos')}</h3>
+			<ol>
+				{#each proximos as p (p.id)}
+					<li><NomeDelegacao ficha sigla={data.comite.sigla} delegacao={p} /></li>
+				{/each}
+			</ol>
+		</section>
+	{/if}
 	<!-- Passo 51 (lote 1): os ajustes num modal; ele fecha quando uma mudança é aplicada. -->
-	<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalAjustes?.abrir()}
-		{@attach dica(t('Mudar o tempo de fala e a forma de debate.'))}
-		><SlidersHorizontal aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ajustes da fala e do debate')}</button
-	>
 	<Modal bind:this={modalAjustes} nome={t('Ajustes da fala e do debate')} classe="modal-acao">
 		<h3>{t('Ajustes da fala e do debate')}</h3>
 		<div class="ajustes" onsubmit={() => setTimeout(() => modalAjustes?.fechar(), 300)}>
@@ -189,19 +259,6 @@
 				{@attach dica(t('Vale para as próximas falas e ajusta a fala em curso.'))}
 				>{t('Aplicar')}</button
 			>
-			<span class="acoes" role="group" aria-label={t('Tempos rápidos')}>
-				{#each [30, 60, 90, 120] as seg (seg)}
-					<button
-						class="botao botao--secundario botao--pequeno"
-						type="button"
-						{@attach dica(t('Vale para as próximas falas e ajusta a fala em curso.'))}
-						onclick={() => {
-							tempoFala = seg;
-							void aplicarTempo(seg);
-						}}>{seg} s</button
-					>
-				{/each}
-			</span>
 		</div>
 		{#if data.fase !== 'plenaria'}
 			<form class="formulario" onsubmit={mudarForma} aria-label={t('Forma de debate')}>

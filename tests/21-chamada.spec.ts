@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { isolado } from '../scripts/delegacoes.ts';
 import AxeBuilder from '@axe-core/playwright';
-import { entrar, abrirPainel } from './ajuda.ts';
+import { abrirMenuDoPainel, entrar, abrirPainel } from './ajuda.ts';
 
 // Passo 39: a cópia do CE-T só deste arquivo (scripts/delegacoes.ts).
 const C = isolado('21');
@@ -33,9 +33,9 @@ async function abrir(browser: Browser, conta: string, rota: string) {
 async function semSessaoAberta(page: Page) {
 	await page.goto(PAINEL);
 	await aoVivo(page);
-	const encerrar = page.getByRole('button', { name: 'Encerrar sessão' });
-	if (await encerrar.isVisible()) {
-		await encerrar.click();
+	if (await page.locator('.menu-painel').isVisible()) {
+		await abrirMenuDoPainel(page);
+		await page.getByRole('button', { name: 'Encerrar sessão' }).click();
 		await page.getByRole('dialog').getByRole('button', { name: 'Encerrar sessão' }).click();
 		await expect(page.getByRole('heading', { name: /Sessão \d+ encerrada/ })).toBeVisible();
 	}
@@ -89,6 +89,7 @@ test('encerrar pede confirmação e mostra o resumo da sessão', async ({ page }
 	await page.goto(PAINEL);
 	await aoVivo(page);
 
+	await abrirMenuDoPainel(page);
 	await page.getByRole('button', { name: 'Encerrar sessão' }).click();
 	const dialogo = page.getByRole('dialog');
 	await dialogo.getByRole('button', { name: 'Cancelar' }).click();

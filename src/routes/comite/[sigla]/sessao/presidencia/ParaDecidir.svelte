@@ -58,14 +58,14 @@
 		tela.executar(supabase.from('presenca').upsert({ sessao_id: sessao.id, comite_id: comite, delegacao_id: delegacao }));
 </script>
 
-<!-- Passo 51 (lote 1): o que espera uma decisão vira contagem; cada linha abre um modal no centro.
-	 Com zero, a linha some (menos pontos e moções, a entrada de sempre). -->
-<section class="cartao para-decidir" aria-labelledby="t-para-decidir">
+<!-- Passo 51 (lote 1): o que espera uma decisão vira contagem; cada uma abre um modal no centro.
+	 Passo 76: uma faixa acima do palco. Com zero, o botão some (menos pontos e moções, a entrada de sempre). -->
+<section class="para-decidir" aria-labelledby="t-para-decidir">
 	<h2 id="t-para-decidir">{t('Para decidir')}</h2>
 	<ul class="lista">
 		{#if data.podePresidir}
 		<li>
-			<button class="botao botao--secundario botao--pequeno linha-decidir" type="button" onclick={() => modalPontos?.abrir()}
+			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalPontos?.abrir()}
 				{@attach dica(t('Os pedidos das delegações para aceitar, votar ou recusar.'))}
 				><span>{t('Pontos e moções')}</span><span class={['selo', paraConceder.length && 'selo--alerta']}>{paraConceder.length}</span></button
 			>
@@ -73,7 +73,7 @@
 		{/if}
 		{#if ehMesa && !presidePeloBureau && paraJulgar.length}
 			<li>
-				<button class="botao botao--secundario botao--pequeno linha-decidir" type="button" onclick={() => modalBureau?.abrir()}
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalBureau?.abrir()}
 					{@attach dica(t('Os pontos e moções que esperam o bureau julgar se estão em ordem.'))}
 					><span>{t('Bureau · pedidos para aprovar')}</span><span class={['selo', paraJulgar.length && 'selo--alerta']}>{paraJulgar.length}</span></button
 				>
@@ -81,7 +81,7 @@
 		{/if}
 		{#if ehMesa && sessao.avisos.length}
 			<li>
-				<button class="botao botao--secundario botao--pequeno linha-decidir" type="button" onclick={() => modalChegadas?.abrir()}
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalChegadas?.abrir()}
 					{@attach dica(t('As delegações que avisaram que chegaram.'))}
 					><span>{t('Chegadas')}</span><span class={['selo', sessao.avisos.length && 'selo--alerta']}>{sessao.avisos.length}</span></button
 				>
@@ -89,7 +89,7 @@
 		{/if}
 		{#if ehMesa && data.projetos.length}
 			<li>
-				<button class="botao botao--secundario botao--pequeno linha-decidir" type="button" onclick={() => modalProjetos?.abrir()}
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalProjetos?.abrir()}
 					{@attach dica(t('Os projetos que a mesa aprovou, para consenso ou votação.'))}
 					><span>{t('Projetos de resolução')}</span><span class="selo">{data.projetos.length}</span></button
 				>

@@ -38,7 +38,8 @@
 	font-weight: 600;
 }
 
-/* Painel da presidência: fila, cronômetro e pontos lado a lado no notebook. */
+/* Passo 76: o painel da presidência. No notebook, as delegações à esquerda e o palco no centro; no
+   celular, o palco primeiro (é também a ordem do teclado). */
 .painel {
 	display: grid;
 	gap: 1rem;
@@ -50,13 +51,312 @@
 
 @media (min-width: 1024px) {
 	.painel {
-		grid-template-columns: 1fr 1.3fr 1fr;
+		grid-template: 'delegacoes palco' / minmax(15rem, 19rem) minmax(0, 1fr);
 		align-items: start;
+	}
+
+	.painel > .painel-delegacoes {
+		grid-area: delegacoes;
+	}
+
+	.painel > .painel-coluna {
+		grid-area: palco;
+	}
+
+	.painel--sem-delegacoes {
+		grid-template: 'palco' / minmax(0, 1fr);
 	}
 }
 
+.painel-delegacoes {
+	min-width: 0;
+	padding: 0.75rem;
+	border: var(--linha);
+	background: var(--cor-fundo);
+}
+
+.painel-delegacoes h2 {
+	margin: 0 0 0.35rem;
+	padding: 0;
+	border: 0;
+	font-family: var(--fonte-ui);
+	font-size: 0.95rem;
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.08em;
+	color: var(--cor-texto-suave);
+}
+
+/* O filtro numa linha: a altura fica para as delegações. */
+.painel-delegacoes > .campo {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.75rem;
+}
+
+.painel-delegacoes > .campo input {
+	flex: 1;
+	min-width: 0;
+	min-height: 2.25rem;
+}
+
+.painel-delegacoes section + section {
+	margin-top: 1rem;
+}
+
+.delegacoes-lista {
+	margin: 0 0 0.5rem;
+	padding: 0;
+	list-style: none;
+}
+
+.delegacoes-lista li {
+	display: flex;
+	align-items: stretch;
+	border-bottom: var(--linha);
+}
+
+.delegacao-linha,
+.delegacao-ficha {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-height: 2.75rem;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+}
+
+.delegacao-linha {
+	flex: 1;
+	min-width: 0;
+	padding: 0.25rem 0.5rem;
+	border-left: 3px solid transparent;
+}
+
+.delegacao-nome {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+button.delegacao-linha,
+.delegacao-ficha {
+	cursor: pointer;
+}
+
+.delegacao-ficha {
+	justify-content: center;
+	width: 2.5rem;
+	color: var(--cor-texto-suave);
+}
+
+:is(button.delegacao-linha, .delegacao-ficha):hover {
+	background: var(--cor-marinho-suave);
+	color: var(--cor-marinho);
+}
+
+.delegacao-linha[aria-pressed='true'] {
+	border-left-color: var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+	font-weight: 600;
+}
+
+.delegacao-linha[aria-disabled='true'] {
+	cursor: not-allowed;
+}
+
+/* A bandeira apaga, mas o texto mantém o contraste. */
+.delegacao-linha--ausente {
+	color: var(--cor-texto-suave);
+}
+
+.delegacao-linha--ausente .bandeira {
+	opacity: 0.45;
+}
+
+.selo--ordem {
+	background: var(--cor-marinho);
+	color: var(--cor-sobre-marinho);
+}
+
+/* O palco: um assunto só, quem fala e o tempo. */
+.palco {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	text-align: center;
+}
+
+.palco > h2,
+.palco p {
+	margin: 0;
+}
+
+.palco-nome {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1.25rem;
+	margin: 0;
+	font-family: var(--fonte-titulo);
+	font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+	font-weight: 600;
+	line-height: 1.15;
+	color: var(--cor-marinho);
+}
+
+.palco-nome .bandeira {
+	width: 4.5rem;
+}
+
+.palco-nome--vazio {
+	font-size: 1.5rem;
+	color: var(--cor-texto-suave);
+}
+
+.palco .cronometro {
+	flex-direction: column;
+	align-items: center;
+	margin: 0;
+}
+
+.palco .cronometro--grande .cronometro-tempo {
+	font-size: clamp(4rem, min(9vw, 12vh), 7rem);
+}
+
+/* A linha do aviso ("Tempo acabando") guarda o lugar: os botões não pulam no meio da fala. */
+.palco .cronometro-fase {
+	min-height: 1.5em;
+}
+
+.palco-pausa {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem 1.25rem;
+}
+
+.palco-pausa .palco-nome {
+	flex-basis: 100%;
+}
+
+.palco-contagem {
+	font-family: var(--fonte-mono);
+	font-size: 3.5rem;
+	font-weight: 600;
+	line-height: 1.1;
+}
+
+/* Três botões do mesmo tamanho: o nome do país muda, e o botão não sai do lugar. */
+.palco-acoes {
+	display: grid;
+	gap: 0.5rem;
+	width: min(100%, 46rem);
+}
+
+@media (min-width: 640px) {
+	.palco-acoes {
+		grid-template-columns: 1fr 1fr 2fr;
+	}
+}
+
+.palco-acoes .botao {
+	justify-content: center;
+	min-height: 3.25rem;
+	font-size: 1.05rem;
+}
+
+.palco-tempo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem 1.5rem;
+}
+
+.palco-tempo .acoes {
+	align-items: center;
+	margin: 0;
+}
+
+.palco-tempo [aria-pressed='true'] {
+	background: var(--cor-marinho);
+	color: var(--cor-sobre-marinho);
+}
+
+.palco-seguir {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: center;
+	gap: 0.35rem 1rem;
+}
+
+.palco-seguir h3 {
+	margin: 0;
+	font-family: var(--fonte-ui);
+	font-size: 0.95rem;
+	color: var(--cor-texto-suave);
+}
+
+.palco-seguir ol {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.35rem 1.75rem;
+	margin: 0;
+	padding: 0 0 0 1.25rem;
+}
+
+/* O relógio do debate e a última votação, uma linha cada: o assunto do palco é a fala. */
+.palco .relogio-debate {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem 1rem;
+	margin: 0;
+}
+
+.palco .relogio-debate .cronometro-tempo {
+	font-size: 1.75rem;
+}
+
+.palco .relogio-debate .cronometro-fase {
+	min-height: 0;
+}
+
+.palco .relogio-debate .acoes {
+	margin: 0;
+}
+
+.cartao-votacao--ultima {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem 1rem;
+}
+
+.painel .cartao-votacao--ultima {
+	padding-block: 0.5rem;
+}
+
+.painel .cartao-votacao--ultima > * {
+	margin: 0;
+}
+
+.palco-seguir [aria-current] {
+	font-weight: 600;
+}
+
 /* Passo 43: o painel cabe na tela do notebook. A página não rola; cada coluna rola
-   sozinha, e o raro (assumir delegação, atalhos, ajustes) fica recolhido. */
+   sozinha, e o raro (assumir delegação, atalhos, encerrar) fica recolhido. */
 .painel-quem {
 	font-weight: 400;
 }
@@ -71,7 +371,21 @@
 }
 
 .barra-painel > p {
+	max-width: none;
 	margin: 0;
+}
+
+/* No notebook, os números numa linha e os botões embaixo, à direita: o menu abre dentro da tela. */
+@media (min-width: 1024px) {
+	.barra-painel {
+		flex-direction: column;
+		align-items: flex-end;
+		gap: 0.35rem;
+	}
+
+	.barra-painel > .acoes {
+		margin: 0;
+	}
 }
 
 .menu-painel > summary {
@@ -84,6 +398,18 @@
 
 .menu-painel[open] > :not(summary) {
 	margin: 0.5rem 0 0;
+}
+
+.menu-painel section {
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.75rem;
+	border-bottom: var(--linha);
+}
+
+.maiorias {
+	margin-left: 0.5rem;
+	font-weight: 600;
+	color: var(--cor-texto);
 }
 
 .ajustes {
@@ -133,10 +459,24 @@
 	}
 
 	/* A folga em volta deixa o contorno de foco visível dentro da rolagem. */
-	.painel > .painel-coluna {
+	.painel > .painel-coluna,
+	.painel > .painel-delegacoes {
 		overflow-y: auto;
 		overscroll-behavior: contain;
+	}
+
+	.painel > .painel-coluna {
 		padding: 3px 4px 1rem 3px;
+	}
+
+	/* O palco fica com a altura que sobra; a faixa e a última votação, com a delas. */
+	.painel:not(.painel--votacao) > .painel-coluna:has(> .palco) {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.painel > .painel-coluna > .palco {
+		flex: 1 0 auto;
 	}
 }
 
@@ -186,32 +526,25 @@
 }
 
 /* Passo 51: com a votação aberta, o painel do notebook é só a votação (larga, com a grade em
-   colunas) e o que decidir; placas e "Com a palavra" voltam quando ela fecha. */
+   colunas) e o que decidir; as delegações e o palco voltam quando ela fecha. */
 @media (min-width: 1024px) {
-	.painel--votacao {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.painel--votacao > .painel-coluna:not(.painel-coluna--decisao) {
-		display: none;
-	}
-
-	.painel--votacao > .painel-coluna--decisao {
+	.painel--votacao > .painel-coluna {
 		grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+		grid-template-rows: auto 1fr;
 		grid-auto-flow: row dense;
 		align-content: start;
 		align-items: start;
 	}
 
-	.painel--votacao > .painel-coluna--decisao > * {
+	.painel--votacao > .painel-coluna > * {
 		grid-column: 1;
 	}
 
-	.painel--votacao > .painel-coluna--decisao > :is(.para-decidir, .controles-votacao) {
+	.painel--votacao > .painel-coluna > :is(.para-decidir, .controles-votacao) {
 		grid-column: 2;
 	}
 
-	.painel--votacao > .painel-coluna--decisao > .cartao-votacao {
+	.painel--votacao > .painel-coluna > .cartao-votacao {
 		grid-row: span 2;
 	}
 

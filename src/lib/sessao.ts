@@ -203,6 +203,14 @@ export function momentoDoDebate(e: { orador: unknown; pausa_ate: string | null }
 	return 'placas';
 }
 
+/**
+ * Quem recebe a palavra a seguir (passo 76): a lista de oradores (ou a especial) primeiro; no
+ * debate por lista, a placa que subiu antes; senão, o primeiro dos próximos. No formal-informal,
+ * a placa sozinha não é ordem: a presidência escolhe.
+ */
+export const quemFalaASeguir = <D>(p: { daLista: D | null | undefined; porLista: boolean; placas: (D | null)[]; proximos: D[] }): D | null =>
+	p.daLista ?? (p.porLista ? p.placas[0] : p.proximos[0]) ?? null;
+
 /** Segundos que faltam na pausa (0 sem pausa). */
 export const pausaRestanteSeg = (pausaAte: string | null, agoraMs: number) =>
 	pausaAte ? Math.max(0, Math.ceil((Date.parse(pausaAte) - agoraMs) / 1000)) : 0;

@@ -19,7 +19,8 @@ test.beforeEach(({}, info) => {
 test.beforeAll(async ({}, info) => {
 	if (info.project.name !== 'notebook') return;
 	const { mesa, comite } = await comiteEmDebate(MESA, C.sigla, ALEMANHA);
-	// Começa no formal-informal, sem orador, sem pausa e sem placas.
+	// Começa no formal-informal, sem orador, sem pausa, sem próximos e sem placas.
+	expect((await mesa.rpc('definir_proximos', { p_comite: comite, p_delegacoes: [] })).error).toBeNull();
 	expect((await mesa.rpc('mudar_forma', { p_comite: comite, p_forma: 'formal_informal' })).error).toBeNull();
 	expect((await mesa.rpc('encerrar_pausa', { p_comite: comite })).error).toBeNull();
 	expect((await mesa.rpc('baixar_todas_placas', { p_comite: comite })).error).toBeNull();
@@ -37,10 +38,17 @@ test('a presidência escolhe a lista curta, e a pausa para pontos e moções vem
 
 	// Lista curta: França e Alemanha, nessa ordem.
 	const fila = page.getByRole('region', { name: 'Placas levantadas' });
-	await fila.getByRole('button', { name: 'Escolher para a lista curta: França' }).click();
-	await fila.getByRole('button', { name: 'Escolher para a lista curta: Alemanha' }).click();
-	await expect(fila.getByRole('button', { name: 'Escolher para a lista curta: França' })).toHaveText('1º');
-	await fila.getByRole('button', { name: 'Definir os próximos (2)' }).click();
+	// Passo 76: um clique na linha escolhe e já grava. Os dois no mesmo instante: a segunda gravação
+	// não pode partir da lista antiga e apagar a primeira.
+	const linha = (nome: string) => fila.locator('button.delegacao-linha', { hasText: nome });
+	await expect(linha('Alemanha')).toBeVisible();
+	await fila.evaluate((e) => {
+		const clicar = (nome: string) => [...e.querySelectorAll<HTMLElement>('button.delegacao-linha')].find((b) => b.textContent?.includes(nome))!.click();
+		clicar('França');
+		clicar('Alemanha');
+	});
+	await expect(linha('França')).toContainText('1º');
+	await expect(linha('Alemanha')).toContainText('2º');
 	const proximos = page.getByRole('region', { name: 'Próximos' });
 	await expect(proximos.getByRole('listitem')).toHaveText([/França/, /Alemanha/]);
 
@@ -64,7 +72,7 @@ test('a presidência escolhe a lista curta, e a pausa para pontos e moções vem
 	await expect(alemanha.getByText('Sua delegação é a 2ª da lista curta.')).toBeVisible();
 
 	// A França fala; ao encerrar, a pausa aparece no painel, no celular e no telão.
-	await proximos.getByRole('button', { name: 'Dar a palavra a França' }).click();
+	await page.getByRole('button', { name: 'Dar a palavra a França' }).click();
 	await expect(page.getByRole('region', { name: 'Com a palavra' })).toContainText('França');
 	await page.getByRole('button', { name: 'Encerrar fala' }).click();
 	await expect(page.getByRole('region', { name: 'Há pontos ou moções?' })).toBeVisible();

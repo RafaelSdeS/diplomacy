@@ -41,13 +41,16 @@ test('o tempo do debate segue contando quando alguém recebe a palavra', async (
 	const alemanha = await clienteComo(ALEMANHA);
 	const comite = (await alemanha.from('comite').select('id').eq('sigla', C.sigla).single()).data!.id;
 	expect((await alemanha.rpc('levantar_placa', { p_comite: comite })).error).toBeNull();
-	await page.getByRole('button', { name: 'Dar a palavra a Alemanha' }).first().click();
+	await page.getByRole('region', { name: 'Placas levantadas' }).getByRole('button', { name: 'Alemanha', exact: true }).click();
+	await page.getByRole('button', { name: 'Dar a palavra a Alemanha' }).click();
 	await expect(page.getByRole('region', { name: 'Com a palavra' })).toContainText('Alemanha');
 	await expect(debate.locator('[data-cronometro]')).toHaveText(/^(20:00|19:[0-5]\d)$/);
 
-	// Valor rápido do tempo de fala, aplicado na hora (o modal de ajustes fechou ao mudar a forma).
+	// Passo 76: o tempo de fala com um toque, no palco; o campo dos ajustes acompanha.
+	const minuto = page.getByRole('group', { name: 'Tempo de fala' }).getByRole('button', { name: '60 s' });
+	await minuto.click();
+	await expect(minuto).toHaveAttribute('aria-pressed', 'true');
 	await page.getByRole('button', { name: 'Ajustes da fala e do debate' }).click();
-	await page.getByRole('group', { name: 'Tempos rápidos' }).getByRole('button', { name: '60 s' }).click();
 	await expect(page.getByLabel('Tempo de fala (segundos)')).toHaveValue('60');
 });
 
