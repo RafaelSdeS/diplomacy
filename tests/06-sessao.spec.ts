@@ -262,8 +262,11 @@ test('Espaço pausa e retoma o cronômetro, mas não dentro de um campo', async 
 });
 
 test('um ponto chega à presidência, e a resposta volta à delegação', async ({ browser }) => {
-	const delegado = await abrir(browser, C.conta(contaDaDelegacao(outra)), SESSAO);
-	await abrirAcao(delegado, 'Fazer um ponto ou moção');
+	// Pela Agora, que leva à Sessão com o modal já aberto (?ponto).
+	const delegado = await abrir(browser, C.conta(contaDaDelegacao(outra)), '/');
+	await delegado.getByRole('link', { name: 'Fazer um ponto ou moção' }).click();
+	await delegado.waitForURL(/\/sessao\?ponto$/);
+	await aoVivo(delegado);
 	await delegado.getByRole('radio', { name: /^Ponto de dúvida/ }).check();
 	await delegado.getByLabel('Detalhe (opcional)').fill('Qual é o tempo de fala?');
 	await delegado.getByRole('button', { name: 'Enviar à mesa' }).click();
@@ -289,6 +292,8 @@ test('um ponto chega à presidência, e a resposta volta à delegação', async 
 	await expect(pontos).toContainText('Nenhum ponto ou moção');
 
 	await expect(delegado.getByRole('list', { name: 'Seus pontos e moções' })).toContainText('Aceito');
+	// Os eventos ao vivo (o bureau aprovou, a presidência aceitou) não reabrem o modal.
+	await expect(delegado.getByRole('dialog', { name: 'Ponto ou moção' })).toBeHidden();
 	await Promise.all([painel, delegado, mesa].map((p) => p.context().close()));
 });
 

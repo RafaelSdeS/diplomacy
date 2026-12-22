@@ -1,7 +1,7 @@
 <script lang="ts">
 	// O que espera uma decisão: pontos e moções, o bureau, as chegadas e os projetos de
 	// resolução, cada um num modal, e a ficha de cada pedido.
-	import { untrack } from 'svelte';
+	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Acoes } from '#lib/acoes.svelte.ts';
@@ -43,9 +43,10 @@
 	let modalBureau = $state<Modal>();
 	let modalChegadas = $state<Modal>();
 	let modalProjetos = $state<Modal>();
-	// Passo 64: o projeto na fase de ação leva até aqui com ?projetos, e a lista já abre.
-	$effect(() => {
-		if (modalProjetos && page.url.searchParams.has('projetos')) untrack(() => modalProjetos?.abrir());
+	// Passo 64: o projeto na fase de ação leva até aqui com ?projetos, e a lista já abre. Só ao
+	// entrar na tela: num $effect, cada evento ao vivo reabria a lista já fechada.
+	onMount(() => {
+		if (page.url.searchParams.has('projetos')) modalProjetos?.abrir();
 	});
 	// Passo 51 (lote 1): uma ação dentro do modal fecha ele e volta ao painel (a ficha, não).
 	const fecharAoAgir = (m: Modal | undefined) => (e: MouseEvent) => {

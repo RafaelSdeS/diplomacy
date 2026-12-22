@@ -47,11 +47,12 @@ test('uma votação nominal completa, do painel da mesa ao telão', async ({ bro
 	await projetoPronto(C.sigla, TITULO, [['operativa', 'Cria a comissão das águas']], ['Brasil', 'Argentina', 'Chile', 'Paraguai', 'Uruguai']);
 
 	const telao = await abrir(browser, C.conta('mesa-treino@exemplo.test'), `/telao/${C.sigla}`, { width: 1920, height: 1080 });
-	const painel = await abrir(browser, C.conta('mesa-treino@exemplo.test'), `/comite/${C.sigla}/sessao/presidencia`);
+	const painel = await abrir(browser, C.conta('mesa-treino@exemplo.test'), `/comite/${C.sigla}/sessao/presidencia?projetos`);
 	const celular = await abrir(browser, C.conta(contaDoTreino('Chile')), `/comite/${C.sigla}/sessao`, { width: 360, height: 740 });
 
 	// A mesa anuncia a votação: a sala fecha. O Chile pede a votação nominal pelo celular.
-	await abrirPainel(painel, 'Projetos de resolução');
+	// Vinda da sala do projeto (?projetos), a lista já abre; fechada, o pedido do Chile não a reabre.
+	await expect(painel.getByRole('dialog', { name: 'Projetos de resolução' })).toBeVisible();
 	await painel.getByRole('button', { name: new RegExp(`^Iniciar a votação \\(sala fechada\\): .*${TITULO}$`) }).click();
 	await abrirAcao(celular, 'Fazer um ponto ou moção');
 	await celular.getByRole('radio', { name: /^Moção de votação nominal/ }).check();

@@ -26,7 +26,7 @@
 	import { fase, relogioDebate, restanteSeg, temDebate } from '#lib/cronometro.ts';
 	import { chamarAtencao, manterTelaAcesa, vibrar } from '#lib/aparelho.ts';
 	import { guardarRascunho, lerRascunho } from '#lib/rascunho.ts';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import ListaVotos from '#lib/ui/ListaVotos.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
 	import FichaVotacao from '#lib/ui/FichaVotacao.svelte';
@@ -128,9 +128,10 @@
 	let modalPlacas = $state<Modal>();
 	const naListaCurta = $derived((sessao?.proximos ?? []).findIndex((p) => p.delegacao?.id === eu?.delegacao_id));
 	// Passo 51: o ponto ou moção abre no modal, com o foco já no tipo.
-	// Passo 59: a Agora leva direto ao ponto ou moção (?ponto).
-	$effect(() => {
-		if (novoPonto && page.url.searchParams.has('ponto')) untrack(irAoPonto);
+	// Passo 59: a Agora leva direto ao ponto ou moção (?ponto). Só ao entrar na tela: num $effect,
+	// cada evento ao vivo reabria o modal já fechado.
+	onMount(() => {
+		if (page.url.searchParams.has('ponto')) irAoPonto();
 	});
 	function irAoPonto() {
 		novoPonto?.abrir();
