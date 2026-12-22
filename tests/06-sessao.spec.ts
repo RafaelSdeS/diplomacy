@@ -80,8 +80,8 @@ test('a mesa sorteia o rodízio, abre a sessão e faz a chamada', async ({ page 
 	await expect(ordem.getByRole('listitem')).toHaveCount(14);
 	await expect(ordem).not.toContainText('Somália');
 
-	// O México desiste, e a Somália muda de ideia: entra no fim, sem outro sorteio.
-	await ordem.getByRole('button', { name: 'Tirar da lista: México' }).click();
+	// O Brasil desiste (sem ele na presidência, quem fala nas capturas é sempre ele), e a Somália muda de ideia: entra no fim, sem outro sorteio.
+	await ordem.getByRole('button', { name: 'Tirar da lista: Brasil' }).click();
 	await expect(ordem.getByRole('listitem')).toHaveCount(13);
 	const primeira = (await ordem.getByRole('listitem').first().locator('.nome-delegacao').innerText()).trim();
 	await ordem.getByRole('button', { name: `Pôr no fim da lista: ${primeira}` }).click();
