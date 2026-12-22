@@ -56,13 +56,13 @@ test('o telão mantém a grade de votos logo depois de encerrada', async ({ page
 test('o resultado mostra quem votou a favor, contra e quem não votou', async ({ page }) => {
 	await entrar(page, FRANCA);
 	await page.goto(`/comite/${C.sigla}/sessao`);
-	const ultima = page.getByRole('article', { name: 'Last vote' });
-	await expect(ultima).toContainText(OBJETO);
+	// Passo 78: recolhidas; o resumo traz a mais recente, que já vem aberta dentro.
+	const ultima = page.getByRole('group', { name: 'Votes in this session' });
+	await expect(ultima.locator('.recolhivel-ultimo')).toContainText(OBJETO);
+	await ultima.getByRole('heading', { name: 'Votes in this session' }).click();
 	await expect(ultima.getByRole('list', { name: 'In favour (1)' })).toHaveText(/France/);
 	await expect(ultima.getByRole('list', { name: 'Against (1)' })).toHaveText(/Brazil/);
 	await expect(ultima.getByRole('list', { name: 'Did not vote (3)' })).toContainText('Japan');
-
-	await expect(page.getByRole('region', { name: 'Votes in this session' })).toContainText(OBJETO);
 });
 
 test('o histórico do comitê lista a votação com o mesmo agrupamento', async ({ page }) => {

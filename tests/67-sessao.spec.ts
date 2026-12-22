@@ -3,7 +3,7 @@ import { contaDoTreino, isolado } from '../scripts/delegacoes.ts';
 import { clienteComo, comiteEmDebate, entrar } from './ajuda.ts';
 
 // Passo 67: a aba Sessão aproveita a tela do notebook. "A palavra" fica em cima, na largura
-// toda; a última votação recolhe e mostra os votos lado a lado; os blocos aparecem na sessão; o
+// toda; as votações recolhem (passo 78) e mostram os votos lado a lado; os blocos aparecem na sessão; o
 // ponto ou moção mostra os tipos em cartões. Cópia do TREINO só deste arquivo.
 const C = isolado('67');
 const MESA = C.conta('mesa-treino@exemplo.test');
@@ -31,7 +31,7 @@ test('a sessão no notebook: a palavra em cima, a votação recolhe com os votos
 	await entrar(page, BRASIL);
 	await page.goto(`/comite/${C.sigla}/sessao`);
 	const palavra = page.getByRole('article', { name: 'A palavra' });
-	const votacao = page.getByRole('article', { name: 'Última votação' });
+	const votacao = page.getByRole('group', { name: 'Votações desta sessão' });
 	await expect(votacao).toBeVisible();
 
 	// "A palavra" na largura toda, acima das colunas.
@@ -39,15 +39,15 @@ test('a sessão no notebook: a palavra em cima, a votação recolhe com os votos
 	expect(caixaPalavra!.y, 'a palavra vem antes da votação').toBeLessThan(caixaVotacao!.y);
 	expect(caixaPalavra!.width, 'a palavra usa a largura toda').toBeGreaterThan(caixaVotacao!.width * 1.5);
 
-	// Os votos lado a lado: os dois primeiros da lista "A favor" na mesma linha.
+	// Recolhida, o resumo já traz o resultado; aberta, a mais recente mostra os votos.
 	const aFavor = votacao.getByRole('list', { name: /^A favor/ }).getByRole('listitem');
+	await expect(votacao.locator('.recolhivel-ultimo')).toContainText('Aprovada');
+	await expect(aFavor.first()).toBeHidden();
+	await votacao.getByRole('heading', { name: 'Votações desta sessão' }).click();
+
+	// Os votos lado a lado: os dois primeiros da lista "A favor" na mesma linha.
 	const [um, dois] = [await aFavor.nth(0).boundingBox(), await aFavor.nth(1).boundingBox()];
 	expect(Math.abs(um!.y - dois!.y), 'na mesma linha').toBeLessThan(4);
-
-	// A votação recolhe: fica o resumo, com o resultado.
-	await votacao.getByText(/no topo da agenda/).first().click();
-	await expect(aFavor.first()).toBeHidden();
-	await expect(votacao).toContainText('Aprovada');
 
 	// Os blocos à vista, com o da delegação.
 	await expect(page.getByRole('list', { name: 'Blocos do comitê' })).toContainText(nomeDoBloco);
@@ -68,7 +68,7 @@ test('a sessão da mesa no notebook: a votação e os blocos lado a lado, abaixo
 	await comiteEmDebate(MESA, C.sigla, BRASIL);
 	await entrar(page, MESA);
 	await page.goto(`/comite/${C.sigla}/sessao`);
-	const votacao = page.getByRole('article', { name: 'Última votação' });
+	const votacao = page.getByRole('group', { name: 'Votações desta sessão' });
 	const blocos = page.getByRole('list', { name: 'Blocos do comitê' });
 	await expect(votacao).toBeVisible();
 	await expect(blocos).toBeVisible();

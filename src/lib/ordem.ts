@@ -76,5 +76,6 @@ export const doTopico = (ordem: Ordem, topico: number) => ({
 	topico,
 	adotada: ordem.agenda.some((a) => a.topico === topico && a.adotada),
 	propostas: ordem.agenda.filter((a) => a.topico === topico).length,
-	documentos: ordem.documentos
+	// Só os do tópico: com os de todos, a resolução aprovada num tópico dava o outro por encerrado.
+	documentos: ordem.documentos.filter((d) => d.topico === topico)
 });

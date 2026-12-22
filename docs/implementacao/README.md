@@ -91,6 +91,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [75](75-organizacao-do-codigo.md) | Organização do código (**pronto** em 20/12/2026): o CSS e as traduções num arquivo por área, a presidência em componentes, uma ação no banco num lugar só, e nada morto | — |
 | [76](76-painel-com-palco.md) | O painel da presidência com um palco no centro (**pronto** em 22/12/2026): quem fala e o tempo em destaque, os botões no mesmo lugar, as placas à esquerda e as maiorias à vista | 30, 51, 59, 66 |
 | [77](77-sorteio-entre-interessadas.md) | A presidência sorteada entre as interessadas (**pronto** em 22/12/2026): a mesa marca quem levantou a placa, a ordem fica à vista de todos, e quem preside a próxima sessão é avisado | 06, 07, 59 |
+| [78](78-minha-sessao.md) | A sessão de quem não preside (**pronto** em 22/12/2026): uma frase diz a situação da delegação, as duas ações ficam sempre no mesmo lugar, e o resto recolhe, igual na Sessão e na Agora | 30, 59, 61, 67, 76 |
 
 ## Melhorias depois da revisão
 

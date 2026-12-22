@@ -232,6 +232,11 @@
 	font-size: 0.92rem;
 }
 
+/* Passo 78: recolhida, a mesma altura da linha de quem preside, ao lado. */
+.linha-comite--recolhida {
+	padding: 0.5rem 0.75rem;
+}
+
 /* Passo 60: a agenda do bureau cabe na tela: itens próximos, ação de cada item só com ícone. */
 .arvore--numerada li {
 	margin: 0.1rem 0;

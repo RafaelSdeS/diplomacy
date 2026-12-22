@@ -6,28 +6,20 @@
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 
-	// A placa da delegação: levantar e baixar, com a posição na fila (passo 32: a
-	// Sessão e o Agora usam o mesmo botão). Erros sobem por `onerro`.
-	// `compacto` (Agora, passo 51): sem o nome grande da placa, só o botão e a posição.
-	type Props = { comiteId: string; posicao: number; nome: string; compacto?: boolean; onerro?: (mensagem: string) => void };
-	let { comiteId, posicao, nome, compacto = false, onerro }: Props = $props();
+	// A placa da delegação: levantar e baixar (passo 32: a Sessão e a Agora usam o mesmo botão).
+	// Passo 78: só o botão; a frase ao lado (MinhaSessao) diz a situação. Erros sobem por `onerro`.
+	type Props = { comiteId: string; levantada: boolean; secundario?: boolean; onerro?: (mensagem: string) => void };
+	let { comiteId, levantada, secundario = false, onerro }: Props = $props();
 
-	async function acao(funcao: 'levantar_placa' | 'baixar_placa') {
-		const { error } = await supabase.rpc(funcao, { p_comite: comiteId });
+	async function mudar() {
+		const { error } = await supabase.rpc(levantada ? 'baixar_placa' : 'levantar_placa', { p_comite: comiteId });
 		if (error) onerro?.(mensagemDeErro(error));
 		await invalidate('app:sessao-ao-vivo');
 	}
 </script>
 
-{#if !compacto}<p class="placa-nome" class:placa-nome--levantada={posicao >= 0}>{nome}</p>{/if}
-{#if posicao >= 0}
-	<p class={compacto ? undefined : 'destaque'}><strong>{t('Placa levantada')}</strong></p>
-	<button class="botao botao--grande" type="button" aria-pressed="true" onclick={() => acao('baixar_placa')} {@attach dica(t('Retira o pedido de palavra da delegação.'))}>
-		<Hand aria-hidden="true" size={20} /> {t('Baixar placa')}
-	</button>
-{:else}
-	<button class="botao botao--grande" type="button" aria-pressed="false" onclick={() => acao('levantar_placa')} {@attach dica(t('Pede a palavra; a presidência escolhe quem fala entre as placas.'))}>
-
-		<Hand aria-hidden="true" size={20} /> {t('Levantar placa')}
-	</button>
-{/if}
+<!-- Um botão só nos dois estados: ele não sai do lugar, nem perde o foco, ao mudar. -->
+<button class={['botao', (secundario || levantada) && 'botao--secundario']} type="button" onclick={mudar}
+	{@attach dica(levantada ? t('Retira o pedido de palavra da delegação.') : t('Pede a palavra; a presidência escolhe quem fala entre as placas.'))}
+	><Hand aria-hidden="true" size={20} strokeWidth={1.75} /> {levantada ? t('Baixar placa') : t('Levantar placa')}</button
+>

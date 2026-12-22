@@ -109,6 +109,6 @@ test('com tecnologia restrita, a mesa registra falas e votos, e o telão acompan
 	await expect(telao.getByRole('complementary', { name: 'Votação' }).getByText('A favor')).toHaveCount(5, { timeout: 10_000 });
 	await painel.getByRole('button', { name: 'Encerrar a votação' }).click();
 	await painel.getByRole('dialog').getByRole('button', { name: 'Encerrar a votação' }).click();
-	await expect(delegado.getByRole('article', { name: 'Última votação' })).toContainText('Aprovada', { timeout: 10_000 });
+	await expect(delegado.getByRole('group', { name: 'Votações desta sessão' }).locator('.recolhivel-ultimo')).toContainText('Aprovada', { timeout: 10_000 });
 	await Promise.all([delegado, telao, painel].map((p) => p.context().close()));
 });

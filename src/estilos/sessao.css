@@ -168,10 +168,6 @@ dialog.modal-acao {
 }
 
 /* Debate rápido (passo 30): a pausa para pontos e moções. */
-.pausa-pontos h2 {
-	color: var(--cor-marinho);
-}
-
 .telao-pausa {
 	margin: 0.5rem 0;
 	padding: 0.5rem 1rem;
@@ -186,55 +182,72 @@ dialog.modal-acao {
 	align-items: center;
 }
 
-/* "A palavra é sua" (passo 38). */
-.sua-vez {
-	margin: 0 0 1rem;
-	padding: 0.75rem 1rem;
-	border-left: 6px solid var(--cor-ok);
-	background: var(--cor-ok-fundo);
-	color: var(--cor-ok);
-	font-family: var(--fonte-titulo);
-	font-size: 1.35rem;
-	font-weight: 600;
+/* A sessão ao vivo (passos 43, 54, 67 e 78): o título e as telas da sessão numa linha, quem
+   preside e o momento do comitê em outra, o palco na largura toda e, embaixo, os cartões. */
+.sessao-topo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+	margin-bottom: 0.75rem;
+	padding-bottom: 0.6rem;
+	border-bottom: 3px double var(--cor-linha);
 }
 
-/* Passo 43: a sessão do delegado. As telas da sessão numa linha no topo; no notebook,
-   a ação à esquerda e a sala à direita. */
+.sessao-topo :is(h1, .rotulo) {
+	margin: 0;
+}
+
+.sessao-topo > .rotulo {
+	flex-basis: 100%;
+	max-width: none;
+}
+
 .nesta-sessao {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.25rem 1.25rem;
-	margin: 0 0 1rem;
+	gap: 0.25rem 0.75rem;
 	font-size: 0.95rem;
+}
+
+.nesta-sessao .acoes {
+	margin: 0;
+}
+
+/* Uma linha, se os dois couberem; o caminho aberto ocupa a linha inteira. */
+.sessao-contexto {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-bottom: 1rem;
+}
+
+.sessao-contexto > :is(.quem-preside, .linha-comite) {
+	flex: 1 1 auto;
+	margin: 0;
+	padding: 0.45rem 0.7rem;
+}
+
+.sessao-contexto > .linha-comite:is(:not(.linha-comite--recolhida), :has(> details[open])) {
+	flex-basis: 100%;
+}
+
+.sessao-palavra {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+	margin-bottom: 1rem;
+}
+
+.sessao-palavra .cartao {
+	max-width: none;
 }
 
 .sessao-colunas {
 	display: grid;
 	gap: 1rem;
-	grid-template-areas: 'acao' 'palavra' 'sala';
-}
-
-/* Passo 67: sem delegação (mesa, press), a palavra vem primeiro. */
-.sessao-colunas--uma {
-	grid-template-areas: 'palavra' 'acao' 'sala';
-}
-
-.sessao-acao {
-	grid-area: acao;
-}
-
-.sessao-palavra {
-	grid-area: palavra;
-	min-width: 0;
-}
-
-.sessao-sala {
-	grid-area: sala;
-}
-
-.sessao-palavra .cartao {
-	max-width: none;
 }
 
 .sessao-colunas > .cartoes {
@@ -243,43 +256,216 @@ dialog.modal-acao {
 }
 
 @media (min-width: 1024px) {
-	/* Passo 68: também para a mesa e a press: a votação e a crise de um lado, os blocos e as
-	   votações da sessão do outro (antes, uma coluna só, com cartões largos e vazios). */
 	.sessao-colunas {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		grid-template-areas: 'palavra palavra' 'acao sala';
 		align-items: start;
 	}
 
-	/* Sem nada na coluna da ação, a sala usa a largura toda (nada de meia tela vazia). */
+	/* Sem nada na coluna da delegação, a sala usa a largura toda (nada de meia tela vazia). */
 	.sessao-colunas:has(> .sessao-acao:empty) {
-		grid-template-areas: 'palavra palavra' 'sala sala';
-	}
-
-	/* "A palavra" em três partes: quem fala, quem vem a seguir e a placa. */
-	.a-palavra-grade {
-		display: grid;
-		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
-		gap: 1.5rem;
-		align-items: start;
-	}
-
-	.a-palavra-grade > :not(:first-child) {
-		padding-left: 1.5rem;
-		border-left: var(--linha);
-	}
-
-	.a-palavra-grade > .a-palavra-seguir:empty {
-		display: none;
-	}
-
-	.a-palavra-grade:has(> .a-palavra-seguir:empty) {
-		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr);
 	}
 }
 
-.a-palavra-grade > * > :first-child {
-	margin-top: 0;
+/* Passo 78: o palco e, ao lado (no celular, embaixo), a frase e as duas ações da delegação. */
+.minha-sessao {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+}
+
+.palco-votacao {
+	display: grid;
+	gap: 0.35rem;
+	justify-items: center;
+}
+
+.palco-votacao h3 {
+	margin: 0;
+	color: var(--cor-vivo);
+	font-family: var(--fonte-ui);
+	font-size: 0.95rem;
+}
+
+.palco-objeto .abre-ficha {
+	font-family: var(--fonte-titulo);
+	font-size: 1.5rem;
+	font-weight: 600;
+}
+
+.palco-listas {
+	justify-content: center;
+}
+
+.palco-listas:empty {
+	display: none;
+}
+
+.minha-vez {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: center;
+	justify-items: center;
+	gap: 0.6rem;
+	padding-top: 1rem;
+	border-top: var(--linha);
+	text-align: center;
+}
+
+.minha-vez p,
+.minha-vez .acoes {
+	margin: 0;
+}
+
+.minha-vez-frase {
+	color: var(--cor-marinho);
+	font-family: var(--fonte-titulo);
+	font-size: 1.35rem;
+	font-weight: 600;
+	line-height: 1.25;
+}
+
+.minha-vez--calmo .minha-vez-frase {
+	color: var(--cor-texto);
+}
+
+/* A palavra é dela: a frase ganha o fundo verde, com o texto dizendo o mesmo. */
+.minha-vez--vez .minha-vez-frase {
+	justify-self: stretch;
+	padding: 0.6rem 1rem;
+	background: var(--cor-ok-fundo);
+	color: var(--cor-ok);
+	font-size: 1.6rem;
+}
+
+/* As ações lado a lado: o rótulo muda, e o botão não sai do lugar. */
+.minha-vez-barra {
+	display: grid;
+	gap: 0.6rem;
+}
+
+.acoes-da-delegacao,
+.acoes-da-delegacao > .acoes {
+	display: grid;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	gap: 0.5rem;
+}
+
+/* "Fazer um ponto ou moção" é mais comprido que "Levantar placa". */
+.acoes-da-delegacao:has(> :nth-child(2)) {
+	grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+
+.acoes-da-delegacao .botao {
+	justify-content: center;
+	min-height: 3.25rem;
+	padding: 0.4rem 0.5rem;
+	font-size: 1rem;
+	line-height: 1.2;
+	text-align: center;
+}
+
+.acoes-da-delegacao svg {
+	flex: none;
+}
+
+/* No celular, a frase e as ações presas ao pé da tela, logo acima do menu: à mão, sem rolar. */
+@media (max-width: 1023px) {
+	.minha-vez-barra {
+		position: fixed;
+		inset: auto 0 calc(var(--altura-nav) + env(safe-area-inset-bottom)) 0;
+		z-index: 4;
+		gap: 0.4rem;
+		padding: 0.5rem 0.75rem;
+		border-top: 2px solid var(--cor-marinho);
+		background: var(--cor-fundo);
+	}
+
+	.minha-vez-barra .minha-vez-frase {
+		font-size: 1.1rem;
+	}
+
+	.minha-vez-barra .botao {
+		font-size: 0.95rem;
+	}
+
+	.minha-vez--vez .minha-vez-barra {
+		border-color: var(--cor-ok);
+		background: var(--cor-ok-fundo);
+	}
+
+	.minha-vez--vez .minha-vez-frase {
+		padding: 0;
+	}
+
+	/* Sem nada além da frase e das ações, o cartão não guarda espaço para elas. */
+	.minha-vez:not(:has(> :nth-child(2))) {
+		display: contents;
+	}
+
+	/* O título do cartão fica para o leitor de tela: a tela começa por quem fala. */
+	.a-palavra > h2 {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	/* O fim da tela, o que recebe foco (WCAG 2.4.11) e o aviso do que chegou param acima delas. */
+	main:has(.minha-vez-barra) {
+		padding-bottom: calc(var(--altura-nav) + 9rem + env(safe-area-inset-bottom));
+	}
+
+	html:has(.minha-vez-barra) {
+		scroll-padding-bottom: calc(var(--altura-nav) + 8.5rem + env(safe-area-inset-bottom));
+	}
+
+	.app:has(.minha-vez-barra) .aviso-chegou {
+		bottom: calc(var(--altura-nav) + 7.5rem + env(safe-area-inset-bottom));
+	}
+}
+
+@media (min-width: 1024px) {
+	.minha-sessao {
+		grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+		gap: 1.5rem;
+	}
+
+	.minha-sessao--so-palco {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.minha-vez {
+		padding: 0 0 0 1.5rem;
+		border-top: 0;
+		border-left: var(--linha);
+	}
+
+	/* A frase, o detalhe dela e só então as ações. */
+	.minha-vez-barra {
+		display: contents;
+	}
+
+	.acoes-da-delegacao {
+		order: 1;
+		justify-self: stretch;
+	}
+
+	.minha-vez > :not(.minha-vez-barra, .minha-vez-detalhe) {
+		order: 2;
+	}
+}
+
+/* O que recolhe e traz no resumo o mais recente; aberto, a lista já o mostra. */
+.recolhivel-ultimo {
+	color: var(--cor-texto-suave);
+}
+
+.recolhivel[open] > summary > .recolhivel-ultimo {
+	display: none;
 }
 
 /* Passo 54: uma coluna vazia (sem alerta nem votação) não deixa buraco. */

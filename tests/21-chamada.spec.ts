@@ -73,15 +73,17 @@ test('a delegação que chega depois avisa, e a mesa confirma em um toque', asyn
 	await aoVivo(page);
 
 	const delegada = await abrir(browser, ALEMANHA, SESSAO);
-	const ausente = delegada.getByRole('article', { name: 'Sua delegação está ausente na chamada' });
-	await ausente.getByRole('button', { name: 'Cheguei' }).click();
-	await expect(ausente).toContainText('Aguardando a mesa confirmar a presença.');
+	// Passo 78: a ausência e o "Cheguei" ficam no cartão "A palavra".
+	const palavra = delegada.getByRole('article', { name: 'A palavra' });
+	await expect(palavra).toContainText('Sua delegação está ausente na chamada');
+	await palavra.getByRole('button', { name: 'Cheguei' }).click();
+	await expect(palavra).toContainText('Aguardando a mesa confirmar a presença.');
 
 	await abrirPainel(page, 'Chegadas');
 	const chegadas = page.getByRole('region', { name: 'Chegadas' });
 	await chegadas.getByRole('button', { name: 'Confirmar presença: Alemanha' }).click();
 	await expect(chegadas).toHaveCount(0);
-	await expect(ausente).toHaveCount(0);
+	await expect(palavra).not.toContainText('Aguardando a mesa confirmar a presença.');
 });
 
 test('encerrar pede confirmação e mostra o resumo da sessão', async ({ page }) => {

@@ -101,7 +101,8 @@ test('a mesa abre a votação pelo teclado, o celular em 3G lento vota e o telã
 	await expect(mesa.getByRole('region', { name: 'Votação aberta' })).toContainText(TITULO);
 
 	// O celular recebe a votação sem recarregar e vota.
-	const votacao = celular.getByRole('article', { name: /Votação/ });
+	// Passo 78: a votação toma o lugar das ações no cartão "A palavra".
+	const votacao = celular.getByRole('article', { name: 'A palavra' });
 	await expect(votacao).toContainText(TITULO, { timeout: 30_000 });
 	await votacao.getByRole('button', { name: 'A favor' }).click();
 	await expect(votacao).toContainText('Voto da sua delegação: A favor', { timeout: 30_000 });

@@ -220,8 +220,9 @@ test('Enter dá a palavra ao próximo, e os dois aparelhos mostram o mesmo tempo
 	await placas.getByRole('button', { name: outra, exact: true }).click();
 	await expect(painel.getByRole('region', { name: 'Próximos' })).toContainText(outra);
 	await painel.keyboard.press('Enter');
-	await expect(painel.getByRole('region', { name: 'Com a palavra' })).toContainText(outra);
-	await expect(delegado.getByRole('article', { name: 'A palavra' })).toContainText(outra);
+	// O nome de quem fala, não o da fila "a seguir", que fica no mesmo cartão (passos 76 e 78).
+	await expect(painel.getByRole('region', { name: 'Com a palavra' }).locator('.palco-nome')).toContainText(outra);
+	await expect(delegado.getByRole('article', { name: 'A palavra' }).locator('.palco-nome')).toContainText(outra);
 
 	const [aqui, la] = await Promise.all([
 		painel.locator('[data-cronometro]').textContent(),

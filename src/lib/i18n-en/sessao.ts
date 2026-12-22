@@ -63,8 +63,6 @@ export const SESSAO: Record<string, string> = {
 		'Opens the list with up to 2 speeches in favor and 2 against.',
 	'Abre o editor para escrever os itens da agenda deste tópico.':
 		'Opens the editor to write the agenda items for this topic.',
-	'Abre o pedido de ponto ou moção enquanto a pausa dura.':
-		'Opens a point or motion request while the pause lasts.',
 	'Abre uma nota rápida ou o rascunho da sua próxima fala, sem sair da sessão.':
 		'Opens a quick note or the draft of your next speech, without leaving the session.',
 	'Abrir a aba Blocos': 'Open the Blocs tab',
@@ -196,7 +194,6 @@ export const SESSAO: Record<string, string> = {
 	'Falar contra': 'Speak against',
 	'Falou': 'Spoke',
 	'falta votar': 'yet to vote',
-	'Fazer agora': 'Make one now',
 	'Fecha a sala para votar; dá para dividir a questão antes.':
 		'Closes the room for voting; the question can be divided first.',
 	'Fora de ordem': 'Out of order',
@@ -411,7 +408,6 @@ export const SESSAO: Record<string, string> = {
 	'Sua assinatura ajuda o pedido de não-confiança a ir a voto.':
 		'Your signature helps the no-confidence request go to a vote.',
 	'Sua delegação assinou.': 'Your delegation signed.',
-	'Sua delegação é a {n}ª da lista curta.': 'Your delegation is number {n} on the short list.',
 	'Sua delegação entrou na lista.': 'Your delegation is on the list.',
 	'Sua delegação está impedida pela crise.': 'Your delegation is barred by the crisis.',
 	'Sua delegação está impedida pela crise: {motivo}': 'Your delegation is barred by the crisis: {motivo}',
@@ -473,7 +469,6 @@ export const SESSAO: Record<string, string> = {
 		'See which delegations have their placard raised.',
 	'Você deixa de agir no lugar desta delegação.':
 		'You stop acting on behalf of this delegation.',
-	'Você é a {n}ª': 'You are number {n}',
 	'Você está no lugar de {delegacao}.': 'You are standing in for {delegacao}.',
 	'Você não preside esta sessão. Quando for a vez da sua delegação, o painel aparece aqui.': 'You are not chairing this session. When it is your delegation\'s turn, the panel appears here.',
 	'Você passa a agir pela delegação escolhida nesta sessão.':
@@ -525,4 +520,16 @@ export const SESSAO: Record<string, string> = {
 	'Pôr no fim da lista: {delegacao}': 'Move to the end of the list: {delegacao}',
 	'Sua delegação preside a próxima sessão.': 'Your delegation chairs the next session.',
 	'Sua delegação preside quando o debate começar.': 'Your delegation chairs when the debate begins.',
+	// Passo 78: a situação da delegação, na Sessão e na Agora.
+	'Vote agora': 'Vote now',
+	'O resultado aparece quando a votação for encerrada.': 'The result appears when the vote is closed.',
+	'Tem um ponto ou uma moção? Faça agora.': 'Do you have a point or a motion? Make it now.',
+	'Sua delegação é a próxima a falar': 'Your delegation speaks next',
+	'Sua delegação é a {n}ª a falar': 'Your delegation is number {n} to speak',
+	'A presidência escolhe quem fala entre as placas.': 'The chair chooses who speaks from the raised placards.',
+	'Conduza a sessão pelo painel da presidência.': 'Conduct the session from the chair panel.',
+	'Levante a placa para pedir a palavra': 'Raise your placard to ask for the floor',
+	'O caminho do comitê: onde ele está e o que vem depois.': 'The path of the committee: where it is and what comes next.',
+	'A lista inteira, com quem já falou.': 'The whole list, including who has spoken.',
+	'Placa de {delegacao}': 'Placard of {delegacao}'
 };

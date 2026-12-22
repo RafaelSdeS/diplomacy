@@ -4,28 +4,21 @@
 	import { abrirPrevia } from '#lib/ficha.svelte.ts';
 	import { formatarDia, formatarHora, formatarQuando, itensAtuais, proximoItem } from '#lib/cronograma.ts';
 	import { FASES } from '#lib/votacao.ts';
-	import { SELO_NOTA, STATUS_NOTA, type StatusNota } from '#lib/crise.ts';
+	import { SELO_NOTA, semVoz, STATUS_NOTA, type StatusNota } from '#lib/crise.ts';
 	import { STATUS_DPO } from '#lib/impressao.ts';
-	import { relogioDebate, temDebate } from '#lib/cronometro.ts';
-	import { FORMAS, momentoDoDebate } from '#lib/sessao.ts';
-	import { escolhasPermitidas } from '#lib/votacao.ts';
+	import { FORMAS } from '#lib/sessao.ts';
 	import { dica } from '#lib/dica.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import TipoItem from '#lib/ui/TipoItem.svelte';
-	import BotaoPlaca from '#lib/ui/BotaoPlaca.svelte';
-	import Cronometro from '#lib/ui/Cronometro.svelte';
-	import Votar from '#lib/ui/Votar.svelte';
 	import AlertaCrise from '#lib/ui/AlertaCrise.svelte';
-	import FichaVotacao from '#lib/ui/FichaVotacao.svelte';
 	import FichaNota from '#lib/ui/FichaNota.svelte';
+	import MinhaSessao from '#lib/ui/MinhaSessao.svelte';
 	import QuemPreside from '#lib/ui/QuemPreside.svelte';
 	import LinhaDoComite from '#lib/ui/LinhaDoComite.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
 	import Quando from '#lib/ui/Quando.svelte';
 	import ResponderEntrevista from '#lib/ui/ResponderEntrevista.svelte';
 	import { invalidateAll } from '$app/navigation';
-	import { chamarAtencao } from '#lib/aparelho.ts';
-	import { untrack } from 'svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -45,7 +38,6 @@
 
 	// Passo 32: a sessão ao vivo para o delegado e a mesa.
 	let diferenca = $state(0);
-	let erro = $state('');
 	let agoraMs = $state(Date.now());
 	$effect(() => {
 		if (!data.aoVivo) return;
@@ -55,35 +47,16 @@
 	const sigla = $derived(data.minha?.comite_sigla ?? '');
 	const estado = $derived(data.aoVivo?.estado ?? null);
 	const sessao = $derived(estado?.sessao ?? null);
-	const momento = $derived(estado ? momentoDoDebate(estado, agoraMs + diferenca) : null);
 	const minhaDelegacao = $derived(data.papel === 'delegado' ? (data.minha?.delegacao_id ?? null) : null);
 	const preside = $derived(!!minhaDelegacao && sessao?.presidencia?.id === minhaDelegacao && data.aoVivo?.fase === 'debate');
-	const posicao = $derived((sessao?.pedidos ?? []).findIndex((p) => p.delegacao?.id === minhaDelegacao));
-	const votacao = $derived(data.aoVivo?.votacao?.aberta ? data.aoVivo.votacao : null);
-	// Passo 47: as fichas da votação e da nota, sem sair da Agora.
-	let verVotacao = $state(false);
+	// Passo 35: a delegação atingida pela crise fica sem voz.
+	const impedida = $derived(semVoz(data.aoVivo?.incidentes ?? [], minhaDelegacao, agoraMs + diferenca));
+	// Passo 47: a ficha da nota, sem sair da Agora.
 	let notaVista = $state<string | null>(null);
 	let modalAgora = $state<Modal>();
 	let modalAvisos = $state<Modal>();
 	let modalCrise = $state<Modal>();
 	let modalPress = $state<Modal>();
-	// Passo 38: a votação que abre depois de a tela estar aberta chama a atenção.
-	let votacaoVista = untrack(() => votacao?.id ?? '');
-	$effect(() => {
-		if (!votacao || votacao.id === votacaoVista) return;
-		votacaoVista = votacao.id;
-		setTimeout(() => chamarAtencao('a-votacao'));
-	});
-	const meuVoto = $derived(votacao?.votos.find((v) => v.delegacao_id === minhaDelegacao)?.escolha);
-	const posso = $derived(
-		votacao
-			? escolhasPermitidas(
-					votacao.tipo,
-					data.aoVivo?.delegacoes.find((d) => d.id === minhaDelegacao)?.situacao,
-					sessao?.presenca.find((p) => p.delegacao_id === minhaDelegacao)?.situacao
-				)
-			: []
-	);
 	// Tecnologia restrita: durante a sessão, a mesa opera o app (a placa fica com ela).
 	const restrita = $derived(!!data.aoVivo?.restrita && !!estado);
 	// Passo 43: os DPOs que ainda pedem algo da delegação (um texto antigo não enviado ou um arquivo
@@ -95,9 +68,6 @@
 	// Passo 46: o que a sala espera da delegação, sem abrir a sessão para descobrir.
 	const meusPontos = $derived(
 		(sessao?.pontos ?? []).filter((p) => p.status === 'aberto' && p.delegacao?.id === minhaDelegacao).length
-	);
-	const ausente = $derived(
-		!!sessao && !!minhaDelegacao && !sessao.presenca.some((p) => p.delegacao_id === minhaDelegacao)
 	);
 	// Passo 63: os working papers da sala. Quem preside vê as propostas com consenso para decidir; o
 	// redator, as suas em debate; a mesa, os documentos do tópico atual.
@@ -114,7 +84,7 @@
 	);
 	const mesaPreside = $derived(!!data.aoVivo && (data.aoVivo.fase !== 'debate' || !!estado?.mesa_assumiu || !sessao?.presidencia));
 	const nadaParaDelegacao = $derived(
-		!data.pedidosEntrevista.length && !data.chamadaColetiva && !dposPendentes.length && !data.bilhetes.length && !meusPontos && !ausente && !minhasPropostas.length
+		!data.pedidosEntrevista.length && !data.chamadaColetiva && !dposPendentes.length && !data.bilhetes.length && !meusPontos && !minhasPropostas.length
 	);
 	// A mesa: três ações, e o que espera por ela em cada uma.
 	const documentosEnviados = $derived(data.mesa?.documentos ?? 0);
@@ -129,7 +99,6 @@
 	{#if data.aoVivo && data.minha?.comite_id}<AoVivo comiteId={data.minha.comite_id} bind:diferenca />{/if}
 </p>
 <h1>{t('Agora')}</h1>
-{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 
 {#snippet decidir()}
 	<a class="botao botao--pequeno" href={`/documento/${paraDecidir[0].documento.id}/sala`} {@attach dica(t('Abre o documento para decidir as propostas que já têm consenso.'))}
@@ -158,46 +127,27 @@
 			{#if !sessao || !estado}
 				<p class="suave">{t('Nenhuma sessão aberta.')}</p>
 			{:else}
-				<!-- Passo 51 (lote 2): no notebook, o que acontece à esquerda e as ações à direita. A faixa
-					 de quem preside fica na coluna da esquerda, e as ações sobem ao lado dela. -->
-				<div class="ao-vivo-grade">
-					<div>
+				<div class="ao-vivo-topo">
 					{#if !preside}
 						<QuemPreside fase={data.aoVivo.fase} mesaAssumiu={estado.mesa_assumiu} motivo={estado.motivo_mesa} presidencia={sessao.presidencia} {minhaDelegacao} {sigla} />
 					{/if}
 					<p class="suave">{t('Sessão {n}', { n: sessao.numero })} · {FASES[data.aoVivo.fase]} · {FORMAS[estado.forma]}</p>
-					<LinhaDoComite compacta {sigla} estado={{ fase: data.aoVivo.fase, etapa_plenaria: estado.etapa_plenaria, topico_atual: estado.topico_atual }} papel="delegacao" ordem={data.aoVivo.ordem} />
-					{#if momento === 'pausa'}<p class="telegrama" role="status">{t('Há pontos ou moções?')}</p>{/if}
-					<p>
-						<span class="rotulo">{t('Com a palavra')}</span>
-						{estado.orador ? estado.orador.nome : t('Ninguém com a palavra.')}
-					</p>
-					<!-- Passo 51: sem ninguém com a palavra, o relógio vazio não diz nada; sai e a Agora cabe na tela. -->
-					{#if estado.orador}<Cronometro cronometro={estado} avisoSeg={data.aoVivo.regras.aviso_fala_seg} {diferenca} />{/if}
-					{#if temDebate(estado)}
-						<p class="rotulo">{FORMAS[estado.forma]} · {t('tempo do debate')}</p>
-						<Cronometro cronometro={relogioDebate(estado)} avisoSeg={60} {diferenca} />
-					{/if}
-					{#if votacao}
-						<p class="destaque" id="a-votacao" tabindex="-1">{t('Votação aberta')}:
-							<button class="abre-ficha" type="button" onclick={() => (verVotacao = true)} {@attach dica(t('Mostra os detalhes do que está em votação.'))}>{votacao.objeto}</button></p
-						>
-						<Votar votacaoId={votacao.id} escolhas={posso} {meuVoto} onerro={(m) => (erro = m)} />
-					{/if}
-					</div>
-					<div class="ao-vivo-acoes">
-					{#if data.aoVivo.fase !== 'plenaria' && minhaDelegacao && !restrita}
-						<BotaoPlaca compacto comiteId={data.minha!.comite_id!} {posicao} nome={data.minha?.delegacao_nome ?? ''} onerro={(m) => (erro = m)} />
-					{/if}
-					<!-- Passo 59: ponto ou moção sempre à mão, não só na pausa. -->
-					<p class="acoes">
-						{#if minhaDelegacao && !restrita}<a class="botao" href={`/comite/${sigla}/sessao?ponto`} {@attach dica(t('O pedido vai à mesa, que julga se está em ordem.'))}
-							>{t('Fazer um ponto ou moção')}</a
-						>{/if}
-						<a class="botao botao--secundario" href={`/comite/${sigla}/sessao`} {@attach dica(t('A lista de oradores, as placas, os pontos e as votações.'))}>{t('Abrir a sessão')}</a>
-					</p>
-					</div>
+					<a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/sessao`} {@attach dica(t('A lista de oradores, as placas, os pontos e as votações.'))}>{t('Abrir a sessão')}</a>
 				</div>
+				<!-- Passo 78: o mesmo palco, a mesma frase e os mesmos botões da Sessão. -->
+				<MinhaSessao
+					compacta
+					comite={{ id: data.minha!.comite_id!, sigla }}
+					dados={data.aoVivo}
+					{estado}
+					ordem={data.aoVivo.ordem}
+					instante={agoraMs + diferenca}
+					{diferenca}
+					delegacao={minhaDelegacao ? { id: minhaDelegacao, nome: data.minha?.delegacao_nome ?? '', bandeira: data.minha?.delegacao_bandeira ?? null } : null}
+					{restrita}
+					{impedida}
+					preside={preside && !estado.mesa_assumiu}
+				/>
 			{/if}
 		</article>
 	{/if}
@@ -208,12 +158,6 @@
 		<article class={['cartao', nadaParaDelegacao ? 'precisa-vazio' : 'cartao--destaque']} aria-labelledby="c-caixa">
 			<h2 id="c-caixa">{t('Precisa de você')}</h2>
 			<ul class="lista">
-				{#if ausente}
-					<li>
-						<a href={`/comite/${sigla}/sessao`}>{t('Sua delegação está ausente na chamada')}</a>
-						<span class="detalhe">{t('avise a mesa que chegou')}</span>
-					</li>
-				{/if}
 				{#if meusPontos}
 					<li>
 						<a href={`/comite/${sigla}/sessao`}>{t('Seu ponto ou moção espera a mesa')}</a>
@@ -474,11 +418,4 @@
 	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
 </Modal>
 
-<FichaVotacao
-	votacao={verVotacao ? votacao : null}
-	{sigla}
-	delegacoes={data.aoVivo?.delegacoes ?? []}
-	presentes={new Set((sessao?.presenca ?? []).map((p) => p.delegacao_id))}
-	onclose={() => (verVotacao = false)}
-/>
 <FichaNota nota={data.respostasCrise.find((n) => n.id === notaVista)} onclose={() => (notaVista = null)} />

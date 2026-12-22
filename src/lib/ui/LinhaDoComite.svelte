@@ -2,14 +2,16 @@
 	// Passo 61: o caminho inteiro do comitê, sempre à vista: a plenária de abertura (briefing →
 	// discursos → moção do tópico) e depois cada tópico, pela ordem dele. O momento atual em
 	// destaque, com o "Agora" e o "Depois" de cada papel. Compacta (Agora): só as duas frases.
+	// Recolhida (passo 78, a Sessão da delegação): uma linha com o momento, que abre o caminho inteiro.
 	import { t } from '#lib/i18n.svelte.ts';
 	import { momentoDoComite, type Estado, type Papel } from '#lib/momento.ts';
 	import { doTopico, type Ordem } from '#lib/ordem.ts';
+	import { dica } from '#lib/dica.ts';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import TrilhaDoTopico from './TrilhaDoTopico.svelte';
 
-	type Props = { sigla: string; estado: Estado | null; papel: Papel; ordem: Ordem; topicos?: string[]; compacta?: boolean };
-	let { sigla, estado, papel, ordem, topicos = [], compacta = false }: Props = $props();
+	type Props = { sigla: string; estado: Estado | null; papel: Papel; ordem: Ordem; topicos?: string[]; compacta?: boolean; recolhida?: boolean };
+	let { sigla, estado, papel, ordem, topicos = [], compacta = false, recolhida = false }: Props = $props();
 
 	const topico = $derived(estado?.topico_atual ?? null);
 	const resumo = $derived(topico ? doTopico(ordem, topico) : null);
@@ -24,7 +26,20 @@
 	const feitaNaPlenaria = (e: string) => PLENARIA().findIndex(([x]) => x === e) < PLENARIA().findIndex(([x]) => x === etapa);
 </script>
 
-<section class={['linha-comite', compacta && 'linha-comite--compacta']} aria-label={t('Momento do comitê')}>
+<section class={['linha-comite', compacta && 'linha-comite--compacta', recolhida && 'linha-comite--recolhida']} aria-label={t('Momento do comitê')}>
+	{#if recolhida}
+		<details class="recolhivel">
+			<summary {@attach dica(t('O caminho do comitê: onde ele está e o que vem depois.'))}
+				>{naPlenaria ? t('Plenária de abertura') : topico ? t('Tópico {n}', { n: topico }) : t('Debate dos tópicos')} · <strong>{momento.etapa}</strong></summary
+			>
+			{@render caminho()}
+		</details>
+	{:else}
+		{@render caminho()}
+	{/if}
+</section>
+
+{#snippet caminho()}
 	{#if !compacta}
 		<ol class="linha-comite-passos">
 			<li class={naPlenaria ? 'atual' : 'feito'} aria-current={naPlenaria ? 'step' : undefined}>{t('Plenária de abertura')}</li>
@@ -51,7 +66,7 @@
 	{#if !compacta}
 		<p class="linha-comite-depois"><strong>{t('Depois')}:</strong> {momento.depois} {@render ajuda()}</p>
 	{/if}
-</section>
+{/snippet}
 
 {#snippet ajuda()}
 	<a class="linha-comite-ajuda" href={`/comite/${sigla}/como-funciona`}

@@ -44,6 +44,8 @@ test('a mesa cadastra a agenda do bureau pelo teclado e a libera; a delegação 
 	await entrar(page, ALEMANHA);
 	await page.goto(`/comite/${C.sigla}/sessao`);
 	await expect(page.locator('[data-ao-vivo="sim"]')).toBeVisible({ timeout: 10_000 });
+	// Passo 78: para a delegação, o caminho do comitê abre num clique e continua aberto ao vivo.
+	await page.getByRole('region', { name: 'Momento do comitê' }).locator('summary').click();
 	await expect(etapaAtual(page)).toContainText('Agenda');
 
 	// A mesa: o editor de itens só com botões e teclado.

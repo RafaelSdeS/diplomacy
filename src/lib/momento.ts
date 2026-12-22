@@ -10,7 +10,8 @@ export type Estado = {
 	etapa_plenaria: string | null;
 	topico_atual: number | null;
 };
-export type Momento = { passo: 'plenaria' | 'topico' | 'acao'; agora: string; depois: string };
+/** `etapa` é o nome curto do momento, para a linha recolhida (passo 78). */
+export type Momento = { passo: 'plenaria' | 'topico' | 'acao'; etapa: string; agora: string; depois: string };
 
 export function momentoDoComite(estado: Estado | null, papel: Papel, topico?: { adotada: boolean; documentos: Doc[] }): Momento {
 	const mesa = papel === 'mesa';
@@ -19,6 +20,7 @@ export function momentoDoComite(estado: Estado | null, papel: Papel, topico?: { 
 		if (etapa === 'briefing')
 			return {
 				passo: 'plenaria',
+				etapa: t('Briefing'),
 				agora: mesa
 					? t('Briefing: apresente os tópicos e responda às perguntas; depois, comece os discursos no Painel.')
 					: t('Briefing: a mesa apresenta os tópicos e responde às perguntas.'),
@@ -27,6 +29,7 @@ export function momentoDoComite(estado: Estado | null, papel: Papel, topico?: { 
 		if (etapa === 'discursos')
 			return {
 				passo: 'plenaria',
+				etapa: t('Discursos de abertura'),
 				agora: mesa
 					? t('Discursos de abertura: dê a palavra a cada delegação da lista; depois, passe à moção do tópico.')
 					: t('Discursos de abertura: todas as delegações falam, em ordem alfabética.'),
@@ -34,6 +37,7 @@ export function momentoDoComite(estado: Estado | null, papel: Papel, topico?: { 
 			};
 		return {
 			passo: 'plenaria',
+			etapa: t('Moção do tópico'),
 			agora: mesa
 				? t('Moção do tópico: espere a moção de uma delegação em "Pontos e moções" e abra a votação.')
 				: t('Proponha qual tópico abre o debate: "Fazer um ponto ou moção" → "Moção de introdução do tópico no topo".'),
@@ -43,6 +47,7 @@ export function momentoDoComite(estado: Estado | null, papel: Papel, topico?: { 
 	if (estado.fase === 'acao')
 		return {
 			passo: 'acao',
+			etapa: t('Fase de ação'),
 			agora: mesa ? t('Fase de ação: conduza as emendas e a votação do projeto.') : t('Fase de ação: a mesa conduz as emendas e a votação do projeto.'),
 			depois: t('Aprovada a resolução, o comitê passa ao próximo tópico.')
 		};
@@ -50,6 +55,7 @@ export function momentoDoComite(estado: Estado | null, papel: Papel, topico?: { 
 	const seguinte = atual === 'encerrado' ? null : ETAPAS[ETAPAS.indexOf(atual) + 1];
 	return {
 		passo: 'topico',
+		etapa: ROTULO_ETAPA()[atual === 'encerrado' ? 'resolucao' : atual],
 		agora:
 			papel === 'presidencia'
 				? t('Conduza o debate: escolha os próximos entre as placas e decida os pontos e moções.')

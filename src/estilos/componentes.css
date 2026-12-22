@@ -181,25 +181,6 @@
 	background: var(--cor-fundo);
 }
 
-/* A placa da delegação, como o cartão dobrado em cima da mesa. */
-.placa-nome {
-	margin: 0 0 0.75rem;
-	padding: 0.6rem 1rem;
-	border: var(--linha);
-	border-bottom: 3px solid var(--cor-linha);
-	border-radius: var(--raio);
-	background: var(--cor-fundo);
-	font-family: var(--fonte-titulo);
-	font-size: 1.5rem;
-	font-weight: 600;
-	text-align: center;
-	color: var(--cor-marinho);
-}
-
-.placa-nome--levantada {
-	border-bottom-color: var(--cor-marinho);
-}
-
 /* Três pesos: destaque (o que pede atenção agora), normal e discreto. */
 .cartao--destaque {
 	border-color: var(--cor-marinho);

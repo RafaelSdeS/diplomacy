@@ -73,7 +73,7 @@ test('a presidência escolhe a lista curta, e a pausa para pontos e moções vem
 	await entrar(alemanha, ALEMANHA);
 	await alemanha.goto(`/comite/${C.sigla}/sessao`);
 	await aoVivo(alemanha);
-	await expect(alemanha.getByText('Sua delegação é a 2ª da lista curta.')).toBeVisible();
+	await expect(alemanha.getByText('Sua delegação é a 2ª a falar')).toBeVisible();
 
 	// A França fala; ao encerrar, a pausa aparece no painel, no celular e no telão.
 	await page.getByRole('button', { name: 'Dar a palavra a França' }).click();
@@ -81,8 +81,9 @@ test('a presidência escolhe a lista curta, e a pausa para pontos e moções vem
 	await page.getByRole('button', { name: 'Encerrar fala' }).click();
 	await expect(page.getByRole('region', { name: 'Há pontos ou moções?' })).toBeVisible();
 	await expect(telao.locator('.telao-pausa')).toHaveText('Há pontos ou moções?');
-	const pausa = alemanha.getByRole('article', { name: 'Há pontos ou moções?' });
-	await pausa.getByRole('button', { name: 'Fazer agora' }).click();
+	const palavra = alemanha.getByRole('article', { name: 'A palavra' });
+	await expect(palavra).toContainText('Há pontos ou moções?');
+	await palavra.getByRole('button', { name: 'Fazer um ponto ou moção' }).click();
 	await expect(alemanha.getByRole('dialog').getByRole('radio', { checked: true })).toBeFocused();
 
 	// A presidência encerra a pausa e baixa as placas.

@@ -89,7 +89,6 @@ export const TELAS: Record<string, string> = {
 	'Atualizações de crise': 'Crisis updates',
 	'Ausentes': 'Absent',
 	'Automático (o do sistema)': 'Automatic (system setting)',
-	'avise a mesa que chegou': 'tell the bureau you have arrived',
 	'Aviso de privacidade': 'Privacy notice',
 	'aviso de privacidade': 'privacy notice',
 	'Baixa o arquivo do evento e apaga os dados pessoais no fim.':
@@ -263,8 +262,6 @@ export const TELAS: Record<string, string> = {
 		'Shows what is waiting on this device for the internet to come back.',
 	'Mostra os avisos mais recentes.':
 		'Shows the latest announcements.',
-	'Mostra os detalhes do que está em votação.':
-		'Shows the details of what is being voted on.',
 	'Mostra todas as matérias que citam sua delegação.':
 		'Shows all the articles that mention your delegation.',
 	'Mostra todas as respostas da crise à sua delegação.':

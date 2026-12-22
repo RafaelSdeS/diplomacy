@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ETAPAS, estadoDaEtapa, etapaAtual, ROTULO_ETAPA } from './ordem.ts';
+import { doTopico, ETAPAS, estadoDaEtapa, etapaAtual, ROTULO_ETAPA } from './ordem.ts';
 
 const wp = (status = 'rascunho') => ({ tipo: 'working_paper', status, topico: 1 });
 const projeto = (status = 'rascunho') => ({ tipo: 'projeto', status, topico: 1 });
@@ -23,5 +23,11 @@ describe('etapaAtual', () => {
 	});
 	it('tem as cinco etapas com nome (passo 62, lote 5)', () => {
 		expect(ETAPAS.map((e) => ROTULO_ETAPA()[e])).toEqual(['Agenda', 'Working papers', 'Projeto', 'Fase de ação', 'Resolução']);
+	});
+	it('a resolução aprovada num tópico não encerra o outro (passo 78)', () => {
+		const documentos = [{ ...wp(), id: 'a', bloco_id: null, ponto_pauta_id: null }, { ...projeto('aprovado'), topico: 2, id: 'b', bloco_id: null, ponto_pauta_id: null }];
+		const ordem = { agenda: [{ topico: 1, adotada: true }, { topico: 2, adotada: true }], documentos } as Parameters<typeof doTopico>[0];
+		expect(etapaAtual(doTopico(ordem, 1))).toBe('working_papers');
+		expect(etapaAtual(doTopico(ordem, 2))).toBe('encerrado');
 	});
 });

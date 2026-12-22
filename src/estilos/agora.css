@@ -129,20 +129,21 @@
 	}
 }
 
-/* Passo 51 (lote 2): a sessão ao vivo na Agora em duas colunas no notebook. */
-@media (min-width: 1024px) {
-	.ao-vivo-grade {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		align-items: start;
-		gap: 1rem 2rem;
-	}
+/* Passo 78: na sessão ao vivo, quem preside, o momento e "Abrir a sessão" numa linha. */
+.ao-vivo-topo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 1rem;
+	margin-bottom: 1rem;
+}
 
-	.ao-vivo-acoes {
-		display: grid;
-		justify-items: start;
-		gap: 0.5rem;
-	}
+.ao-vivo-topo > p {
+	margin: 0;
+}
+
+.ao-vivo-topo > .botao {
+	margin-left: auto;
 }
 
 /* Sem pendências, o "Precisa de você" é uma linha só. */
