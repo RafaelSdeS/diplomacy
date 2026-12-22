@@ -513,4 +513,10 @@ export const SESSAO: Record<string, string> = {
 	'Sortear a ordem ({n})': 'Draw the order ({n})',
 	'Tirar da lista: {delegacao}': 'Remove from the list: {delegacao}',
 	'Troca a lista atual por uma nova ordem. Quem já presidiu continua com a conta de sessões.': 'Replaces the current list with a new order. Delegations that have chaired keep their session count.',
+	'A mesa ainda não sorteou a ordem.': 'The bureau has not drawn the order yet.',
+	'A ordem sorteada em que as delegações presidem as sessões de debate.': 'The drawn order in which delegations chair the debate sessions.',
+	'Já presidiu': 'Has chaired',
+	'Não foi possível carregar a ordem.': 'Could not load the order.',
+	'Ordem da presidência': 'Chair order',
+	'Preside agora': 'Chairing now',
 };

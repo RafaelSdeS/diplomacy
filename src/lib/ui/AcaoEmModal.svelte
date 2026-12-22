@@ -17,13 +17,16 @@
 		pequeno?: boolean;
 		/** A classe do modal (passo 67: o de ponto ou moção é mais largo). */
 		classe?: string;
+		/** Ao abrir pelo botão (ex.: ler os dados só quando pedidos). */
+		aoAbrir?: () => void;
 		children: Snippet;
 	};
-	let { rotulo, icone: Icone, titulo, descricao, secundario = false, pequeno = false, classe = 'modal-acao', children }: Props = $props();
+	let { rotulo, icone: Icone, titulo, descricao, secundario = false, pequeno = false, classe = 'modal-acao', aoAbrir, children }: Props = $props();
 	let modal = $state<Modal>();
 	const id = $props.id();
 
 	export function abrir() {
+		aoAbrir?.();
 		modal?.abrir();
 	}
 	export function fechar() {

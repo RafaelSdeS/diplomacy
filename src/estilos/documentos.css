@@ -206,6 +206,14 @@
 	box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
 }
 
+/* No celular, o botão da Sessão fica à esquerda: o menu abre para a direita, dentro da tela. */
+@media (max-width: 40rem) {
+	.nesta-sessao .mais-opcoes-corpo {
+		right: auto;
+		left: 0;
+	}
+}
+
 /* Passo 69: os documentos antigos dos blocos, só para leitura, com o verbo em destaque. */
 .bloco-clausula {
 	display: flex;

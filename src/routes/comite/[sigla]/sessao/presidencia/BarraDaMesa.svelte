@@ -3,12 +3,13 @@
 	// casos excepcionais (a mesa assume, ou age no lugar de quem faltou) e encerrar a sessão.
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Acoes } from '#lib/acoes.svelte.ts';
-	import { FORMAS } from '#lib/sessao.ts';
+	import { bureauPreside, FORMAS } from '#lib/sessao.ts';
 	import { FASES, maiorias } from '#lib/votacao.ts';
 	import { resumoDaFila } from '#lib/crise.ts';
 	import { dica } from '#lib/dica.ts';
 	import Contagem from '#lib/ui/Contagem.svelte';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
+	import OrdemDaPresidencia from '#lib/ui/OrdemDaPresidencia.svelte';
 	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
 	import LancarCrise from '#lib/ui/LancarCrise.svelte';
 	import ListaEscolha from '#lib/ui/Escolha.svelte';
@@ -177,6 +178,10 @@
 						{/if}
 					</section>
 				{/if}
+				<OrdemDaPresidencia
+					comite={data.comite}
+					preside={bureauPreside(data.fase, estado.mesa_assumiu, sessao.presidencia?.id) ? null : sessao.presidencia?.id}
+				/>
 				<section aria-labelledby="t-atalhos">
 					<h2 id="t-atalhos">{t('Atalhos')}</h2>
 					<p class="atalhos-ajuda">

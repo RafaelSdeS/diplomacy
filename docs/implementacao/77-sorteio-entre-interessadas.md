@@ -10,6 +10,8 @@ Em **Chamada → Preparação**, só a mesa:
 2. **Depois do sorteio,** "Tirar" tira quem desistiu, e as outras mantêm a ordem. "Pôr no fim da lista" inclui quem mudou de ideia. Quem já está presidindo termina a sessão.
 3. **A lista chegou ao fim:** quando a última da lista preside, a tela avisa para perguntar de novo e fazer outro sorteio antes da próxima sessão. Sem outro sorteio, a lista recomeça por quem presidiu menos.
 
+**A ordem à vista de todos:** em Sessão → "Mais opções" → "Ordem da presidência", quem está no comitê vê a lista, quem já presidiu e quem preside agora. O mesmo botão está em "Mais opções" no painel. É só consulta (`src/lib/ui/OrdemDaPresidencia.svelte`).
+
 O limite de sessões por delegação (duas, no guia) soma todos os sorteios.
 
 ## No banco

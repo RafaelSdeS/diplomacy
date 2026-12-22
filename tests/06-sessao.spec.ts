@@ -289,6 +289,20 @@ test('um ponto chega à presidência, e a resposta volta à delegação', async 
 	await Promise.all([painel, delegado, mesa].map((p) => p.context().close()));
 });
 
+test('a delegação vê a ordem da presidência e quem preside agora', async ({ page }) => {
+	await entrar(page, C.conta(contaDaDelegacao(outra)));
+	await page.goto(SESSAO);
+	await aoVivo(page);
+	await page.getByText('Mais opções', { exact: true }).click();
+	// No celular, o menu abre dentro da tela.
+	await page.setViewportSize({ width: 360, height: 740 });
+	expect((await page.locator('.nesta-sessao .mais-opcoes-corpo').boundingBox())!.x).toBeGreaterThanOrEqual(0);
+	await page.getByRole('button', { name: 'Ordem da presidência' }).click();
+	const ordem = page.getByRole('list', { name: 'Ordem da presidência' });
+	await expect(ordem.getByRole('listitem')).toHaveCount(14);
+	await expect(ordem.getByRole('listitem').filter({ hasText: 'Preside agora' })).toContainText(preside);
+});
+
 test('quem não preside não usa o painel', async ({ page }) => {
 	await entrar(page, C.conta(contaDaDelegacao(outra)));
 	await page.goto(PRESIDENCIA);

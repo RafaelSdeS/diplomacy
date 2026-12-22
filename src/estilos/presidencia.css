@@ -33,7 +33,8 @@
 }
 
 /* Passo 77: a ordem sorteada, uma linha baixa por delegação. */
-.preparacao .lista li {
+.preparacao .lista li,
+.lista.lista--ordem li {
 	padding: 0.35rem 0;
 }
 

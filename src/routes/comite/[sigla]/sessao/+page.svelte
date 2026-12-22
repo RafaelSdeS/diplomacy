@@ -13,7 +13,8 @@
 		pontosEmOrdem,
 		situacaoDoPonto,
 		momentoDoDebate,
-		type TipoPonto
+		type TipoPonto,
+		bureauPreside
 	} from '#lib/sessao.ts';
 	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
@@ -48,6 +49,7 @@
 	import Siren from '@lucide/svelte/icons/siren';
 	import Vote from '@lucide/svelte/icons/vote';
 	import QuemPreside from '#lib/ui/QuemPreside.svelte';
+	import OrdemDaPresidencia from '#lib/ui/OrdemDaPresidencia.svelte';
 	import LinhaDoComite from '#lib/ui/LinhaDoComite.svelte';
 	import type { PageProps } from './$types';
 
@@ -259,6 +261,10 @@
 			<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/votacoes`} {@attach dica(t('Os resultados das votações do comitê.'))}
 				><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Votações')}</a
 			>
+			<OrdemDaPresidencia
+				comite={data.comite}
+				preside={sessao && !bureauPreside(data.fase, data.estado?.mesa_assumiu, sessao.presidencia?.id) ? sessao.presidencia?.id : null}
+			/>
 			{#if data.comite.crise_ligada && eu}<a
 					class="botao botao--secundario botao--pequeno"
 					href={`/comite/${data.comite.sigla}/crise`}
