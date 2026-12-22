@@ -1,6 +1,7 @@
 <script lang="ts">
-	// Passo 76: a coluna das delegações. As placas levantadas em cima, as demais embaixo; um clique
-	// põe a delegação entre os próximos (outro tira), e quem dá a palavra é o botão do palco.
+	// Passo 76: a coluna das delegações. As placas levantadas em cima: um clique põe a delegação
+	// entre os próximos (outro tira), e quem dá a palavra é o botão do palco. As demais, embaixo,
+	// são só para consulta: a presidência escolhe entre as placas (docs/regras-de-procedimento.md).
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Acoes } from '#lib/acoes.svelte.ts';
 	import { semVoz } from '#lib/crise.ts';
@@ -44,6 +45,11 @@
 			.filter((d) => d.situacao !== 'suspensa' && !comPlaca.has(d.id))
 			.sort((a, b) => Number(presentes.has(b.id)) - Number(presentes.has(a.id)) || porNome(a, b))
 	);
+	// Quem preside também é delegação e se dá a palavra sem levantar a placa.
+	const minhaPresidencia = $derived(
+		data.participacoes.find((p) => p.comite_id === comite && p.papel === 'delegado' && p.delegacao_id === sessao.presidencia?.id)?.delegacao_id
+	);
+	const escolhivel = (id: string) => !porLista && !comLista && (comPlaca.has(id) || proximos.includes(id) || id === minhaPresidencia);
 	let busca = $state('');
 	const filaVisivel = $derived(fila.filter((p) => p.delegacao && filtrarDelegacoes([p.delegacao], busca).length));
 	const demaisVisiveis = $derived(filtrarDelegacoes(demais, busca));
@@ -61,7 +67,7 @@
 	{@const ausente = !presentes.has(d.id)}
 	{@const cheia = ordem < 0 && proximos.length >= 4}
 	<li>
-		{#if porLista || comLista}
+		{#if !escolhivel(d.id)}
 			<span class="delegacao-linha" class:delegacao-linha--ausente={ausente}>{@render conteudo(d, pelaMesa, ausente)}{#if posicao}<span class="selo">{posicao}º</span>{/if}</span>
 		{:else}
 			<button

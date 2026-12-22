@@ -186,8 +186,7 @@ export const SESSAO: Record<string, string> = {
 	'Encerrar sessão': 'Close session',
 	'Enter cria o próximo item; Tab põe o item dentro do de cima, e Shift+Tab o tira.': 'Enter adds the next item; Tab nests the item under the one above, and Shift+Tab un-nests it.',
 	'Enviar à mesa': 'Send to the dais',
-	'Escolha uma delegação na lista para ser a próxima.':
-		'Choose a delegation from the list to be next.',
+	'Escolha a próxima entre as placas levantadas.': 'Choose the next speaker among the raised placards.',
 	'Escreva a fala; ela fica guardada até você usar.': 'Write the speech; it stays saved until you use it.',
 	'Escreva pelo menos um item.':
 		'Write at least one item.',

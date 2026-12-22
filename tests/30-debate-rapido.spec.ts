@@ -49,6 +49,10 @@ test('a presidência escolhe a lista curta, e a pausa para pontos e moções vem
 	});
 	await expect(linha('França')).toContainText('1º');
 	await expect(linha('Alemanha')).toContainText('2º');
+	// Sem placa, a delegação está na lista só para consulta: a presidência escolhe entre as placas.
+	const demais = page.getByRole('region', { name: 'Delegações' });
+	await expect(demais).toContainText('Itália');
+	await expect(demais.locator('button.delegacao-linha')).toHaveCount(0);
 	const proximos = page.getByRole('region', { name: 'Próximos' });
 	await expect(proximos.getByRole('listitem')).toHaveText([/França/, /Alemanha/]);
 

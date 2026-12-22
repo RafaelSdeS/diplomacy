@@ -154,7 +154,7 @@
 		>
 		<button class={['botao', estado.orador && 'botao--secundario']} type="button" onclick={umaVez(() => seguinte && darPalavra(seguinte.id))}
 			{@attach dica(
-				seguinte ? t('Esta delegação passa a falar, e o cronômetro começa (atalho: Enter).') : t('Escolha uma delegação na lista para ser a próxima.'),
+				seguinte ? t('Esta delegação passa a falar, e o cronômetro começa (atalho: Enter).') : t('Escolha a próxima entre as placas levantadas.'),
 				!seguinte
 			)}
 			>{seguinte ? t('Dar a palavra a {delegacao}', { delegacao: seguinte.nome }) : t('Dar a palavra')}</button
@@ -197,7 +197,8 @@
 	</div>
 	{#if comDebate}
 		<div class="relogio-debate">
-			<p class="rotulo">{FORMAS[estado.forma]} · {t('tempo do debate')}</p>
+			<!-- A forma já está na barra; aqui, só a do informal-informal, que o relógio encerra. -->
+			<p class="rotulo">{estado.forma === 'informal_informal' ? `${FORMAS[estado.forma]} · ` : ''}{t('tempo do debate')}</p>
 			<Cronometro cronometro={relogioDebate(estado)} avisoSeg={60} {diferenca} />
 			<div class="acoes">
 				<button
