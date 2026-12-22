@@ -2,7 +2,6 @@
 
 export const TELAS: Record<string, string> = {
 	'1 aviso novo': '1 new notice',
-	'1 nota esperando resposta': '1 note awaiting a reply',
 	'1 proposta com consenso para decidir': '1 proposal with consensus to decide',
 	'A agenda de cada tópico': 'The agenda of each topic',
 	'A ata de cada sessão, pronta para imprimir': 'The minutes of each session, ready to print',
@@ -47,12 +46,13 @@ export const TELAS: Record<string, string> = {
 		'Opens the working papers for the topic under debate.',
 	'Abre suas anotações para escrever ou consultar, sem sair desta tela.':
 		'Opens your notes to write or look things up without leaving this screen.',
-	'Abrir a fila da crise': 'Open the crisis queue',
 	'Abrir a página da delegação': 'Open the delegation page',
 	'Abrir no veículo': 'Open in the outlet',
 	'Abrir o caderno completo': 'Open the full notebook',
 	'Abrir o documento completo': 'Open the full document',
 	'Acesso': 'Access',
+	'Acompanhar a sessão, julgar os pedidos e confirmar as chegadas.':
+		'Follow the session, rule on requests, and confirm arrivals.',
 	'Acontecendo agora': 'Happening now',
 	'Adicionar ao cronograma': 'Add to the schedule',
 	'Aguardando orador': 'Waiting for a speaker',
@@ -159,7 +159,7 @@ export const TELAS: Record<string, string> = {
 		'Type the event name, exactly as shown, to confirm.',
 	'Documento para impressão': 'Document for printing',
 	'Documentos da mesa': 'Documents from the dais',
-	'Documentos enviados à mesa': 'Documents sent to the dais',
+	'Documentos para avaliar': 'Documents to review',
 	'DPO do tópico {n}': 'Position paper for topic {n}',
 	'DPO, projetos, cartas e caderno': 'Position papers, drafts, letters and notebook',
 	'DPOs, projetos, cartas e os documentos da mesa, numa lista só.':
@@ -303,6 +303,7 @@ export const TELAS: Record<string, string> = {
 	'No evento': 'At the event',
 	'Normal': 'Normal',
 	'Notas da sua delegação à mesa, sobre a crise': 'Your delegation\'s crisis notes to the dais',
+	'Notas de crise esperando': 'Crisis notes waiting',
 	'Notificações ativadas neste aparelho.': 'Notifications turned on for this device.',
 	'Notificações desativadas neste aparelho.': 'Notifications turned off for this device.',
 	'Novo aviso': 'New notice',
@@ -338,8 +339,7 @@ export const TELAS: Record<string, string> = {
 	'Os dados desta sessão serão removidos deste aparelho.': 'The data from this session will be removed from this device.',
 	'Os delegados e os documentos abertos da sua delegação.':
 		"Your delegation's delegates and public documents.",
-	'Os documentos que as delegações mandaram e esperam a mesa.':
-		'The documents delegations have sent that are waiting for the dais.',
+	'Os documentos que esperam a avaliação da mesa.': 'The documents waiting for the dais to review.',
 	'Os horários do evento': 'The event schedule',
 	'Página da delegação': 'Delegation page',
 	'Página não encontrada': 'Page not found',
@@ -372,7 +372,6 @@ export const TELAS: Record<string, string> = {
 		'Postgres on Supabase, in São Paulo. The committee rules live in the database itself, in functions that check who may do each thing.',
 	'Presente e votando': 'Present and voting',
 	'Principal': 'Main',
-	'Projeto do tópico': "The topic's draft resolution",
 	'Propostas decididas nos working papers': 'Proposals decided in the working papers',
 	'Próximos oradores': 'Next speakers',
 	'Publicar do celular foi rápido o bastante para cobrir a sessão?': 'Was publishing from the phone fast enough to cover the session?',
@@ -423,7 +422,6 @@ export const TELAS: Record<string, string> = {
 	'Sem senha: um link e um código chegam no seu e-mail.':
 		'No password: a link and a code arrive in your e-mail.',
 	'Senha': 'Password',
-	'Sessão ao vivo': 'Live session',
 	'Sessão não iniciada': "Session not started",
 	'Seu ponto ou moção espera a mesa': 'Your point or motion is waiting for the bureau',
 	'Seus dados': 'Your data',
@@ -499,7 +497,6 @@ export const TELAS: Record<string, string> = {
 	'Você usaria o app no evento? Por quê?': 'Would you use the app at the event? Why?',
 	'Voltar ao início': 'Back to start',
 	'Voltar para {tela}': 'Back to {tela}',
-	'Working papers do tópico {n}': 'Working papers of topic {n}',
 	'{n} avisos novos': '{n} new notices',
 	'{n} de {total} presentes': '{n} of {total} present',
 	'{n} para enviar': '{n} to send',

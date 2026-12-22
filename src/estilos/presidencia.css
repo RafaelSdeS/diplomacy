@@ -32,6 +32,20 @@
 	background: var(--cor-ok-fundo);
 }
 
+/* Marcar todas e filtrar, numa linha acima da lista. */
+.chamada-ferramentas {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	justify-content: space-between;
+	gap: 0.75rem;
+	margin-bottom: 0.75rem;
+}
+
+.chamada-ferramentas .campo {
+	margin: 0;
+}
+
 /* Passo 77: a ordem sorteada, uma linha baixa por delegação. */
 .preparacao .lista li,
 .lista.lista--ordem li {
@@ -86,6 +100,37 @@
 
 	.painel--sem-delegacoes {
 		grid-template: 'palco' / minmax(0, 1fr);
+	}
+}
+
+/* Passo 80: a mesa como bureau: o palco e a votação à esquerda, o que espera por ela à direita. */
+.espera-mesa {
+	display: grid;
+	gap: 0.75rem;
+	align-content: start;
+	min-width: 0;
+}
+
+.painel--bureau .minha-sessao {
+	margin-bottom: 0.75rem;
+}
+
+.painel--bureau .lista {
+	margin-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+	.painel--bureau > .painel-coluna {
+		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	}
+
+	.painel--bureau > .painel-coluna > * {
+		grid-column: 1;
+	}
+
+	.painel--bureau > .painel-coluna > .espera-mesa {
+		grid-column: 2;
+		grid-row: 1 / span 3;
 	}
 }
 

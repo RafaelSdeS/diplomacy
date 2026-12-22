@@ -11,6 +11,7 @@
 	import { manterTelaAcesa } from '#lib/aparelho.ts';
 	import { dica } from '#lib/dica.ts';
 	import AlertaCrise from '#lib/ui/AlertaCrise.svelte';
+	import MinhaSessao from '#lib/ui/MinhaSessao.svelte';
 	import { TABELAS_SESSAO } from '#lib/tempo-real.ts';
 	import { listaAtiva, proximoDaLista } from '#lib/votacao.ts';
 	import BarraDaMesa from './BarraDaMesa.svelte';
@@ -204,13 +205,12 @@
 	<AlertaCrise compacta incidentes={data.incidentes} {diferenca} />
 	<!-- Passo 76: as delegações à esquerda e um palco no centro. Com a votação aberta, ninguém fala:
 		 ficam só a votação e o que decidir (passo 51). Quem é só bureau não escolhe oradores. -->
-	<div class={['painel', votando && 'painel--votacao', (votando || !data.podePresidir) && 'painel--sem-delegacoes']}>
+	<div class={['painel', votando && 'painel--votacao', (votando || !data.podePresidir) && 'painel--sem-delegacoes', !data.podePresidir && 'painel--bureau']}>
 		<div class="painel-coluna">
+			<!-- Passo 59: com a delegação da vez conduzindo, a mesa é só bureau. -->
+			{#if !data.podePresidir}{@render bureau(data.estado)}{/if}
 			<ParaDecidir {data} {sessao} {tela} {ehMesa} />
-			{#if !data.podePresidir}
-				<!-- Passo 59: com a delegação da vez conduzindo, a mesa é só bureau. -->
-				{@render bureau()}
-			{:else if !votando}
+			{#if data.podePresidir && !votando}
 				<ColunaPalavra
 					{data}
 					estado={data.estado}
@@ -251,11 +251,10 @@
 	</div>
 {/if}
 
-{#snippet bureau()}
-	<section class="cartao cartao--destaque" aria-labelledby="t-bureau">
-		<h2 id="t-bureau">{t('A mesa como bureau')}</h2>
-		<p>{t('Quem conduz o debate é a delegação da vez: {delegacao}.', { delegacao: sessao?.presidencia?.nome ?? '' })}</p>
-		<p class="suave">{t('A mesa aprova os pontos e moções, confirma as chegadas e avalia os documentos. Num caso excepcional, assume em "Mais opções".')}</p>
+<!-- Passo 80: a mesa acompanha a sessão daqui, com o palco que as delegações veem. -->
+{#snippet bureau(estado: NonNullable<typeof data.estado>)}
+	<section class="cartao" aria-labelledby="t-bureau">
+		<h2 id="t-bureau">{t('Sessão ao vivo')}</h2>
 		{#if daVezAusente}
 			<p class="telegrama" role="status">{t('A delegação da vez, {delegacao}, está ausente na chamada.', { delegacao: sessao?.presidencia?.nome ?? '' })}</p>
 			<Confirmar
@@ -266,6 +265,11 @@
 				acao={() => rpc('presidencia_ausente', { p_comite: comite })}
 			/>
 		{/if}
-		<p><a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/sessao`} {@attach dica(t('Ver a sessão como as delegações a veem.'))}>{t('Acompanhar a sessão')}</a></p>
+		<!-- A votação aberta tem o próprio cartão, com os votos. -->
+		{#if !data.votacao?.aberta}<MinhaSessao comite={data.comite} dados={data} {estado} ordem={data.ordem} instante={agora + diferenca} {diferenca} />{/if}
+		<p class="suave">
+			{t('Quem conduz o debate é a delegação da vez: {delegacao}.', { delegacao: sessao?.presidencia?.nome ?? '' })}
+			{t('Num caso excepcional, a mesa assume em "Mais opções".')}
+		</p>
 	</section>
 {/snippet}

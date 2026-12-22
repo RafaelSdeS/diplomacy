@@ -86,7 +86,6 @@
 	const nadaParaDelegacao = $derived(
 		!data.pedidosEntrevista.length && !data.chamadaColetiva && !dposPendentes.length && !data.bilhetes.length && !meusPontos && !minhasPropostas.length
 	);
-	// A mesa: três ações, e o que espera por ela em cada uma.
 	const documentosEnviados = $derived(data.mesa?.documentos ?? 0);
 </script>
 
@@ -204,50 +203,38 @@
 			<p>{sessao ? t('Sessão {n} aberta', { n: sessao.numero }) : t('Nenhuma sessão aberta.')}</p>
 			<!-- Passo 61: o momento do comitê e o que a mesa faz agora. -->
 			{#if estado && data.aoVivo}<LinhaDoComite compacta {sigla} estado={{ fase: data.aoVivo.fase, etapa_plenaria: estado.etapa_plenaria, topico_atual: estado.topico_atual }} papel="mesa" ordem={data.aoVivo.ordem} />{/if}
-			<!-- Passo 51 (lote 2): os três atalhos como botões numa linha, com a contagem dentro. -->
+			<!-- Passo 80: uma ação principal; o que espera a mesa só aparece quando há algo. -->
 			<div class="acoes">
-				<a
-					class={['botao botao--pequeno', !sessao?.avisos.length && 'botao--secundario']}
-					href={`/comite/${sigla}/sessao/chamada`}
-					{@attach dica(t('As delegações que avisaram que chegaram.'))}
-					>{t('Chegadas a confirmar')} <span class="selo">{sessao?.avisos.length ?? 0}</span></a
-				>
-				<a
-					class={['botao botao--pequeno', !paraJulgar && 'botao--secundario']}
-					href={`/comite/${sigla}/sessao/presidencia`}
-					{@attach dica(t('Os pontos e moções que esperam o bureau julgar se estão em ordem.'))}
-					>{t('Pedidos para o bureau')} <span class="selo">{paraJulgar}</span></a
-				>
-				<a class={['botao botao--pequeno', !documentosEnviados && 'botao--secundario']} href={`/comite/${sigla}/documentos`}
-					{@attach dica(t('Os documentos que as delegações mandaram e esperam a mesa.'))}
-					>{t('Documentos enviados à mesa')} <span class="selo">{documentosEnviados}</span></a
-				>
-				<!-- Passo 56: na mesma linha, para a trilha do tópico caber sem rolar. -->
-				<a class="botao botao--pequeno" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Dar a palavra, decidir pontos e moções e conduzir as votações.'))}
-						>{t('Abrir o painel')}</a
+				<a class="botao" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Acompanhar a sessão, julgar os pedidos e confirmar as chegadas.'))}>{t('Abrir o painel')}</a>
+				{#if paraJulgar}
+					<a class="botao botao--secundario" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Os pontos e moções que esperam o bureau julgar se estão em ordem.'))}
+						>{t('Pedidos para o bureau')} <span class="selo selo--alerta">{paraJulgar}</span></a
 					>
+				{/if}
+				{#if sessao?.avisos.length}
+					<a class="botao botao--secundario" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('As delegações que avisaram que chegaram.'))}
+						>{t('Chegadas a confirmar')} <span class="selo selo--alerta">{sessao.avisos.length}</span></a
+					>
+				{/if}
+				{#if data.notasPendentes}
+					<a class="botao botao--secundario" href={`/crise/${sigla}`} {@attach dica(t('As notas das delegações, a responder.'))}
+						>{t('Notas de crise esperando')} <span class="selo selo--alerta">{data.notasPendentes}</span></a
+					>
+				{/if}
+				{#if documentosEnviados}
+					<a class="botao botao--secundario" href={`/comite/${sigla}/documentos`} {@attach dica(t('Os documentos que esperam a avaliação da mesa.'))}
+						>{t('Documentos para avaliar')} <span class="selo selo--alerta">{documentosEnviados}</span></a
+					>
+				{/if}
+				{#if projetoDoTopico}
+					<a class="botao botao--secundario" href={`/documento/${projetoDoTopico.id}/sala`} {@attach dica(t('Abre o projeto de resolução do tópico em debate.'))}>{t('Projeto do tópico')}</a>
+				{:else if wpsDoTopico.length}
+					<a class="botao botao--secundario" href={`/documento/${wpsDoTopico[0].id}/sala`} {@attach dica(t('Abre os working papers do tópico em debate.'))}
+						>{t('Working papers do tópico {n}', { n: topicoAtual ?? 0 })}</a
+					>
+				{/if}
+				{#if mesaPreside && paraDecidir.length}{@render decidir()}{/if}
 			</div>
-			{#if projetoDoTopico || wpsDoTopico.length}
-				<div class="acoes">
-					{#if projetoDoTopico}
-						<a class="botao botao--secundario botao--pequeno" href={`/documento/${projetoDoTopico.id}/sala`} {@attach dica(t('Abre o projeto de resolução do tópico em debate.'))}>{t('Projeto do tópico')}</a>
-					{:else}
-						<a class="botao botao--secundario botao--pequeno" href={`/documento/${wpsDoTopico[0].id}/sala`}
-							{@attach dica(t('Abre os working papers do tópico em debate.'))}
-							>{t('Working papers do tópico {n}', { n: topicoAtual ?? 0 })}</a
-						>
-					{/if}
-					{#if mesaPreside && paraDecidir.length}{@render decidir()}{/if}
-				</div>
-			{/if}
-		</article>
-	{/if}
-
-	{#if data.notasPendentes != null}
-		<article class="cartao cartao--destaque" aria-labelledby="c-crise-equipe">
-			<h2 id="c-crise-equipe">{t('Crise')} · {sigla}</h2>
-			<p class="destaque">{data.notasPendentes === 1 ? t('1 nota esperando resposta') : t('{n} notas esperando resposta', { n: data.notasPendentes })}</p>
-			<a class="botao" href={`/crise/${sigla}`} {@attach dica(t('As notas das delegações, a responder.'))}>{t('Abrir a fila da crise')}</a>
 		</article>
 	{/if}
 

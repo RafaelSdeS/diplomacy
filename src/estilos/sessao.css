@@ -71,8 +71,29 @@ kbd {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: space-between;
 	gap: 0.5rem 1rem;
 	font-weight: 600;
+}
+
+.quorum p {
+	margin: 0;
+}
+
+/* Presa ao pé, no celular: a contagem à esquerda e "Concluir" à direita, numa linha. */
+@media (max-width: 1023px) {
+	.quorum.presa-ao-pe {
+		flex-wrap: nowrap;
+		font-size: 0.9rem;
+	}
+
+	.quorum .botao {
+		flex-shrink: 0;
+	}
+
+	html:has(.quorum.presa-ao-pe) {
+		--altura-pe: 6rem;
+	}
 }
 
 /* Placa em tela cheia, para mostrar à presidência. */

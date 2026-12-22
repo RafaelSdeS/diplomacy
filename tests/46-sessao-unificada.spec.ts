@@ -116,7 +116,7 @@ test('no celular, o botão "Anotar" abre a nota, e o rascunho fica guardado', as
 	await page.context().close();
 });
 
-test('a Agora mostra o ponto que espera a mesa, e a mesa tem três atalhos', async ({ browser }) => {
+test('a Agora mostra o ponto que espera a mesa, e a mesa, o painel primeiro', async ({ browser }) => {
 	const paraguai = await clienteComo(PARAGUAI);
 	expect((await paraguai.rpc('enviar_ponto', { p_comite: comite, p_tipo: 'ponto_duvida' })).error).toBeNull();
 	const page = await (await browser.newContext()).newPage();
@@ -133,7 +133,8 @@ test('a Agora mostra o ponto que espera a mesa, e a mesa tem três atalhos', asy
 	await page.evaluate(() => localStorage.clear());
 	await entrar(page, MESA);
 	const mesa = page.getByRole('article', { name: `Mesa · ${C.sigla}` });
-	// Passo 56: os atalhos ficam numa linha (a trilha do tópico também tem links).
-	await expect(mesa.locator('.acoes').getByRole('link')).toHaveText([/^Chegadas a confirmar \d+$/, /^Pedidos para o bureau \d+$/, /^Documentos enviados à mesa \d+$/, 'Abrir o painel']);
+	// Passo 80: uma ação principal, e só o que espera a mesa (o pedido acima já foi retirado).
+	await expect(mesa.locator('.acoes').getByRole('link').first()).toHaveText('Abrir o painel');
+	await expect(mesa.getByRole('link', { name: /^(Chegadas a confirmar|Pedidos para o bureau)/ })).toHaveCount(0);
 	await page.context().close();
 });

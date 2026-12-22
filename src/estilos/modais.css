@@ -71,11 +71,6 @@ dialog.modal-painel .cartao {
 	gap: 0.35rem 1rem;
 }
 
-/* Só bureau e nada esperando: o título sozinho não diz nada. */
-.para-decidir:not(:has(li)) {
-	display: none;
-}
-
 .para-decidir h2 {
 	margin: 0;
 	padding: 0;

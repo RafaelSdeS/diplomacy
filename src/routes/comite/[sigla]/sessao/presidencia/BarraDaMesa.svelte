@@ -103,7 +103,7 @@
 						aoLancar={() => modalCrise?.fechar()}
 					/>
 				</AcaoEmModal>
-				{#if notasEsperando?.pendentes}
+				{#if notasEsperando?.pendentes && data.podePresidir}
 					<a
 						class={['botao botao--pequeno', !notasEsperando.alerta && 'botao--secundario']}
 						href={`/crise/${data.comite.sigla}`}

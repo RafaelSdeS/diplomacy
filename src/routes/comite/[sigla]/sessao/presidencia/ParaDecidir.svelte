@@ -33,6 +33,12 @@
 	const paraConceder = $derived(
 		presidePeloBureau ? pontosAbertos : pontosAbertos.filter((p) => p.status !== 'aberto' || p.aprovado_bureau)
 	);
+	const notas = $derived(data.crise?.notas.length ?? 0);
+	// O texto da sala em debate: o projeto do tópico ou, antes dele, o primeiro working paper.
+	const doTopicoAtual = $derived.by(() => {
+		const daSala = data.ordem.documentos.filter((d) => !d.bloco_id && d.status !== 'rejeitado' && d.topico === data.estado?.topico_atual);
+		return daSala.find((d) => d.tipo === 'projeto') ?? daSala.find((d) => d.tipo === 'working_paper');
+	});
 	let motivo = $state<Record<string, string>>({});
 	// Passo 47: a ficha do ponto, aberta pelo nome, sem mudar a URL.
 	let pontoVisto = $state<string | null>(null);
@@ -59,19 +65,45 @@
 		tela.executar(supabase.from('presenca').upsert({ sessao_id: sessao.id, comite_id: comite, delegacao_id: delegacao }));
 </script>
 
+{#if !data.podePresidir}
+	<!-- Passo 80: quem é só bureau tem a tela para isto: os pedidos e as chegadas ficam abertos, com a decisão à mão. -->
+	<div class="espera-mesa">
+		{#if paraJulgar.length}{@render pedidosDoBureau()}{/if}
+		{#if sessao.avisos.length}{@render chegadas()}{/if}
+		<section class="cartao" aria-labelledby="t-para-decidir">
+			<h2 id="t-para-decidir">{t('Para decidir')}</h2>
+			<ul class="lista">
+				{#if notas}
+					<li>
+						<span>{t('Notas de crise')}</span>
+						<a class="botao botao--pequeno" href={`/crise/${data.comite.sigla}`} {@attach dica(t('A fila de notas da crise, para responder às delegações.'))}
+							>{notas === 1 ? t('1 nota esperando') : t('{n} notas esperando', { n: notas })}</a
+						>
+					</li>
+				{/if}
+				{#if data.projetos.length}<li>{@render botaoProjetos()}</li>{/if}
+				{#if !paraJulgar.length && !sessao.avisos.length && !notas}<li class="suave">{t('Nada espera a mesa agora.')}</li>{/if}
+				{#if doTopicoAtual}
+					<li>
+						<span>{doTopicoAtual.tipo === 'projeto' ? t('Projeto do tópico') : t('Working papers do tópico {n}', { n: doTopicoAtual.topico ?? 0 })}</span>
+						<a class="botao botao--secundario botao--pequeno" href={`/documento/${doTopicoAtual.id}/sala`} {@attach dica(t('Acompanhar o texto do tópico em debate.'))}>{t('Abrir')}</a>
+					</li>
+				{/if}
+			</ul>
+		</section>
+	</div>
+{:else}
 <!-- Passo 51 (lote 1): o que espera uma decisão vira contagem; cada uma abre um modal no centro.
 	 Passo 76: uma faixa acima do palco. Com zero, o botão some (menos pontos e moções, a entrada de sempre). -->
 <section class="para-decidir" aria-labelledby="t-para-decidir">
 	<h2 id="t-para-decidir">{t('Para decidir')}</h2>
 	<ul class="lista">
-		{#if data.podePresidir}
 		<li>
 			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalPontos?.abrir()}
 				{@attach dica(t('Os pedidos das delegações para aceitar, votar ou recusar.'))}
 				><span>{t('Pontos e moções')}</span><span class={['selo', paraConceder.length && 'selo--alerta']}>{paraConceder.length}</span></button
 			>
 		</li>
-		{/if}
 		{#if ehMesa && !presidePeloBureau && paraJulgar.length}
 			<li>
 				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalBureau?.abrir()}
@@ -88,16 +120,11 @@
 				>
 			</li>
 		{/if}
-		{#if ehMesa && data.projetos.length}
-			<li>
-				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalProjetos?.abrir()}
-					{@attach dica(t('Os projetos que a mesa aprovou, para consenso ou votação.'))}
-					><span>{t('Projetos de resolução')}</span><span class="selo">{data.projetos.length}</span></button
-				>
-			</li>
-		{/if}
+		{#if ehMesa && data.projetos.length}<li>{@render botaoProjetos()}</li>{/if}
 	</ul>
 </section>
+{/if}
+
 <Modal bind:this={modalPontos} nome={t('Pontos e moções')} classe="modal-acao modal-painel">
 	<!-- Agir aqui (aceitar, votar, julgar, confirmar) devolve ao painel. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -127,26 +154,12 @@
 	</div>
 	<div class="acoes"><button class="botao botao--secundario" type="button" onclick={() => modalPontos?.fechar()}>{t('Fechar')}</button></div>
 </Modal>
+{#if data.podePresidir}
 <Modal bind:this={modalBureau} nome={t('Bureau · pedidos para aprovar')} classe="modal-acao modal-painel">
 	<!-- Agir aqui (aceitar, votar, julgar, confirmar) devolve ao painel. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div onclick={fecharAoAgir(modalBureau)}>
-		<section class="cartao cartao--destaque" aria-labelledby="t-julgar">
-			<h2 id="t-julgar">{t('Bureau · pedidos para aprovar')}</h2>
-			<ul class="lista">
-				{#each paraJulgar as ponto (ponto.id)}
-					<li>
-						<span
-							><button class="abre-ficha" type="button" onclick={() => (pontoVisto = ponto.id)} {@attach dica(t('Ver os detalhes deste pedido.'))}>{descreverPonto(ponto)}</button>
-							<span class="detalhe">{ponto.delegacao?.nome}{ponto.detalhe ? ` · ${ponto.detalhe}` : ''}</span></span
-						>
-						<span class="acoes">{@render julgarPonto(ponto)}</span>
-					</li>
-				{:else}
-					<li class="suave">{t('Nenhum pedido esperando o bureau.')}</li>
-				{/each}
-			</ul>
-		</section>
+		{@render pedidosDoBureau()}
 	</div>
 	<div class="acoes"><button class="botao botao--secundario" type="button" onclick={() => modalBureau?.fechar()}>{t('Fechar')}</button></div>
 </Modal>
@@ -154,28 +167,11 @@
 	<!-- Agir aqui (aceitar, votar, julgar, confirmar) devolve ao painel. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div onclick={fecharAoAgir(modalChegadas)}>
-		<section class="cartao cartao--destaque" aria-labelledby="t-chegadas">
-			<h2 id="t-chegadas">{t('Chegadas')}</h2>
-			<ul class="lista">
-				{#each sessao.avisos as aviso (aviso.delegacao?.id)}
-					<li>
-						<NomeDelegacao sigla={data.comite.sigla} delegacao={aviso.delegacao} />
-						<button
-							class="botao botao--pequeno"
-							type="button"
-							aria-label={t('Confirmar presença: {delegacao}', { delegacao: aviso.delegacao?.nome ?? '' })}
-							{@attach dica(t('A delegação entra na chamada e passa a votar.'))}
-							onclick={() => confirmarPresenca(aviso.delegacao!.id)}>{t('Confirmar presença')}</button
-						>
-					</li>
-				{:else}
-					<li class="suave">{t('Ninguém avisou que chegou.')}</li>
-				{/each}
-			</ul>
-		</section>
+		{@render chegadas()}
 	</div>
 	<div class="acoes"><button class="botao botao--secundario" type="button" onclick={() => modalChegadas?.fechar()}>{t('Fechar')}</button></div>
 </Modal>
+{/if}
 <Modal bind:this={modalProjetos} nome={t('Projetos de resolução')} classe="modal-acao modal-painel">
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div onclick={fecharAoAgir(modalProjetos)}>
@@ -251,6 +247,54 @@
 	</div>
 	<div class="acoes"><button class="botao botao--secundario" type="button" onclick={() => modalProjetos?.fechar()}>{t('Fechar')}</button></div>
 </Modal>
+
+{#snippet botaoProjetos()}
+	<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalProjetos?.abrir()}
+		{@attach dica(t('Os projetos que a mesa aprovou, para consenso ou votação.'))}
+		><span>{t('Projetos de resolução')}</span><span class="selo">{data.projetos.length}</span></button
+	>
+{/snippet}
+
+{#snippet pedidosDoBureau()}
+	<section class="cartao cartao--destaque" aria-labelledby="t-julgar">
+		<h2 id="t-julgar">{t('Bureau · pedidos para aprovar')}</h2>
+		<ul class="lista">
+			{#each paraJulgar as ponto (ponto.id)}
+				<li>
+					<span
+						><button class="abre-ficha" type="button" onclick={() => (pontoVisto = ponto.id)} {@attach dica(t('Ver os detalhes deste pedido.'))}>{descreverPonto(ponto)}</button>
+						<span class="detalhe">{ponto.delegacao?.nome}{ponto.detalhe ? ` · ${ponto.detalhe}` : ''}</span></span
+					>
+					<span class="acoes">{@render julgarPonto(ponto)}</span>
+				</li>
+			{:else}
+				<li class="suave">{t('Nenhum pedido esperando o bureau.')}</li>
+			{/each}
+		</ul>
+	</section>
+{/snippet}
+
+{#snippet chegadas()}
+	<section class="cartao cartao--destaque" aria-labelledby="t-chegadas">
+		<h2 id="t-chegadas">{t('Chegadas')}</h2>
+		<ul class="lista">
+			{#each sessao.avisos as aviso (aviso.delegacao?.id)}
+				<li>
+					<NomeDelegacao sigla={data.comite.sigla} delegacao={aviso.delegacao} />
+					<button
+						class="botao botao--pequeno"
+						type="button"
+						aria-label={t('Confirmar presença: {delegacao}', { delegacao: aviso.delegacao?.nome ?? '' })}
+						{@attach dica(t('A delegação entra na chamada e passa a votar.'))}
+						onclick={() => confirmarPresenca(aviso.delegacao!.id)}>{t('Confirmar presença')}</button
+					>
+				</li>
+			{:else}
+				<li class="suave">{t('Ninguém avisou que chegou.')}</li>
+			{/each}
+		</ul>
+	</section>
+{/snippet}
 
 {#snippet julgarPonto(ponto: (typeof paraJulgar)[number])}
 	{@const nome = descreverPonto(ponto)}

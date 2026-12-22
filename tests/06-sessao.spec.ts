@@ -429,7 +429,7 @@ test('uma presidência por vez: a delegação conduz e vota no painel; a mesa v�
 	await expect(painel.locator('.painel-delegacoes button.delegacao-linha', { hasText: preside })).toBeVisible();
 	await expect(painel.getByRole('button', { name: 'Pausar' })).toBeVisible();
 	const mesa = await abrir(browser, C.conta(CONTAS.mesa), PRESIDENCIA);
-	await expect(mesa.getByRole('region', { name: 'A mesa como bureau' })).toContainText(preside);
+	await expect(mesa.getByRole('region', { name: 'Sessão ao vivo' })).toContainText(preside);
 	await expect(mesa.getByRole('button', { name: 'Pausar' })).toHaveCount(0);
 	// A delegação que preside, ao abrir a sessão, vai direto ao painel.
 	await painel.goto(SESSAO);

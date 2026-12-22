@@ -168,11 +168,19 @@
 	{#if data.sessao}
 		<section aria-labelledby="t-chamada">
 			<h2 id="t-chamada">{t('Presença')}</h2>
-			<p class="quorum" aria-live="polite">
-				{t('Presentes: {n} de {total}', { n: presentes.size, total: previstas.length })} · {t('Quórum')}: {data.quorum}
-				<span class="selo {haQuorum ? 'selo--ok' : 'selo--alerta'}">{haQuorum ? t('Há quórum') : t('Sem quórum')}</span>
-			</p>
-			<p>
+			<!-- Passo 80: a contagem e "Concluir" sempre à vista: no alto da lista ou, no celular, presas ao pé. -->
+			<div class="quorum presa-ao-pe">
+				<p aria-live="polite">
+					{t('Presentes: {n} de {total}', { n: presentes.size, total: previstas.length })} · {t('Quórum')}: {data.quorum}
+					<span class="selo {haQuorum ? 'selo--ok' : 'selo--alerta'}">{haQuorum ? t('Há quórum') : t('Sem quórum')}</span>
+				</p>
+				<a
+					class="botao"
+					href={`/comite/${data.comite.sigla}/sessao/presidencia`}
+					{@attach dica(t('Vai ao painel da presidência, que conduz o resto da sessão.'))}>{t('Concluir chamada')}</a>
+			</div>
+			<p class="suave">{t('Quem chegar depois avisa pelo app, e a mesa confirma no painel. Esta tela continua aberta para correções.')}</p>
+			<div class="chamada-ferramentas">
 				<button
 					class="botao botao--secundario botao--pequeno"
 					type="button"
@@ -181,10 +189,10 @@
 					{@attach dica(t('Para começar rápido; depois, toque nas que faltaram.'))}
 					>{t('Marcar todas como presentes')}</button
 				>
-			</p>
-			{#if previstas.length > LISTA_LONGA}
-				<label class="campo">{t('Filtrar')} <input type="search" bind:value={busca} /></label>
-			{/if}
+				{#if previstas.length > LISTA_LONGA}
+					<label class="campo">{t('Filtrar')} <input type="search" bind:value={busca} /></label>
+				{/if}
+			</div>
 			<ul class="chamada">
 				{#each filtrarDelegacoes(previstas, busca) as d (d.id)}
 					{@const presente = presentes.has(d.id)}
@@ -202,15 +210,6 @@
 					</li>
 				{/each}
 			</ul>
-		</section>
-
-		<section aria-labelledby="t-concluir">
-			<h2 id="t-concluir">{t('Concluir a chamada')}</h2>
-			<p class="suave">{t('Quem chegar depois avisa pelo app, e a mesa confirma no painel. Esta tela continua aberta para correções.')}</p>
-			<a
-				class="botao"
-				href={`/comite/${data.comite.sigla}/sessao/presidencia`}
-				{@attach dica(t('Vai ao painel da presidência, que conduz o resto da sessão.'))}>{t('Concluir chamada')}</a>
 		</section>
 	{/if}
 {/if}

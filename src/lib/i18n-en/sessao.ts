@@ -27,10 +27,8 @@ export const SESSAO: Record<string, string> = {
 		'The delegation passed and will be called again at the end.',
 	'A fila de notas da crise, para responder às delegações.': 'The crisis note queue, to reply to the delegations.',
 	'a mesa apresenta os tópicos e responde às perguntas. A lista de presidências é sorteada.': 'the dais presents the topics and answers questions. The chairing order is drawn.',
-	'A mesa aprova os pontos e moções, confirma as chegadas e avalia os documentos. Num caso excepcional, assume em "Mais opções".': 'The dais approves points and motions, confirms arrivals and reviews documents. In an exceptional case, it takes over under "More options".',
 	'A mesa assume a presidência desta sessão?': 'Should the dais take over the chair of this session?',
 	'a mesa chama as delegações em ordem alfabética.': 'the dais calls the delegations in alphabetical order.',
-	'A mesa como bureau': 'The dais as the bureau',
 	'A mesa confirma a presença, e sua delegação passa a votar.':
 		'The dais confirms your attendance, and your delegation can vote.',
 	'A mesa foi avisada.': 'The dais has been notified.',
@@ -73,7 +71,7 @@ export const SESSAO: Record<string, string> = {
 	'Abrir o working paper deste item': "Open this item's working paper",
 	'Abrir sessão': 'Open session',
 	'Abrir votação': 'Open vote',
-	'Acompanhar a sessão': 'Follow the session',
+	'Acompanhar o texto do tópico em debate.': 'Follow the text of the topic under debate.',
 	'Acrescenta um item no fim, no primeiro nível.':
 		'Adds an item at the end, at the top level.',
 	'Acrescenta um subitem dentro do último item.':
@@ -144,7 +142,6 @@ export const SESSAO: Record<string, string> = {
 	'Como subitem de "{item}"': 'As a subitem of "{item}"',
 	'Concede o ponto, e a delegação é atendida agora.':
 		'Grants the point, and the delegation is answered now.',
-	'Concluir a chamada': 'Finish the roll call',
 	'Concluir chamada': 'Finish roll call',
 	'Conduz a plenária de abertura e a fase de ação. No debate, é o bureau: aprova os pontos e moções, confirma as chegadas e transforma os working papers em projeto. Assume a presidência só num caso excepcional.':
 		'Runs the opening plenary and the action phase. In the debate, it is the bureau: approves points and motions, confirms arrivals and turns the working papers into a draft resolution. It takes the chair only in an exceptional case.',
@@ -265,6 +262,7 @@ export const SESSAO: Record<string, string> = {
 	'Mudar o tempo de fala e a forma de debate.':
 		'Change the speaking time and the debate format.',
 	'Na primeira sessão. A mesa conduz.': 'In the first session. The dais chairs.',
+	'Nada espera a mesa agora.': 'Nothing is waiting for the dais right now.',
 	'Não é parte': 'Not a party',
 	'Não foi possível abrir a sessão.': "Could not open the session.",
 	'Não foi possível marcar a presença.': 'Could not record attendance.',
@@ -287,6 +285,8 @@ export const SESSAO: Record<string, string> = {
 	'No lugar de {delegacao}': 'Standing in for {delegacao}',
 	'Nota rápida': 'Quick note',
 	'Notas e diretivas': 'Notes and directives',
+	'Num caso excepcional, a mesa assume em "Mais opções".':
+		'In an exceptional case, the dais takes over under "More options".',
 	'O comitê segue sempre a mesma ordem. Na Sessão, a linha do topo mostra em que momento ele está, o que fazer agora e o que vem depois.': 'The committee always follows the same order. In the Session, the line at the top shows where it is, what to do now and what comes next.',
 	'O cronômetro para e a presidência passa à próxima delegação na sessão seguinte.': 'The timer stops and the chair passes to the next delegation in the next session.',
 	'O debate de cada tópico': 'The debate of each topic',
@@ -459,8 +459,6 @@ export const SESSAO: Record<string, string> = {
 	'Vale para as próximas falas e ajusta a fala em curso.':
 		'Applies to the next speeches and adjusts the current one.',
 	'Ver a ficha da votação': 'See the vote details',
-	'Ver a sessão como as delegações a veem.':
-		'See the session as delegations see it.',
 	'Ver os detalhes deste pedido.':
 		'See the details of this request.',
 	'Ver os detalhes e os votos desta votação.':

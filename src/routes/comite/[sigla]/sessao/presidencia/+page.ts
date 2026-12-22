@@ -1,4 +1,5 @@
 import { carregarIncidentes, carregarPreparadas } from '#lib/crise.ts';
+import { carregarOrdem } from '#lib/ordem.ts';
 import { carregarSessao, ultimaSessao } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
 import { lerAoVivo } from '#lib/tempo-real.ts';
@@ -10,7 +11,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	// Passo 70: a mesa lança a crise daqui e vê as notas esperando resposta.
 	const conduzCrise =
 		comite.crise_ligada && participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_id === comite.id));
-	const [sessao, projetos, incidentes, crise] = await Promise.all([
+	const [sessao, projetos, incidentes, crise, ordem] = await Promise.all([
 		carregarSessao(comite.id),
 		// Os projetos que a mesa aprovou: esperam o consenso ou a votação.
 		lerAoVivo(`projetos:${comite.id}`, ['documento'], () =>
@@ -23,7 +24,9 @@ export const load: PageLoad = async ({ parent, depends }) => {
 				.order('numero')
 		),
 		carregarIncidentes(comite.id),
-		conduzCrise ? carregarCrise(comite.id) : null
+		conduzCrise ? carregarCrise(comite.id) : null,
+		// Passo 80: o texto do tópico em debate, para a mesa que é só bureau.
+		carregarOrdem(comite.id)
 	]);
 	if (projetos.error) throw projetos.error;
 	// Divisão da questão: as operativas dos projetos em votação (as emendas saíram no passo 63).
@@ -37,7 +40,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	if (operativas.error) throw operativas.error;
 	// Sem sessão aberta, o painel mostra o resumo da última.
 	const resumo = sessao.estado ? null : await lerAoVivo(`resumo:${comite.id}`, ['estado_sessao'], () => ultimaSessao(comite.id));
-	return { ...sessao, projetos: projetos.data, operativas: operativas.data, resumo, incidentes, crise };
+	return { ...sessao, projetos: projetos.data, operativas: operativas.data, resumo, incidentes, crise, ordem };
 };
 
 async function carregarCrise(comiteId: string) {

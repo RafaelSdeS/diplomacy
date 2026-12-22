@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { isolado } from '../scripts/delegacoes.ts';
-import { comiteEmDebate, CONTAS, entrar } from './ajuda.ts';
+import { clienteComo, comiteEmDebate, CONTAS, entrar } from './ajuda.ts';
 
 // Passo 39: a cópia do CE-T só deste arquivo (scripts/delegacoes.ts).
 const C = isolado('32');
@@ -41,7 +41,7 @@ test('secretaria e mesa: a Agora mostra a mesa e a secretaria, e o menu leva ao 
 	await entrar(page, MESA);
 	const mesa = page.getByRole('article', { name: `Mesa · ${C.sigla}` });
 	await expect(mesa).toContainText(/Sessão \d+ aberta/);
-	await expect(mesa.getByRole('link', { name: 'Pedidos para o bureau' })).toBeVisible();
+	await expect(mesa.getByRole('link', { name: 'Abrir o painel' })).toBeVisible();
 	await expect(page.getByRole('article', { name: 'Secretaria' }).getByRole('link', { name: 'Check-in' })).toBeVisible();
 	await expect(page.getByRole('banner')).toContainText('Secretaria');
 	await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Painel' }).click();
@@ -57,5 +57,10 @@ test('press e crise têm o seu cartão no Agora', async ({ page }, info) => {
 	await page.context().clearCookies();
 	await page.evaluate(() => localStorage.clear());
 	await entrar(page, CONTAS.mesa);
-	await expect(page.getByRole('article', { name: 'Crise · CSNU-T' })).toContainText(/notas? esperando resposta/);
+	// Passo 80: a crise entra no cartão da mesa, e só quando há nota esperando.
+	const mesa = await clienteComo(CONTAS.mesa);
+	const comite = (await mesa.from('comite').select('id').eq('sigla', 'CSNU-T').single()).data!.id;
+	const notas = await mesa.from('nota_crise').select('id', { count: 'exact' }).eq('comite_id', comite).eq('status', 'pendente');
+	expect(notas.error).toBeNull();
+	await expect(page.getByRole('article', { name: 'Mesa · CSNU-T' }).getByRole('link', { name: 'Notas de crise esperando' })).toHaveCount(notas.count ? 1 : 0);
 });
