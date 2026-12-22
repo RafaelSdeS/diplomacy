@@ -38,6 +38,7 @@
 	import Modal from '#lib/ui/Modal.svelte';
 	import CaixaDeSaida from '#lib/ui/CaixaDeSaida.svelte';
 	import Trilha from '#lib/ui/Trilha.svelte';
+	import AvisoDaVez from '#lib/ui/AvisoDaVez.svelte';
 	import { supabase, type Papel } from '#lib/supabase.ts';
 	import { assinar, assinarAvisos, esquecerLeituras, recarregarAoVivo } from '#lib/tempo-real.ts';
 	import type { LayoutProps } from './$types';
@@ -536,6 +537,7 @@
 					{#if elos.length}<Trilha {elos} />{/if}
 				</div>
 			{/if}
+			{#if eu?.papel === 'delegado' && eu.comite_id && eu.delegacao_id && !presido}<AvisoDaVez comite={eu.comite_id} delegacao={eu.delegacao_id} />{/if}
 			{@render children()}
 		</main>
 	</div>

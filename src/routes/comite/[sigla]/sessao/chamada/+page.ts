@@ -1,4 +1,3 @@
-import type { Regras } from '#lib/regras.ts';
 import { supabase } from '#lib/supabase.ts';
 import { lerAoVivo } from '#lib/tempo-real.ts';
 import type { PageLoad } from './$types';
@@ -9,7 +8,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 
 	// Passo 40: cada leitura com as tabelas de que depende (lerAoVivo).
 	const ler = <T>(nome: string, tabelas: string[], consulta: () => PromiseLike<T>) => lerAoVivo(`chamada:${comite.id}:${nome}`, tabelas, consulta);
-	const [delegacoes, estado, rodizio, quorum, regras] = await Promise.all([
+	const [delegacoes, estado, rodizio, quorum] = await Promise.all([
 		ler('delegacoes', ['delegacao'], () => supabase.from('delegacao').select('id, nome, bandeira, situacao').eq('comite_id', comite.id).order('nome')),
 		ler('estado', ['estado_sessao', 'presenca'], () => supabase
 			.from('estado_sessao')
@@ -20,12 +19,10 @@ export const load: PageLoad = async ({ parent, depends }) => {
 			.maybeSingle()),
 		// As vezes de cada delegação mudam ao passar a presidência, que mexe no estado.
 		ler('rodizio', ['estado_sessao'], () =>
-			supabase.from('rodizio_presidencia').select('ordem, vezes, presidiu, delegacao(id, nome, bandeira)').eq('comite_id', comite.id).eq('participa', true).order('ordem')
+			supabase.from('rodizio_presidencia').select('ordem, vezes, presidiu_em, delegacao(id, nome, bandeira)').eq('comite_id', comite.id).eq('participa', true).order('ordem')
 		),
-		ler('quorum', ['presenca', 'estado_sessao'], () => supabase.rpc('quorum', { p_comite: comite.id }, { get: true })),
-		ler('regras', ['comite'], () => supabase.rpc('regras', { p_comite: comite.id }, { get: true }))
+		ler('quorum', ['presenca', 'estado_sessao'], () => supabase.rpc('quorum', { p_comite: comite.id }, { get: true }))
 	]);
-	if (regras.error) throw regras.error;
 	if (delegacoes.error) throw delegacoes.error;
 	if (estado.error) throw estado.error;
 	if (rodizio.error) throw rodizio.error;
@@ -36,7 +33,6 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		sessao: estado.data?.sessao ?? null,
 		fase: estado.data?.fase ?? 'plenaria',
 		rodizio: rodizio.data,
-		quorum: quorum.data,
-		regras: regras.data as Regras
+		quorum: quorum.data
 	};
 };

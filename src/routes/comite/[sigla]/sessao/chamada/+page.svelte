@@ -25,7 +25,7 @@
 	// sorteia; quando a última da lista preside, é hora de perguntar de novo.
 	const membros = $derived(data.delegacoes.filter((d) => d.situacao === 'membro'));
 	const naLista = $derived(new Set(data.rodizio.map((v) => v.delegacao?.id)));
-	const listaAcabou = $derived(data.rodizio.length > 0 && data.rodizio.every((v) => v.presidiu));
+	const listaAcabou = $derived(data.rodizio.length > 0 && data.rodizio.every((v) => v.presidiu_em));
 	let interessadas = $state<string[]>([]);
 	let entra = $state('');
 	const marcar = (id: string) => (interessadas = interessadas.includes(id) ? interessadas.filter((d) => d !== id) : [...interessadas, id]);
@@ -89,10 +89,7 @@
 		<section aria-labelledby="t-rodizio">
 			<h2 id="t-rodizio">{t('Rodízio da presidência')}</h2>
 			<p class="suave">
-				{t(
-					'A ordem é sorteada entre as delegações que querem presidir (observadoras não presidem), e cada uma preside no máximo {n} sessões. O bureau preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem.',
-					{ n: data.regras.max_sessoes_presidencia }
-				)}
+				{t('A ordem é sorteada entre as delegações que querem presidir (observadoras não presidem). O bureau preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem. Para dar espaço a outra, ponha no fim quem já presidiu, ou tire da lista.')}
 			</p>
 			{#if data.rodizio.length}
 				<ol class="lista" aria-label={t('Ordem sorteada')}>
@@ -101,6 +98,15 @@
 							<span class="vez"><strong>{i + 1}ª</strong> <NomeDelegacao sigla={data.comite.sigla} delegacao={vez.delegacao} /></span>
 							<span class="acoes">
 								{#if vez.vezes}<span class="selo">{vez.vezes === 1 ? t('Presidiu 1 sessão') : t('Presidiu {n} sessões', { n: vez.vezes })}</span>{/if}
+								{#if i < data.rodizio.length - 1}
+									<button
+										class="botao botao--secundario botao--pequeno"
+										type="button"
+										aria-label={t('Pôr no fim da lista: {delegacao}', { delegacao: vez.delegacao?.nome ?? '' })}
+										onclick={() => participar(vez.delegacao!.id, true)}
+										{@attach dica(t('Dá espaço às outras: a delegação passa para o fim da ordem.'))}>{t('Pôr no fim')}</button
+									>
+								{/if}
 								<button
 									class="botao botao--secundario botao--pequeno"
 									type="button"

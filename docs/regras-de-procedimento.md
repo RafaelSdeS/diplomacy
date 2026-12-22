@@ -15,7 +15,7 @@ Os valores que podem mudar de uma edição ou de um comitê para outro ficam em 
 - Cada sessão tem uma presidência formada por uma **delegação não observadora**. Ela escolhe quem fala entre as delegações que pedem a palavra e controla o tempo de fala, quando há um.
 - A lista da presidência é **sorteada entre as delegações que querem presidir** (22/12/2026; menos as observadoras). Na primeira sessão, a mesa pergunta, as interessadas levantam a placa, e o sorteio define quem preside cada sessão. O resultado é divulgado antes da plenária de abertura. As que ainda não presidiram formam a lista de espera. Quando a lista chega ao fim, a mesa pergunta de novo e faz outro sorteio.
 - **Desistência:** quem não quer mais presidir sai da lista, e as outras mantêm a ordem; quem muda de ideia entra no fim.
-- Uma delegação preside **no máximo duas sessões**, somando todos os sorteios.
+- **Sem limite de sessões** (22/12/2026): quem já presidiu pode presidir de novo. Para dar espaço a outra delegação, a mesa põe quem já presidiu no fim da lista ou a tira.
 - **O bureau preside:**
   1. a plenária de abertura (a delegação da vez só assume quando todos os procedimentos da plenária terminam);
   2. a fase de ação (projeto de resolução; as emendas saíram no passo 63);

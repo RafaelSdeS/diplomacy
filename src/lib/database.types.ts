@@ -1969,14 +1969,14 @@ isOneToOne: false
                   ]
                 },"rodizio_presidencia": {
                   Row: {
-                    "comite_id": string,"delegacao_id": string,"ordem": number,"participa": boolean,"presidiu": boolean,"vezes": number
+                    "comite_id": string,"delegacao_id": string,"ordem": number,"participa": boolean,"presidiu_em": string | null,"vezes": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "comite_id": string,"delegacao_id": string,"ordem": number,"participa"?: boolean,"presidiu"?: boolean,"vezes"?: number
+                    "comite_id": string,"delegacao_id": string,"ordem": number,"participa"?: boolean,"presidiu_em"?: string | null,"vezes"?: number
                   }
                   Update: {
-                    "comite_id"?: string,"delegacao_id"?: string,"ordem"?: number,"participa"?: boolean,"presidiu"?: boolean,"vezes"?: number
+                    "comite_id"?: string,"delegacao_id"?: string,"ordem"?: number,"participa"?: boolean,"presidiu_em"?: string | null,"vezes"?: number
                   }
                   Relationships: [
                     {

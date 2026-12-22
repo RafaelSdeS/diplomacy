@@ -61,7 +61,7 @@ select is(public.regras('00000000-0000-0000-0000-0000000000c1') ->> 'assinaturas
 select is(public.quorum_votacao('00000000-0000-0000-0000-0000000000c1'), 4,
 	'quórum de votação: maioria simples das 6 previstas (a suspensa não conta)');
 
--- Sorteio: todas as membros, nunca observadora nem suspensa; no máximo 2 sessões
+-- Sorteio: todas as membros, nunca observadora nem suspensa (sem limite de sessões desde o passo 77)
 
 select pg_temp.entrar('00000000-0000-0000-0000-0000000000a3');
 select public.sortear_presidencia('00000000-0000-0000-0000-0000000000c1');
@@ -73,9 +73,9 @@ select is_empty(
 	'observadora e suspensa não entram no sorteio');
 reset role;
 update public.rodizio_presidencia set vezes = 2;
-select is(public.tomar_proxima_presidencia('00000000-0000-0000-0000-0000000000c1'), null,
-	'ninguém preside mais de 2 sessões');
-update public.rodizio_presidencia set vezes = 0;
+select isnt(public.tomar_proxima_presidencia('00000000-0000-0000-0000-0000000000c1'), null,
+	'quem já presidiu 2 sessões pode presidir outra');
+update public.rodizio_presidencia set vezes = 0, presidiu_em = null;
 
 -- Plenária de abertura: o bureau conduz
 

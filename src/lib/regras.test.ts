@@ -10,7 +10,6 @@ const GUIA: Regras = {
 	limite_notas_pendentes: 2,
 	votacao_substantiva: 'maioria_simples',
 	membros_permanentes: [],
-	max_sessoes_presidencia: 2,
 	assinaturas_projeto_min: 5,
 	assinaturas_emenda: 3,
 	assinaturas_desconfianca_fracao: [1, 5],
@@ -28,7 +27,7 @@ describe('regrasLegiveis', () => {
 		expect(texto(GUIA, 'Aviso de tempo')).toBe('10 segundos antes do fim da fala');
 		expect(texto(GUIA, 'Projeto de resolução')).toBe('no mínimo 5 signatários; uma resolução por tópico');
 		expect(texto(GUIA, 'Não-confiança')).toBe('pedido assinado por 1/5 das delegações previstas e maioria simples');
-		expect(texto(GUIA, 'Presidência da sessão')).toMatch(/^delegação sorteada entre as que querem presidir, no máximo 2 sessões/);
+		expect(texto(GUIA, 'Presidência da sessão')).toMatch(/^delegação sorteada entre as que querem presidir/);
 		expect(texto(GUIA, 'Emenda')).toBe('assinada por 3 delegações');
 		expect(texto(GUIA, 'Votação substantiva')).toMatch(/^maioria simples/);
 		expect(texto(GUIA, 'Press')).toBe('publica sem revisão prévia');

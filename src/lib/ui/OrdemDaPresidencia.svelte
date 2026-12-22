@@ -13,7 +13,7 @@
 	const ler = () =>
 		supabase
 			.from('rodizio_presidencia')
-			.select('ordem, presidiu, delegacao(id, nome, bandeira)')
+			.select('ordem, presidiu_em, delegacao(id, nome, bandeira)')
 			.eq('comite_id', comite.id)
 			.eq('participa', true)
 			.order('ordem');
@@ -42,7 +42,7 @@
 						<li>
 							<span class="vez"><strong>{i + 1}ª</strong> <NomeDelegacao sigla={comite.sigla} delegacao={vez.delegacao} /></span>
 							{#if vez.delegacao?.id === preside}<span class="selo selo--ok">{t('Preside agora')}</span>
-							{:else if vez.presidiu}<span class="selo">{t('Já presidiu')}</span>{/if}
+							{:else if vez.presidiu_em}<span class="selo">{t('Já presidiu')}</span>{/if}
 						</li>
 					{/each}
 				</ol>

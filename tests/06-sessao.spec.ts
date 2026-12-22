@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { contaDaDelegacao, isolado } from '../scripts/delegacoes.ts';
-import { abrirMenuDoPainel, CONTAS, entrar, escolher, sair, abrirAcao, abrirPainel } from './ajuda.ts';
+import { abrirMenuDoPainel, clienteComo, CONTAS, entrar, escolher, sair, abrirAcao, abrirPainel } from './ajuda.ts';
 
 // Passo 39: a cópia do CSNU-T só deste arquivo (scripts/delegacoes.ts).
 const C = isolado('06');
@@ -83,6 +83,9 @@ test('a mesa sorteia o rodízio, abre a sessão e faz a chamada', async ({ page 
 	// O México desiste, e a Somália muda de ideia: entra no fim, sem outro sorteio.
 	await ordem.getByRole('button', { name: 'Tirar da lista: México' }).click();
 	await expect(ordem.getByRole('listitem')).toHaveCount(13);
+	const primeira = (await ordem.getByRole('listitem').first().locator('.nome-delegacao').innerText()).trim();
+	await ordem.getByRole('button', { name: `Pôr no fim da lista: ${primeira}` }).click();
+	await expect(ordem.getByRole('listitem').last()).toContainText(primeira);
 	const fim = page.getByRole('form', { name: 'Pôr uma delegação no fim da lista' });
 	await escolher(fim, 'Mudou de ideia e quer presidir', 'Somália');
 	await fim.getByRole('button', { name: 'Pôr no fim da lista' }).click();
@@ -301,6 +304,23 @@ test('a delegação vê a ordem da presidência e quem preside agora', async ({ 
 	const ordem = page.getByRole('list', { name: 'Ordem da presidência' });
 	await expect(ordem.getByRole('listitem')).toHaveCount(14);
 	await expect(ordem.getByRole('listitem').filter({ hasText: 'Preside agora' })).toContainText(preside);
+});
+
+test('a delegação que preside a próxima sessão é avisada, e o aviso fecha', async ({ page }) => {
+	await entrar(page, C.conta(contaDaDelegacao(outra)));
+	await page.goto(SESSAO);
+	await aoVivo(page);
+	const aviso = page.getByRole('status').filter({ hasText: 'Sua delegação preside a próxima sessão.' });
+	// Outro sorteio, só com ela: o aviso chega ao vivo.
+	const mesa = await clienteComo(C.conta(CONTAS.mesa));
+	const { data: d } = await mesa.from('delegacao').select('id, comite_id, comite!inner(sigla)').eq('comite.sigla', C.sigla).eq('nome', outra).single();
+	expect((await mesa.rpc('sortear_presidencia', { p_comite: d!.comite_id, p_delegacoes: [d!.id] })).error).toBeNull();
+	await expect(aviso).toBeVisible();
+	await aviso.getByRole('button', { name: 'Fechar' }).click();
+	await expect(aviso).toBeHidden();
+	await page.reload();
+	await aoVivo(page);
+	await expect(aviso).toBeHidden();
 });
 
 test('quem não preside não usa o painel', async ({ page }) => {

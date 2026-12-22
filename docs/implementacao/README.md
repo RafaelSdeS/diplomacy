@@ -89,6 +89,8 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [73](73-sala-de-controle.md) | A sala de controle da secretaria: todos os comitês ao vivo numa tela, com o que está parado em destaque | 14, 21, 35, 39, 59, 70 |
 | [74](74-cracha-e-secretaria-protegidos.md) | Crachá e secretaria protegidos (**pronto** em 08/12/2026): revogar o crachá derruba as sessões, o crachá vence e dobra, o registro de quem emite, a secretaria fora do crachá e com duas etapas, e apagar o evento só depois do fim | 14, 19, 44, 71 |
 | [75](75-organizacao-do-codigo.md) | Organização do código (**pronto** em 20/12/2026): o CSS e as traduções num arquivo por área, a presidência em componentes, uma ação no banco num lugar só, e nada morto | — |
+| [76](76-painel-com-palco.md) | O painel da presidência com um palco no centro (**pronto** em 22/12/2026): quem fala e o tempo em destaque, os botões no mesmo lugar, as placas à esquerda e as maiorias à vista | 30, 51, 59, 66 |
+| [77](77-sorteio-entre-interessadas.md) | A presidência sorteada entre as interessadas (**pronto** em 22/12/2026): a mesa marca quem levantou a placa, a ordem fica à vista de todos, e quem preside a próxima sessão é avisado | 06, 07, 59 |
 
 ## Melhorias depois da revisão
 
