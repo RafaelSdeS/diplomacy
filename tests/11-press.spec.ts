@@ -1,5 +1,6 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { conectarAdmin } from '../scripts/admin.ts';
 import { contaDaDelegacao } from '../scripts/delegacoes.ts';
 import { clienteComo, CONTAS, entrar } from './ajuda.ts';
 
@@ -95,6 +96,24 @@ test('uma nota urgente vira plantão no telão do comitê', async ({ browser }) 
 	const plantao = telao.getByRole('status').filter({ hasText: URGENTE });
 	await expect(plantao).toContainText('Plantão da press · Al Jazeera', { timeout: 10_000 });
 	await telao.context().close();
+});
+
+test('a capa começa pelo comitê da pessoa, e as matérias dos outros ficam numa lista (passo 83)', async ({ page }) => {
+	const { db } = await conectarAdmin('TESTES_PERMITIR_REMOTO');
+	const veiculo = (await db.from('veiculo').select('id, comite_id, comite!inner(sigla)').eq('comite.sigla', 'TREINO').single()).data!;
+	const titulo = `Rios em pauta no treino ${Date.now()}`;
+	const nova = await db.from('noticia').insert({ id: crypto.randomUUID(), veiculo_id: veiculo.id, comite_id: veiculo.comite_id, tipo: 'reportagem', titulo, texto: 'As delegações discutem o rio.' }).select('id').single();
+	expect(nova.error).toBeNull();
+	try {
+		await entrar(page, CONTAS.delegado);
+		await page.goto(CAPA);
+		const manchetes = page.getByRole('region', { name: 'Manchetes' });
+		await expect(manchetes.getByRole('listitem').first()).toContainText(URGENTE);
+		await expect(manchetes).not.toContainText(titulo);
+		await expect(page.getByRole('region', { name: 'Dos outros comitês' })).toContainText(titulo);
+	} finally {
+		await db.from('noticia').delete().eq('id', nova.data!.id);
+	}
 });
 
 test('denunciada, a matéria é ocultada pela Diretoria da Press e some para os delegados', async ({ browser }) => {

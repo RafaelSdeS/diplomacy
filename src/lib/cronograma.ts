@@ -44,6 +44,12 @@ export function proximoItem<T extends ItemCronograma>(itens: T[], agora: Date): 
 	return itens.filter((i) => ms(i.inicio) > t).sort((a, b) => ms(a.inicio) - ms(b.inicio))[0];
 }
 
+/** Passo 83: o que já acabou e o que resta. Com o evento encerrado, tudo fica no resto, à vista. */
+export function separarPassados<T extends ItemCronograma>(itens: T[], agora: Date): { passou: T[]; resto: T[] } {
+	const resto = itens.filter((i) => ms(i.fim) > agora.getTime());
+	return resto.length ? { passou: itens.filter((i) => !resto.includes(i)), resto } : { passou: [], resto: itens };
+}
+
 const chaveDoDia = (iso: string) =>
 	new Intl.DateTimeFormat('en-CA', { timeZone: FUSO, year: 'numeric', month: '2-digit', day: '2-digit' }).format(
 		new Date(iso)

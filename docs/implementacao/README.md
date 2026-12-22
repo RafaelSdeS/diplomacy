@@ -96,6 +96,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [80](80-a-mesa.md) | A mesa: o que espera por ela, já aberto (**pronto** em 22/12/2026): painel do bureau com o palco e as pendências abertas, Agora da mesa com uma ação principal e chamada com "Concluir" à vista | 59, 61, 78 e 79 |
 | [81](81-comite-e-documentos.md) | Comitê, Documentos, DPO e Blocos: primeiro o que se procura (**pronto** em 22/12/2026): Comitê com os tópicos primeiro, Documentos com "Para você" e a conta certa de DPOs, DPO em uma linha por delegação e o bloco da delegação na frente | 56, 61, 62, 69 e 79 |
 | [82](82-escrever.md) | Escrever, com a ação sempre à vista (**pronto** em 22/12/2026): no celular, propor e assinar presas ao pé do documento; na matéria, "Publicar" sempre à vista e o opcional em "Mais detalhes" | 11, 64, 66, 67 e 79 |
+| [83](83-press-e-cronograma.md) | Press e Cronograma: primeiro o seu comitê e o agora (**pronto** em 22/12/2026): capa com as matérias do comitê da pessoa em destaque e as dos outros em lista; cronograma a partir de agora, com "Já passou" recolhido | 04, 11 e 79 |
 
 ## Melhorias depois da revisão
 

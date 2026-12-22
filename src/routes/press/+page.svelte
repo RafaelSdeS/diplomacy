@@ -9,6 +9,12 @@
 
 	let { data }: PageProps = $props();
 	const agora = new Date();
+	// Passo 83: as matérias do comitê da pessoa primeiro; as dos outros, numa lista compacta. Quem
+	// não tem comitê (ou o comitê ainda não tem matéria) vê todas na capa.
+	const meus = $derived(new Set(data.participacoes.map((p) => p.comite_sigla).filter(Boolean)));
+	const doMeu = $derived(data.noticias.filter((n) => meus.has(n.veiculo?.comite?.sigla ?? '')));
+	const naCapa = $derived(doMeu.length ? doMeu : data.noticias);
+	const outras = $derived(doMeu.length ? data.noticias.filter((n) => !doMeu.includes(n)) : []);
 </script>
 
 <svelte:head>
@@ -21,25 +27,21 @@
 </p>
 <h1>{t('Capa')}</h1>
 
-<p class="acoes">
-	<a class="botao botao--secundario" href="/press/coletiva" {@attach dica(t('Abre a pauta de perguntas da press às delegações.'))}>{t('Coletiva de imprensa')}</a>
-	{#if data.minhaPress.length}<a class="botao botao--secundario" href="/press/entrevistas" {@attach dica(t('Pede entrevistas às delegações e mostra as respostas.'))}>{t('Entrevistas')}</a>{/if}
-</p>
-
-{#if data.minhaPress.length}
-	<p class="acoes">
+<div class="acoes">
+	{#if data.minhaPress.length}
 		<a class="botao" href="/press/escrever" {@attach dica(t('Abre o editor para escrever e publicar uma matéria.'))}>{t('Escrever matéria')}</a>
 		{#each data.minhaPress as sigla (sigla)}
-			<a class="botao botao--secundario" href={`/press/${sigla}`} {@attach dica(t('Abre a página do seu veículo, com as matérias publicadas.'))}>
-{t('Meu veículo')} ({sigla})</a>
+			<a class="botao botao--secundario" href={`/press/${sigla}`} {@attach dica(t('Abre a página do seu veículo, com as matérias publicadas.'))}>{t('Meu veículo')} ({sigla})</a>
 		{/each}
-	</p>
-{/if}
+		<a class="botao botao--secundario" href="/press/entrevistas" {@attach dica(t('Pede entrevistas às delegações e mostra as respostas.'))}>{t('Entrevistas')}</a>
+	{/if}
+	<a class="botao botao--secundario" href="/press/coletiva" {@attach dica(t('Abre a pauta de perguntas da press às delegações.'))}>{t('Coletiva de imprensa')}</a>
+</div>
 
 <section aria-labelledby="t-manchetes">
 	<h2 id="t-manchetes">{t('Manchetes')}</h2>
 	<ul class="capa">
-		{#each data.noticias as n (n.id)}
+		{#each naCapa as n (n.id)}
 			<li>
 				<article class="cartao manchete" aria-labelledby={`m-${n.id}`}>
 					{#if n.imagem}<img src={n.imagem} alt={n.imagem_descricao ?? ''} loading="lazy" />{/if}
@@ -57,6 +59,23 @@
 		{/each}
 	</ul>
 </section>
+
+{#if outras.length}
+	<section aria-labelledby="t-outras">
+		<h2 id="t-outras">{t('Dos outros comitês')}</h2>
+		<ul class="lista">
+			{#each outras as n (n.id)}
+				<li>
+					<span>
+						<a href={`/press/${n.veiculo?.comite?.sigla}?n=${n.id}`}>{n.titulo}</a>
+						{#if n.tipo === 'nota_urgente'}<span class="selo selo--erro">{t('Urgente')}</span>{/if}
+					</span>
+					<span class="detalhe">{n.veiculo?.nome} · {formatarQuando(n.publicada_em, agora)}</span>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
 
 <section aria-labelledby="t-veiculos">
 	<h2 id="t-veiculos">{t('Veículos')}</h2>

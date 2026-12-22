@@ -54,6 +54,12 @@ test('o cronograma agrupa por dia e destaca o que está acontecendo', async ({ p
 	await expect(atual).toHaveCount(1);
 	await expect(atual).toContainText('Sessão 1');
 	await expect(atual).toContainText('Agora');
+	// Passo 83: o que já acabou fica recolhido, e a tela começa pelo que acontece agora.
+	await expect(page.getByRole('main').getByRole('listitem').filter({ visible: true }).first()).toContainText('Sessão 1');
+	const credenciamento = page.getByRole('listitem').filter({ hasText: 'Credenciamento' });
+	await expect(credenciamento).toBeHidden();
+	await page.getByText(/^Já passou \(\d+\)$/).click();
+	await expect(credenciamento).toBeVisible();
 });
 
 test('a secretaria adiciona e remove um item do cronograma', async ({ page }, info) => {

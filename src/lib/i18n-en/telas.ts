@@ -232,6 +232,7 @@ export const TELAS: Record<string, string> = {
 	'Ir para…': 'Go to…',
 	'Itens não enviados: {n}': 'Unsent items: {n}',
 	'Já existe um item com esse título nesse horário.': 'There is already an item with this title at this time.',
+	'Já passou ({n})': 'Already over ({n})',
 	'Lê a matéria sem sair desta tela.':
 		'Read the article without leaving this screen.',
 	'Levantar a placa, votar e mandar nota de crise pelo celular foi mais fácil ou mais difícil do que no papel?': 'Was raising the placard, voting and sending crisis notes on the phone easier or harder than on paper?',

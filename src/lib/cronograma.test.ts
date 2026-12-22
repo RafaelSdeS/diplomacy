@@ -6,6 +6,7 @@ import {
 	instanteNoFuso,
 	itensAtuais,
 	proximoItem,
+	separarPassados,
 	type ItemCronograma
 } from './cronograma.ts';
 
@@ -49,6 +50,20 @@ describe('proximoItem', () => {
 
 	it('não acha nada depois do último', () => {
 		expect(proximoItem(CRONOGRAMA, em('2027-11-12T00:00:00-03:00'))).toBeUndefined();
+	});
+});
+
+describe('separarPassados', () => {
+	const titulos = (agora: string) => {
+		const { passou, resto } = separarPassados(CRONOGRAMA, em(agora));
+		return [passou.map((i) => i.titulo), resto.map((i) => i.titulo)];
+	};
+	it('tira da frente só o que já acabou; o que acontece agora fica', () => {
+		expect(titulos('2027-11-10T12:30:00-03:00')).toEqual([['Sessão 1'], ['Sessão 2', 'Almoço', 'Festa', 'Sessão 3']]);
+	});
+	it('antes do evento e depois do fim, mostra tudo', () => {
+		expect(titulos('2027-11-10T08:00:00-03:00')[0]).toEqual([]);
+		expect(titulos('2027-11-12T00:00:00-03:00')).toEqual([[], CRONOGRAMA.map((i) => i.titulo)]);
 	});
 });
 

@@ -36,6 +36,38 @@
 	}
 }
 
+/* Passo 83: a matéria mais recente em destaque, na largura toda; com imagem, o texto ao lado. */
+.capa > li:first-child h3 {
+	font-size: 1.35rem;
+}
+
+@media (min-width: 720px) {
+	.capa > li:first-child {
+		grid-column: 1 / -1;
+	}
+
+	.capa > li:first-child h3 {
+		font-size: 1.6rem;
+	}
+
+	.capa > li:first-child .manchete:has(img) {
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+		grid-template-rows: auto auto auto 1fr;
+		column-gap: 1.25rem;
+	}
+
+	.capa > li:first-child .manchete > img {
+		grid-row: 1 / -1;
+		height: 100%;
+		max-height: 16rem;
+	}
+
+	.capa > li:first-child .manchete:has(img) > :not(img) {
+		grid-column: 2;
+	}
+}
+
 .manchete {
 	height: 100%;
 	max-width: none;

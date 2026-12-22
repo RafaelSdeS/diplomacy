@@ -4,7 +4,7 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { invalidate } from '$app/navigation';
 	import Check from '@lucide/svelte/icons/check';
-	import { agruparPorDia, formatarHora, instanteNoFuso, itensAtuais, TIPOS_ITEM } from '#lib/cronograma.ts';
+	import { agruparPorDia, formatarHora, instanteNoFuso, itensAtuais, separarPassados, TIPOS_ITEM } from '#lib/cronograma.ts';
 	import TipoItem from '#lib/ui/TipoItem.svelte';
 	import { supabase } from '#lib/supabase.ts';
 	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
@@ -22,7 +22,9 @@
 		return () => clearInterval(relogio);
 	});
 
-	const grupos = $derived(agruparPorDia(data.itens));
+	// Passo 83: a tela começa pelo que acontece agora; o que já acabou fica recolhido no alto.
+	const partes = $derived(separarPassados(data.itens, agora));
+	let passouAberto = $state(false);
 	const atuais = $derived(new Set(itensAtuais(data.itens, agora).map((i) => i.id)));
 	const siglaDe = (id: string | null) => data.comites.find((c) => c.id === id)?.sigla;
 
@@ -57,6 +59,7 @@
 						: t('Não foi possível adicionar o item.');
 			return;
 		}
+		if (Date.parse(instanteNoFuso(fim)) <= Date.now()) passouAberto = true; // o item novo aparece, mesmo já encerrado
 		titulo = local = inicio = fim = comite = '';
 		novoItem?.fechar();
 		tipo = 'sessao';
@@ -81,40 +84,49 @@
 <p class="rotulo">{t('Evento')}</p>
 <h1>{t('Cronograma')}</h1>
 
-{#each grupos as grupo (grupo.chave)}
-	<section aria-labelledby={`dia-${grupo.chave}`}>
-		<h2 id={`dia-${grupo.chave}`} class="capitalizar">{grupo.rotulo}</h2>
-		<ul class="lista linha-do-tempo">
-			{#each grupo.itens as item (item.id)}
-				<li aria-current={atuais.has(item.id) ? 'time' : undefined}>
-					<span>
-						<span class="hora">{formatarHora(item.inicio)}–{formatarHora(item.fim)}</span>
-						{item.titulo}
-						<TipoItem tipo={item.tipo} />
-						{#if atuais.has(item.id)}
-							<span class="selo selo--ok"><Check aria-hidden="true" size={14} /> {t('Agora')}</span>
-						{/if}
-						<span class="detalhe">
-							{item.local ?? ''}
-							{#if siglaDe(item.comite_id)}<span class="etiqueta">{siglaDe(item.comite_id)}</span>{/if}
+{#snippet dias(itens: typeof data.itens, id: string)}
+	{#each agruparPorDia(itens) as grupo (grupo.chave)}
+		<section aria-labelledby={`dia-${id}-${grupo.chave}`}>
+			<h2 id={`dia-${id}-${grupo.chave}`} class="capitalizar">{grupo.rotulo}</h2>
+			<ul class="lista linha-do-tempo">
+				{#each grupo.itens as item (item.id)}
+					<li aria-current={atuais.has(item.id) ? 'time' : undefined}>
+						<span>
+							<span class="hora">{formatarHora(item.inicio)}–{formatarHora(item.fim)}</span>
+							{item.titulo}
+							<TipoItem tipo={item.tipo} />
+							{#if atuais.has(item.id)}
+								<span class="selo selo--ok"><Check aria-hidden="true" size={14} /> {t('Agora')}</span>
+							{/if}
+							<span class="detalhe">
+								{item.local ?? ''}
+								{#if siglaDe(item.comite_id)}<span class="etiqueta">{siglaDe(item.comite_id)}</span>{/if}
+							</span>
 						</span>
-					</span>
-					{#if data.eventoDaSecretaria}
-						<button
-							class="botao botao--secundario botao--pequeno"
-							type="button"
-							aria-label={`Remover ${item.titulo}`}
-							{@attach dica(t('Tira este horário do cronograma, para todos, na hora.'))}
-							onclick={() => remover(item.id)}>{t('Remover')}</button
-						>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	</section>
-{:else}
-	<p class="suave">{t('O cronograma ainda está vazio.')}</p>
-{/each}
+						{#if data.eventoDaSecretaria}
+							<button
+								class="botao botao--secundario botao--pequeno"
+								type="button"
+								aria-label={`Remover ${item.titulo}`}
+								{@attach dica(t('Tira este horário do cronograma, para todos, na hora.'))}
+								onclick={() => remover(item.id)}>{t('Remover')}</button
+							>
+						{/if}
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/each}
+{/snippet}
+
+{#if partes.passou.length}
+	<details class="recolhivel" bind:open={passouAberto}>
+		<summary>{t('Já passou ({n})', { n: partes.passou.length })}</summary>
+		{@render dias(partes.passou, 'passou')}
+	</details>
+{/if}
+{@render dias(partes.resto, 'resto')}
+{#if !data.itens.length}<p class="suave">{t('O cronograma ainda está vazio.')}</p>{/if}
 
 {#if data.eventoDaSecretaria}
 	<div class="acoes">

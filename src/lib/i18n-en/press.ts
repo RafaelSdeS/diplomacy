@@ -65,6 +65,7 @@ export const PRESS: Record<string, string> = {
 	'Denúncia enviada à Diretoria da Press.': "Report sent to the Press Board.",
 	'Denúncias': 'Reports',
 	'Descrição da imagem (para quem usa leitor de tela)': 'Image description (for screen reader users)',
+	'Dos outros comitês': 'From other committees',
 	'Editar a nota': 'Edit the note',
 	'Ela sai da pauta e não conta no limite do veículo.': 'It leaves the agenda and does not count toward the outlet limit.',
 	'Encerrar a coletiva': 'Close the press conference',
