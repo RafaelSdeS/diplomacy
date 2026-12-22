@@ -1969,14 +1969,14 @@ isOneToOne: false
                   ]
                 },"rodizio_presidencia": {
                   Row: {
-                    "comite_id": string,"delegacao_id": string,"ordem": number,"vezes": number
+                    "comite_id": string,"delegacao_id": string,"ordem": number,"participa": boolean,"presidiu": boolean,"vezes": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "comite_id": string,"delegacao_id": string,"ordem": number,"vezes"?: number
+                    "comite_id": string,"delegacao_id": string,"ordem": number,"participa"?: boolean,"presidiu"?: boolean,"vezes"?: number
                   }
                   Update: {
-                    "comite_id"?: string,"delegacao_id"?: string,"ordem"?: number,"vezes"?: number
+                    "comite_id"?: string,"delegacao_id"?: string,"ordem"?: number,"participa"?: boolean,"presidiu"?: boolean,"vezes"?: number
                   }
                   Relationships: [
                     {
@@ -2658,6 +2658,9 @@ isOneToOne: false
 "participa_do_comite":
 { Args: { "p_comite": string }; Returns: boolean
                            },
+"participar_do_rodizio":
+{ Args: { "p_comite": string,"p_delegacao": string,"p_participa": boolean }; Returns: undefined
+                           },
 "passar_vez":
 { Args: { "p_delegacao": string,"p_votacao": string }; Returns: undefined
                            },
@@ -2891,7 +2894,7 @@ isOneToOne: false
 { Args: { "p_comite": string,"p_relogio"?: string,"p_seg": number }; Returns: undefined
                            },
 "sortear_presidencia":
-{ Args: { "p_comite": string }; Returns: undefined
+{ Args: { "p_comite": string,"p_delegacoes"?: (string)[] }; Returns: undefined
                            },
 "sou_coautora":
 { Args: { "p_comite": string,"p_nota": string }; Returns: boolean

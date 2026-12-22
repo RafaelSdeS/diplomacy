@@ -20,7 +20,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 			.maybeSingle()),
 		// As vezes de cada delegação mudam ao passar a presidência, que mexe no estado.
 		ler('rodizio', ['estado_sessao'], () =>
-			supabase.from('rodizio_presidencia').select('ordem, vezes, delegacao(id, nome, bandeira)').eq('comite_id', comite.id).order('ordem')
+			supabase.from('rodizio_presidencia').select('ordem, vezes, presidiu, delegacao(id, nome, bandeira)').eq('comite_id', comite.id).eq('participa', true).order('ordem')
 		),
 		ler('quorum', ['presenca', 'estado_sessao'], () => supabase.rpc('quorum', { p_comite: comite.id }, { get: true })),
 		ler('regras', ['comite'], () => supabase.rpc('regras', { p_comite: comite.id }, { get: true }))

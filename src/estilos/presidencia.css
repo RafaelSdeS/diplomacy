@@ -32,6 +32,26 @@
 	background: var(--cor-ok-fundo);
 }
 
+/* Passo 77: a ordem sorteada, uma linha baixa por delegação. */
+.preparacao .lista li {
+	padding: 0.35rem 0;
+}
+
+.preparacao .lista .acoes {
+	margin: 0;
+}
+
+.vez {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.vez > strong {
+	min-width: 2rem;
+	color: var(--cor-marinho);
+}
+
 .preparacao > summary {
 	margin: 1rem 0;
 	cursor: pointer;

@@ -57,7 +57,7 @@ function regrasEmIngles(r: Regras): RegraLegivel[] {
 		{
 			grupo: 'Session',
 			rotulo: 'Session chair',
-			texto: `drawn delegation, at most ${pluralEn(r.max_sessoes_presidencia, 'session', 'sessions')}; the bureau chairs the opening plenary and the action phase`
+			texto: `drawn among the delegations that want to chair, at most ${pluralEn(r.max_sessoes_presidencia, 'session', 'sessions')}; the bureau chairs the opening plenary and the action phase`
 		},
 		{ grupo: 'Session', rotulo: 'Time warning', texto: `${pluralEn(r.aviso_fala_seg, 'second', 'seconds')} before the end of the speech` },
 		{ grupo: 'Session', rotulo: 'Pause for points and motions', texto: r.pausa_pontos_seg ? `${pluralEn(r.pausa_pontos_seg, 'second', 'seconds')} after each speech in moderated debate` : 'none' },
@@ -96,7 +96,7 @@ export function regrasLegiveis(r: Regras): RegraLegivel[] {
 		{
 			grupo: 'Sessão',
 			rotulo: 'Presidência da sessão',
-			texto: `delegação sorteada, no máximo ${plural(r.max_sessoes_presidencia, 'sessão', 'sessões')}; o bureau preside a plenária de abertura e a fase de ação`
+			texto: `delegação sorteada entre as que querem presidir, no máximo ${plural(r.max_sessoes_presidencia, 'sessão', 'sessões')}; o bureau preside a plenária de abertura e a fase de ação`
 		},
 		{ grupo: 'Sessão', rotulo: 'Aviso de tempo', texto: `${plural(r.aviso_fala_seg, 'segundo', 'segundos')} antes do fim da fala` },
 		{ grupo: 'Sessão', rotulo: 'Pausa para pontos e moções', texto: r.pausa_pontos_seg ? `${plural(r.pausa_pontos_seg, 'segundo', 'segundos')} depois de cada fala no formal-informal` : 'sem pausa' },

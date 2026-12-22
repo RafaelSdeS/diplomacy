@@ -8,6 +8,7 @@
 	import { dica } from '#lib/dica.ts';
 	import { FASES, presidenciaEmVigor } from '#lib/votacao.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
+	import ListaEscolha from '#lib/ui/Escolha.svelte';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import type { PageProps, Snapshot } from './$types';
@@ -19,6 +20,25 @@
 	const { executar } = tela;
 	// A preparação (sorteio do rodízio) fica recolhida depois que a ordem existe.
 	let preparacaoAberta = $state(untrack(() => !data.rodizio.length));
+
+	// Passo 77: só presidem as interessadas. A mesa pergunta à sala, marca quem levantou a placa e
+	// sorteia; quando a última da lista preside, é hora de perguntar de novo.
+	const membros = $derived(data.delegacoes.filter((d) => d.situacao === 'membro'));
+	const naLista = $derived(new Set(data.rodizio.map((v) => v.delegacao?.id)));
+	const listaAcabou = $derived(data.rodizio.length > 0 && data.rodizio.every((v) => v.presidiu));
+	let interessadas = $state<string[]>([]);
+	let entra = $state('');
+	const marcar = (id: string) => (interessadas = interessadas.includes(id) ? interessadas.filter((d) => d !== id) : [...interessadas, id]);
+	async function sortear(evento: SubmitEvent) {
+		evento.preventDefault();
+		if (await tela.rpc('sortear_presidencia', { p_comite: data.comite.id, p_delegacoes: interessadas })) {
+			interessadas = [];
+			outroSorteio = false;
+		}
+	}
+	let outroSorteio = $state(false);
+	const participar = (delegacao: string, participa: boolean) =>
+		tela.rpc('participar_do_rodizio', { p_comite: data.comite.id, p_delegacao: delegacao, p_participa: participa });
 
 	const ehMesa = $derived(
 		data.participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === data.comite.id) || p.papel === 'secretaria')
@@ -58,34 +78,62 @@
 		<p class="erro" role="alert">{tela.erro}</p>
 	{/if}
 
+	{#if listaAcabou}
+		<p class="telegrama" role="status">
+			{t('A lista da presidência chegou ao fim. Antes da próxima sessão, pergunte de novo quem quer presidir e faça outro sorteio, na preparação.')}
+		</p>
+	{/if}
+
 	<details class="preparacao" bind:open={preparacaoAberta}>
 		<summary>{t('Preparação: rodízio da presidência')}</summary>
 		<section aria-labelledby="t-rodizio">
 			<h2 id="t-rodizio">{t('Rodízio da presidência')}</h2>
 			<p class="suave">
 				{t(
-					'A ordem é sorteada entre todas as delegações membros (observadoras não presidem), e cada uma preside no máximo {n} sessões. O bureau preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem, e as que sobram ficam na lista de espera.',
+					'A ordem é sorteada entre as delegações que querem presidir (observadoras não presidem), e cada uma preside no máximo {n} sessões. O bureau preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem.',
 					{ n: data.regras.max_sessoes_presidencia }
 				)}
 			</p>
 			{#if data.rodizio.length}
 				<ol class="lista" aria-label={t('Ordem sorteada')}>
-					{#each data.rodizio as vez (vez.ordem)}
+					{#each data.rodizio as vez, i (vez.ordem)}
 						<li>
-							<NomeDelegacao sigla={data.comite.sigla} delegacao={vez.delegacao} />
-							{#if vez.vezes}<span class="selo">{vez.vezes === 1 ? t('Presidiu 1 sessão') : t('Presidiu {n} sessões', { n: vez.vezes })}</span>{/if}
+							<span class="vez"><strong>{i + 1}ª</strong> <NomeDelegacao sigla={data.comite.sigla} delegacao={vez.delegacao} /></span>
+							<span class="acoes">
+								{#if vez.vezes}<span class="selo">{vez.vezes === 1 ? t('Presidiu 1 sessão') : t('Presidiu {n} sessões', { n: vez.vezes })}</span>{/if}
+								<button
+									class="botao botao--secundario botao--pequeno"
+									type="button"
+									aria-label={t('Tirar da lista: {delegacao}', { delegacao: vez.delegacao?.nome ?? '' })}
+									onclick={() => participar(vez.delegacao!.id, false)}
+									{@attach dica(t('A delegação não quer mais presidir. As outras mantêm a ordem.'))}>{t('Tirar')}</button
+								>
+							</span>
 						</li>
 					{/each}
 				</ol>
+				<form
+					class="acoes"
+					aria-label={t('Pôr uma delegação no fim da lista')}
+					onsubmit={(e) => {
+						e.preventDefault();
+						if (entra) void participar(entra, true).then((ok) => ok && (entra = ''));
+					}}
+				>
+					<ListaEscolha unica rotulo={t('Mudou de ideia e quer presidir')} botao={t('Escolher')} opcoes={membros.filter((d) => !naLista.has(d.id))} bind:valor={entra} />
+					<button
+						class="botao botao--secundario botao--pequeno"
+						{@attach dica(entra ? t('Entra depois de todas as que já estão na lista.') : t('Escolha a delegação primeiro.'), !entra)}
+						>{t('Pôr no fim da lista')}</button
+					>
+				</form>
+				<details class="outro-sorteio" bind:open={outroSorteio}>
+					<summary>{t('Fazer outro sorteio')}</summary>
+					{@render sorteio()}
+				</details>
+			{:else}
+				{@render sorteio()}
 			{/if}
-			<button
-				class="botao botao--secundario"
-				type="button"
-				onclick={() => executar(supabase.rpc('sortear_presidencia', { p_comite: data.comite.id }), '', t('Não foi possível sortear.'))}
-				{@attach dica(t('Sorteia a ordem em que as delegações membros presidem as sessões.'))}
-			>
-				{data.rodizio.length ? t('Sortear de novo') : t('Sortear a ordem')}
-			</button>
 		</section>
 	</details>
 
@@ -160,3 +208,37 @@
 		</section>
 	{/if}
 {/if}
+
+{#snippet sorteio()}
+	<form aria-label={t('Quem quer presidir?')} onsubmit={sortear}>
+		<h3>{t('Quem quer presidir?')}</h3>
+		<p class="suave">{t('Pergunte à sala e marque as delegações que levantarem a placa. Só elas entram no sorteio.')}</p>
+		<ul class="chamada">
+			{#each membros as d (d.id)}
+				{@const quer = interessadas.includes(d.id)}
+				<li>
+					<button class="chamada-item" type="button" aria-pressed={quer} onclick={() => marcar(d.id)}>
+						<span class="com-bandeira"><Bandeira codigo={d.bandeira} /> {d.nome}</span>
+						{#if quer}<span class="selo selo--ok" aria-hidden="true">{t('Quer presidir')}</span>{/if}
+					</button>
+				</li>
+			{/each}
+		</ul>
+		<div class="acoes">
+			<button
+				class="botao"
+				{@attach dica(
+					interessadas.length
+						? data.rodizio.length
+							? t('Troca a lista atual por uma nova ordem. Quem já presidiu continua com a conta de sessões.')
+							: t('Sorteia a ordem em que as marcadas presidem as sessões.')
+						: t('Marque pelo menos uma delegação que queira presidir.'),
+					!interessadas.length
+				)}>{t('Sortear a ordem ({n})', { n: interessadas.length })}</button
+			>
+			<button class="botao botao--secundario" type="button" onclick={() => (interessadas = membros.map((d) => d.id))} {@attach dica(t('Se todas quiserem; depois, toque nas que não querem.'))}
+				>{t('Marcar todas')}</button
+			>
+		</div>
+	</form>
+{/snippet}

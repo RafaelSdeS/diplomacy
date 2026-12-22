@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { contaDaDelegacao, isolado } from '../scripts/delegacoes.ts';
-import { abrirMenuDoPainel, CONTAS, entrar, sair, abrirAcao, abrirPainel } from './ajuda.ts';
+import { abrirMenuDoPainel, CONTAS, entrar, escolher, sair, abrirAcao, abrirPainel } from './ajuda.ts';
 
 // Passo 39: a cópia do CSNU-T só deste arquivo (scripts/delegacoes.ts).
 const C = isolado('06');
@@ -67,9 +67,26 @@ test('a mesa sorteia o rodízio, abre a sessão e faz a chamada', async ({ page 
 
 	// A preparação fica recolhida quando o rodízio já foi sorteado (banco reaproveitado).
 	const preparacao = page.locator('details.preparacao');
-	if ((await preparacao.getAttribute('open')) === null) await preparacao.locator('summary').click();
-	await page.getByRole('button', { name: /^Sortear/ }).click();
-	await expect(page.getByRole('list', { name: 'Ordem sorteada' }).getByRole('listitem')).toHaveCount(15);
+	if ((await preparacao.getAttribute('open')) === null) await preparacao.locator('> summary').click();
+	// Passo 77: a mesa marca quem quer presidir; aqui, todas menos a Somália.
+	const outro = page.locator('details.outro-sorteio');
+	if (await outro.isVisible()) await outro.locator('summary').click();
+	const quer = page.getByRole('form', { name: 'Quem quer presidir?' });
+	await expect(quer.getByRole('button', { name: /^Sortear a ordem/ })).toBeDisabled();
+	await quer.getByRole('button', { name: 'Marcar todas' }).click();
+	await quer.getByRole('button', { name: 'Somália' }).click();
+	await quer.getByRole('button', { name: 'Sortear a ordem (14)' }).click();
+	const ordem = page.getByRole('list', { name: 'Ordem sorteada' });
+	await expect(ordem.getByRole('listitem')).toHaveCount(14);
+	await expect(ordem).not.toContainText('Somália');
+
+	// O México desiste, e a Somália muda de ideia: entra no fim, sem outro sorteio.
+	await ordem.getByRole('button', { name: 'Tirar da lista: México' }).click();
+	await expect(ordem.getByRole('listitem')).toHaveCount(13);
+	const fim = page.getByRole('form', { name: 'Pôr uma delegação no fim da lista' });
+	await escolher(fim, 'Mudou de ideia e quer presidir', 'Somália');
+	await fim.getByRole('button', { name: 'Pôr no fim da lista' }).click();
+	await expect(ordem.getByRole('listitem').last()).toContainText('Somália');
 
 	// Banco reaproveitado: a sessão anterior se encerra no painel (passo 21).
 	const sessao = page.getByRole('region', { name: 'Sessão' });
