@@ -99,6 +99,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [83](83-press-e-cronograma.md) | Press e Cronograma: primeiro o seu comitê e o agora (**pronto** em 22/12/2026): capa com as matérias do comitê da pessoa em destaque e as dos outros em lista; cronograma a partir de agora, com "Já passou" recolhido | 04, 11 e 79 |
 | [84](84-secretaria.md) | A Secretaria: primeiro quem precisa de ajuda (**pronto** em 22/12/2026): sala de controle em três grupos, participantes aos poucos, comitês em linhas que abrem um painel, confirmação para revogar crachá e apagar conta | 71, 73, 74 e 79 |
 | [85](85-apresentacao.md) | A página de apresentação (**pronto** em 23/12/2026): quem abre o endereço sem conta vê o que é o app, com as peças dele como ilustração, e acha "Entrar" e o contato sem rolar | 03, 18 e 42 |
+| [86](86-logo.md) | A nova logo (**pronto** em 23/12/2026): um "D" que é um globo de linhas com a haste dourada, no lugar da placa; na aba do navegador, uma versão com menos linhas | 27 e 42 |
 
 ## Melhorias depois da revisão
 
