@@ -25,12 +25,12 @@ export const DOCUMENTOS: Record<string, string> = {
 	'A tela do projetor volta a mostrar a sessão.':
 		'The projector screen goes back to showing the session.',
 	'Aberta a propostas enquanto a crise dura. Os redatores dos blocos (ou a delegação sem bloco) propõem; toda delegação marca a posição; quem preside aceita ou rejeita. Com {n} assinaturas de membros, a mesa a leva à fase de ação.':
-		'Open to proposals while the crisis lasts. The bloc drafters (or a delegation without a bloc) propose; every delegation marks its position; the chair accepts or rejects. With {n} member signatures, the dais takes it to the action phase.',
+		'Open to proposals while the crisis lasts. The bloc drafters (or a delegation without a bloc) propose; every delegation marks its position; the chair accepts or rejects. With {n} member signatures, the bureau takes it to the action phase.',
 	'Aberto a propostas. Os redatores dos blocos (ou a delegação sem bloco) propõem; toda delegação marca a posição; quem preside a sessão aceita ou rejeita depois do debate.':
 		"Open to proposals. The blocs' drafters (or a delegation without a bloc) propose; every delegation marks its position; the chair accepts or rejects after the debate.",
 	'Abre o editor do novo documento, ainda como rascunho.':
 		'Opens the editor for the new document, still as a draft.',
-	'Abre os projetos na Presidência: consenso ou votação.': 'Opens the draft resolutions in the Chair panel: consensus or vote.',
+	'Abre os projetos no Painel: consenso ou votação.': 'Opens the draft resolutions in the Chair panel: consensus or vote.',
 	'Abrir o projeto do tópico': "Open the topic's draft resolution",
 	'Aceitar sem o sinal de consenso?': 'Accept without the consensus signal?',
 	'Acompanhar na Sessão': 'Follow it in the Session',
@@ -38,16 +38,16 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Ainda não há blocos. Um bloco reúne delegações que negociam juntas, e o redator propõe por todas. Crie um em "Novo bloco" ou entre num bloco quando ele aparecer aqui.':
 		'No blocs yet. A bloc brings together delegations that negotiate together, and the drafter proposes for all of them. Create one in "New bloc" or join one when it shows up here.',
 	'Ainda não publicado': 'Not published yet',
-	'Alguém da mesa': 'Someone on the dais',
+	'Alguém da mesa': 'Someone on the bureau',
 	'Aliança dos Estados do Sahel': 'Alliance of Sahel States',
-	'Alterações só neste aparelho: salve para a mesa ver.': 'Changes only on this device: save so the dais can see them.',
+	'Alterações só neste aparelho: salve para a mesa ver.': 'Changes only on this device: save so the bureau can see them.',
 	'Anexar um PDF': 'Attach a PDF',
 	'Apaga o documento, e o comitê deixa de vê-lo.':
 		'Deletes the document, and the committee no longer sees it.',
 	'Aprovada: é a resolução de crise do comitê.': "Adopted: it is the committee's crisis resolution.",
 	'Aprovado: é a resolução do tópico.': "Approved: it is the topic's resolution.",
 	'As assinaturas deixam de mudar. Um signatário lê o projeto, e a mesa pergunta se alguma delegação se opõe.':
-		'The signatures stop changing. A signatory reads the draft, and the dais asks whether any delegation objects.',
+		'The signatures stop changing. A signatory reads the draft, and the bureau asks whether any delegation objects.',
 	'As propostas em que a sua delegação ainda não marcou apoio, ressalva ou contra.':
 		'The proposals on which your delegation has not yet marked support, reservation or against.',
 	'As respostas à crise do comitê, cada uma com o seu prazo.': "The committee's crisis responses, each with its deadline.",
@@ -69,7 +69,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Comentar': 'Comment',
 	'Comentário': 'Comment',
 	'Comentário apagado.': 'Comment deleted.',
-	'Comentário da mesa': 'Comment from the dais',
+	'Comentário da mesa': 'Comment from the bureau',
 	'Comentário para a delegação': 'Comment for the delegation',
 	'Comentário salvo. Só a delegação lê.': 'Comment saved. Only the delegation reads it.',
 	'Conduzir a fase de ação': 'Run the action phase',
@@ -80,7 +80,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Correção salva.': 'Correction saved.',
 	'Criar bloco': 'Create bloc',
 	'Criar e escrever': 'Create and write',
-	'Da mesa': 'From the dais',
+	'Da mesa': 'From the bureau',
 	'Dê um título ao documento primeiro.':
 		'Give the document a title first.',
 	'Decididas ({n})': 'Decided ({n})',
@@ -122,7 +122,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Ficar com o texto salvo': 'Keep the saved text',
 	'Fixar no topo': 'Pin to the top',
 	'Guarda o texto para a mesa, sem publicar para o comitê.':
-		'Saves the text for the dais, without publishing it to the committee.',
+		'Saves the text for the bureau, without publishing it to the committee.',
 	'Há delegação contra, ou o apoio não chega à metade. O consenso se forma no debate: aceite se a sala chegou a ele.':
 		'A delegation is against, or support is below half. Consensus forms in the debate: accept if the room reached it.',
 	'Há um texto escrito no app antes de o DPO virar arquivo. Envie o PDF para o comitê ler.':
@@ -147,12 +147,12 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Mover para depois de "{outra}"': 'Move after "{outra}"',
 	'Mover para o começo': 'Move to the start',
 	'Na fase de ação: a mesa pergunta se alguma delegação se opõe; com objeção, vai a voto.':
-		'In the action phase: the dais asks whether any delegation objects; with an objection, it goes to a vote.',
+		'In the action phase: the bureau asks whether any delegation objects; with an objection, it goes to a vote.',
 	'Nada mudou desde a última publicação.':
 		'Nothing has changed since the last publication.',
 	'Nada mudou desde o último salvamento.':
 		'Nothing has changed since the last save.',
-	'Nada publicado pela mesa ainda.': 'Nothing published by the dais yet.',
+	'Nada publicado pela mesa ainda.': 'Nothing published by the bureau yet.',
 	'Negociar em grupo e definir o redator': 'Negotiate as a group and choose the drafter',
 	'Nenhum DPO enviado ainda.': 'No position paper submitted yet.',
 	'Nenhuma cláusula ainda.': 'No clauses yet.',
@@ -162,13 +162,13 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Nome do novo bloco': 'New bloc name',
 	'Novo bloco': 'New bloc',
 	'Novo documento': 'New document',
-	'Novo documento da mesa': 'New dais document',
+	'Novo documento da mesa': 'New bureau document',
 	'O app junta os working papers do tópico: primeiro os preâmbulos, depois as operativas, na ordem dos itens. As assinaturas passam junto, e as propostas ainda em debate ficam de fora.':
 		"The app merges the topic's working papers: preambular clauses first, then operative ones, in the order of the items. The signatures carry over, and proposals still in debate are left out.",
 	'O arquivo abre numa aba nova do navegador.':
 		'The file opens in a new browser tab.',
 	'O arquivo sai do comitê e fica no registro da mesa. A delegação vê o motivo e pode enviar outro.':
-		"The file leaves the committee and stays in the dais's log. The delegation sees the reason and can send another.",
+		"The file leaves the committee and stays in the bureau's log. The delegation sees the reason and can send another.",
 	'O comitê ainda lê a publicação anterior.': 'The committee still reads the previous publication.',
 	'O comitê passa a ler esta versão, ao vivo.':
 		'The committee starts reading this version, live.',
@@ -189,9 +189,9 @@ export const DOCUMENTOS: Record<string, string> = {
 	'O telão voltou à sessão.': 'The big screen is back to the session.',
 	'O texto aparece aqui.': 'The text shows up here.',
 	'O texto e as assinaturas deixam de mudar, e as propostas ainda em debate ficam de fora. A mesa pergunta se alguma delegação se opõe; com objeção, vai a voto.':
-		'The text and the signatures stop changing, and the proposals still under debate are left out. The dais asks whether any delegation objects; with an objection, it goes to a vote.',
+		'The text and the signatures stop changing, and the proposals still under debate are left out. The bureau asks whether any delegation objects; with an objection, it goes to a vote.',
 	'O texto está fechado: só a mesa faz correções de forma. Com {n} assinaturas, a mesa o leva à fase de ação.':
-		'The text is closed: only the dais makes corrections of form. With {n} signatures, the dais takes it to the action phase.',
+		'The text is closed: only the bureau makes corrections of form. With {n} signatures, the bureau takes it to the action phase.',
 	'Opções do bloco': 'Bloc options',
 	'Os documentos da sala que a sua delegação assinou, e os antigos do seu bloco.':
 		"The room's documents your delegation signed, and your bloc's old ones.",
@@ -219,7 +219,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Publicar alterações': 'Publish changes',
 	'Quem propõe pelo bloco {bloco}: {redatores}.': 'Who proposes for the {bloco} bloc: {redatores}.',
 	'Rascunho salvo.': 'Draft saved.',
-	'Redator': 'Penholder',
+	'Redator': 'Drafter',
 	'Redatores': 'Drafters',
 	'Rejeitado na votação. Os working papers do tópico reabriram para propostas.':
 		"Rejected in the vote. The topic's working papers reopened for proposals.",
@@ -287,13 +287,13 @@ export const DOCUMENTOS: Record<string, string> = {
 		"Replaces the clause's first word with this verb.",
 	'Trocar o PDF': 'Replace the PDF',
 	'Tudo o que a mesa publicou para o comitê.':
-		'Everything the dais has published for the committee.',
+		'Everything the bureau has published for the committee.',
 	'Um grupo de delegações que negocia junto. O redator propõe as mudanças nos textos por todas; quem cria o bloco é o primeiro redator.':
 		'A group of delegations that negotiates together. The drafter proposes changes to the texts for all of them; whoever creates the bloc is its first drafter.',
 	'Um PDF que o comitê pode abrir junto com o texto.':
 		'A PDF the committee can open along with the text.',
 	'Um recado da mesa que só esta delegação lê, ou retirar o arquivo.':
-		'A note from the dais that only this delegation reads, or withdraw the file.',
+		'A note from the bureau that only this delegation reads, or withdraw the file.',
 	'Ver alterações': 'See changes',
 	'Ver o comentário': 'See the comment',
 	'Ver todos ({n})': 'See all ({n})',

@@ -40,7 +40,7 @@ test.beforeAll(async ({}, info) => {
 
 const aoVivo = (page: Page) => expect(page.locator('[data-ao-vivo="sim"]')).toBeVisible({ timeout: 10_000 });
 
-test('o bureau recusa um pedido com motivo, e o delegado vê a etapa e o motivo', async ({ page, browser }) => {
+test('a mesa recusa um pedido com motivo, e o delegado vê a etapa e o motivo', async ({ page, browser }) => {
 	const delegada = await (await browser.newContext()).newPage();
 	await entrar(delegada, DELEGADA);
 	await delegada.goto(`/comite/${C.sigla}/sessao`);
@@ -51,7 +51,7 @@ test('o bureau recusa um pedido com motivo, e o delegado vê a etapa e o motivo'
 	await delegada.getByRole('button', { name: 'Enviar à mesa' }).click();
 	await expect(delegada.getByRole('status').filter({ hasText: 'enviado à mesa' })).toBeVisible();
 	const meus = delegada.getByRole('list', { name: 'Seus pontos e moções' });
-	await expect(meus.getByRole('listitem').last()).toContainText('Aguardando o bureau');
+	await expect(meus.getByRole('listitem').last()).toContainText('Aguardando a mesa');
 
 	// O telão mostra o pedido em análise.
 	const telao = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
@@ -62,8 +62,8 @@ test('o bureau recusa um pedido com motivo, e o delegado vê a etapa e o motivo'
 	await entrar(page, MESA);
 	await page.goto(`/comite/${C.sigla}/sessao/presidencia`);
 	await aoVivo(page);
-	await abrirPainel(page, 'Bureau · pedidos para aprovar');
-	const julgar = page.getByRole('region', { name: 'Bureau · pedidos para aprovar' });
+	await abrirPainel(page, 'Pedidos para a mesa aprovar');
+	const julgar = page.getByRole('region', { name: 'Pedidos para a mesa aprovar' });
 	const nome = 'Moção de informal-informal: 10 minutos';
 	await julgar.getByRole('textbox', { name: `Motivo da recusa: ${nome}` }).last().fill('Fora de hora');
 	await julgar.getByRole('button', { name: `Fora de ordem: ${nome}, ${PAIS}` }).last().click();

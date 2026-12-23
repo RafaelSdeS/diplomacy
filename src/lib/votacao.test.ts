@@ -25,7 +25,7 @@ it('textoResultado diz o resultado por extenso, sem depender de cor', () => {
 	);
 });
 
-it('presidenciaEmVigor: o bureau preside fora do debate e quando assume', () => {
+it('presidenciaEmVigor: a mesa preside fora do debate e quando assume', () => {
 	expect(presidenciaEmVigor('debate', false, 'EUA')).toBe('EUA');
 	expect(presidenciaEmVigor('plenaria', false, 'EUA')).toBe('Mesa');
 	expect(presidenciaEmVigor('acao', false, 'EUA')).toBe('Mesa');

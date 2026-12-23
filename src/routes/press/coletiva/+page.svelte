@@ -232,12 +232,12 @@
 						<span class="detalhe">{p.veiculo?.nome}</span>
 						{#if p.texto}{p.texto}{:else}<span class="suave">{t('a pergunta só é conhecida quando for feita em voz alta')}</span>{/if}
 						{#if p.status === 'retirada' && p.retirada_motivo}<span class="detalhe">{p.retirada_motivo}</span>{/if}
-						{#if p.nota}<span class="detalhe">{t('Nota')}: {p.nota}</span>{/if}
+						{#if p.nota}<span class="detalhe">{t('Anotação')}: {p.nota}</span>{/if}
 					</span>
 					{#if p.status === 'concluida' && data.comitesPress.includes(p.comite_id)}
 						<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => abrirNota(p.id, p.nota)}
 							{@attach dica(t('Guarda o que a delegação disse, para usar na matéria.'))}
-							>{p.nota ? t('Editar a nota') : t('Anotar a fala')}</button
+							>{p.nota ? t('Editar a anotação') : t('Anotar a fala')}</button
 						>
 					{/if}
 				</li>
@@ -246,17 +246,17 @@
 			{/each}
 		</ol>
 		{#if data.perguntas.some((p) => p.status === 'concluida' && data.comitesPress.includes(p.comite_id))}
-			<p><button class="botao botao--secundario" type="button" onclick={escreverMateria} {@attach dica(t('Abre o editor de matéria já com as falas e as notas do seu veículo.'))}>
+			<p><button class="botao botao--secundario" type="button" onclick={escreverMateria} {@attach dica(t('Abre o editor de matéria já com as falas e as anotações do seu veículo.'))}>
 {t('Escrever a matéria da coletiva')}</button></p>
 		{/if}
 		<Modal bind:this={modalNota} rotulo="t-nota-fala" classe="modal-acao">
-			<h3 id="t-nota-fala">{t('Nota da fala')}</h3>
+			<h3 id="t-nota-fala">{t('Anotação da fala')}</h3>
 			<p class="suave">{t('Só o seu veículo e a Diretoria leem. Serve de base para a matéria.')}</p>
 			<form
 				class="formulario"
 				onsubmit={async (e) => {
 					e.preventDefault();
-					if (await executar(supabase.rpc('salvar_nota_coletiva', { p_pergunta: notaDe, p_texto: notaTexto }), t('Nota guardada.'))) modalNota?.fechar();
+					if (await executar(supabase.rpc('salvar_nota_coletiva', { p_pergunta: notaDe, p_texto: notaTexto }), t('Anotação guardada.'))) modalNota?.fechar();
 				}}
 			>
 				<label class="campo">
@@ -264,7 +264,7 @@
 					<textarea required rows="4" maxlength="1000" bind:value={notaTexto} {@attach contador(notaTexto)}></textarea>
 				</label>
 				<div class="acoes">
-					<button class="botao">{t('Guardar a nota')}</button>
+					<button class="botao">{t('Guardar a anotação')}</button>
 					<button class="botao botao--secundario" type="button" onclick={() => modalNota?.fechar()}>{t('Cancelar')}</button>
 				</div>
 			</form>

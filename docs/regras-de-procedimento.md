@@ -16,17 +16,17 @@ Os valores que podem mudar de uma edição ou de um comitê para outro ficam em 
 - A lista da presidência é **sorteada entre as delegações que querem presidir** (22/12/2026; menos as observadoras). Na primeira sessão, a mesa pergunta, as interessadas levantam a placa, e o sorteio define quem preside cada sessão. O resultado é divulgado antes da plenária de abertura. As que ainda não presidiram formam a lista de espera. Quando a lista chega ao fim, a mesa pergunta de novo e faz outro sorteio.
 - **Desistência:** quem não quer mais presidir sai da lista, e as outras mantêm a ordem; quem muda de ideia entra no fim.
 - **Sem limite de sessões** (22/12/2026): quem já presidiu pode presidir de novo. Para dar espaço a outra delegação, a mesa põe quem já presidiu no fim da lista ou a tira.
-- **O bureau preside:**
+- **A mesa preside:**
   1. a plenária de abertura (a delegação da vez só assume quando todos os procedimentos da plenária terminam);
   2. a fase de ação (projeto de resolução; as emendas saíram no passo 63);
   3. casos excepcionais.
 - **Delegação da vez ausente** (25/11/2026): assume a próxima sorteada que estiver presente; a ausente não perde a vez.
 - **Uma presidência por vez** (confirmado em 25/11/2026): quem deixa de presidir perde na hora as ações de presidente. A presidência só passa no fim da sessão (a sessão seguinte começa com a próxima da lista) ou com a não-confiança aprovada. A presidência continua sendo uma delegação: vota e discursa.
-- **Moção de não-confiança:** pedido escrito informal ao bureau, com assinaturas de **1/5 das delegações previstas**, e aprovação por **maioria simples**. Se aprovada, assume a próxima delegação da lista de espera.
+- **Moção de não-confiança:** pedido escrito informal à mesa, com assinaturas de **1/5 das delegações previstas**, e aprovação por **maioria simples**. Se aprovada, assume a próxima delegação da lista de espera.
 
 ## Plenária de abertura
 
-Começa automaticamente na primeira sessão, em dois momentos, sempre moderados pelo bureau:
+Começa automaticamente na primeira sessão, em dois momentos, sempre moderados pela mesa:
 
 1. **Briefing e diálogo interativo:** relato sobre cada tópico, perguntas e sugestão de uma **agenda informal**.
 2. **Discursos de abertura:** um discurso por delegação sobre os dois tópicos. **Todas as delegações entram automaticamente na lista de oradores.**
@@ -40,7 +40,7 @@ Termina com a **moção de introdução do tópico no topo da agenda**.
 - **Maioria simples:** o número inteiro imediatamente acima da metade das delegações presentes na sessão. Empate reprova.
 - **Dois terços:** dois terços do quórum da sessão (as presentes), arredondados para cima.
 - **Maioria qualificada:** só nas regras especiais.
-- **Discursos:** ninguém fala sem a permissão da presidência ou do bureau. O tempo de fala é definido antes.
+- **Discursos:** ninguém fala sem a permissão da presidência ou da mesa. O tempo de fala é definido antes.
 - **Não há direito de resposta.**
 
 ## Formas de debate
@@ -49,7 +49,7 @@ Termina com a **moção de introdução do tópico no topo da agenda**.
 |---|---|---|
 | Formal-formal | Na plenária de abertura e, no debate, por moção (debate por lista) | Lista de oradores: quem levanta a placa entra na lista, na ordem |
 | Formal-informal | Fluxo normal do debate | A presidência escolhe quem tem a palavra entre as placas levantadas |
-| Informal-informal | Por moção | Sem interferência do bureau; aprovado por maioria simples; no máximo 45 minutos somados em cada sessão |
+| Informal-informal | Por moção | Sem interferência da mesa; aprovado por maioria simples; no máximo 45 minutos somados em cada sessão |
 
 ## Pontos e moções
 
@@ -57,7 +57,7 @@ Podem ser levantados entre discursos ou durante o próprio discurso.
 
 | Ponto | Uso |
 |---|---|
-| Ponto de ordem | Quando o bureau não segue as regras. Não interrompe o discurso de outra delegação. |
+| Ponto de ordem | Quando a mesa não segue as regras. Não interrompe o discurso de outra delegação. |
 | Ponto de privilégio pessoal | Assuntos fora do conteúdo: não ouvir ou não ser ouvido, desconforto, integridade ou dignidade atingida num discurso. |
 | Ponto de dúvida (inquiry) | Esclarecer o fluxo, o procedimento ou perguntar sobre o tópico. |
 
@@ -65,12 +65,12 @@ Podem ser levantados entre discursos ou durante o próprio discurso.
 |---|---|---|---|---|
 | Introdução do tópico no topo da agenda | Simples | Lista especial (2 a favor, 2 contra) | Fim da plenária de abertura | Escolhe o tópico debatido primeiro; rejeitada, entra o outro |
 | Adiamento do debate | Dois terços | Lista especial (2 a favor, 2 contra) | Com a palavra aberta | Passa ao outro tópico |
-| Adiamento da sessão | Simples | Sem debate | Quando o bureau diz que está em ordem | Encerra a sessão |
-| Informal-informal | Simples | Pedido ao bureau | Debate | Até 45 minutos sem o bureau |
-| Debate por lista | Simples | Pedido ao bureau | Debate | A palavra segue a ordem das placas, até outra moção ou a presidência mudar a forma |
+| Adiamento da sessão | Simples | Sem debate | Quando a mesa diz que está em ordem | Encerra a sessão |
+| Informal-informal | Simples | Pedido à mesa | Debate | Até 45 minutos sem a mesa |
+| Debate por lista | Simples | Pedido à mesa | Debate | A palavra segue a ordem das placas, até outra moção ou a presidência mudar a forma |
 | Não-confiança | Simples | Pedido escrito com 1/5 de assinaturas das previstas | Sessão fechada, quando a presidência não cumpre o papel | Assume a próxima da lista de espera |
 | Divisão da questão | Simples | Lista especial (2 a favor, 2 contra) | Só na votação de um projeto | Vota as operativas separadamente |
-| Votação nominal | Nenhuma | Aprovada automaticamente quando reconhecida | Só na votação de um projeto | O bureau chama cada delegação em ordem alfabética |
+| Votação nominal | Nenhuma | Aprovada automaticamente quando reconhecida | Só na votação de um projeto | A mesa chama cada delegação em ordem alfabética |
 
 ## Documentos
 
@@ -79,9 +79,9 @@ Regras oficiais (UNOCT Rules of Procedure), com o caminho decidido pela organiza
 - **Working paper:** documento informal para ajudar o trabalho (notícias, resoluções anteriores, cláusulas de rascunho, mídia...). Sem formato fixo, não é votado e **não exige signatários**; quem concorda pode assinar. Observadoras podem apresentar. No app:
   - **um por grande item da agenda, de toda a sala** (não de um bloco), criado quando a agenda do tópico é adotada;
   - o redator de cada bloco (ou a delegação sem bloco, que é a própria redatora) propõe incluir, alterar, mover ou retirar cláusulas; toda delegação marca apoio, ressalva ou contra; **quem preside a sessão aceita ou rejeita** depois do debate (o sinal de consenso, ninguém contra e apoio de metade, é só o termômetro);
-  - *diferente das regras oficiais:* não passa pela aprovação do bureau "para ser mencionado", porque já é da sala.
+  - *diferente das regras oficiais:* não passa pela aprovação da mesa "para ser mencionado", porque já é da sala.
 - **Projeto de resolução:**
-  - precisa da aprovação do bureau e de **no mínimo 5 signatários** (as observadoras não assinam);
+  - precisa da aprovação da mesa e de **no mínimo 5 signatários** (as observadoras não assinam);
   - é aprovado por **maioria simples**;
   - **uma resolução por tópico**: aprovada a resolução, o debate do tópico acaba e o comitê passa ao próximo;
   - no app, **um projeto por tópico**: a mesa ouve a sala e transforma os working papers dele (primeiro os preâmbulos, depois as operativas, na ordem dos itens), e as assinaturas dos working papers passam junto.
@@ -89,7 +89,7 @@ Regras oficiais (UNOCT Rules of Procedure), com o caminho decidido pela organiza
   1. A mesa transforma os working papers do tópico em projeto. Ele nasce fechado: só correções de forma, pela mesa.
   2. Com 5 assinaturas, a mesa o leva à fase de ação.
   3. Um signatário lê o projeto; só cabem correções de gramática ou técnicas, nunca de conteúdo.
-  4. **Consenso primeiro:** o bureau pergunta se alguma delegação se opõe. Sem oposição, o projeto é aprovado. *Diferente das regras oficiais:* os signatários não escolhem antes entre consenso e votação.
+  4. **Consenso primeiro:** a mesa pergunta se alguma delegação se opõe. Sem oposição, o projeto é aprovado. *Diferente das regras oficiais:* os signatários não escolhem antes entre consenso e votação.
   5. **Com objeção:** vai a voto. *Diferente das regras oficiais:* sem emendas (as mudanças de conteúdo foram todas propostas nos working papers). Rejeitado, os working papers do tópico reabrem para propostas.
 - **Resolução de crise (passo 69):** cada crise lançada tem um documento de toda a sala, como o working paper: os redatores propõem, todas as delegações marcam posição e quem preside decide. Com 5 signatários membros, a mesa o leva à fase de ação (consenso primeiro; com objeção, voto). Aprovada, a sessão volta ao debate do tópico, de onde parou; rejeitada, a resposta reabre enquanto a crise dura.
 - **Votação do projeto:** a sala fica fechada (ninguém entra nem sai), e só duas moções estão em ordem: divisão da questão e votação nominal. A preferência é sempre o consenso.
@@ -106,4 +106,4 @@ Regras oficiais (UNOCT Rules of Procedure), com o caminho decidido pela organiza
 
 - "Sessão fechada", na não-confiança, quer dizer o quê?
 - Delegações suspensas contam como previstas no quórum? Por enquanto, não contam.
-- ~~Quem sugere a agenda informal?~~ Respondido em 25/11/2026: o bureau chega com a agenda de cada tópico pré-organizada, liberada só no dia do evento; a primeira sessão de cada tópico a debate, e alterá-la funciona como alterar um working paper (ordem de debate, incluir, retirar; passo 60).
+- ~~Quem sugere a agenda informal?~~ Respondido em 25/11/2026: a mesa chega com a agenda de cada tópico pré-organizada, liberada só no dia do evento; a primeira sessão de cada tópico a debate, e alterá-la funciona como alterar um working paper (ordem de debate, incluir, retirar; passo 60).

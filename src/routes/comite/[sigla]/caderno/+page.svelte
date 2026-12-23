@@ -29,7 +29,7 @@
 	const nomeDe = (id: string | null) => data.delegacoes.find((d) => d.id === id)?.nome ?? '';
 	const outras = $derived(data.delegacoes.filter((d) => d.id !== eu?.delegacao_id));
 	const ABAS = [
-		{ chave: 'nota', rotulo: t('Notas'), dica: t('Anotações livres da sua delegação.') },
+		{ chave: 'nota', rotulo: t('Anotações'), dica: t('Anotações livres da sua delegação.') },
 		{ chave: 'sobre', rotulo: t('Sobre as delegações'), dica: t('O que vocês anotaram sobre cada delegação.') },
 		{ chave: 'fala', rotulo: t('Falas'), dica: t('Discursos escritos antes, com o tempo estimado de fala.') }
 	] as const;

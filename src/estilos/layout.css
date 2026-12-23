@@ -64,6 +64,8 @@ h3 {
 .app {
 	min-height: 100dvh;
 	display: grid;
+	/* O conteúdo não alarga a página, nem enquanto a fonte de reserva, mais larga, está na tela. */
+	grid-template-columns: minmax(0, 1fr);
 	grid-template-rows: auto 1fr;
 	grid-template-areas: 'timbre' 'conteudo';
 }

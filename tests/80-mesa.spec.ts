@@ -50,7 +50,7 @@ test.beforeAll(async ({}, info) => {
 test('a mesa vê quem fala e julga o pedido sem abrir nada', async ({ browser }) => {
 	const page = await abrir(browser, PAINEL);
 	const palco = page.getByRole('region', { name: 'Sessão ao vivo' });
-	const bureau = page.getByRole('region', { name: 'Bureau · pedidos para aprovar' });
+	const bureau = page.getByRole('region', { name: 'Pedidos para a mesa aprovar' });
 	await expect(palco).toContainText(`Quem conduz o debate é a delegação da vez: ${presidente}.`);
 
 	const preside = await clienteComo(C.conta(contaDoTreino(presidente)));
@@ -72,7 +72,7 @@ test('a mesa vê quem fala e julga o pedido sem abrir nada', async ({ browser })
 test('na Agora da mesa, o pedido aparece quando existe', async ({ browser }) => {
 	const page = await abrir(browser, '/');
 	const cartao = page.getByRole('article', { name: `Mesa · ${C.sigla}` });
-	const pedidos = cartao.getByRole('link', { name: /^Pedidos para o bureau/ });
+	const pedidos = cartao.getByRole('link', { name: /^Pedidos para a mesa/ });
 	await expect(cartao.getByRole('link', { name: 'Abrir o painel' })).toBeVisible();
 	await expect(pedidos).toHaveCount(0);
 	const delegada = await clienteComo(C.conta(contaDoTreino(outra)));

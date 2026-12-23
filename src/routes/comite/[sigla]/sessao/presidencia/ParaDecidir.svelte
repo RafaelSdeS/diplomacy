@@ -98,8 +98,8 @@
 		{#if ehMesa && !presidePeloBureau && paraJulgar.length}
 			<li>
 				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalBureau?.abrir()}
-					{@attach dica(t('Os pontos e moções que esperam o bureau julgar se estão em ordem.'))}
-					><span>{t('Bureau · pedidos para aprovar')}</span><span class={['selo', paraJulgar.length && 'selo--alerta']}>{paraJulgar.length}</span></button
+					{@attach dica(t('Os pontos e moções que esperam a mesa julgar se estão em ordem.'))}
+					><span>{t('Pedidos para a mesa aprovar')}</span><span class={['selo', paraJulgar.length && 'selo--alerta']}>{paraJulgar.length}</span></button
 				>
 			</li>
 		{/if}
@@ -124,13 +124,13 @@
 	<div onclick={fecharAoAgir(modalPontos)}>
 		<section class="cartao" aria-labelledby="t-pontos">
 			<h2 id="t-pontos">{t('Pontos e moções')}</h2>
-			{#if !presidePeloBureau}<p class="suave">{t('A presidência concede os pedidos que o bureau aprovou.')}</p>{/if}
+			{#if !presidePeloBureau}<p class="suave">{t('A presidência concede os pedidos que a mesa aprovou.')}</p>{/if}
 			<ul class="lista">
 				{#each paraConceder as ponto (ponto.id)}
 					<li>
 						<span>
 							<button class="abre-ficha" type="button" onclick={() => (pontoVisto = ponto.id)} {@attach dica(t('Ver os detalhes deste pedido.'))}>{descreverPonto(ponto)}</button>
-							{#if ponto.aprovado_bureau && ponto.status === 'aberto'}<span class="selo selo--ok">{t('Aprovado pelo bureau')}</span>{/if}
+							{#if ponto.aprovado_bureau && ponto.status === 'aberto'}<span class="selo selo--ok">{t('Aprovado pela mesa')}</span>{/if}
 							<span class="detalhe"
 								>{ponto.delegacao?.nome}{ponto.detalhe ? ` · ${ponto.detalhe}` : ''}{ponto.tipo === 'voto_desconfianca'
 									? ` · ${t('{n} de {total} assinaturas', { n: ponto.assinaturas.length, total: assinaturasDesconfianca(data.regras.assinaturas_desconfianca_fracao, data.delegacoes) })}`
@@ -148,7 +148,7 @@
 	<div class="acoes"><button class="botao botao--secundario" type="button" onclick={() => modalPontos?.fechar()}>{t('Fechar')}</button></div>
 </Modal>
 {#if data.podePresidir}
-<Modal bind:this={modalBureau} nome={t('Bureau · pedidos para aprovar')} classe="modal-acao modal-painel">
+<Modal bind:this={modalBureau} nome={t('Pedidos para a mesa aprovar')} classe="modal-acao modal-painel">
 	<!-- Agir aqui (aceitar, votar, julgar, confirmar) devolve ao painel. -->
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div onclick={fecharAoAgir(modalBureau)}>
@@ -250,7 +250,7 @@
 
 {#snippet pedidosDoBureau()}
 	<section class="cartao cartao--destaque" aria-labelledby="t-julgar">
-		<h2 id="t-julgar">{t('Bureau · pedidos para aprovar')}</h2>
+		<h2 id="t-julgar">{t('Pedidos para a mesa aprovar')}</h2>
 		<ul class="lista">
 			{#each paraJulgar as ponto (ponto.id)}
 				<li>
@@ -261,7 +261,7 @@
 					<span class="acoes">{@render julgarPonto(ponto)}</span>
 				</li>
 			{:else}
-				<li class="suave">{t('Nenhum pedido esperando o bureau.')}</li>
+				<li class="suave">{t('Nenhum pedido esperando a mesa.')}</li>
 			{/each}
 		</ul>
 	</section>

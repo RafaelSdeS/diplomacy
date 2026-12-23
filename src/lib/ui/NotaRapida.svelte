@@ -97,7 +97,7 @@
 
 <div class="acoes nota-rapida">
 	<button class="botao botao--secundario" type="button" onclick={abrir}
-		{@attach dica(t('Abre uma nota rápida ou o rascunho da sua próxima fala, sem sair da sessão.'))}
+		{@attach dica(t('Abre uma anotação rápida ou o rascunho da sua próxima fala, sem sair da sessão.'))}
 		><NotebookPen aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Anotar')}</button
 	>
 	{#if texto.trim()}<span class="selo selo--info">{t('rascunho guardado')}</span>{/if}
@@ -105,7 +105,7 @@
 <Modal bind:this={modal} rotulo="c-nota-rapida" classe="modal-acao modal-anotar">
 	<h3 id="c-nota-rapida">{t('Anotar')}</h3>
 	{#if tipo !== 'fala'}
-		<p class="anotar-contexto" aria-label={t('A nota guarda o contexto')}>
+		<p class="anotar-contexto" aria-label={t('A anotação guarda o contexto')}>
 			{#each contextoVisivel as parte (parte)}<span class="selo selo--info">{parte}</span>{/each}
 		</p>
 	{/if}
@@ -115,7 +115,7 @@
 			<label class="opcao">
 				<input type="radio" name="tipo-nota" checked={tipo === 'nota'} onchange={() => escolher('nota')} />
 				<NotebookPen aria-hidden="true" size={16} strokeWidth={1.75} />
-				{t('Nota')}
+				{t('Anotação')}
 			</label>
 			<label class="opcao">
 				<input type="radio" name="tipo-nota" checked={tipo === 'sobre'} disabled={!sobre} onchange={() => escolher('sobre')} />
@@ -129,7 +129,7 @@
 			</label>
 		</fieldset>
 		<label class="campo">
-			{tipo === 'fala' ? t('Rascunho da próxima fala') : t('Nota rápida')}
+			{tipo === 'fala' ? t('Rascunho da próxima fala') : t('Anotação rápida')}
 			<textarea
 				bind:this={campo}
 				required

@@ -61,10 +61,10 @@ test('uma nota escrita sem rede fica no aparelho, até depois de fechar o app, e
 
 	const titulo = `Barragem fechada ${Date.now()}`;
 	await page.context().setOffline(true);
-	await abrirAcao(page, 'Escrever à crise');
+	await abrirAcao(page, 'Escrever nota ou diretiva');
 	await page.getByLabel('Título').fill(titulo);
 	await page.getByLabel('Texto').fill('O Paraguai pede a abertura das comportas.');
-	await page.getByRole('button', { name: 'Enviar à crise' }).click();
+	await page.getByRole('button', { name: 'Enviar à mesa' }).click();
 	await expect(page.getByText('Sem conexão: ficou guardado no aparelho')).toBeVisible();
 	await expect(page.getByText('1 para enviar')).toBeVisible();
 

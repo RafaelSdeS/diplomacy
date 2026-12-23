@@ -40,7 +40,7 @@ test.beforeAll(async ({}, info) => {
 const etapaAtual = (page: Page) => page.getByRole('navigation', { name: 'Ordem do tópico 1' }).locator('[aria-current="step"]');
 const semRolar = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1);
 
-test('a mesa cadastra a agenda do bureau pelo teclado e a libera; a delegação propõe; a mesa inclui e registra; a trilha muda na sessão', async ({ page, browser }) => {
+test('a mesa cadastra a agenda pelo teclado e a libera; a delegação propõe; a mesa aceita e registra; a trilha muda na sessão', async ({ page, browser }) => {
 	await entrar(page, ALEMANHA);
 	await page.goto(`/comite/${C.sigla}/sessao`);
 	await expect(page.locator('[data-ao-vivo="sim"]')).toBeVisible({ timeout: 10_000 });
@@ -52,12 +52,12 @@ test('a mesa cadastra a agenda do bureau pelo teclado e a libera; a delegação 
 	const mesa = await (await browser.newContext({ viewport: { width: 1366, height: 768 } })).newPage();
 	await entrar(mesa, MESA);
 	await mesa.goto(`${AGENDA}?topico=1`);
-	const cadastrar = mesa.getByRole('button', { name: 'Cadastrar a agenda do bureau' });
+	const cadastrar = mesa.getByRole('button', { name: 'Cadastrar a agenda da mesa' });
 	const editar = mesa.getByRole('button', { name: 'Editar', exact: true });
 	await expect(cadastrar.or(editar).or(mesa.getByRole('button', { name: 'Registrar a adoção' }))).toBeVisible();
 	if (await cadastrar.isVisible()) await cadastrar.click();
 	else if (await editar.isVisible()) await editar.click();
-	const editor = mesa.getByRole('dialog', { name: 'Agenda do bureau' });
+	const editor = mesa.getByRole('dialog', { name: 'Agenda da mesa' });
 	if (await editor.isVisible()) {
 		while ((await editor.getByLabel(/^Item \d+,/).count()) > 1) await editor.getByRole('button', { name: 'Tirar: item 1' }).click();
 		const primeiro = editor.getByLabel(/^Item 1,/);
@@ -76,8 +76,8 @@ test('a mesa cadastra a agenda do bureau pelo teclado e a libera; a delegação 
 		await editor.getByRole('button', { name: 'Para baixo: item 2' }).click();
 		await expect(editor.getByLabel('Item 2, nível 2')).toHaveValue('A.1 Atores');
 		expect((await new AxeBuilder({ page: mesa }).include('dialog[open]').analyze()).violations).toEqual([]);
-		await editor.getByRole('button', { name: 'Salvar a agenda do bureau' }).click();
-		await expect(mesa.getByRole('status')).toHaveText('Agenda do bureau salva.');
+		await editor.getByRole('button', { name: 'Salvar a agenda da mesa' }).click();
+		await expect(mesa.getByRole('status')).toHaveText('Agenda da mesa salva.');
 	}
 	const liberar = mesa.getByRole('button', { name: 'Liberar a agenda' });
 	if (await liberar.isVisible()) {

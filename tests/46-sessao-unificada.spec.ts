@@ -46,30 +46,30 @@ test('a nota rápida não se perde com a troca de orador, a reconexão e a recar
 
 	await nota.getByRole('radio', { name: 'Sobre Brasil' }).check();
 	const texto = `O Brasil propõe um fundo para as barragens ${Date.now()}`;
-	await nota.getByLabel('Nota rápida').fill(texto);
+	await nota.getByLabel('Anotação rápida').fill(texto);
 	await expect(nota).toContainText('Brasil com a palavra');
 
 	// Outro orador: o texto fica, e a nota continua sendo sobre o Brasil.
 	await darPalavra('Chile');
 	await expect(page.getByRole('article', { name: 'A palavra' })).toContainText('Chile');
-	await expect(nota.getByLabel('Nota rápida')).toHaveValue(texto);
+	await expect(nota.getByLabel('Anotação rápida')).toHaveValue(texto);
 	await expect(nota.getByRole('radio', { name: 'Sobre Brasil' })).toBeChecked();
 
 	await page.context().setOffline(true);
 	await page.context().setOffline(false);
 	await aoVivo(page);
-	await expect(nota.getByLabel('Nota rápida')).toHaveValue(texto);
+	await expect(nota.getByLabel('Anotação rápida')).toHaveValue(texto);
 	await page.reload();
 	await aoVivo(page);
 	await anotar.click();
 	await nota.getByRole('radio', { name: 'Sobre Brasil' }).check();
-	await expect(nota.getByLabel('Nota rápida')).toHaveValue(texto);
+	await expect(nota.getByLabel('Anotação rápida')).toHaveValue(texto);
 
 	await nota.getByRole('button', { name: 'Guardar no caderno' }).click();
 	await expect(page.getByText('Anotado no caderno.')).toBeVisible();
 	await expect(nota).toBeHidden();
 	await anotar.click();
-	await expect(nota.getByLabel('Nota rápida')).toHaveValue('');
+	await expect(nota.getByLabel('Anotação rápida')).toHaveValue('');
 	const salva = (await (await clienteComo(PARAGUAI)).from('anotacao').select('tipo, sobre_delegacao_id, orador_delegacao_id, topico').eq('texto', texto).single()).data!;
 	expect(salva).toEqual({ tipo: 'sobre', sobre_delegacao_id: delegacoes.Brasil, orador_delegacao_id: delegacoes.Brasil, topico: 1 });
 });
@@ -109,8 +109,8 @@ test('no celular, o botão "Anotar" abre a nota, e o rascunho fica guardado', as
 	const anotar = page.getByRole('main').getByRole('button', { name: 'Anotar', exact: true });
 	const nota = page.getByRole('dialog', { name: 'Anotar' });
 	await anotar.click();
-	await expect(nota.getByLabel('Nota rápida')).toBeFocused();
-	await nota.getByLabel('Nota rápida').fill('Ver o mapa das barragens.');
+	await expect(nota.getByLabel('Anotação rápida')).toBeFocused();
+	await nota.getByLabel('Anotação rápida').fill('Ver o mapa das barragens.');
 	await nota.getByRole('button', { name: 'Fechar', exact: true }).click();
 	await expect(page.getByRole('main').getByText('rascunho guardado')).toBeVisible();
 	await page.context().close();
@@ -135,6 +135,6 @@ test('a Agora mostra o ponto que espera a mesa, e a mesa, o painel primeiro', as
 	const mesa = page.getByRole('article', { name: `Mesa · ${C.sigla}` });
 	// Passo 80: uma ação principal, e só o que espera a mesa (o pedido acima já foi retirado).
 	await expect(mesa.locator('.acoes').getByRole('link').first()).toHaveText('Abrir o painel');
-	await expect(mesa.getByRole('link', { name: /^(Chegadas a confirmar|Pedidos para o bureau)/ })).toHaveCount(0);
+	await expect(mesa.getByRole('link', { name: /^(Chegadas a confirmar|Pedidos para a mesa)/ })).toHaveCount(0);
 	await page.context().close();
 });

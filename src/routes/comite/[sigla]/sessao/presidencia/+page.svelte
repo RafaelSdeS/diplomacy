@@ -128,7 +128,7 @@
 <svelte:window onkeydown={data.podePresidir && sessao ? atalho : undefined} />
 
 <svelte:head>
-	<title>{tituloDaAba(t('Presidência'), data.comite.sigla)}</title>
+	<title>{tituloDaAba(t('Painel'), data.comite.sigla)}</title>
 </svelte:head>
 
 <!-- Passo 66: o título e a barra da sessão numa linha só: a altura que sobra vai para as colunas. -->
@@ -144,7 +144,7 @@
 			/>
 		</p>
 		<h1>
-			{t('Presidência')}{#if quemPreside}<span class="painel-quem">{' · '}<Bandeira codigo={quemPreside.bandeira} /> {quemPreside.nome}</span
+			{t('Painel')}{#if quemPreside}<span class="painel-quem">{' · '}<Bandeira codigo={quemPreside.bandeira} /> {quemPreside.nome}</span
 				>{:else if sessao}<span class="painel-quem">{' · '}{t('Mesa')}</span>{/if}
 		</h1>
 	</div>

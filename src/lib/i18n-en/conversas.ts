@@ -5,9 +5,9 @@ export const CONVERSAS: Record<string, string> = {
 		'The whole letter on its own page, to print or share.',
 	'A conversa do seu bloco: só os membros leem. Leve aqui as sugestões ao redator.':
 		"Your bloc's conversation: only members read it. Bring your suggestions to the drafter here.",
-	'A mesa bloqueou os bilhetes neste comitê.': 'The dais has blocked notes in this committee.',
-	'A mesa pode ler os bilhetes': 'The dais may read the notes',
-	'A mesa pode ler os bilhetes deste comitê.': 'The dais may read the notes of this committee.',
+	'A mesa bloqueou os bilhetes neste comitê.': 'The bureau has blocked notes in this committee.',
+	'A mesa pode ler os bilhetes': 'The bureau may read the notes',
+	'A mesa pode ler os bilhetes deste comitê.': 'The bureau may read the notes of this committee.',
 	'Abre a anotação inteira.': 'Opens the whole note.',
 	'Abre a conversa e marca as mensagens como lidas.':
 		'Opens the conversation and marks its messages as read.',
@@ -18,14 +18,15 @@ export const CONVERSAS: Record<string, string> = {
 	'Aceita para': 'Accepted for',
 	'Anotação apagada.': 'Note deleted.',
 	'Anotação salva.': 'Note saved.',
+	'Anotações': 'Notes',
 	'Anotações livres da sua delegação.':
 		"Your delegation's free-form notes.",
 	'Anotar sobre {delegacao}': 'Note about {delegacao}',
 	'Antes das sessões': 'Before the sessions',
 	'Apagar esta anotação?': 'Delete this note?',
 	'Avisa a mesa que esta mensagem está fora do personagem ou é ofensiva.':
-		'Tells the dais this message is out of character or offensive.',
-	'Bilhete denunciado à mesa.': "Note reported to the dais.",
+		'Tells the bureau this message is out of character or offensive.',
+	'Bilhete denunciado à mesa.': "Note reported to the bureau.",
 	'Bilhete ocultado.': "Note hidden.",
 	'Bilhetes de {delegacao} bloqueados.': 'Notes from {delegacao} blocked.',
 	'Bilhetes de {delegacao} desbloqueados.': 'Notes from {delegacao} unblocked.',
@@ -47,13 +48,13 @@ export const CONVERSAS: Record<string, string> = {
 	'Compartilhamento salvo.': 'Sharing saved.',
 	'Conversas': 'Conversations',
 	'De {delegacao}': 'From {delegacao}',
-	'Denunciar à mesa': 'Report to the dais',
+	'Denunciar à mesa': 'Report to the bureau',
 	'Desbloquear': 'Unblock',
 	'Desbloquear bilhetes': 'Unblock notes',
 	'Desbloquear {delegacao}': 'Unblock {delegacao}',
 	'Discursos escritos antes, com o tempo estimado de fala.':
 		'Speeches written ahead, with the estimated speaking time.',
-	'Dúvidas e pedidos privados à mesa: só a mesa lê.': 'Private questions and requests to the dais: only the dais reads them.',
+	'Dúvidas e pedidos privados à mesa: só a mesa lê.': 'Private questions and requests to the bureau: only the bureau reads them.',
 	'é sobre ela': 'it is about them',
 	'Em nome de': 'On behalf of',
 	'Escolha de quais delegações a sua não recebe bilhetes.':
@@ -82,7 +83,7 @@ export const CONVERSAS: Record<string, string> = {
 	'Manda a mensagem para {quem}.':
 		'Sends the message to {quem}.',
 	'Mensagens com {quem}': 'Messages with {quem}',
-	'Mesa diretora': 'Dais',
+	'Mesa diretora': 'Bureau',
 	'Moderação dos bilhetes': 'Note moderation',
 	'Mostra a opção de bloquear os bilhetes desta delegação.':
 		'Shows the option to block notes from this delegation.',
@@ -99,7 +100,7 @@ export const CONVERSAS: Record<string, string> = {
 	'Nenhuma mensagem ainda.': 'No messages yet.',
 	'Nova anotação': 'New note',
 	'Novo bilhete': 'New note',
-	'O caderno é das delegações. A mesa não lê o caderno.': 'The notebook belongs to the delegations. The dais does not read it.',
+	'O caderno é das delegações. A mesa não lê o caderno.': 'The notebook belongs to the delegations. The bureau does not read it.',
 	'O que vocês anotaram sobre cada delegação.':
 		'What you noted about each delegation.',
 	'Oculto': 'Hidden',
@@ -111,12 +112,12 @@ export const CONVERSAS: Record<string, string> = {
 	'Pedidos de entrevista': 'Interview requests',
 	'Regra dos bilhetes': 'Notes rule',
 	'Regra salva.': "Rule saved.",
-	'Resposta da mesa': 'Dais reply',
+	'Resposta da mesa': 'Bureau reply',
 	'Resposta enviada.': 'Reply sent.',
 	'Salvar a regra': 'Save the rule',
 	'Salvar no caderno': 'Save in the notebook',
 	'Se a mesa lê os bilhetes, se eles ficam bloqueados e quais ocultar.':
-		'Whether the dais reads notes, whether notes are blocked, and which to hide.',
+		'Whether the bureau reads notes, whether notes are blocked, and which to hide.',
 	'Só a delegação escolhida lê.': 'Only the chosen delegation reads it.',
 	'Só a sua delegação lê, a menos que você compartilhe.': 'Only your delegation reads it, unless you share it.',
 	'Só a sua delegação lê. Cada anotação pode ser compartilhada, só para leitura, com as delegações que você escolher.': 'Only your delegation reads it. Each note can be shared, read-only, with the delegations you choose.',

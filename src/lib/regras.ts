@@ -81,7 +81,7 @@ function regrasEmIngles(r: Regras): RegraLegivel[] {
 		{
 			grupo: 'Communication',
 			rotulo: 'Notes between delegations',
-			texto: r.bilhetes_bloqueados ? 'blocked by the dais' : r.mesa_le_bilhetes ? 'the dais may read them' : 'only sender and recipient read them'
+			texto: r.bilhetes_bloqueados ? 'blocked by the bureau' : r.mesa_le_bilhetes ? 'the bureau may read them' : 'only sender and recipient read them'
 		},
 		{ grupo: 'Communication', rotulo: 'Press', texto: r.press_revisao ? 'news reviewed by the Press Board' : 'publishes without prior review' }
 	];
@@ -95,7 +95,7 @@ export function regrasLegiveis(r: Regras): RegraLegivel[] {
 		{
 			grupo: 'Sessão',
 			rotulo: 'Presidência da sessão',
-			texto: 'delegação sorteada entre as que querem presidir; o bureau preside a plenária de abertura e a fase de ação'
+			texto: 'delegação sorteada entre as que querem presidir; a mesa preside a plenária de abertura e a fase de ação'
 		},
 		{ grupo: 'Sessão', rotulo: 'Aviso de tempo', texto: `${plural(r.aviso_fala_seg, 'segundo', 'segundos')} antes do fim da fala` },
 		{ grupo: 'Sessão', rotulo: 'Pausa para pontos e moções', texto: r.pausa_pontos_seg ? `${plural(r.pausa_pontos_seg, 'segundo', 'segundos')} depois de cada fala no formal-informal` : 'sem pausa' },

@@ -53,7 +53,7 @@ export function situacaoDaDelegacao(d: DadosDaSituacao): Situacao {
 	if (d.vez === 1) return { tom: 'espera', texto: t('Sua delegação é a próxima a falar') };
 	if (d.vez) return { tom: 'espera', texto: t('Sua delegação é a {n}ª a falar', { n: d.vez }) };
 	if (d.placa) return { tom: 'espera', texto: t('Placa levantada'), detalhe: t('A presidência escolhe quem fala entre as placas.') };
-	if (d.preside) return { tom: 'calmo', texto: t('Sua delegação preside a sessão'), detalhe: t('Conduza a sessão pelo painel da presidência.') };
+	if (d.preside) return { tom: 'calmo', texto: t('Sua delegação preside a sessão'), detalhe: t('Conduza a sessão pelo painel.') };
 	if (d.fase === 'debate' && !d.restrita) return { tom: 'calmo', texto: t('Levante a placa para pedir a palavra'), detalhe: d.noComite.agora };
 	return { tom: 'calmo', texto: d.noComite.etapa, detalhe: d.noComite.agora };
 }

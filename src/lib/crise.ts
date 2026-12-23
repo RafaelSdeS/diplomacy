@@ -33,7 +33,7 @@ export const minutosDesde = (desde: string, agoraMs: number) =>
 
 /** Respostas prontas da mesa às notas de crise, no idioma da interface. */
 export const respostasProntas = () => [
-	t('Recebido. A crise está analisando a sua ação.'),
+	t('Recebido. A mesa está analisando a sua ação.'),
 	t('Aprovada. Os efeitos aparecem na próxima atualização de crise.'),
 	t('Rejeitada: a ação não é plausível para a sua delegação neste momento.'),
 	t('Precisamos de mais detalhes: quem executa, onde, quando e com quais recursos?')

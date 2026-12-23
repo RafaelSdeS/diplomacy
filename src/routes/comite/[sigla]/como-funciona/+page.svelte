@@ -84,7 +84,7 @@
 	<div>
 		<dt>{t('Mesa')}</dt>
 		<dd>
-			{t('Conduz a plenária de abertura e a fase de ação. No debate, é o bureau: aprova os pontos e moções, confirma as chegadas e transforma os working papers em projeto. Assume a presidência só num caso excepcional.')}
+			{t('Conduz a plenária de abertura e a fase de ação. No debate, aprova os pontos e moções, confirma as chegadas e transforma os working papers em projeto. Assume a presidência só num caso excepcional.')}
 		</dd>
 	</div>
 </dl>

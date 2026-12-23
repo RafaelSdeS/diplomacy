@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { EN, EN_PADROES } from './i18n-en.ts';
+import { BANCO } from './i18n-en/banco.ts';
 import { idioma, t, traduzirMensagem } from './i18n.svelte.ts';
 
 // Todo texto marcado no código (t('...') e os valores de bilingue({...})) tem tradução
@@ -33,6 +34,12 @@ describe('traduções', () => {
 			...readdirSync('supabase/migrations').map((nome) => readFileSync(join('supabase/migrations', nome), 'utf8'))
 		].join('\n');
 		expect(Object.keys(EN).filter((chave) => !usos.includes(chave))).toEqual([]);
+	});
+
+	// Passo 94: um nome para cada coisa. As mensagens do banco só mudam com uma migração.
+	it('a mesa é "mesa" em português e "bureau" em inglês', () => {
+		expect(Object.keys(EN).filter((chave) => /bureau/i.test(chave) && !(chave in BANCO))).toEqual([]);
+		expect(Object.values(EN).filter((texto) => /\bdais\b/i.test(texto))).toEqual([]);
 	});
 
 	it('toda mensagem de erro do banco tem tradução', () => {

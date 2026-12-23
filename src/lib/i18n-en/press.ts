@@ -20,7 +20,7 @@ export const PRESS: Record<string, string> = {
 		"Opens the committee's stories to print or save as PDF.",
 	'Abre o campo para avisar a Diretoria da Press de um problema na matéria.':
 		'Opens a field to tell the Press Directorate about a problem with the story.',
-	'Abre o editor de matéria já com as falas e as notas do seu veículo.':
+	'Abre o editor de matéria já com as falas e as anotações do seu veículo.':
 		"Opens the story editor already filled with your outlet's quotes and notes.",
 	'Abre o editor para escrever e publicar uma matéria.':
 		'Opens the editor to write and publish a story.',
@@ -34,6 +34,8 @@ export const PRESS: Record<string, string> = {
 	'Aguardando a próxima pergunta': 'Waiting for the next question',
 	'Aguardando revisão': 'Awaiting review',
 	'Aguarde o microfone: a pergunta é feita em voz alta.': 'Wait for the microphone: the question is asked out loud.',
+	'Anotação da fala': 'Answer note',
+	'Anotação guardada.': 'Note saved.',
 	'Anotar a fala': 'Note the answer',
 	'Aprovar e publicar': 'Approve and publish',
 	'Atenção: o texto tem palavras que podem ferir o decoro ({palavras}). Você ainda pode publicar.': 'Warning: the text has words that may breach decorum ({palavras}). You can still publish.',
@@ -66,7 +68,7 @@ export const PRESS: Record<string, string> = {
 	'Denúncias': 'Reports',
 	'Descrição da imagem (para quem usa leitor de tela)': 'Image description (for screen reader users)',
 	'Dos outros comitês': 'From other committees',
-	'Editar a nota': 'Edit the note',
+	'Editar a anotação': 'Edit the note',
 	'Ela sai da pauta e não conta no limite do veículo.': 'It leaves the agenda and does not count toward the outlet limit.',
 	'Encerrar a coletiva': 'Close the press conference',
 	'Encerrar a coletiva?': 'Close the press conference?',
@@ -81,7 +83,7 @@ export const PRESS: Record<string, string> = {
 		"Creates the story's image in story format, for social media.",
 	'Guarda o que a delegação disse, para usar na matéria.':
 		'Saves what the delegation said, to use in the story.',
-	'Guardar a nota': 'Save the note',
+	'Guardar a anotação': 'Save the note',
 	'Imagem (opcional)': 'Image (optional)',
 	'Imagem para post': 'Image for a post',
 	'Imagem para story': 'Image for a story',
@@ -106,8 +108,6 @@ export const PRESS: Record<string, string> = {
 	'Nenhuma notícia ainda.': 'No news yet.',
 	'Nenhuma pergunta esperando na pauta.': 'No question waiting on the agenda.',
 	'Nenhuma pergunta na pauta ainda.': 'No questions on the agenda yet.',
-	'Nota da fala': 'Answer note',
-	'Nota guardada.': 'Note saved.',
 	'Notícia ocultada.': "Article hidden.",
 	'Notícia publicada.': "Article published.",
 	'Nova pergunta': 'New question',

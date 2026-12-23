@@ -158,13 +158,13 @@ export type TipoPonto = keyof typeof PONTOS;
 
 /** Passo 67: quando usar cada ponto ou moção, numa frase (de docs/regras-de-procedimento.md). */
 export const PARA_QUE_SERVE_PONTO = bilingue({
-	ponto_ordem: 'Quando o bureau não segue as regras.',
+	ponto_ordem: 'Quando a mesa não segue as regras.',
 	ponto_duvida: 'Esclarecer o procedimento ou perguntar sobre o tópico.',
 	privilegio_pessoal: 'Não ouvir ou não ser ouvido, desconforto ou dignidade atingida.',
 	topico_no_topo: 'Escolher o tópico debatido primeiro.',
 	adiamento_debate: 'Passar ao outro tópico (dois terços).',
 	adiamento_sessao: 'Encerrar a sessão.',
-	informal_informal: 'Debate livre, sem o bureau, por alguns minutos.',
+	informal_informal: 'Debate livre, sem a mesa, por alguns minutos.',
 	debate_lista: 'A palavra segue a ordem das placas.',
 	voto_desconfianca: 'Trocar a presidência (pedido com assinaturas).',
 	divisao_questao: 'Votar as operativas do projeto separadamente.',
@@ -222,7 +222,7 @@ export const bureauPreside = (fase: string, mesaAssumiu: boolean | null | undefi
 /** A etapa do pedido para quem o fez (passo 29): bureau, presidência ou o resultado. */
 export function situacaoDoPonto(p: { status: string; aprovado_bureau?: boolean | null; motivo?: string | null }) {
 	if (p.status === 'aberto')
-		return p.aprovado_bureau ? t('Aprovado pelo bureau · aguardando a presidência') : t('Aguardando o bureau');
+		return p.aprovado_bureau ? t('Aprovado pela mesa · aguardando a presidência') : t('Aguardando a mesa');
 	const rotulo = SITUACAO_PONTO[p.status as keyof typeof SITUACAO_PONTO] ?? p.status;
 	return p.status === 'recusado' && p.motivo ? `${rotulo}: ${p.motivo}` : rotulo;
 }

@@ -73,7 +73,7 @@
 {#if !ehMesa}
 	<p class="suave">{t('Só a mesa faz a chamada.')}</p>
 {:else}
-	<p class="suave">{t('Abra a sessão, faça a chamada e conclua: o painel da presidência conduz o resto.')}</p>
+	<p class="suave">{t('Abra a sessão, faça a chamada e conclua: o resto se conduz no painel.')}</p>
 	{#if tela.erro}
 		<p class="erro" role="alert">{tela.erro}</p>
 	{/if}
@@ -89,7 +89,7 @@
 		<section aria-labelledby="t-rodizio">
 			<h2 id="t-rodizio">{t('Rodízio da presidência')}</h2>
 			<p class="suave">
-				{t('A ordem é sorteada entre as delegações que querem presidir (observadoras não presidem). O bureau preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem. Para dar espaço a outra, ponha no fim quem já presidiu, ou tire da lista.')}
+				{t('A ordem é sorteada entre as delegações que querem presidir (observadoras não presidem). A mesa preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem. Para dar espaço a outra, ponha no fim quem já presidiu, ou tire da lista.')}
 			</p>
 			{#if data.rodizio.length}
 				<ol class="lista" aria-label={t('Ordem sorteada')}>
@@ -177,7 +177,7 @@
 				<a
 					class="botao"
 					href={`/comite/${data.comite.sigla}/sessao/presidencia`}
-					{@attach dica(t('Vai ao painel da presidência, que conduz o resto da sessão.'))}>{t('Concluir chamada')}</a>
+					{@attach dica(t('Vai ao painel, de onde se conduz o resto da sessão.'))}>{t('Concluir chamada')}</a>
 			</div>
 			<p class="suave">{t('Quem chegar depois avisa pelo app, e a mesa confirma no painel. Esta tela continua aberta para correções.')}</p>
 			<div class="chamada-ferramentas">

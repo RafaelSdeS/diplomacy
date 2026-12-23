@@ -350,7 +350,7 @@
 	{/if}
 	<!-- Passo 64: da fase de ação à resolução, a um clique. -->
 	{#if emAcao && ehMesa}
-		<a class="botao" href={`/comite/${sigla}/sessao/presidencia?projetos`} {@attach dica(t('Abre os projetos na Presidência: consenso ou votação.'))}
+		<a class="botao" href={`/comite/${sigla}/sessao/presidencia?projetos`} {@attach dica(t('Abre os projetos no Painel: consenso ou votação.'))}
 			><Gavel aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Conduzir a fase de ação')}</a
 		>
 	{:else if emAcao}

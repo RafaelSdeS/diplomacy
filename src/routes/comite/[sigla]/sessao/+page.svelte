@@ -164,7 +164,7 @@
 	<nav class="nesta-sessao" aria-label={t('Telas da sessão')}>
 		{#if data.podePresidir}
 			<a class="botao" href={`/comite/${data.comite.sigla}/sessao/presidencia`} {@attach dica(t('Dar a palavra, decidir pontos e moções e conduzir as votações.'))}
-				>{t('Painel da presidência')}</a
+				>{t('Painel')}</a
 			>
 		{/if}
 		<!-- Passo 51: botões com ícone, não links soltos. Passo 62 (lote 6): à vista, só o principal de

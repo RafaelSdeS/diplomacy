@@ -78,7 +78,7 @@
 		evento.preventDefault();
 		const ok = await executar(
 			supabase.rpc('salvar_proposta_agenda', { p_comite: data.comite.id, p_topico: topico, p_itens: preenchidos(itens) }),
-			t('Agenda do bureau salva.')
+			t('Agenda da mesa salva.')
 		);
 		if (ok) editor?.fechar();
 	}
@@ -248,23 +248,23 @@
 	{#if !agenda}
 		{#if ehMesa}
 			<article class="cartao cartao--destaque">
-				<p>{t('Cadastre a agenda que o bureau preparou para este tópico. Ela fica oculta das delegações até você liberá-la, no dia do evento.')}</p>
+				<p>{t('Cadastre a agenda que a mesa preparou para este tópico. Ela fica oculta das delegações até você liberá-la, no dia do evento.')}</p>
 				<button
 					class="botao"
 					type="button"
 					onclick={abrirEditor}
 					{@attach dica(t('Abre o editor para escrever os itens da agenda deste tópico.'))}
-					><ListPlus aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Cadastrar a agenda do bureau')}</button
+					><ListPlus aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Cadastrar a agenda da mesa')}</button
 				>
 			</article>
 		{:else}
-			<p class="suave">{t('A mesa libera a agenda do bureau no dia do evento. A primeira sessão do tópico a debate.')}</p>
+			<p class="suave">{t('A mesa libera a agenda no dia do evento. A primeira sessão do tópico a debate.')}</p>
 		{/if}
 	{:else}
 		<div class="editor-topico">
 			<article class={['cartao', !agenda.adotada && 'cartao--destaque']} aria-labelledby="t-agenda">
 				<div class="cartao-timbre">
-					<h3 id="t-agenda">{agenda.adotada ? t('Agenda adotada') : t('Agenda do bureau')}</h3>
+					<h3 id="t-agenda">{agenda.adotada ? t('Agenda adotada') : t('Agenda da mesa')}</h3>
 					{#if agenda.delegacao}<NomeDelegacao sigla={data.comite.sigla} delegacao={agenda.delegacao} />{/if}
 					{#if !aberta}<span class="selo selo--alerta">{t('oculta das delegações')}</span>{/if}
 					{#if podeAlterar && aberta}
@@ -353,12 +353,12 @@
 
 <Modal bind:this={editor} rotulo="editor-agenda-titulo" classe="modal-largo">
 	<form class="formulario formulario--largo" onsubmit={salvarBase}>
-		<h3 id="editor-agenda-titulo">{t('Agenda do bureau')}</h3>
+		<h3 id="editor-agenda-titulo">{t('Agenda da mesa')}</h3>
 		<p class="suave">{t('Tópico {n}', { n: topico })}: {titulo}</p>
 		<EditorDeItens bind:itens />
 		{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
 		<div class="acoes">
-			<button class="botao" {@attach dica(preenchidos(itens).length ? t('Guarda a agenda; as delegações só a veem depois de liberada.') : t('Escreva pelo menos um item.'), !preenchidos(itens).length)}>{t('Salvar a agenda do bureau')}</button>
+			<button class="botao" {@attach dica(preenchidos(itens).length ? t('Guarda a agenda; as delegações só a veem depois de liberada.') : t('Escreva pelo menos um item.'), !preenchidos(itens).length)}>{t('Salvar a agenda da mesa')}</button>
 			<button class="botao botao--secundario" type="button" onclick={() => editor?.fechar()}>{t('Cancelar')}</button>
 		</div>
 	</form>

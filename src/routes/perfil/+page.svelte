@@ -222,7 +222,7 @@
 		<section class="cartao" aria-labelledby="t-notificacoes">
 			<h2 id="t-notificacoes">{t('Notificações')}</h2>
 			<p class="suave">
-				{t('Só as importantes: avisos da organização e a resposta da crise às notas da sua delegação. Tudo continua aparecendo no app.')}
+				{t('Só as importantes: avisos da organização e a resposta da mesa às notas da sua delegação. Tudo continua aparecendo no app.')}
 			</p>
 			{#if push === 'indisponivel'}
 				<p>

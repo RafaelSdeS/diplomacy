@@ -75,10 +75,10 @@ test('a Diretoria chama, a delegação só vê a pergunta ao responder, e o tel�
 	await expect(telao.getByText('Aguardando a próxima pergunta')).toBeVisible({ timeout: 10_000 });
 	await press.reload();
 	await press.getByRole('button', { name: 'Anotar a fala' }).click();
-	const modal = press.getByRole('dialog', { name: 'Nota da fala' });
+	const modal = press.getByRole('dialog', { name: 'Anotação da fala' });
 	await modal.getByLabel('O que a delegação disse').fill(nota);
-	await modal.getByRole('button', { name: 'Guardar a nota' }).click();
-	await expect(press.getByRole('status')).toHaveText('Nota guardada.');
+	await modal.getByRole('button', { name: 'Guardar a anotação' }).click();
+	await expect(press.getByRole('status')).toHaveText('Anotação guardada.');
 	await expect(brasil.getByText(nota)).toHaveCount(0);
 	await press.getByRole('button', { name: 'Escrever a matéria da coletiva' }).click();
 	await expect(press.getByLabel(/^Texto/)).toHaveValue(new RegExp(nota));

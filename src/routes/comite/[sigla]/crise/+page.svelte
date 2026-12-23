@@ -67,7 +67,7 @@
 			rotulo: `${tipo === 'nota' ? t('Nota') : t('Diretiva')}: ${titulo}`
 		});
 		enviando = false;
-		({ erro, mensagem: tela.mensagem } = mensagemDoEnvio(resultado, tipo === 'nota' ? t('Nota enviada à crise.') : t('Diretiva enviada à crise.')));
+		({ erro, mensagem: tela.mensagem } = mensagemDoEnvio(resultado, tipo === 'nota' ? t('Nota enviada à mesa.') : t('Diretiva enviada à mesa.')));
 		if (erro) return;
 		titulo = texto = '';
 		coautoras = [];
@@ -119,7 +119,7 @@
 			<p class="sucesso" role="status">{tela.mensagem}</p>
 		{/if}
 		<div class="acoes">
-			<AcaoEmModal bind:this={escrever} rotulo={t('Escrever à crise')} icone={Siren} descricao={t('Uma nota (pergunta ou pedido) ou uma diretiva (ação da sua delegação) para a mesa, que conduz a crise.')}>
+			<AcaoEmModal bind:this={escrever} rotulo={t('Escrever nota ou diretiva')} icone={Siren} descricao={t('Uma nota (pergunta ou pedido) ou uma diretiva (ação da sua delegação) para a mesa, que conduz a crise.')}>
 				<form class="formulario formulario--largo" onsubmit={enviar}>
 					<fieldset class="opcoes">
 						<legend>{t('Tipo')}</legend>
@@ -143,13 +143,13 @@
 							opcoes={outras}
 							bind:escolhidos={coautoras}
 						/>
-						<p class="suave">{t('Cada coautora recebe o convite e assina a diretiva junto; a resposta da crise chega a todas.')}</p>
+						<p class="suave">{t('Cada coautora recebe o convite e assina a diretiva junto; a resposta da mesa chega a todas.')}</p>
 					{/if}
 					{#if erro}
 						<p class="erro" role="alert">{erro}</p>
 					{/if}
 					<div class="acoes">
-						<button class="botao" disabled={enviando}>{enviando ? t('Enviando…') : t('Enviar à crise')}</button>
+						<button class="botao" disabled={enviando}>{enviando ? t('Enviando…') : t('Enviar à mesa')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => escrever?.fechar()}>{t('Cancelar')}</button>
 					</div>
 				</form>
@@ -175,7 +175,7 @@
 							<button
 								class="botao botao--pequeno"
 								type="button"
-								{@attach dica(t('Sua delegação assina junto: a diretiva e a resposta da crise passam a ser também dela.'))}
+								{@attach dica(t('Sua delegação assina junto: a diretiva e a resposta da mesa passam a ser também dela.'))}
 								onclick={() => executar(supabase.rpc('assinar_diretiva', { p_nota: nota.id }), t('Diretiva assinada.'))}>{t('Assinar a diretiva')}</button
 							>
 						</li>
@@ -221,7 +221,7 @@
 							<button
 								class="botao botao--pequeno"
 								type="button"
-								{@attach dica(t('Abre a nota para você mudar o que a crise pediu; ela volta ao fim da fila.'))}
+								{@attach dica(t('Abre a nota para você mudar o que a mesa pediu; ela volta ao fim da fila.'))}
 								onclick={() => {
 									erroAjuste = '';
 									ajuste = { id: nota.id, titulo: nota.titulo, texto: nota.texto, resposta: nota.resposta };
@@ -275,7 +275,7 @@
 			</label>
 			{#if erroAjuste}<p class="erro" role="alert">{erroAjuste}</p>{/if}
 			<div class="acoes">
-				<button class="botao">{t('Reenviar à crise')}</button>
+				<button class="botao">{t('Reenviar à mesa')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => (ajuste = null)}>{t('Cancelar')}</button>
 			</div>
 		</form>

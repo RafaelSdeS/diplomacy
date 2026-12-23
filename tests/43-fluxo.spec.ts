@@ -69,7 +69,7 @@ test('do painel à chamada e de volta: o "Voltar" e a trilha levam ao Painel', a
 	await expect(page.getByRole('heading', { level: 1 })).toContainText('Chamada');
 	// A trilha da mesa passa pelo Painel, não pela tela do delegado.
 	await expect(page.getByRole('navigation', { name: 'Trilha' }).getByRole('link', { name: 'Painel' })).toHaveAttribute('href', PAINEL);
-	await page.getByRole('link', { name: '‹ Voltar para Presidência' }).click();
+	await page.getByRole('link', { name: '‹ Voltar para Painel' }).click();
 	await expect(page).toHaveURL(PAINEL);
 	await expect(page.getByRole('region', { name: 'Com a palavra' })).toBeVisible();
 	// Por link direto não há de onde voltar: fica só a trilha.
@@ -159,7 +159,7 @@ test('"Ir para…" (Ctrl+K) acha a delegação, que abre a ficha, e a tela pelo 
 	await busca.getByRole('searchbox').fill('crono');
 	await busca.getByRole('searchbox').press('Enter');
 	await expect(page.getByRole('heading', { level: 1, name: 'Cronograma' })).toBeVisible();
-	await page.getByRole('link', { name: '‹ Voltar para Presidência' }).click();
+	await page.getByRole('link', { name: '‹ Voltar para Painel' }).click();
 	await expect(page).toHaveURL(PAINEL);
 });
 

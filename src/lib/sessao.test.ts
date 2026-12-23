@@ -19,15 +19,15 @@ describe('momentoDoDebate (passo 30)', () => {
 });
 
 describe('passo 29', () => {
-	it('o bureau preside fora do debate, com a mesa assumindo ou sem delegação', () => {
+	it('a mesa preside fora do debate, com a mesa assumindo ou sem delegação', () => {
 		expect(bureauPreside('plenaria', false, 'd1')).toBe(true);
 		expect(bureauPreside('debate', true, 'd1')).toBe(true);
 		expect(bureauPreside('debate', false, null)).toBe(true);
 		expect(bureauPreside('debate', false, 'd1')).toBe(false);
 	});
 	it('a etapa do pedido', () => {
-		expect(situacaoDoPonto({ status: 'aberto', aprovado_bureau: null })).toBe('Aguardando o bureau');
-		expect(situacaoDoPonto({ status: 'aberto', aprovado_bureau: true })).toBe('Aprovado pelo bureau · aguardando a presidência');
+		expect(situacaoDoPonto({ status: 'aberto', aprovado_bureau: null })).toBe('Aguardando a mesa');
+		expect(situacaoDoPonto({ status: 'aberto', aprovado_bureau: true })).toBe('Aprovado pela mesa · aguardando a presidência');
 		expect(situacaoDoPonto({ status: 'recusado', motivo: 'Fora de hora' })).toBe('Recusado: Fora de hora');
 	});
 });

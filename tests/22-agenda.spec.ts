@@ -69,7 +69,7 @@ test('a delegação propõe, a mesa inclui e registra a adoção; o item ganha o
 	const texto = `B. Respostas e prazos ${Date.now()}`;
 	await alemanha.goto(AGENDA1);
 	// Passo 64: o item abre o painel à direita; o verbo abre o formulário.
-	await alemanha.getByRole('article', { name: 'Agenda do bureau' }).getByRole('button', { name: /B\. Respostas/ }).first().click();
+	await alemanha.getByRole('article', { name: 'Agenda da mesa' }).getByRole('button', { name: /B\. Respostas/ }).first().click();
 	const modal = alemanha.getByRole('dialog');
 	await modal.getByRole('button', { name: 'Mudar o texto' }).click();
 	await modal.getByLabel('Texto novo').fill(texto);
@@ -84,7 +84,7 @@ test('a delegação propõe, a mesa inclui e registra a adoção; o item ganha o
 	await aceitarProposta(page, texto);
 	await expect(page.getByRole('status')).toHaveText('Proposta aceita: a agenda mudou.');
 	await page.keyboard.press('Escape');
-	await expect(page.getByRole('article', { name: 'Agenda do bureau' })).toContainText(texto);
+	await expect(page.getByRole('article', { name: 'Agenda da mesa' })).toContainText(texto);
 
 	await page.getByRole('button', { name: 'Registrar a adoção' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Registrar a adoção' }).click();

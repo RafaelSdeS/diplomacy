@@ -123,7 +123,7 @@ test('notas de crise e o texto da coletiva nunca ficam no cache; sem rede, a tel
 	await contexto.setOffline(true);
 	await page.goto(CRISE);
 	await expect(page.getByText('as notas não ficam guardadas no aparelho')).toBeVisible();
-	await abrirAcao(page, 'Escrever à crise');
+	await abrirAcao(page, 'Escrever nota ou diretiva');
 	await expect(page.getByLabel('Título')).toBeVisible();
 	await contexto.close();
 });
@@ -141,10 +141,10 @@ test('sair com itens na caixa de saída avisa; "enviar agora" envia e só depois
 	await expect(page.locator('[data-ao-vivo="sim"]')).toBeVisible({ timeout: 10_000 });
 	const titulo = `Comportas ${Date.now()}`;
 	await contexto.setOffline(true);
-	await abrirAcao(page, 'Escrever à crise');
+	await abrirAcao(page, 'Escrever nota ou diretiva');
 	await page.getByLabel('Título').fill(titulo);
 	await page.getByLabel('Texto').fill('O Paraguai pede a abertura das comportas.');
-	await page.getByRole('button', { name: 'Enviar à crise' }).click();
+	await page.getByRole('button', { name: 'Enviar à mesa' }).click();
 	await expect(page.getByText('1 para enviar')).toBeVisible();
 
 	await sairPeloMenu(page);

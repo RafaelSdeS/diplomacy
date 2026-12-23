@@ -110,7 +110,7 @@
 {:else if guia.etapa === 'mocao'}
 	<div class="cartao">
 		<p class="destaque">{descreverPonto({ tipo: 'informal_informal', minutos: 10 })}</p>
-		<p class="suave"><Bandeira codigo="fr" /> {pais('fr').nome} · {t('Debate livre, sem o bureau, por alguns minutos.')}</p>
+		<p class="suave"><Bandeira codigo="fr" /> {pais('fr').nome} · {t('Debate livre, sem a mesa, por alguns minutos.')}</p>
 		{#if guia.mocao === 'aberta'}
 			<div class="acoes">
 				<button class="botao" type="button" onclick={() => agir(() => guia.decidirMocao(true))} {@attach dica(t('A sala vota esta moção agora.'))}
@@ -156,7 +156,7 @@
 				{/each}
 			</fieldset>
 			<button class="botao" {@attach dica(t('A nota vai para a fila da mesa, e a resposta volta para cá.'))}
-				><Send aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Enviar à crise')}</button
+				><Send aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Enviar à mesa')}</button
 			>
 		</form>
 	{/if}

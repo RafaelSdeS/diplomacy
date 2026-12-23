@@ -110,8 +110,8 @@ test('a sala responde à crise: o alerta abre a resposta, a mesa aceita a propos
 test('a diretiva conjunta: o Chile assina o convite do Brasil; com "pede ajuste", o Brasil corrige e reenvia', async ({ browser }) => {
 	const titulo = `Escolta naval ${marca}`;
 	const brasil = await abrir(browser, BRASIL, `/comite/${C.sigla}/crise`);
-	await abrirAcao(brasil, 'Escrever à crise');
-	const escrever = brasil.getByRole('dialog', { name: 'Escrever à crise' });
+	await abrirAcao(brasil, 'Escrever nota ou diretiva');
+	const escrever = brasil.getByRole('dialog', { name: 'Escrever nota ou diretiva' });
 	await escrever.getByRole('radio', { name: 'Diretiva (ação da delegação)' }).check();
 	await escrever.getByLabel('Título').fill(titulo);
 	await escrever.getByLabel('Texto').fill('Navios do Brasil e do Chile escoltam os cargueiros.');
@@ -119,8 +119,8 @@ test('a diretiva conjunta: o Chile assina o convite do Brasil; com "pede ajuste"
 	const lista = brasil.getByRole('dialog', { name: 'Delegações coautoras (opcional)' });
 	await lista.getByRole('checkbox', { name: /^Chile/ }).check();
 	await lista.getByRole('button', { name: 'Pronto' }).click();
-	await escrever.getByRole('button', { name: 'Enviar à crise' }).click();
-	await expect(brasil.getByRole('status')).toHaveText('Diretiva enviada à crise.');
+	await escrever.getByRole('button', { name: 'Enviar à mesa' }).click();
+	await expect(brasil.getByRole('status')).toHaveText('Diretiva enviada à mesa.');
 	const minhas = brasil.getByRole('region', { name: /^Notas de Brasil/ });
 	await expect(minhas.getByRole('listitem').filter({ hasText: titulo })).toContainText('Conjunta com: Chile (convidada)');
 
@@ -142,7 +142,7 @@ test('a diretiva conjunta: o Chile assina o convite do Brasil; com "pede ajuste"
 	const ajuste = brasil.getByRole('dialog', { name: 'Corrigir e reenviar' });
 	await expect(ajuste).toContainText('Quantos navios?');
 	await ajuste.getByLabel('Texto').fill('Quatro navios do Brasil e dois do Chile escoltam os cargueiros.');
-	await ajuste.getByRole('button', { name: 'Reenviar à crise' }).click();
+	await ajuste.getByRole('button', { name: 'Reenviar à mesa' }).click();
 	await expect(brasil.getByRole('status')).toHaveText('Nota corrigida e reenviada: ela voltou à fila.');
 	await expect(item).toContainText('Na fila');
 	await Promise.all([brasil, chile].map((p) => p.context().close()));

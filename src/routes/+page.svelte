@@ -217,8 +217,8 @@
 			<div class="acoes">
 				<a class="botao" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Acompanhar a sessão, julgar os pedidos e confirmar as chegadas.'))}>{t('Abrir o painel')}</a>
 				{#if paraJulgar}
-					<a class="botao botao--secundario" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Os pontos e moções que esperam o bureau julgar se estão em ordem.'))}
-						>{t('Pedidos para o bureau')} <span class="selo selo--alerta">{paraJulgar}</span></a
+					<a class="botao botao--secundario" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Os pontos e moções que esperam a mesa julgar se estão em ordem.'))}
+						>{t('Pedidos para a mesa')} <span class="selo selo--alerta">{paraJulgar}</span></a
 					>
 				{/if}
 				{#if sessao?.avisos.length}
@@ -320,7 +320,7 @@
 		</article>
 		{#if data.respostasCrise.length}
 			<article class="linha-evento" aria-labelledby="c-crise">
-				<h3 id="c-crise">{t('Respostas da crise')} <span class="selo">{data.respostasCrise.length}</span></h3>
+				<h3 id="c-crise">{t('Respostas da mesa às suas notas')} <span class="selo">{data.respostasCrise.length}</span></h3>
 				<div class="linha-evento-resumo">
 					<p class="linha-evento-texto">
 						<button class="abre-ficha" type="button" onclick={() => (notaVista = data.respostasCrise[0].id)} {@attach dica(t('Mostra a nota e a resposta da mesa.'))}>{data.respostasCrise[0].titulo}</button>
@@ -373,8 +373,8 @@
 		<button class="botao botao--secundario" type="button" onclick={() => modalAvisos?.fechar()}>{t('Fechar')}</button>
 	</div>
 </Modal>
-<Modal bind:this={modalCrise} nome={t('Respostas da crise')} classe="modal-acao">
-	<h3>{t('Respostas da crise')}</h3>
+<Modal bind:this={modalCrise} nome={t('Respostas da mesa às suas notas')} classe="modal-acao">
+	<h3>{t('Respostas da mesa às suas notas')}</h3>
 	<ul class="lista">
 		{#each data.respostasCrise as nota (nota.id)}
 			<li>

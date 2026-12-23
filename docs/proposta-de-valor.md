@@ -17,7 +17,7 @@ O primeiro dia do UFRGSMUN tem um horário de "mock and rules". É o momento de 
 1. **Entrar:** pelo QR do crachá ou pelo código de 8 caracteres.
 2. **Agora:** a sessão ao vivo, a placa e o que fazer em seguida.
 3. **Placa:** levantar e baixar; ver a posição na fila.
-4. **Ponto ou moção:** enviar, ver o bureau aprovar e a presidência conceder.
+4. **Ponto ou moção:** enviar, ver a mesa aprovar e a presidência conceder.
 5. **Voto:** votar uma moção e ver quem votou como.
 6. **Bilhete:** mandar um bilhete a outra delegação; bloquear uma delegação.
 7. **Documento:** entrar num bloco, sugerir uma alteração numa cláusula, assinar.

@@ -56,7 +56,7 @@
 			: !projeto
 				? { falta: t('Na fase de ação, o projeto do tópico vai a consenso ou a voto. Ainda não há projeto.') }
 				: mesa
-					? { href: `/comite/${sigla}/sessao/presidencia`, dica: t('Abre o painel da presidência.') }
+					? { href: `/comite/${sigla}/sessao/presidencia`, dica: t('Abre o painel, de onde se conduz a sessão.') }
 					: { href: `/comite/${sigla}/sessao`, dica: t('Abre a sessão do comitê.') },
 		// Passo 64: aprovado, o projeto é a resolução; a etapa leva ao texto dela.
 		resolucao: resolucao

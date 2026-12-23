@@ -38,7 +38,7 @@ test('a 1366 × 768, a placa e as placas levantadas ficam no cartão "A palavra"
 	await entrar(mesa, MESA);
 	await mesa.goto(SESSAO);
 	await aoVivo(mesa);
-	await expect(mesa.getByRole('link', { name: 'Painel da presidência' })).toBeVisible();
+	await expect(mesa.getByRole('navigation', { name: 'Telas da sessão' }).getByRole('link', { name: 'Painel' })).toBeVisible();
 	// Sem delegação, uma coluna: "A palavra" ocupa a largura do conteúdo.
 	const largura = (await mesa.getByRole('article', { name: 'A palavra' }).boundingBox())!.width;
 	expect(largura).toBeGreaterThan(800);

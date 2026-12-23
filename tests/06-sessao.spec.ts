@@ -278,14 +278,14 @@ test('um ponto chega à presidência, e a resposta volta à delegação', async 
 	const pontos = painel.getByRole('region', { name: 'Pontos e moções' });
 	await abrirPainel(painel, 'Pontos e moções');
 	await expect(pontos).not.toContainText('Qual é o tempo de fala?');
-	await expect(delegado.getByRole('list', { name: 'Seus pontos e moções' })).toContainText('Aguardando o bureau');
+	await expect(delegado.getByRole('list', { name: 'Seus pontos e moções' })).toContainText('Aguardando a mesa');
 	const mesa = await abrir(browser, C.conta(CONTAS.mesa), PRESIDENCIA);
-	await abrirPainel(mesa, 'Bureau · pedidos para aprovar');
+	await abrirPainel(mesa, 'Pedidos para a mesa aprovar');
 	await mesa
-		.getByRole('region', { name: 'Bureau · pedidos para aprovar' })
+		.getByRole('region', { name: 'Pedidos para a mesa aprovar' })
 		.getByRole('button', { name: `Em ordem: Ponto de dúvida, ${outra}` })
 		.click();
-	await expect(delegado.getByRole('list', { name: 'Seus pontos e moções' })).toContainText('Aprovado pelo bureau');
+	await expect(delegado.getByRole('list', { name: 'Seus pontos e moções' })).toContainText('Aprovado pela mesa');
 	await expect(pontos).toContainText('Qual é o tempo de fala?');
 	await pontos.getByRole('button', { name: `Aceitar: Ponto de dúvida, ${outra}` }).click();
 	await expect(painel.getByRole('dialog', { name: 'Pontos e moções' })).toBeHidden();
@@ -336,7 +336,7 @@ test('quem não preside não usa o painel', async ({ page }) => {
 	await expect(page.getByRole('button', { name: 'Pausar' })).toHaveCount(0);
 
 	await page.goto(SESSAO);
-	await expect(page.getByRole('link', { name: 'Painel da presidência' })).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Painel' })).toHaveCount(0);
 });
 
 // Passo 60: a agenda do bureau (cadastro, alterações e adoção) está nos testes 22 e 56.
@@ -399,8 +399,8 @@ for (const tema of ['light', 'dark'] as const) {
 		await page.emulateMedia({ colorScheme: tema });
 		await entrar(page, C.conta(contaDaDelegacao(preside)));
 		for (const [rota, titulo] of [
-			[SESSAO, /^Presidência/], // passo 59: para quem preside, a sessão é o painel
-			[PRESIDENCIA, 'Presidência'],
+			[SESSAO, /^Painel/], // passo 59: para quem preside, a sessão é o painel
+			[PRESIDENCIA, 'Painel'],
 			[AGENDA, 'Agenda']
 		] as const) {
 			await page.goto(rota);
@@ -422,7 +422,7 @@ for (const tema of ['light', 'dark'] as const) {
 
 // Passo 59: uma presidência por vez. A delegação da vez conduz, vota e fala no painel; a
 // mesa vê só o bureau; não há "Passar a presidência".
-test('uma presidência por vez: a delegação conduz e vota no painel; a mesa vê o bureau', async ({ browser }) => {
+test('uma presidência por vez: a delegação conduz e vota no painel; a mesa vê os pedidos', async ({ browser }) => {
 	const painel = await abrir(browser, C.conta(contaDaDelegacao(preside)), PRESIDENCIA);
 	await expect(painel.getByRole('button', { name: 'Passar a presidência' })).toHaveCount(0);
 	// Passo 76: quem preside também está na lista das delegações, para se dar a palavra.

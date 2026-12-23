@@ -52,7 +52,7 @@ test('uma sessão inteira, só com o teclado: o que a pessoa faz aparece no tel�
 	await apertar('Seguir: A nota');
 
 	await etapa('A nota');
-	await apertar('Enviar à crise');
+	await apertar('Enviar à mesa');
 	await expect(aparelho.getByText('Na fila', { exact: true })).toBeVisible();
 	await expect(aparelho.getByText('A mesa respondeu')).toBeVisible();
 	await apertar('Seguir: O texto');

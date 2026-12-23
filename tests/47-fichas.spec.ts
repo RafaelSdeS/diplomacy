@@ -77,7 +77,7 @@ test('a delegação abre a ficha do próprio ponto e o retira dali', async ({ pa
 	const ficha = page.getByRole('dialog', { name: 'Ponto de dúvida' });
 	await expect(ficha).toContainText(detalhe);
 	await expect(ficha).toContainText('Paraguai');
-	await expect(ficha).toContainText('Aguardando o bureau');
+	await expect(ficha).toContainText('Aguardando a mesa');
 	expect(page.url()).toBe(url);
 	await noCentro(ficha);
 	await semErrosDeAcessibilidade(page);
@@ -85,7 +85,7 @@ test('a delegação abre a ficha do próprio ponto e o retira dali', async ({ pa
 	// Passo 47 (item 10): retirar tem volta. "Desfazer" cancela; sem ele, vale depois da espera.
 	await ficha.getByRole('button', { name: 'Retirar' }).click();
 	await ficha.getByRole('button', { name: 'Desfazer' }).click();
-	await expect(ficha).toContainText('Aguardando o bureau');
+	await expect(ficha).toContainText('Aguardando a mesa');
 	await ficha.getByRole('button', { name: 'Retirar' }).click();
 	await expect(ficha).toContainText('Retirado');
 	await expect(ficha.getByRole('button', { name: 'Retirar' })).toHaveCount(0);
