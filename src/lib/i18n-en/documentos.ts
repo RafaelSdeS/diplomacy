@@ -18,6 +18,7 @@ export const DOCUMENTOS: Record<string, string> = {
 		'The proposed change takes effect in the text.',
 	'A proposta sai do debate, e o texto fica como está.':
 		'The proposal leaves the debate, and the text stays as it is.',
+	'A próxima que espera a sua delegação.': 'The next one waiting for your delegation.',
 	'A resposta à crise está na fase de ação.': 'The crisis response is in the action phase.',
 	'A resposta precisa de {n} assinaturas de delegações membros para ir à fase de ação. As observadoras assinam, mas não contam.':
 		'The response needs {n} signatures from member delegations to go to the action phase. Observers may sign, but do not count.',
@@ -44,6 +45,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Anexar um PDF': 'Attach a PDF',
 	'Apaga o documento, e o comitê deixa de vê-lo.':
 		'Deletes the document, and the committee no longer sees it.',
+	'Apaga o que foi escrito aqui e volta ao começo.': 'Erases what was written here and starts over.',
 	'Aprovada: é a resolução de crise do comitê.': "Adopted: it is the committee's crisis resolution.",
 	'Aprovado: é a resolução do tópico.': "Approved: it is the topic's resolution.",
 	'As assinaturas deixam de mudar. Um signatário lê o projeto, e a mesa pergunta se alguma delegação se opõe.':
@@ -88,6 +90,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Deixa o seu texto de lado e fica com o que a outra pessoa salvou.':
 		'Sets your text aside and keeps what the other person saved.',
 	'depois do prazo': 'after the deadline',
+	'Descartar o rascunho': 'Discard the draft',
 	'Desde a publicação anterior: o que entrou está sublinhado; o que saiu, riscado.': 'Since the previous publication: additions are underlined; removals are struck through.',
 	'Documento antigo do bloco, só para leitura: o working paper, o projeto e a resposta à crise agora são da sala.':
 		'Old bloc document, read-only: the working paper, the draft resolution and the crisis response now belong to the room.',
@@ -99,6 +102,8 @@ export const DOCUMENTOS: Record<string, string> = {
 	'DPO retirado. A delegação vê o motivo e pode enviar de novo.': 'Position paper withdrawn. The delegation sees the reason and can send it again.',
 	'DPOs do comitê': 'Committee position papers',
 	'DPOs enviados': 'Position papers submitted',
+	'Ela sai do debate, com as posições que a sala já marcou. Para voltar atrás, é preciso propor de novo.':
+		'It leaves the debate, along with the positions the room has already marked. To go back, you need to propose it again.',
 	'Em nome do bloco {nome}.': 'On behalf of the bloc {nome}.',
 	'Entrar no bloco': 'Join the bloc',
 	'Enviar o PDF': 'Send the PDF',
@@ -130,6 +135,7 @@ export const DOCUMENTOS: Record<string, string> = {
 		'There is a text written in the app before position papers became files. Send the PDF for the committee to read.',
 	'Incluir ({tipo}): "{texto}"': 'Add ({tipo}): "{texto}"',
 	'Incluir uma cláusula depois desta': 'Add a clause after this one',
+	'Ir para a cláusula em foco': 'Go to the clause in focus',
 	'Ler e escrever cartas': 'Read and write letters',
 	'Ler e escrever cartas diplomáticas': 'Read and write diplomatic letters',
 	'Ler o texto': 'Read the text',
@@ -160,6 +166,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Nenhuma cláusula.': 'No clauses.',
 	'Ninguém assinou ainda.': 'Nobody has signed yet.',
 	'Nome do novo bloco': 'New bloc name',
+	'Nova': 'New',
 	'Novo bloco': 'New bloc',
 	'Novo documento': 'New document',
 	'Novo documento da mesa': 'New bureau document',
@@ -214,7 +221,9 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Proposta aceita: o texto mudou.': 'Proposal accepted: the text changed.',
 	'Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside decide.':
 		'Proposal made, already with your delegation\'s support. The room debates and takes positions; the chair decides.',
+	'Proposta retirada.': 'Proposal withdrawn.',
 	'Propostas para esta cláusula': 'Proposals for this clause',
+	'Próxima sem a sua posição': 'Next without your position',
 	'Publicado para o comitê.': 'Published to the committee.',
 	'Publicar alterações': 'Publish changes',
 	'Quem propõe pelo bloco {bloco}: {redatores}.': 'Who proposes for the {bloco} bloc: {redatores}.',
@@ -228,11 +237,16 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Resolução do tópico {n}': 'Resolution on topic {n}',
 	'Resposta à crise: {titulo}': 'Crisis response: {titulo}',
 	'Resumo do documento': 'Document summary',
+	'retirada': 'withdrawn',
 	'Retirar a assinatura': 'Withdraw signature',
 	'Retirar a cláusula': 'Remove the clause',
+	'Retirar a proposta': 'Withdraw the proposal',
+	'Retirar a proposta: {proposta}': 'Withdraw the proposal: {proposta}',
+	'Retirar a sua proposta?': 'Withdraw your proposal?',
 	'Retirar do texto': 'Remove from the text',
 	'Retirar o arquivo': 'Withdraw the file',
 	'Retirar o DPO': 'Withdraw the position paper',
+	'Rola o texto até a cláusula que a sala debate agora.': 'Scrolls the text to the clause the room is debating now.',
 	'Sair do bloco': 'Leave the bloc',
 	'Salva o seu texto por cima do que a outra pessoa salvou.':
 		'Saves your text over what the other person saved.',
@@ -267,7 +281,6 @@ export const DOCUMENTOS: Record<string, string> = {
 		'Your delegation does not accept this proposal.',
 	'Sua delegação sai do bloco {nome}: cada delegação fica num bloco por vez.': 'Your delegation leaves the bloc {nome}: each delegation is in one bloc at a time.',
 	'Sua posição sobre: {proposta}': 'Your position on: {proposta}',
-	'Sua posição: {posicao}': 'Your position: {posicao}',
 	'Suas anotações sobre o debate': 'Your notes on the debate',
 	'Subtópico': 'Subtopic',
 	'Sugerir um texto novo, que a sala debate antes de entrar.':

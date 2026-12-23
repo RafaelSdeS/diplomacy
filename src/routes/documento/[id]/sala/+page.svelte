@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { goto } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { Acoes, mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { formatarDocumento } from '#lib/formatacao.ts';
 	import { doTopico } from '#lib/ordem.ts';
-	import { aVista, realcar } from '#lib/realce.ts';
-	import { temConsenso, type Posicao } from '#lib/propostas.ts';
+	import { aVista, foraDaTela, movimento, realcar } from '#lib/realce.ts';
+	import { guardarRascunho, lerCampos } from '#lib/rascunho.ts';
+	import { DESFECHO, temConsenso, type Posicao } from '#lib/propostas.ts';
 	import { dica } from '#lib/dica.ts';
 	import { sugerirVerbos } from '#lib/verbos.ts';
 	import AlertaCrise from '#lib/ui/AlertaCrise.svelte';
@@ -17,6 +18,8 @@
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import ItemProposta from '#lib/ui/Proposta.svelte';
 	import PropostasAbertas from '#lib/ui/PropostasAbertas.svelte';
+	import ProximaProposta from '#lib/ui/ProximaProposta.svelte';
+	import RascunhoGuardado from '#lib/ui/RascunhoGuardado.svelte';
 	import TrilhaDoTopico from '#lib/ui/TrilhaDoTopico.svelte';
 	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
 	import Crosshair from '@lucide/svelte/icons/crosshair';
@@ -114,6 +117,12 @@
 						: t('Mover para o começo')
 					: t('Incluir ({tipo}): "{texto}"', { tipo: TIPO[p.tipo ?? 'operativa'], texto: p.texto_novo ?? '' });
 
+	// Passo 97: numa mudança de texto, o de hoje e o proposto, para mostrar só o que muda.
+	const muda = (p: Proposta) => {
+		const c = p.acao === 'alterar' ? data.clausulas.find((x) => x.id === p.clausula_id) : undefined;
+		return c && { antes: c.texto, depois: p.texto_novo ?? '' };
+	};
+
 	const tela = new Acoes('app:sala');
 	const { executar } = tela;
 	const marcar = (p: Proposta, x: Posicao | null) => executar(supabase.rpc('marcar_posicao_proposta', { p_proposta: p.id, p_posicao: x as string }));
@@ -133,6 +142,10 @@
 	// Passo 95: a cláusula da linha sob o mouse, ao lado, ou a do painel aberto ('': as novas no fim).
 	let apontada = $state<string>();
 	const destaque = $derived(painelAberto ? (alvoId ?? '') : apontada);
+	// Passo 97: o sentido contrário, a cláusula sob o mouse no texto: a lista destaca as propostas dela.
+	let noTexto = $state<string>();
+	// A próxima proposta sem a posição de quem lê, fora da cláusula aberta (as dela já estão à vista).
+	const proxima = $derived(data.eu && aberto ? abertas.find((p) => !minha(p) && lugar(p) !== alvoId) : undefined);
 	let texto = $state('');
 	let tipo = $state<'preambular' | 'operativa'>('operativa');
 	let depois = $state('');
@@ -147,12 +160,41 @@
 	function irPara(novoModo: Modo) {
 		modo = novoModo;
 		tela.erro = '';
-		texto = novoModo === 'alterar' ? (alvo?.texto ?? '') : '';
-		tipo = alvo?.tipo === 'preambular' ? 'preambular' : 'operativa';
-		depois = '';
-		motivo = '';
+		const r = lerCampos<{ texto: string; tipo: typeof tipo; depois: string; motivo: string }>(chaveDoRascunho(novoModo));
+		original = novoModo === 'alterar' ? (alvo?.texto ?? '') : '';
+		texto = r.texto ?? original;
+		tipo = r.tipo ?? (alvo?.tipo === 'preambular' ? 'preambular' : 'operativa');
+		depois = data.clausulas.some((c) => c.id === r.depois) ? r.depois! : '';
+		motivo = r.motivo ?? '';
 		correcao = alvo?.texto ?? '';
 	}
+	// Passo 97: o que foi escrito numa proposta fica no aparelho até ela ser feita ou descartada: o Escape,
+	// o "Voltar" e recarregar a página não o perdem.
+	const chaveDoRascunho = (m: Modo) => `proposta:${d.id}:${m}:${alvoId ?? 'fim'}`;
+	let original = $state('');
+	const escrito = $derived((!!texto.trim() && texto !== original) || !!motivo.trim() || !!depois);
+	$effect(() => {
+		if (!painelAberto || modo === 'ver' || modo === 'corrigir') return;
+		guardarRascunho(chaveDoRascunho(modo), escrito ? JSON.stringify({ texto, tipo, depois, motivo }) : '');
+	});
+	function descartar() {
+		guardarRascunho(chaveDoRascunho(modo), '');
+		irPara(modo);
+	}
+
+	// Passo 97: o texto abre na cláusula em foco, e um botão volta a ela quando sai da tela. Com a página
+	// já aberta, a tela não pula sozinha.
+	let focoFora = $state(false);
+	const emFoco = () => document.getElementById('clausula-em-foco');
+	function irAoFoco() {
+		emFoco()?.scrollIntoView({ block: 'center', behavior: movimento() });
+		emFoco()?.focus({ preventScroll: true });
+	}
+	afterNavigate(({ type }) => {
+		// Ao voltar, vale a rolagem de antes; com um filtro no endereço, quem chega veio pela lista.
+		// Rola só o que falta: num texto curto, o topo com as ações continua à vista.
+		if (aberto && type !== 'popstate' && !location.search) emFoco()?.scrollIntoView({ block: 'nearest' });
+	});
 	const TITULO = $derived<Record<Acao, string>>({
 		alterar: t('Mudar o texto'),
 		incluir: alvoId ? t('Incluir uma cláusula depois desta') : t('Propor uma cláusula nova'),
@@ -176,6 +218,7 @@
 		);
 		// Feita, o painel volta à cláusula, com a proposta na lista; a cláusula nova do fim fecha.
 		if (ok) {
+			guardarRascunho(chaveDoRascunho(acao), '');
 			if (alvoId) modo = 'ver';
 			else painelAberto = false;
 		}
@@ -240,6 +283,8 @@
 	<ItemProposta
 		{sigla}
 		texto={descrever(p)}
+		muda={muda(p)}
+		quando={p.criado_em}
 		autor={p.delegacao}
 		bloco={p.bloco?.nome}
 		motivo={p.motivo}
@@ -248,6 +293,7 @@
 		minha={minha(p)}
 		onmarcar={data.eu && aberto ? (x) => marcar(p, x) : undefined}
 		ondecidir={decido ? (aceitar) => decidir(p, aceitar) : undefined}
+		onretirar={aberto && data.eu && p.delegacao?.id === data.eu ? () => executar(supabase.rpc('retirar_proposta', { p_proposta: p.id }), t('Proposta retirada.')) : undefined}
 	/>
 {/snippet}
 
@@ -281,8 +327,11 @@
 			class={['linha-item', foco && 'linha-item--foco', destaque === id && 'linha-item--realce']}
 			type="button"
 			aria-haspopup="dialog"
+			id={foco ? 'clausula-em-foco' : undefined}
+			data-lugar={id}
 			onclick={() => abrir(id)}
 			{@attach aVista(destaque === id)}
+			{@attach foco && foraDaTela((x) => (focoFora = x))}
 		>
 			{@render linha(textoFormatado, numero, daClausula(id), foco)}
 		</button>
@@ -393,7 +442,7 @@
 </div>
 
 <div class="editor-topico">
-	<article class="cartao folha documento-sala" aria-label={t('Texto do documento')}>
+	<article class="cartao folha documento-sala" aria-label={t('Texto do documento')} {@attach realcar((x) => (noTexto = x))}>
 		{#each formatado.textos as x (x.id)}{@render bloco(x.id, x.texto)}{/each}
 		{#each formatado.preambulares as x (x.id)}{@render bloco(x.id, x.texto)}{/each}
 		{#if formatado.preambulares.length || formatado.operativas.length}<p class="linha-do-comite">{formatado.linhaDoComite}</p>{/if}
@@ -409,6 +458,7 @@
 				class={['linha-item linha-item--novas', destaque === '' && 'linha-item--realce']}
 				type="button"
 				aria-haspopup="dialog"
+				data-lugar=""
 				onclick={() => abrir(null)}
 				{@attach aVista(destaque === '')}
 			>
@@ -417,17 +467,30 @@
 			</button>
 		{/if}
 		{#if formatado.signatarios}<p class="signatarios">{formatado.signatarios}</p>{/if}
+		{#if focoFora}
+			<div class="ir-ao-foco">
+				<button class="botao botao--pequeno" type="button" onclick={irAoFoco} {@attach dica(t('Rola o texto até a cláusula que a sala debate agora.'))}
+					><Crosshair aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ir para a cláusula em foco')}</button
+				>
+			</div>
+		{/if}
 	</article>
 
 	<aside class="editor-lado" aria-label={t('Resumo do documento')} {@attach realcar((x) => (apontada = x))}>
 		<p class="suave">{situacao}</p>
 		{#if aberto}
-			<PropostasAbertas
-				itens={abertas.map((p) => ({ id: p.id, texto: descrever(p), onde: p.acao === 'incluir' ? undefined : nomes.get(p.clausula_id ?? ''), lugar: lugar(p), posicoes: p.posicoes }))}
-				delegacoes={data.totalDelegacoes}
-				eu={data.eu}
-				onabrir={abrir}
-			/>
+			{#key d.id}
+				<PropostasAbertas
+					itens={abertas.map((p) => ({ ...p, texto: descrever(p), muda: muda(p), onde: p.acao === 'incluir' ? undefined : nomes.get(p.clausula_id ?? ''), lugar: lugar(p) }))}
+					delegacoes={data.totalDelegacoes}
+					comite={d.comite_id}
+					documento={d.id}
+					eu={data.eu}
+					realce={noTexto}
+					onabrir={abrir}
+					onmarcar={(id, x) => executar(supabase.rpc('marcar_posicao_proposta', { p_proposta: id, p_posicao: x as string }))}
+				/>
+			{/key}
 		{/if}
 		{#if decididas.length}
 			<details>
@@ -439,7 +502,7 @@
 								{descrever(p)}
 								<span class="detalhe">{#if p.delegacao}<NomeDelegacao {sigla} delegacao={p.delegacao} />{/if}</span>
 							</span>
-							<span class="selo {p.status === 'aceita' ? 'selo--ok' : 'selo--erro'}">{p.status === 'aceita' ? t('aceita') : t('rejeitada')}</span>
+							<span class={['selo', DESFECHO()[p.status].selo]}>{DESFECHO()[p.status].nome}</span>
 						</li>
 					{/each}
 				</ul>
@@ -531,7 +594,10 @@
 				{#each daClausula(alvoId) as p (p.id)}{@render proposta(p)}{:else}<li class="suave">{t('Nenhuma proposta aberta.')}</li>{/each}
 			</ul>
 		{/if}
-		<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
+		<form method="dialog" class="acoes">
+			{#if proxima}<ProximaProposta onclick={() => abrir(lugar(proxima))} />{/if}
+			<button class="botao botao--secundario">{t('Fechar')}</button>
+		</form>
 	{:else if modo === 'corrigir'}
 		<form class="formulario" onsubmit={salvarCorrecao}>
 			<p class="rotulo">{nomes.get(alvoId ?? '')}</p>
@@ -579,6 +645,7 @@
 				{t('Por quê (opcional)')}
 				<input maxlength="280" bind:value={motivo} />
 			</label>
+			<div class="rascunho-da-proposta"><RascunhoGuardado texto={escrito ? texto || motivo || depois : ''} ondescartar={descartar} /></div>
 			{@render avisos()}
 			<div class="acoes">
 				<button class="botao">{t('Propor')}</button>

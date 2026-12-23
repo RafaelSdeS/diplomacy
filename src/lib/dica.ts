@@ -27,7 +27,9 @@ export function dica(texto: string | null | undefined, indisponivel = false) {
 			balao.hidden = false;
 			const r = alvo.getBoundingClientRect();
 			balao.style.left = `${Math.max(8, Math.min(r.left, innerWidth - balao.offsetWidth - 8))}px`;
-			balao.style.top = `${r.bottom + 6}px`;
+			// Passo 97: sem espaço embaixo (a barra presa ao pé, o fim de um painel), o balão fica em cima.
+			const embaixo = r.bottom + 6 + balao.offsetHeight <= innerHeight;
+			balao.style.top = `${embaixo ? r.bottom + 6 : Math.max(8, r.top - balao.offsetHeight - 6)}px`;
 		};
 		// Passo 64: no foco, só quando ele vem do teclado. O foco que o modal põe no primeiro
 		// botão ao abrir, depois de um clique, não cobre o conteúdo com o balão.

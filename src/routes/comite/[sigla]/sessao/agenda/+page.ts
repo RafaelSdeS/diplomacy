@@ -19,7 +19,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		// Passo 60: as alterações propostas na agenda do bureau, com as posições de cada delegação.
 		supabase
 			.from('alteracao_agenda')
-			.select('id, proposta_id, acao, ponto_id, depois_de, dentro, texto, motivo, status, delegacao(id, nome, bandeira), posicoes:posicao_alteracao(delegacao_id, posicao)')
+			.select('id, proposta_id, acao, ponto_id, depois_de, dentro, texto, motivo, status, criado_em, delegacao(id, nome, bandeira), posicoes:posicao_alteracao(delegacao_id, posicao)')
 			.eq('comite_id', comite.id)
 			.order('criado_em'),
 		supabase.from('delegacao').select('id', { count: 'exact', head: true }).eq('comite_id', comite.id)

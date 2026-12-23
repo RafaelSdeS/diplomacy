@@ -89,7 +89,7 @@ test('a sala lista as propostas ao lado do texto e diz de quem falta a posição
 	await expect(page.getByText(/^Quem propõe pelo bloco Cone Sul \d+: Chile\.$/)).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Conversa do bloco' })).toHaveAttribute('href', new RegExp(`conversa=bl:${bloco.data}$`));
 	await linha.click();
-	await page.getByRole('group', { name: /^Sua posição sobre: / }).getByRole('button', { name: 'Apoio' }).click();
+	await page.getByRole('dialog').getByRole('group', { name: /^Sua posição sobre: / }).getByRole('button', { name: 'Apoio' }).click();
 	await page.keyboard.press('Escape');
 	await expect(linha).not.toContainText('falta a sua posição');
 

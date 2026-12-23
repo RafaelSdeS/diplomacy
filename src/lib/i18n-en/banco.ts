@@ -233,6 +233,7 @@ export const BANCO: Record<string, string> = {
 	'Só quem preside a sessão aceita ou rejeita as propostas.': 'Only whoever chairs the session accepts or rejects proposals.',
 	'Só quem preside a sessão pode fazer isso.': 'Only the session chair can do this.',
 	'Só quem preside ou a mesa põe uma cláusula em foco.': 'Only the chair or the bureau puts a clause in focus.',
+	'Só quem propôs retira a proposta.': 'Only the proposer can withdraw the proposal.',
 	'Só se propõe no working paper da sala.': "Proposals go only in the room's working paper.",
 	'Só se propõe nos documentos da sala.': "Proposals are made only in the room's documents.",
 	'Só um documento enviado espera a mesa.': 'Only a submitted document waits for the bureau.',

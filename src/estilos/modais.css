@@ -18,6 +18,16 @@ dialog .formulario > .acoes:last-child {
 	background: var(--cor-fundo);
 }
 
+/* "Próxima sem a sua posição" e "Fechar" numa linha só: em tela estreita, o texto quebra no botão. */
+.modal-lateral > form.acoes {
+	flex-wrap: nowrap;
+}
+
+.modal-lateral > form.acoes .botao {
+	padding-inline: 0.75rem;
+	line-height: 1.2;
+}
+
 .sucesso {
 	margin: 0;
 	padding: 0.5rem 0.75rem;

@@ -110,6 +110,8 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [94](94-um-nome-para-cada-coisa.md) | Um nome para cada coisa (**pronto** em 23/12/2026) | 90 a 93 |
 | [95](95-onde-estou-e-os-blocos.md) | Onde estou, o que a proposta muda e os blocos à vista (**pronto** em 23/12/2026) | 91, 92 |
 | [96](96-apoio-a-propria-mocao.md) | Quem pede uma moção já vota a favor (**pronto** em 23/12/2026) | 16, 66 |
+| [97](97-propostas-num-toque.md) | Ler, comparar e se posicionar num toque (**pronto** em 23/12/2026) | 92, 95 |
+| [98](98-retirar-a-propria-proposta.md) | Quem propôs retira a própria proposta (**pronto** em 23/12/2026) | 63, 60, 97 |
 
 ## Melhorias depois da revisão
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Diferenca from '#lib/ui/Diferenca.svelte';
 	import RascunhoGuardado from '#lib/ui/RascunhoGuardado.svelte';
 	// Passo 58: um documento da mesa. O comitê lê a última publicação, ao vivo, e vê o que mudou
 	// desde a anterior; a mesa escreve o rascunho com a prévia ao lado e publica. Se outra pessoa
@@ -219,7 +220,7 @@
 		<section class="cartao cartao--destaque" aria-labelledby="t-conflito">
 			<h2 id="t-conflito">{t('{nome} salvou este documento às {hora}', { nome: conflito.autor, hora: conflito.hora })}</h2>
 			<p>{t('O seu texto não foi salvo. Veja o que muda do texto salvo para o seu e escolha.')}</p>
-			<p class="folha diferenca">{#each diferencaPorPalavra(conflito.corpo, corpo) as d, i (i)}{#if d.tipo === 'entrou'}<ins>{d.texto}</ins>{:else if d.tipo === 'saiu'}<del>{d.texto}</del>{:else}{d.texto}{/if}{/each}</p>
+			<p class="folha diferenca"><Diferenca trechos={diferencaPorPalavra(conflito.corpo, corpo)} /></p>
 			<div class="acoes">
 				<button class="botao" type="button" onclick={manterOMeu} {@attach dica(t('Salva o seu texto por cima do que a outra pessoa salvou.'))}>{t('Manter o meu texto')}</button>
 				<button class="botao botao--secundario" type="button" onclick={ficarComOSalvo} {@attach dica(t('Deixa o seu texto de lado e fica com o que a outra pessoa salvou.'))}>{t('Ficar com o texto salvo')}</button>
@@ -312,6 +313,6 @@
 <Modal bind:this={alteracoes} nome={t('Alterações')} classe="modal-largo">
 	<h3>{t('Alterações')}</h3>
 	<p class="suave">{t('Desde a publicação anterior: o que entrou está sublinhado; o que saiu, riscado.')}</p>
-	<p class="folha diferenca">{#each diferenca as d, i (i)}{#if d.tipo === 'entrou'}<ins>{d.texto}</ins>{:else if d.tipo === 'saiu'}<del>{d.texto}</del>{:else}{d.texto}{/if}{/each}</p>
+	<p class="folha diferenca"><Diferenca trechos={diferenca} /></p>
 	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
 </Modal>

@@ -15,6 +15,10 @@
 	text-decoration: line-through;
 }
 
+.diferenca del + ins {
+	margin-left: 0.2em;
+}
+
 .doc-mesa-situacao {
 	display: flex;
 	flex-wrap: wrap;
@@ -361,7 +365,8 @@
 	min-width: 0;
 }
 
-.linha-item--foco .selo {
+.linha-item--foco .selo,
+.proposta-aberta--realce .selo {
 	background: var(--cor-fundo);
 }
 
@@ -430,10 +435,12 @@ button.linha-item:hover,
 
 .linha-item--foco {
 	border-left-color: var(--cor-fio-dourado);
+	scroll-margin-block: 5rem; /* passo 97: ao abrir o texto nela, sobra o que vem antes e depois */
 }
 
 /* Passo 95: a cláusula (ou o item) da proposta sob o mouse, na lista ao lado, ou do painel aberto. */
-.linha-item.linha-item--realce {
+.linha-item.linha-item--realce,
+.proposta-aberta--realce {
 	outline: 2px solid var(--cor-fio-dourado);
 	outline-offset: -2px;
 	background: var(--cor-alerta-fundo);
@@ -457,6 +464,54 @@ button.linha-item:hover,
 
 .editor-lado .lista--compacta li:has(> .linha-item) {
 	padding: 0;
+}
+
+/* Passo 97: a posição se marca na própria linha, embaixo do que muda. */
+.editor-lado .lista--compacta li.proposta-aberta {
+	gap: 0;
+	padding-bottom: 0.6rem;
+}
+
+.proposta-aberta > .acoes {
+	margin: 0;
+	padding-left: calc(0.6rem + 3px);
+}
+
+/* O texto inteiro com a mudança marcada, no painel. */
+.proposta-muda {
+	display: block;
+	margin: 0.25rem 0;
+	font-family: var(--fonte-titulo);
+}
+
+/* No painel, a posição, "Retirar" e a decisão ficam juntas. */
+.modal-lateral .lista li > .acoes > .acoes {
+	margin: 0;
+}
+
+.rascunho-da-proposta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 0.75rem;
+	font-size: 0.9rem;
+}
+
+.rascunho-da-proposta p {
+	margin: 0;
+	color: var(--cor-texto-suave);
+}
+
+/* Presa ao pé do que se vê do texto, sem ocupar lugar nele. */
+.ir-ao-foco {
+	position: sticky;
+	bottom: 1rem;
+	z-index: 3;
+	display: flex;
+	align-items: end;
+	justify-content: center;
+	height: 0;
+	font-family: var(--fonte-ui);
 }
 
 .quem-propoe {
@@ -516,6 +571,11 @@ dialog.modal-lateral .lista li {
 }
 
 @media (max-width: 1023px) {
+	/* No celular, acima do menu e das ações presas ao pé. */
+	.ir-ao-foco {
+		bottom: calc(var(--altura-nav) + var(--altura-pe, 0px) + 0.75rem + env(safe-area-inset-bottom));
+	}
+
 	.sala-acoes {
 		display: flex;
 		gap: 0.5rem;

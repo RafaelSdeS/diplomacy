@@ -8,8 +8,9 @@
 	import { dica } from '#lib/dica.ts';
 	import { doTopico } from '#lib/ordem.ts';
 	import { aVista, realcar } from '#lib/realce.ts';
+	import { guardarRascunho, lerCampos } from '#lib/rascunho.ts';
 	import { preenchidos } from '#lib/itens.ts';
-	import { temConsenso, type Posicao } from '#lib/propostas.ts';
+	import { DESFECHO, temConsenso, type Posicao } from '#lib/propostas.ts';
 	import type { ItemEsboco } from '#lib/votacao.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import EditorDeItens from '#lib/ui/EditorDeItens.svelte';
@@ -17,6 +18,8 @@
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import ItemProposta from '#lib/ui/Proposta.svelte';
 	import PropostasAbertas from '#lib/ui/PropostasAbertas.svelte';
+	import ProximaProposta from '#lib/ui/ProximaProposta.svelte';
+	import RascunhoGuardado from '#lib/ui/RascunhoGuardado.svelte';
 	import TrilhaDoTopico from '#lib/ui/TrilhaDoTopico.svelte';
 	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
 	import Eraser from '@lucide/svelte/icons/eraser';
@@ -105,10 +108,24 @@
 	function irPara(novoModo: 'ver' | Acao) {
 		modo = novoModo;
 		tela.erro = '';
-		texto = novoModo === 'alterar' ? (alvo?.texto ?? '') : '';
-		depois = '';
-		dentro = false;
-		motivo = '';
+		const r = lerCampos<{ texto: string; depois: string; dentro: boolean; motivo: string }>(chaveDoRascunho(novoModo));
+		original = novoModo === 'alterar' ? (alvo?.texto ?? '') : '';
+		texto = r.texto ?? original;
+		depois = agenda?.pontos.some((p) => p.id === r.depois) ? r.depois! : '';
+		dentro = r.dentro ?? false;
+		motivo = r.motivo ?? '';
+	}
+	// Passo 97: o que foi escrito numa proposta fica no aparelho até ela ser feita ou descartada (como na sala).
+	const chaveDoRascunho = (m: 'ver' | Acao) => `proposta:${agenda?.id}:${m}:${alvoId ?? 'fim'}`;
+	let original = $state('');
+	const escrito = $derived((!!texto.trim() && texto !== original) || !!motivo.trim() || !!depois);
+	$effect(() => {
+		if (!painelAberto || modo === 'ver') return;
+		guardarRascunho(chaveDoRascunho(modo), escrito ? JSON.stringify({ texto, depois, dentro, motivo }) : '');
+	});
+	function descartar() {
+		guardarRascunho(chaveDoRascunho(modo), '');
+		irPara(modo);
 	}
 	const TITULO = $derived<Record<Acao, string>>({
 		alterar: t('Mudar o texto'),
@@ -136,6 +153,7 @@
 		);
 		// Feita, o painel volta ao item, com a alteração na lista; o item novo do fim fecha.
 		if (ok) {
+			guardarRascunho(chaveDoRascunho(acao), '');
 			if (alvoId) modo = 'ver';
 			else painelAberto = false;
 		}
@@ -159,12 +177,18 @@
 							? t('Incluir "{texto}" dentro de "{outro}"', { texto: a.texto ?? '', outro: textoDe(a.depois_de) })
 							: t('Incluir "{texto}" depois de "{outro}"', { texto: a.texto ?? '', outro: textoDe(a.depois_de) })
 						: t('Incluir "{texto}" no fim', { texto: a.texto ?? '' });
+	// Passo 97: numa mudança de texto, o de hoje e o proposto, para mostrar só o que muda.
+	const muda = (a: Alteracao) => (a.acao === 'alterar' && textoDe(a.ponto_id) ? { antes: textoDe(a.ponto_id), depois: a.texto ?? '' } : undefined);
 	const minhaPosicao = (a: Alteracao) => (podeAlterar ? a.posicoes.find((x) => x.delegacao_id === minhaVoz)?.posicao : undefined);
 	const consenso = (a: Alteracao) => temConsenso(a.posicoes, data.totalDelegacoes);
 	const lugar = (a: Alteracao) => (a.acao === 'incluir' ? a.depois_de : a.ponto_id);
 	// Passo 95: o item da linha sob o mouse, ao lado, ou o do painel aberto ('': os itens novos no fim).
 	let apontado = $state<string>();
 	const destaque = $derived(painelAberto ? (alvoId ?? '') : apontado);
+	// Passo 97: o sentido contrário, o item sob o mouse na agenda: a lista destaca as propostas dele.
+	let naAgenda = $state<string>();
+	// A próxima proposta sem a posição de quem lê, fora do item aberto (as dele já estão à vista).
+	const proxima = $derived(eu ? abertas.find((a) => !minhaPosicao(a) && lugar(a) !== alvoId) : undefined);
 	const marcar = (a: Alteracao, p: Posicao | null) => executar(supabase.rpc('marcar_posicao_alteracao', { p_alteracao: a.id, p_posicao: p as string }));
 	const decidir = (a: Alteracao, aceitar: boolean) =>
 		executar(
@@ -197,7 +221,7 @@
 			{@const n = doItem(ponto.id).length}
 			<li>
 				{#if aberta}
-					<button class={['linha-item', destaque === ponto.id && 'linha-item--realce']} type="button" aria-haspopup="dialog" onclick={() => abrir(ponto.id)} {@attach aVista(destaque === ponto.id)}>{@render linha(ponto, n)}</button>
+					<button class={['linha-item', destaque === ponto.id && 'linha-item--realce']} type="button" aria-haspopup="dialog" data-lugar={ponto.id} onclick={() => abrir(ponto.id)} {@attach aVista(destaque === ponto.id)}>{@render linha(ponto, n)}</button>
 				{:else}
 					<span class="linha-item">{@render linha(ponto, n)}</span>
 				{/if}
@@ -213,6 +237,8 @@
 	<ItemProposta
 		sigla={data.comite.sigla}
 		texto={descrever(a)}
+		muda={muda(a)}
+		quando={a.criado_em}
 		autor={a.delegacao}
 		motivo={a.motivo}
 		posicoes={a.posicoes}
@@ -220,6 +246,7 @@
 		minha={minhaPosicao(a)}
 		onmarcar={podeAlterar ? (p) => marcar(a, p) : undefined}
 		ondecidir={ehMesa || data.podePresidir ? (aceitar) => decidir(a, aceitar) : undefined}
+		onretirar={podeAlterar && (a.delegacao?.id ?? null) === minhaVoz ? () => executar(supabase.rpc('retirar_alteracao_agenda', { p_alteracao: a.id }), t('Proposta retirada.')) : undefined}
 	/>
 {/snippet}
 
@@ -268,7 +295,7 @@
 		{/if}
 	{:else}
 		<div class="editor-topico">
-			<article class={['cartao', !agenda.adotada && 'cartao--destaque']} aria-labelledby="t-agenda">
+			<article class={['cartao', !agenda.adotada && 'cartao--destaque']} aria-labelledby="t-agenda" {@attach realcar((x) => (naAgenda = x))}>
 				<div class="cartao-timbre">
 					<h3 id="t-agenda">{agenda.adotada ? t('Agenda adotada') : t('Agenda da mesa')}</h3>
 					{#if agenda.delegacao}<NomeDelegacao sigla={data.comite.sigla} delegacao={agenda.delegacao} />{/if}
@@ -316,7 +343,7 @@
 				</div>
 				{@render arvore(agenda.pontos, null)}
 				{#if doItem(null).length}
-					<button class={['linha-item linha-item--novas', destaque === '' && 'linha-item--realce']} type="button" aria-haspopup="dialog" onclick={() => abrir(null)} {@attach aVista(destaque === '')}>
+					<button class={['linha-item linha-item--novas', destaque === '' && 'linha-item--realce']} type="button" aria-haspopup="dialog" data-lugar="" onclick={() => abrir(null)} {@attach aVista(destaque === '')}>
 						<span>{doItem(null).length === 1 ? t('1 item novo proposto') : t('{n} itens novos propostos', { n: doItem(null).length })}</span>
 						{#if doItem(null).some(consenso)}<span class="selo selo--ok">{t('consenso')}</span>{/if}
 					</button>
@@ -332,12 +359,18 @@
 							: t('Clique num item para propor uma mudança. Toda delegação marca a posição; quem preside ou a mesa aceita ou rejeita depois do debate. No fim, a mesa registra a adoção.')}
 				</p>
 				{#if aberta}
-					<PropostasAbertas
-						itens={abertas.map((a) => ({ id: a.id, texto: descrever(a), lugar: lugar(a), posicoes: a.posicoes }))}
-						delegacoes={data.totalDelegacoes}
-						eu={minhaVoz}
-						onabrir={abrir}
-					/>
+					{#key agenda.id}
+						<PropostasAbertas
+							itens={abertas.map((a) => ({ ...a, texto: descrever(a), muda: muda(a), lugar: lugar(a) }))}
+							delegacoes={data.totalDelegacoes}
+							comite={data.comite.id}
+							documento={agenda.id}
+							eu={minhaVoz}
+							realce={naAgenda}
+							onabrir={abrir}
+							onmarcar={(id, p) => executar(supabase.rpc('marcar_posicao_alteracao', { p_alteracao: id, p_posicao: p as string }))}
+						/>
+					{/key}
 				{/if}
 				{#if respondidas.length}
 					<details>
@@ -346,7 +379,7 @@
 							{#each respondidas as a (a.id)}
 								<li data-lugar={lugar(a) ?? undefined}>
 									<span>{descrever(a)}</span>
-									<span class="selo {a.status === 'aceita' ? 'selo--ok' : 'selo--erro'}">{a.status === 'aceita' ? t('aceita') : t('rejeitada')}</span>
+									<span class={['selo', DESFECHO()[a.status].selo]}>{DESFECHO()[a.status].nome}</span>
 								</li>
 							{/each}
 						</ul>
@@ -430,7 +463,10 @@
 				{#each doItem(alvoId) as a (a.id)}{@render proposta(a)}{:else}<li class="suave">{t('Nenhuma proposta aberta.')}</li>{/each}
 			</ul>
 		{/if}
-		<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
+		<form method="dialog" class="acoes">
+			{#if proxima}<ProximaProposta onclick={() => abrir(lugar(proxima))} />{/if}
+			<button class="botao botao--secundario">{t('Fechar')}</button>
+		</form>
 	{:else}
 		<form class="formulario" onsubmit={proporAlteracao}>
 			{#if alvo}<p class="rotulo">{alvo.texto}</p>{/if}
@@ -456,6 +492,7 @@
 				{t('Por quê (opcional)')}
 				<input maxlength="280" bind:value={motivo} />
 			</label>
+			<div class="rascunho-da-proposta"><RascunhoGuardado texto={escrito ? texto || motivo || depois : ''} ondescartar={descartar} /></div>
 			{@render avisos()}
 			<div class="acoes">
 				<button class="botao" {@attach dica(t('A proposta vai à sala, que debate e marca a posição.'))}>{t('Propor')}</button>

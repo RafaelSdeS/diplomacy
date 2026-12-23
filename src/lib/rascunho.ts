@@ -11,6 +11,15 @@ export function lerRascunho(chave: string) {
 	}
 }
 
+/** Passo 97: vários campos num rascunho só (guardados com JSON.stringify). */
+export function lerCampos<T extends object>(chave: string): Partial<T> {
+	try {
+		return JSON.parse(lerRascunho(chave) || '{}');
+	} catch {
+		return {};
+	}
+}
+
 /** Passo 44: ao sair da conta, nenhum rascunho fica no aparelho. */
 export function esquecerRascunhos() {
 	try {

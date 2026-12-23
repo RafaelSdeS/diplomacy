@@ -40,11 +40,25 @@ export function marcarLida(comite: string, ...conversas: string[]) {
 	dispatchEvent(new Event('lidas'));
 }
 
-/** Passo 58: a publicação lida de cada documento da mesa; "novo" se nunca lido, "alterado" se mudou. */
-export function marcarPublicacaoLida(comite: string, documento: string, versao: number) {
+function guardarLida(comite: string, item: string, valor: number) {
 	const lidas = lerLidas(comite);
-	lidas[`dm:${documento}`] = versao;
-	localStorage.setItem(chave(comite), JSON.stringify(lidas));
+	lidas[item] = valor;
+	try {
+		localStorage.setItem(chave(comite), JSON.stringify(lidas));
+	} catch {
+		// sem armazenamento: o "novo" só não sobrevive à visita
+	}
 }
+
+/** Passo 58: a publicação lida de cada documento da mesa; "novo" se nunca lido, "alterado" se mudou. */
+export const marcarPublicacaoLida = (comite: string, documento: string, versao: number) => guardarLida(comite, `dm:${documento}`, versao);
 export const seloDaPublicacao = (lidas: Record<string, number>, documento: string, versao: number) =>
 	!lidas[`dm:${documento}`] ? 'novo' : lidas[`dm:${documento}`] < versao ? 'alterado' : null;
+
+/**
+ * Passo 97: a última proposta vista em cada texto, pela hora dela (do servidor: o relógio do aparelho não
+ * conta). Na primeira visita não há "antes": nada do que já estava lá é novo.
+ */
+const ultima = (propostas: { criado_em: string }[]) => Math.max(0, ...propostas.map((p) => Date.parse(p.criado_em)));
+export const propostasVistasAte = (comite: string, texto: string, propostas: { criado_em: string }[]) => lerLidas(comite)[`pr:${texto}`] ?? ultima(propostas);
+export const marcarPropostasVistas = (comite: string, texto: string, propostas: { criado_em: string }[]) => guardarLida(comite, `pr:${texto}`, ultima(propostas));

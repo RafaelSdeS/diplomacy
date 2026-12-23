@@ -4,12 +4,20 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { contar, POSICOES, temConsenso, type Posicao, type Posicoes } from '#lib/propostas.ts';
+	import { mudanca } from '#lib/diferenca.ts';
 	import Confirmar from './Confirmar.svelte';
+	import Diferenca from './Diferenca.svelte';
+	import MarcarPosicao from './MarcarPosicao.svelte';
 	import NomeDelegacao from './NomeDelegacao.svelte';
+	import Quando from './Quando.svelte';
 
 	type Props = {
 		sigla: string;
 		texto: string;
+		/** Passo 97: numa mudança de texto, o de hoje e o proposto, para mostrar só o que muda. */
+		muda?: { antes: string; depois: string };
+		/** Quando foi proposta. */
+		quando: string;
 		/** Sem delegação, é da mesa. */
 		autor: { id: string; nome: string; bandeira: string | null } | null;
 		bloco?: string;
@@ -20,8 +28,10 @@
 		minha?: string;
 		onmarcar?: (p: Posicao | null) => void;
 		ondecidir?: (aceitar: boolean) => unknown;
+		/** Passo 98: só para quem propôs. */
+		onretirar?: () => unknown;
 	};
-	let { sigla, texto, autor, bloco, motivo, posicoes, delegacoes, minha, onmarcar, ondecidir }: Props = $props();
+	let { sigla, texto, muda, quando, autor, bloco, motivo, posicoes, delegacoes, minha, onmarcar, ondecidir, onretirar }: Props = $props();
 
 	const P = $derived(Object.entries(POSICOES()) as [Posicao, ReturnType<typeof POSICOES>[Posicao]][]);
 	const consenso = $derived(temConsenso(posicoes, delegacoes));
@@ -29,9 +39,16 @@
 
 <li>
 	<span>
-		<strong>{texto}</strong>
+		{#if muda}
+			<!-- Quem ouve a tela recebe a frase inteira; quem vê, as palavras que saem e as que entram. -->
+			<strong class="so-leitor">{texto}</strong>
+			<strong aria-hidden="true">{t('Mudar o texto')}</strong>
+			<span class="diferenca proposta-muda" aria-hidden="true"><Diferenca trechos={mudanca(muda.antes, muda.depois)} /></span>
+		{:else}
+			<strong>{texto}</strong>
+		{/if}
 		<span class="detalhe">
-			{#if autor}<NomeDelegacao {sigla} delegacao={autor} />{:else}{t('Mesa')}{/if}{#if bloco}{` · ${bloco}`}{/if}{#if motivo}{` · ${motivo}`}{/if}
+			{#if autor}<NomeDelegacao {sigla} delegacao={autor} />{:else}{t('Mesa')}{/if}{#if bloco}{` · ${bloco}`}{/if}{#if motivo}{` · ${motivo}`}{/if}{' · '}<Quando iso={quando} />
 		</span>
 		{#each P as [p, x] (p)}
 			{@const n = contar(posicoes, p)}
@@ -41,17 +58,17 @@
 	</span>
 	<span class="acoes">
 		{#if onmarcar}
-			<span class="acoes" role="group" aria-label={t('Sua posição sobre: {proposta}', { proposta: texto })}>
-				{#each P as [p, x] (p)}
-					<button
-						class={['botao botao--pequeno', minha !== p && 'botao--secundario']}
-						type="button"
-						aria-pressed={minha === p}
-						{@attach dica(x.dica)}
-						onclick={() => onmarcar(minha === p ? null : p)}>{x.nome}</button
-					>
-				{/each}
-			</span>
+			<MarcarPosicao proposta={texto} {minha} {onmarcar} />
+		{/if}
+		{#if onretirar}
+			<Confirmar
+				classe="botao botao--secundario botao--pequeno"
+				rotulo={t('Retirar a proposta')}
+				nome={t('Retirar a proposta: {proposta}', { proposta: texto })}
+				pergunta={t('Retirar a sua proposta?')}
+				explicacao={t('Ela sai do debate, com as posições que a sala já marcou. Para voltar atrás, é preciso propor de novo.')}
+				acao={onretirar}
+			/>
 		{/if}
 		{#if ondecidir}
 			<span class="acoes" role="group" aria-label={t('Decidir: {proposta}', { proposta: texto })}>

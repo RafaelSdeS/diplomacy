@@ -18,3 +18,10 @@ export const contar = (posicoes: Posicoes, p: Posicao) => posicoes.filter((x) =>
  * o consenso se forma no debate.
  */
 export const temConsenso = (posicoes: Posicoes, delegacoes: number) => !contar(posicoes, 'contra') && contar(posicoes, 'apoio') >= Math.ceil(delegacoes / 2);
+
+/** Passo 98: como uma proposta saiu do debate. */
+export const DESFECHO = (): Record<string, { nome: string; selo: string }> => ({
+	aceita: { nome: t('aceita'), selo: 'selo--ok' },
+	recusada: { nome: t('rejeitada'), selo: 'selo--erro' },
+	retirada: { nome: t('retirada'), selo: '' }
+});

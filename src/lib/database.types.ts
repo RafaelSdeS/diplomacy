@@ -2845,6 +2845,9 @@ isOneToOne: false
 "retirar_adocao":
 { Args: { "p_proposta": string }; Returns: undefined
                            },
+"retirar_alteracao_agenda":
+{ Args: { "p_alteracao": string }; Returns: undefined
+                           },
 "retirar_dpo":
 { Args: { "p_dpo": string,"p_motivo": string }; Returns: string
                            },
@@ -2853,6 +2856,9 @@ isOneToOne: false
                            },
 "retirar_ponto":
 { Args: { "p_ponto": string }; Returns: undefined
+                           },
+"retirar_proposta":
+{ Args: { "p_proposta": string }; Returns: undefined
                            },
 "retomar":
 { Args: { "p_comite": string,"p_relogio"?: string }; Returns: undefined

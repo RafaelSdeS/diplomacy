@@ -110,7 +110,7 @@ test('a proposta sob o mouse, ou no foco do teclado, destaca a cláusula e a tra
 	await page.keyboard.press('Escape');
 	await expect(painel).toBeHidden();
 	// Quem propõe vê na lista a própria posição, sem ter marcado nada.
-	await expect(item).toContainText('Sua posição: Apoio');
+	await expect(lista.getByRole('group', { name: /Texto novo da 10/ }).getByRole('button', { name: 'Apoio' })).toHaveAttribute('aria-pressed', 'true');
 	const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
 	expect(violations).toEqual([]);
 });
