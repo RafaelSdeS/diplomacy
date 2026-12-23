@@ -67,7 +67,6 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Cláusula': 'Clause',
 	'Cláusulas': 'Clauses',
 	'Cláusulas novas propostas': 'Proposed new clauses',
-	'Com consenso': 'With consensus',
 	'Comentar': 'Comment',
 	'Comentário': 'Comment',
 	'Comentário apagado.': 'Comment deleted.',

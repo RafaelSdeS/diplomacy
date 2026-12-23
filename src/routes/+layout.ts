@@ -8,7 +8,7 @@ import type { LayoutLoad } from './$types';
 export const ssr = false;
 
 // Telas que abrem sem login.
-const PUBLICAS = new Set(['/entrar', '/entrar/cracha', '/estilo', '/privacidade', '/sobre']);
+const PUBLICAS = new Set(['/conheca', '/entrar', '/entrar/cracha', '/estilo', '/privacidade', '/sobre']);
 const ehPublica = (caminho: string) => PUBLICAS.has(caminho) || caminho.startsWith('/verificar/');
 // Passo 74: as telas da secretaria pedem a sessão confirmada com o código do aplicativo
 // autenticador (o banco recusa os poderes da secretaria sem ele).
@@ -23,6 +23,9 @@ export const load: LayoutLoad = async ({ url, depends }) => {
 	} = await supabase.auth.getSession();
 
 	if (!session) {
+		// Passo 85: o endereço do app, sem sessão, abre a apresentação. Um link de e-mail vencido ou
+		// um login do Google recusado também volta ao "/", com o erro no endereço: esse segue para entrar.
+		if (url.pathname === '/' && !/[?#&]error=/.test(location.href)) redirect(307, '/conheca');
 		if (!publica) redirect(307, '/entrar');
 		return { usuario: null, nome: null, participacoes: [], duasEtapas: false };
 	}

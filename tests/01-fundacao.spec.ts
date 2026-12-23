@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { CONTAS, entrar } from './ajuda.ts';
 
 // Telas que abrem sem login (desde o passo 03, a página inicial exige login).
-const rotas = ['/entrar', '/estilo'];
+const rotas = ['/conheca', '/entrar', '/estilo'];
 const temas = ['light', 'dark'] as const;
 
 for (const rota of rotas) {

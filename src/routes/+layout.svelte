@@ -13,7 +13,7 @@
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
-	import { idioma } from '#lib/i18n.svelte.ts';
+	import { definirIdioma, idioma } from '#lib/i18n.svelte.ts';
 	import { alternarIdioma, alternarTema, aparencia, definirAparencia, saida, tema, temaAtual, TROCAR_IDIOMA } from '#lib/preferencias.svelte.ts';
 	import { bureauPreside } from '#lib/sessao.ts';
 	import Gavel from '@lucide/svelte/icons/gavel';
@@ -280,6 +280,11 @@
 	});
 	// O ícone do tema mostra para onde ele vai (a lua leva ao escuro).
 	const escuro = $derived(tema.escolhido ? tema.escolhido === 'dark' : typeof matchMedia !== 'undefined' && temaAtual() === 'dark');
+	// Passo 85: sem conta (na apresentação), o idioma vale até recarregar; com conta, fica no perfil.
+	function trocarIdioma() {
+		if (data.usuario) void alternarIdioma(data.usuario.id);
+		else definirIdioma(idioma.atual === 'en' ? 'pt' : 'en');
+	}
 	async function pedirSaida() {
 		pendentes = (await caixa.pendentes()).length;
 		semRedeAoSair = false;
@@ -316,6 +321,19 @@
 
 {#snippet contagemNovas()}
 	<span class="contagem-menu">{mensagensNovas.n}<span class="so-leitor"> {mensagensNovas.n === 1 ? t('não lida') : t('não lidas')}</span></span>
+{/snippet}
+
+{#snippet botaoIdioma()}
+	<button
+		class={['botao botao--secundario botao--pequeno', comMenu && 'so-largo']}
+		type="button"
+		aria-label={idioma.atual === 'en' ? `EN · ${TROCAR_IDIOMA.pt}` : `PT · ${TROCAR_IDIOMA.en}`}
+		onclick={trocarIdioma}
+		{@attach dica(t('Muda o idioma do app entre português e inglês.'))}
+	>
+		<Languages aria-hidden="true" size={16} strokeWidth={1.75} />
+		{idioma.atual === 'en' ? 'EN' : 'PT'}
+	</button>
 {/snippet}
 
 <svelte:window onkeydown={atalhoIrPara} />
@@ -419,16 +437,7 @@
 					>
 						{#if escuro}<Sun aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Moon aria-hidden="true" size={16} strokeWidth={1.75} />{/if}
 					</button>
-					<button
-						class={['botao botao--secundario botao--pequeno', comMenu && 'so-largo']}
-						type="button"
-						aria-label={idioma.atual === 'en' ? `EN · ${TROCAR_IDIOMA.pt}` : `PT · ${TROCAR_IDIOMA.en}`}
-						onclick={() => data.usuario && alternarIdioma(data.usuario.id)}
-						{@attach dica(t('Muda o idioma do app entre português e inglês.'))}
-					>
-						<Languages aria-hidden="true" size={16} strokeWidth={1.75} />
-						{idioma.atual === 'en' ? 'EN' : 'PT'}
-					</button>
+					{@render botaoIdioma()}
 					{#if comMenu}
 						<a
 							class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
@@ -478,6 +487,8 @@
 						</form>
 					</Modal>
 				</div>
+			{:else if page.url.pathname === '/conheca'}
+				{@render botaoIdioma()}
 			{/if}
 		</header>
 

@@ -12,7 +12,8 @@ async function semErrosDeAcessibilidade(page: import('@playwright/test').Page) {
 }
 
 test('sem login, qualquer tela leva a /entrar', async ({ page }) => {
-	for (const rota of ['/', '/secretaria/participantes', '/sem-acesso']) {
+	// Um login recusado ou um link vencido volta ao "/" com o erro: segue para entrar (passo 85).
+	for (const rota of ['/?error=access_denied', '/#error=access_denied', '/secretaria/participantes', '/sem-acesso']) {
 		await page.goto(rota);
 		await expect(page).toHaveURL(/\/entrar$/);
 	}
@@ -27,7 +28,21 @@ test('entra e sai com e-mail e senha', async ({ page }) => {
 	await sair(page);
 	await expect(page).toHaveURL(/\/entrar$/);
 	await page.goto('/');
+	await expect(page).toHaveURL(/\/conheca$/);
+});
+
+// Passo 85: a apresentação, para quem chega sem conta.
+test('sem login, o endereço do app abre a apresentação, em português e em inglês', async ({ page }) => {
+	await page.goto('/');
+	await expect(page).toHaveURL(/\/conheca$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Da placa levantada à resolução aprovada' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Levar para o meu evento' }).first()).toHaveAttribute('href', /^mailto:/);
+	// Quem já tem conta acha o "Entrar" sem rolar, e o idioma escolhido vai junto.
+	await expect(page.getByRole('link', { name: 'Entrar' }).first()).toBeInViewport({ ratio: 1 });
+	await page.getByRole('button', { name: 'Switch the app to English' }).click();
+	await page.getByRole('link', { name: 'Sign in' }).first().click();
 	await expect(page).toHaveURL(/\/entrar$/);
+	await expect(page.getByRole('heading', { level: 1, name: 'Sign in' })).toBeVisible();
 });
 
 test('senha errada mostra um aviso e não entra', async ({ page }) => {

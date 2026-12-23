@@ -98,6 +98,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [82](82-escrever.md) | Escrever, com a ação sempre à vista (**pronto** em 22/12/2026): no celular, propor e assinar presas ao pé do documento; na matéria, "Publicar" sempre à vista e o opcional em "Mais detalhes" | 11, 64, 66, 67 e 79 |
 | [83](83-press-e-cronograma.md) | Press e Cronograma: primeiro o seu comitê e o agora (**pronto** em 22/12/2026): capa com as matérias do comitê da pessoa em destaque e as dos outros em lista; cronograma a partir de agora, com "Já passou" recolhido | 04, 11 e 79 |
 | [84](84-secretaria.md) | A Secretaria: primeiro quem precisa de ajuda (**pronto** em 22/12/2026): sala de controle em três grupos, participantes aos poucos, comitês em linhas que abrem um painel, confirmação para revogar crachá e apagar conta | 71, 73, 74 e 79 |
+| [85](85-apresentacao.md) | A página de apresentação (**pronto** em 23/12/2026): quem abre o endereço sem conta vê o que é o app, com as peças dele como ilustração, e acha "Entrar" e o contato sem rolar | 03, 18 e 42 |
 
 ## Melhorias depois da revisão
 

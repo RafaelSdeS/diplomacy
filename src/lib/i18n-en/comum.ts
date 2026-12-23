@@ -11,6 +11,7 @@ export const COMUM: Record<string, string> = {
 	'A fila de notas da crise': 'The crisis notes queue',
 	'A palavra': 'The floor',
 	'A palavra segue a ordem das placas.': 'The floor follows the order of the placards.',
+	'A seguir': 'Up next',
 	'Aberta': 'Open',
 	'Abre a agenda do tópico, com os itens e as propostas.':
 		"Opens the topic's agenda, with its items and proposals.",
@@ -128,6 +129,7 @@ export const COMUM: Record<string, string> = {
 	'Chegadas': 'Arrivals',
 	'Coletiva': 'Press conference',
 	'Com a palavra': 'Has the floor',
+	'Com consenso': 'With consensus',
 	'Começar os discursos de abertura': 'Start the opening speeches',
 	'Comitê': 'Committee',
 	'comitê': 'committee',

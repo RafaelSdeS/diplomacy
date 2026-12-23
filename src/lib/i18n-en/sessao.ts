@@ -46,7 +46,6 @@ export const SESSAO: Record<string, string> = {
 	'A sala adotou a agenda do tópico {n}?': 'Did the room adopt the agenda of topic {n}?',
 	'A sala vota esta moção agora.':
 		'The room votes on this motion now.',
-	'A seguir': 'Up next',
 	'A sessão ao vivo do comitê: placa, pontos e votos.':
 		"The committee's live session: placard, points and votes.",
 	'A tela do projetor, para a sala.':

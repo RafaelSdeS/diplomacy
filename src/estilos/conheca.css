@@ -1,0 +1,278 @@
+/* A página de apresentação (passo 85): a abertura com o telão, as peças do app e o convite. */
+
+/* As faixas vão de ponta a ponta; cada seção cuida do próprio respiro. */
+main:has(> .conheca) {
+	padding: 0;
+}
+
+main:has(> .conheca) > .caminho {
+	margin: 0;
+	padding: 0.75rem var(--conheca-lado) 0;
+}
+
+main:has(> .conheca),
+.conheca {
+	--conheca-lado: max(1rem, (100% - 72rem) / 2);
+}
+
+.conheca > section {
+	padding: 2.5rem var(--conheca-lado);
+}
+
+.conheca figure {
+	margin: 0;
+}
+
+.conheca figcaption {
+	margin-top: 0.6rem;
+	color: var(--cor-texto-suave);
+	font-size: 0.9rem;
+}
+
+/* A abertura */
+
+.conheca-abertura {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2rem;
+	align-items: center;
+}
+
+.conheca-abertura h1 {
+	margin: 0 0 1rem;
+	font-size: clamp(2.1rem, 5vw, 3.5rem);
+	line-height: 1.1;
+	text-wrap: balance;
+}
+
+.conheca-resumo {
+	max-width: 34rem;
+	font-size: 1.125rem;
+}
+
+/* O telão em miniatura: as mesmas cores do de verdade (.telao), nos dois temas. */
+.conheca-telao {
+	--cor-texto-suave: #d5deea;
+	--cor-linha: #3a5078;
+
+	display: grid;
+	gap: 1.25rem;
+	padding: 1.25rem;
+	border: 1px solid var(--cor-linha);
+	background: #071d41;
+	color: #ffffff;
+}
+
+.conheca-telao p {
+	margin: 0;
+}
+
+.conheca-telao svg {
+	color: var(--cor-fio-dourado);
+	vertical-align: -0.15em;
+}
+
+.conheca-telao-topo {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem 1.5rem;
+	padding-bottom: 0.85rem;
+	border-bottom: 2px solid var(--cor-fio-dourado);
+	color: var(--cor-texto-suave);
+}
+
+.conheca-telao-topo strong {
+	color: #ffffff;
+	font-family: var(--fonte-titulo);
+	font-size: 1.2rem;
+}
+
+.conheca-telao-nome {
+	display: flex;
+	align-items: center;
+	gap: 0.85rem;
+	font-family: var(--fonte-titulo);
+	font-size: clamp(2rem, 4.5vw, 3rem);
+	font-weight: 600;
+	line-height: 1.15;
+}
+
+.conheca-telao-nome .bandeira {
+	width: 3.5rem;
+}
+
+.conheca-telao-tempo {
+	font-family: var(--fonte-mono);
+	font-size: clamp(3.5rem, 9vw, 6rem);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.1;
+}
+
+.conheca-telao-fila ol {
+	margin: 0;
+	padding-left: 1.4rem;
+}
+
+.conheca-telao-fila li {
+	padding: 0.4rem 0;
+	border-bottom: 1px solid var(--cor-linha);
+}
+
+/* As peças: o documento é o centro do trabalho e ocupa a altura das outras duas. */
+
+.conheca-secao {
+	background: var(--cor-fundo);
+	border-top: var(--linha);
+}
+
+.conheca-secao:nth-of-type(odd) {
+	background: none;
+}
+
+.conheca-secao > h2,
+.conheca-fim > h2 {
+	margin: 0 0 1.25rem;
+	padding: 0;
+	border: 0;
+	font-size: clamp(1.5rem, 3vw, 2rem);
+	text-wrap: balance;
+}
+
+.conheca-pecas {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 2.5rem;
+}
+
+.conheca-pecas h3 {
+	margin: 0 0 0.35rem;
+	font-size: 1.25rem;
+}
+
+.conheca-pecas .cartao {
+	max-width: none;
+}
+
+.conheca-pecas .cartao p {
+	margin: 0;
+}
+
+.conheca-pecas .grade-votos {
+	margin: 0;
+}
+
+.conheca-proposta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	margin: 0 0 1rem;
+	padding: 0.6rem 0.75rem;
+	border-left: 3px solid var(--cor-fio-dourado);
+	background: var(--cor-superficie);
+	font-family: var(--fonte-ui);
+}
+
+.conheca .ficha {
+	margin: 0;
+}
+
+.conheca .ficha dt {
+	font-family: var(--fonte-titulo);
+	font-size: 1.125rem;
+	color: var(--cor-marinho);
+}
+
+.conheca-garantias {
+	display: grid;
+	gap: 1.25rem 2.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.conheca-garantias strong {
+	display: block;
+}
+
+/* O convite, na faixa marinho, com as cores de fundo escuro do cabeçalho (.timbre). */
+.conheca-fim {
+	--cor-fundo: var(--cor-faixa);
+	--cor-marinho: var(--cor-sobre-faixa);
+	--cor-marinho-suave: rgb(255 255 255 / 0.12);
+	--cor-sobre-marinho: var(--cor-faixa);
+	--cor-foco: var(--cor-sobre-faixa);
+
+	border-top: 2px solid var(--cor-fio-dourado);
+	background: var(--cor-faixa);
+	color: var(--cor-sobre-faixa);
+}
+
+.conheca-links {
+	margin: 1.5rem 0 0;
+	font-size: 0.9rem;
+}
+
+/* No celular, a marca e o botão de idioma dividem uma linha. */
+@media (max-width: 639px) {
+	.timbre:has(> .botao) {
+		flex-wrap: nowrap;
+	}
+
+	.timbre:has(> .botao) .marca-nome {
+		font-size: 0.75rem;
+		line-height: 1.3;
+	}
+
+	.timbre > .botao {
+		flex: none;
+	}
+}
+
+@media (min-width: 640px) {
+	.conheca-telao {
+		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+		align-items: center;
+		padding: 1.75rem;
+	}
+
+	.conheca-telao-topo {
+		grid-column: 1 / -1;
+	}
+
+	.conheca-garantias {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 1024px) {
+	main:has(> .conheca),
+	.conheca {
+		--conheca-lado: max(2.5rem, (100% - 72rem) / 2);
+	}
+
+	.conheca > section {
+		padding-block: 4rem;
+	}
+
+	.conheca-abertura {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: 3.5rem;
+	}
+
+	.conheca-pecas {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+		gap: 2.5rem 3.5rem;
+	}
+
+	.conheca-documento {
+		grid-row: span 2;
+	}
+
+	.conheca-garantias {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
