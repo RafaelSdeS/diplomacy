@@ -101,6 +101,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [85](85-apresentacao.md) | A página de apresentação (**pronto** em 23/12/2026): quem abre o endereço sem conta vê o que é o app, com as peças dele como ilustração, e acha "Entrar" e o contato sem rolar | 03, 18 e 42 |
 | [86](86-logo.md) | A nova logo (**pronto** em 23/12/2026): um "D" que é um globo de linhas com a haste dourada, no lugar da placa; na aba do navegador, uma versão com menos linhas | 27 e 42 |
 | [87](87-por-que-e-como-testar.md) | A apresentação responde por que usar e como testar (**pronto** em 23/12/2026): um teste de 1 minuto sem conta, a comparação com o que se usa hoje, a sessão guiada e as dúvidas de quem organiza | 78 e 85 |
+| [88](88-globo-e-tema-na-apresentacao.md) | O globo da logo no fundo da apresentação e o botão de tema para quem está sem conta (**pronto** em 23/12/2026) | 86 e 87 |
 
 ## Melhorias depois da revisão
 

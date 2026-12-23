@@ -70,6 +70,12 @@ test('sem login, o endereço do app abre a apresentação, em português e em in
 	await expect(page.getByRole('link', { name: 'Levar para o meu evento' }).first()).toHaveAttribute('href', /^mailto:/);
 	// Quem já tem conta acha o "Entrar" sem rolar, e o idioma escolhido vai junto.
 	await expect(page.getByRole('link', { name: 'Entrar' }).first()).toBeInViewport({ ratio: 1 });
+	// Sem conta, o tema também se troca, e fica neste aparelho.
+	await page.emulateMedia({ colorScheme: 'light' });
+	await page.getByRole('button', { name: 'Usar o tema escuro' }).click();
+	await page.reload();
+	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+	await expect(page.getByRole('button', { name: 'Usar o tema claro' })).toBeVisible();
 	await page.getByRole('button', { name: 'Switch the app to English' }).click();
 	await page.getByRole('link', { name: 'Sign in' }).first().click();
 	await expect(page).toHaveURL(/\/entrar$/);

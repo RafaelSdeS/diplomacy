@@ -239,6 +239,39 @@ main:has(> .conheca),
 	font-weight: 600;
 }
 
+/* O globo da logo, tracejado, no fundo da abertura e da faixa final. Só no notebook, onde sobra
+   espaço: as linhas não passam atrás de texto. */
+@media (min-width: 1024px) {
+	:is(.conheca-abertura, .conheca-fim) {
+		position: relative;
+		isolation: isolate;
+	}
+
+	:is(.conheca-abertura, .conheca-fim)::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: #4a7bd0;
+		opacity: 0.45;
+		/* O centro do telão: a coluna da direita das 72rem. */
+		mask: url('./globo.svg') calc(50% + 17.7rem) 50% / 43rem no-repeat;
+	}
+
+	.conheca-fim::before {
+		opacity: 0.7;
+		mask-position: calc(50% + 22rem) 2.5rem;
+		mask-size: 28rem;
+	}
+
+	.experimente > h2,
+	.experimente-nota {
+		width: fit-content;
+		padding-right: 0.5rem;
+		background: var(--cor-superficie);
+	}
+}
+
 /* As peças: o documento e a crise, lado a lado no notebook. */
 
 .conheca-secao {
@@ -392,19 +425,20 @@ main:has(> .conheca),
 	font-size: 0.9rem;
 }
 
-/* No celular, a marca e o botão de idioma dividem uma linha. */
+/* No cabeçalho, o tema e o idioma; no celular, dividem uma linha com a marca. */
+.conheca-botoes {
+	display: flex;
+	flex: none;
+	gap: 0.5rem;
+}
+
 @media (max-width: 639px) {
-	.timbre:has(> .botao) {
+	.timbre:has(> .conheca-botoes) {
 		flex-wrap: nowrap;
 	}
 
-	.timbre:has(> .botao) .marca-nome {
-		font-size: 0.75rem;
-		line-height: 1.3;
-	}
-
-	.timbre > .botao {
-		flex: none;
+	.timbre:has(> .conheca-botoes) .marca-nome {
+		display: none;
 	}
 }
 

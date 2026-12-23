@@ -323,6 +323,18 @@
 	<span class="contagem-menu">{mensagensNovas.n}<span class="so-leitor"> {mensagensNovas.n === 1 ? t('não lida') : t('não lidas')}</span></span>
 {/snippet}
 
+{#snippet botaoTema()}
+	<button
+		class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
+		type="button"
+		aria-label={escuro ? t('Usar o tema claro') : t('Usar o tema escuro')}
+		onclick={alternarTema}
+		{@attach dica(t('Troca as cores da tela entre claro e escuro.'))}
+	>
+		{#if escuro}<Sun aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Moon aria-hidden="true" size={16} strokeWidth={1.75} />{/if}
+	</button>
+{/snippet}
+
 {#snippet botaoIdioma()}
 	<button
 		class={['botao botao--secundario botao--pequeno', comMenu && 'so-largo']}
@@ -428,15 +440,7 @@
 					{#if !online}<span class="selo selo--alerta">{t('Sem conexão')}</span>{/if}
 					<CaixaDeSaida {pendentes} />
 					<!-- Passos 47 e 79: no celular, tema, idioma, Perfil e Sair ficam em "Mais" (.so-largo). -->
-					<button
-						class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
-						type="button"
-						aria-label={escuro ? t('Usar o tema claro') : t('Usar o tema escuro')}
-						onclick={alternarTema}
-						{@attach dica(t('Troca as cores da tela entre claro e escuro.'))}
-					>
-						{#if escuro}<Sun aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Moon aria-hidden="true" size={16} strokeWidth={1.75} />{/if}
-					</button>
+					{@render botaoTema()}
 					{@render botaoIdioma()}
 					{#if comMenu}
 						<a
@@ -488,7 +492,7 @@
 					</Modal>
 				</div>
 			{:else if page.url.pathname === '/conheca'}
-				{@render botaoIdioma()}
+				<div class="conheca-botoes">{@render botaoTema()}{@render botaoIdioma()}</div>
 			{/if}
 		</header>
 
