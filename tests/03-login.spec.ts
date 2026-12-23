@@ -21,6 +21,37 @@ test('sem login, qualquer tela leva a /entrar', async ({ page }) => {
 	await expect(page.getByRole('navigation', { name: 'Principal' })).toHaveCount(0);
 });
 
+// Passo 87: o teste de 1 minuto da apresentação, só com o teclado e sem falar com o banco.
+test('na apresentação, dá para levantar a placa, receber a palavra e votar sem conta', async ({ page }) => {
+	const pedidos: string[] = [];
+	page.on('request', (r) => /\/(rest|auth|realtime|functions)\/v1\//.test(r.url()) && pedidos.push(r.url()));
+	await page.goto('/conheca');
+	const teste = page.getByRole('region', { name: 'Experimente: você é Moçambique' });
+	const placas = teste.getByRole('list').filter({ hasText: 'Japão' });
+	await teste.getByRole('button', { name: 'Levantar placa' }).focus();
+	await page.keyboard.press('Enter');
+	await expect(placas).toContainText('Moçambique');
+	// O mesmo botão baixa a placa, e a palavra não chega para quem desistiu.
+	await expect(teste.getByRole('button', { name: 'Baixar placa' })).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(placas).not.toContainText('Moçambique');
+	await page.keyboard.press('Enter');
+	await expect(teste.getByText('A palavra é sua')).toBeVisible();
+	await expect(teste.getByRole('button', { name: 'Seguir para a votação' })).toBeFocused();
+	await page.keyboard.press('Enter');
+	// O botão usado saiu da tela: o foco passa ao primeiro voto, e o Tab chega aos outros.
+	await expect(teste.getByRole('button', { name: 'A favor' })).toBeFocused();
+	await page.keyboard.press('Tab');
+	await page.keyboard.press('Enter');
+	await expect(teste.getByText('Aprovada com 4 votos a favor')).toBeVisible();
+	await expect(teste.getByRole('listitem').filter({ hasText: 'Moçambique' })).toContainText('Contra');
+	await semErrosDeAcessibilidade(page);
+	await expect(teste.getByRole('button', { name: 'Recomeçar' })).toBeFocused();
+	await page.keyboard.press('Enter');
+	await expect(teste.getByRole('button', { name: 'Levantar placa' })).toBeFocused();
+	expect(pedidos).toEqual([]);
+});
+
 test('entra e sai com e-mail e senha', async ({ page }) => {
 	await entrar(page, CONTAS.delegado);
 	await expect(page.getByRole('heading', { level: 1, name: 'Agora' })).toBeVisible();

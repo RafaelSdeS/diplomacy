@@ -100,6 +100,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [84](84-secretaria.md) | A Secretaria: primeiro quem precisa de ajuda (**pronto** em 22/12/2026): sala de controle em três grupos, participantes aos poucos, comitês em linhas que abrem um painel, confirmação para revogar crachá e apagar conta | 71, 73, 74 e 79 |
 | [85](85-apresentacao.md) | A página de apresentação (**pronto** em 23/12/2026): quem abre o endereço sem conta vê o que é o app, com as peças dele como ilustração, e acha "Entrar" e o contato sem rolar | 03, 18 e 42 |
 | [86](86-logo.md) | A nova logo (**pronto** em 23/12/2026): um "D" que é um globo de linhas com a haste dourada, no lugar da placa; na aba do navegador, uma versão com menos linhas | 27 e 42 |
+| [87](87-por-que-e-como-testar.md) | A apresentação responde por que usar e como testar (**pronto** em 23/12/2026): um teste de 1 minuto sem conta, a comparação com o que se usa hoje, a sessão guiada e as dúvidas de quem organiza | 78 e 85 |
 
 ## Melhorias depois da revisão
 

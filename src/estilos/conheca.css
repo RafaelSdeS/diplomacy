@@ -1,4 +1,4 @@
-/* A página de apresentação (passo 85): a abertura com o telão, as peças do app e o convite. */
+/* A página de apresentação (passo 85): a abertura com o teste, a comparação, as peças do app, como testar e as dúvidas. */
 
 /* As faixas vão de ponta a ponta; cada seção cuida do próprio respiro. */
 main:has(> .conheca) {
@@ -15,7 +15,7 @@ main:has(> .conheca),
 	--conheca-lado: max(1rem, (100% - 72rem) / 2);
 }
 
-.conheca > section {
+.conheca > * {
 	padding: 2.5rem var(--conheca-lado);
 }
 
@@ -52,8 +52,14 @@ main:has(> .conheca),
 
 /* O telão em miniatura: as mesmas cores do de verdade (.telao), nos dois temas. */
 .conheca-telao {
+	--cor-fundo: #071d41;
+	--cor-texto: #ffffff;
 	--cor-texto-suave: #d5deea;
 	--cor-linha: #3a5078;
+	--cor-alerta: #ffd479;
+	--cor-erro: #ffb4ab;
+	--cor-ok: #b6e3c4;
+	--linha: 1px solid var(--cor-linha); /* a do :root já vem com a cor clara resolvida */
 
 	display: grid;
 	gap: 1.25rem;
@@ -67,7 +73,7 @@ main:has(> .conheca),
 	margin: 0;
 }
 
-.conheca-telao svg {
+.conheca-telao-topo svg {
 	color: var(--cor-fio-dourado);
 	vertical-align: -0.15em;
 }
@@ -91,23 +97,42 @@ main:has(> .conheca),
 .conheca-telao-nome {
 	display: flex;
 	align-items: center;
-	gap: 0.85rem;
+	gap: 0.6rem;
 	font-family: var(--fonte-titulo);
-	font-size: clamp(2rem, 4.5vw, 3rem);
+	font-size: clamp(1.75rem, 2.8vw, 2.4rem);
 	font-weight: 600;
 	line-height: 1.15;
 }
 
 .conheca-telao-nome .bandeira {
-	width: 3.5rem;
+	width: 2.75rem;
 }
 
-.conheca-telao-tempo {
-	font-family: var(--fonte-mono);
-	font-size: clamp(3.5rem, 9vw, 6rem);
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-	line-height: 1.1;
+.conheca-telao .cronometro {
+	margin: 0;
+}
+
+.conheca-telao .cronometro-tempo {
+	font-size: clamp(3.25rem, 8vw, 5rem);
+}
+
+.conheca-telao-objeto {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	min-height: 2.25rem;
+}
+
+.conheca-telao .grade-votos {
+	grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+	margin: 0.75rem 0 0;
+}
+
+.conheca-telao .voto {
+	padding: 0.4rem;
+	font-size: 0.875rem;
 }
 
 .conheca-telao-fila ol {
@@ -120,14 +145,108 @@ main:has(> .conheca),
 	border-bottom: 1px solid var(--cor-linha);
 }
 
-/* As peças: o documento é o centro do trabalho e ocupa a altura das outras duas. */
+.conheca-telao-eu {
+	color: var(--cor-fio-dourado);
+	font-weight: 600;
+}
+
+/* O teste (passo 87): o telão e, encostado embaixo, o celular da delegação. */
+
+.experimente {
+	scroll-margin-top: 1rem;
+}
+
+.experimente:focus {
+	outline: none;
+}
+
+.experimente > h2 {
+	margin: 0 0 0.75rem;
+	padding: 0;
+	border: 0;
+}
+
+.conheca-celular {
+	display: grid;
+	gap: 0.85rem;
+	padding: 1.25rem;
+	border: var(--linha);
+	border-top: 0;
+	background: var(--cor-fundo);
+	text-align: center;
+}
+
+/* A frase muda de tamanho; o botão embaixo fica no lugar. */
+.conheca-celular > [aria-live] {
+	display: grid;
+	align-content: center;
+	min-height: 5.25rem;
+}
+
+.conheca-celular p {
+	max-width: none;
+	margin: 0;
+}
+
+.conheca-celular .suave {
+	margin-top: 0.25rem;
+}
+
+/* Os três votos e as duas ações do fim: numa linha, ou em duas no celular. */
+.conheca-celular .acoes-da-delegacao {
+	display: flex;
+	flex-wrap: wrap;
+}
+
+.conheca-celular .acoes-da-delegacao .botao {
+	flex: 1 1 auto;
+}
+
+.experimente-nota {
+	margin: 0.6rem 0 0;
+	color: var(--cor-texto-suave);
+	font-size: 0.9rem;
+}
+
+/* A comparação */
+
+.conheca-trocas {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.conheca-trocas :is(th, td) {
+	width: 58%;
+	padding: 0.75rem 0;
+	border-bottom: var(--linha);
+	text-align: left;
+	vertical-align: top;
+}
+
+.conheca-trocas :is(th, td):first-child {
+	width: 42%;
+	padding-right: 1.25rem;
+	color: var(--cor-texto-suave);
+}
+
+.conheca-trocas th {
+	font-family: var(--fonte-titulo);
+	font-size: 1.125rem;
+	color: var(--cor-marinho);
+}
+
+.conheca-trocas td:last-child {
+	font-weight: 600;
+}
+
+/* As peças: o documento e a crise, lado a lado no notebook. */
 
 .conheca-secao {
 	background: var(--cor-fundo);
 	border-top: var(--linha);
 }
 
-.conheca-secao:nth-of-type(odd) {
+.conheca-secao:nth-of-type(even) {
 	background: none;
 }
 
@@ -159,10 +278,6 @@ main:has(> .conheca),
 	margin: 0;
 }
 
-.conheca-pecas .grade-votos {
-	margin: 0;
-}
-
 .conheca-proposta {
 	display: flex;
 	flex-wrap: wrap;
@@ -186,16 +301,77 @@ main:has(> .conheca),
 	color: var(--cor-marinho);
 }
 
-.conheca-garantias {
-	display: grid;
-	gap: 1.25rem 2.5rem;
+/* A fila de notas, encostada no alerta da crise. */
+.conheca-notas {
 	margin: 0;
-	padding: 0;
+	padding: 0 1.25rem;
+	border: var(--linha);
+	border-top: 0;
+	background: var(--cor-fundo);
 	list-style: none;
 }
 
-.conheca-garantias strong {
+.conheca-notas li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+	padding: 0.75rem 0;
+}
+
+.conheca-notas li + li {
+	border-top: var(--linha);
+}
+
+.conheca-notas strong {
 	display: block;
+}
+
+.conheca-notas .selo {
+	flex: none;
+}
+
+/* Como testar: a ordem importa, do mais fácil ao evento. */
+.conheca-etapas {
+	display: grid;
+	gap: 2rem 2.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: etapa;
+}
+
+.conheca-etapas li {
+	padding-top: 1rem;
+	border-top: 3px solid var(--cor-fio-dourado);
+	counter-increment: etapa;
+}
+
+.conheca-etapas h3 {
+	margin: 0 0 0.35rem;
+	font-size: 1.25rem;
+}
+
+.conheca-etapas h3::before {
+	content: counter(etapa) '. ';
+}
+
+.conheca-duvidas {
+	max-width: 48rem;
+}
+
+.conheca-duvidas details {
+	border-bottom: var(--linha);
+}
+
+.conheca-duvidas summary {
+	padding: 0.85rem 0;
+	font-weight: 600;
+}
+
+.conheca-duvidas details p {
+	margin: 0 0 1rem;
+	padding-left: 1.05rem;
 }
 
 /* O convite, na faixa marinho, com as cores de fundo escuro do cabeçalho (.timbre). */
@@ -234,17 +410,20 @@ main:has(> .conheca),
 
 @media (min-width: 640px) {
 	.conheca-telao {
-		grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+		grid-template-columns: minmax(0, 1fr) auto;
 		align-items: center;
 		padding: 1.75rem;
 	}
 
-	.conheca-telao-topo {
+	.conheca-telao-topo,
+	.conheca-telao-votacao {
 		grid-column: 1 / -1;
 	}
 
-	.conheca-garantias {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+	/* O telão não muda de altura entre a fala e a votação: o botão embaixo fica no lugar. */
+	.conheca-telao {
+		min-height: 20.5rem;
+		align-content: start;
 	}
 }
 
@@ -254,8 +433,21 @@ main:has(> .conheca),
 		--conheca-lado: max(2.5rem, (100% - 72rem) / 2);
 	}
 
-	.conheca > section {
+	.conheca > * {
 		padding-block: 4rem;
+	}
+
+	/* O teste aparece inteiro sem rolar. */
+	.conheca > .conheca-abertura {
+		padding-block: 2.25rem;
+	}
+
+	.conheca-duvidas {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0 2.5rem;
+		align-items: start;
+		max-width: none;
 	}
 
 	.conheca-abertura {
@@ -268,11 +460,7 @@ main:has(> .conheca),
 		gap: 2.5rem 3.5rem;
 	}
 
-	.conheca-documento {
-		grid-row: span 2;
-	}
-
-	.conheca-garantias {
+	.conheca-etapas {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 	}
 }

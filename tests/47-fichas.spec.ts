@@ -25,6 +25,12 @@ test.beforeAll(async ({}, info) => {
 	for (const v of abertas) await mesa.rpc('encerrar_votacao', { p_votacao: v.id });
 });
 
+// O 47-cabecalho usa o mesmo comitê, e com uma sessão aberta o cabeçalho do celular passa de uma linha.
+test.afterAll(async ({}, info) => {
+	if (info.project.name !== 'notebook') return;
+	expect((await (await clienteComo(MESA)).rpc('encerrar_sessao', { p_comite: comite })).error).toBeNull();
+});
+
 const aoVivo = (page: Page) => expect(page.locator('[data-ao-vivo="sim"]')).toBeVisible({ timeout: 10_000 });
 const semErrosDeAcessibilidade = async (page: Page) =>
 	expect((await new AxeBuilder({ page }).include('dialog[open]').analyze()).violations).toEqual([]);
