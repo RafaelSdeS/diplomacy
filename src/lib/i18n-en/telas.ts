@@ -61,7 +61,6 @@ export const TELAS: Record<string, string> = {
 		'Follow the session, rule on requests, and confirm arrivals.',
 	'Acontecendo agora': 'Happening now',
 	'Adicionar ao cronograma': 'Add to the schedule',
-	'Agora, nesta página': 'Now, on this page',
 	'Aguardando orador': 'Waiting for a speaker',
 	'Aguarde…': 'Please wait…',
 	'Ainda sem conexão: os itens continuam guardados.': 'Still offline: the items are still saved.',
@@ -279,7 +278,6 @@ export const TELAS: Record<string, string> = {
 	'Lê a matéria sem sair desta tela.':
 		'Read the article without leaving this screen.',
 	'Levantar a placa, votar e mandar nota de crise pelo celular foi mais fácil ou mais difícil do que no papel?': 'Was raising the placard, voting and sending crisis notes on the phone easier or harder than on paper?',
-	'Levante a placa, receba a palavra e vote. Leva um minuto e não pede conta.': 'Raise the placard, take the floor and vote. It takes one minute and needs no account.',
 	'Levar para o meu evento': 'Bring it to my event',
 	'Leve o Diplomacy para a sua simulação': 'Bring Diplomacy to your simulation',
 	'Maior': 'Larger',

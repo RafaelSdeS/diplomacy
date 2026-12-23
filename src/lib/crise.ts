@@ -25,13 +25,6 @@ export const SELO_NOTA: Record<StatusNota, string> = {
 // ponytail: um limite fixo; vira regra do comitê se a organização quiser ajustar.
 export const ESPERA_MAXIMA_MIN = 10;
 
-const PRONTAS = [
-	'Recebido. A crise está analisando a sua ação.',
-	'Aprovada. Os efeitos aparecem na próxima atualização de crise.',
-	'Rejeitada: a ação não é plausível para a sua delegação neste momento.',
-	'Precisamos de mais detalhes: quem executa, onde, quando e com quais recursos?'
-];
-
 export const esperando = (status: string) => status === 'pendente' || status === 'em_analise';
 
 /** Minutos desde `desde` (arredondados para baixo, nunca negativos). */
@@ -39,7 +32,12 @@ export const minutosDesde = (desde: string, agoraMs: number) =>
 	Math.max(0, Math.floor((agoraMs - Date.parse(desde)) / 60_000));
 
 /** Respostas prontas da mesa às notas de crise, no idioma da interface. */
-export const respostasProntas = () => PRONTAS.map((r) => t(r));
+export const respostasProntas = () => [
+	t('Recebido. A crise está analisando a sua ação.'),
+	t('Aprovada. Os efeitos aparecem na próxima atualização de crise.'),
+	t('Rejeitada: a ação não é plausível para a sua delegação neste momento.'),
+	t('Precisamos de mais detalhes: quem executa, onde, quando e com quais recursos?')
+];
 
 export const formatarEspera = (min: number) =>
 	idioma.atual === 'en'

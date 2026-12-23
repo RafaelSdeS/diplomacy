@@ -8,6 +8,7 @@ export const CRISE: Record<string, string> = {
 	'acima do limite': 'over the limit',
 	'Aprova o pedido e manda a resposta à delegação.':
 		'Approves the request and sends the reply to the delegation.',
+	'Aprovada. Os efeitos aparecem na próxima atualização de crise.': 'Approved. The effects will appear in the next crisis update.',
 	'Assinar a diretiva': 'Sign the directive',
 	'Assumir esta nota': 'Take this note',
 	'Atualização publicada.': 'Update published.',
@@ -59,11 +60,14 @@ export const CRISE: Record<string, string> = {
 	'Põe esta resposta pronta no campo, para você completar.':
 		'Puts this ready-made reply in the field for you to complete.',
 	'Prazo esgotado: {crise}. Registre o desfecho.': 'Deadline passed: {crise}. Record the outcome.',
+	'Precisamos de mais detalhes: quem executa, onde, quando e com quais recursos?': 'We need more details: who carries it out, where, when and with what resources?',
 	'Publicar atualização': 'Publish update',
 	'Publicar uma atualização de crise': 'Publish a crisis update',
+	'Recebido. A crise está analisando a sua ação.': 'Received. The crisis team is reviewing your action.',
 	'Recusa o pedido e manda a resposta à delegação.':
 		'Rejects the request and sends the reply to the delegation.',
 	'Reenviar à crise': 'Resend to the crisis team',
+	'Rejeitada: a ação não é plausível para a sua delegação neste momento.': 'Rejected: the action is not plausible for your delegation at this time.',
 	'Sem conexão: por segurança, as notas não ficam guardadas no aparelho. Elas aparecem quando a internet voltar.': 'Offline: for security, notes are not stored on the device. They will appear when the connection returns.',
 	'Só as que esperam': 'Only those waiting',
 	'Sua delegação assina junto: a diretiva e a resposta da crise passam a ser também dela.':

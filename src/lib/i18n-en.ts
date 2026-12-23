@@ -10,8 +10,9 @@ import { CRISE } from './i18n-en/crise.ts';
 import { DOCUMENTOS } from './i18n-en/documentos.ts';
 import { PRESS } from './i18n-en/press.ts';
 import { SESSAO } from './i18n-en/sessao.ts';
+import { SESSAO_GUIADA } from './i18n-en/sessao-guiada.ts';
 import { TELAS } from './i18n-en/telas.ts';
 
-export const EN: Record<string, string> = { ...COMUM, ...SESSAO, ...DOCUMENTOS, ...CONVERSAS, ...CRISE, ...PRESS, ...TELAS, ...BANCO };
+export const EN: Record<string, string> = { ...COMUM, ...SESSAO, ...DOCUMENTOS, ...CONVERSAS, ...CRISE, ...PRESS, ...SESSAO_GUIADA, ...TELAS, ...BANCO };
 
 export { EN_PADROES } from './i18n-en/banco.ts';

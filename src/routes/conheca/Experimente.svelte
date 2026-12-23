@@ -3,30 +3,23 @@
 	// placa, recebe a palavra e vota. Tudo fica nesta tela: sem conta, sem banco, nada é gravado. As
 	// frases são as do app (#lib/situacao.ts), e nada anda sozinho antes do primeiro clique.
 	import { tick } from 'svelte';
-	import { locale, t } from '#lib/i18n.svelte.ts';
+	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { situacaoDaDelegacao } from '#lib/situacao.ts';
 	import { ESCOLHAS, type Escolha } from '#lib/votacao.ts';
-	import Bandeira from '#lib/ui/Bandeira.svelte';
-	import Cronometro from '#lib/ui/Cronometro.svelte';
-	import GradeVotos from '#lib/ui/GradeVotos.svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Check from '@lucide/svelte/icons/check';
-	import Gavel from '@lucide/svelte/icons/gavel';
 	import Hand from '@lucide/svelte/icons/hand';
-	import Mail from '@lucide/svelte/icons/mail';
+	import Presentation from '@lucide/svelte/icons/presentation';
 	import Minus from '@lucide/svelte/icons/minus';
 	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 	import X from '@lucide/svelte/icons/x';
-
-	let { contato }: { contato: string } = $props();
+	import Telao from './Telao.svelte';
+	import { pais, RESOLUCAO } from './exemplo.ts';
 
 	const EU = 'mz';
-	const RESOLUCAO = 'CSNU/RES/3';
 	const FALA_SEG = 60;
 	const OUTROS: Record<string, Escolha> = { br: 'a_favor', fr: 'a_favor', jp: 'a_favor', no: 'abstencao', ec: 'a_favor' };
-	const regioes = $derived(new Intl.DisplayNames([locale()], { type: 'region' }));
-	const pais = (codigo: string) => ({ id: codigo, nome: regioes.of(codigo.toUpperCase()) ?? codigo, bandeira: codigo });
 
 	let passo = $state<'inicio' | 'placa' | 'fala' | 'votacao' | 'resultado'>('inicio');
 	let voto = $state<Escolha>();
@@ -85,43 +78,15 @@
 <section class="experimente" id="experimente" tabindex="-1" aria-labelledby="t-experimente">
 	<h2 id="t-experimente">{t('Experimente: você é {delegacao}', { delegacao: pais(EU).nome })}</h2>
 
-	<div class="conheca-telao">
-		<div class="conheca-telao-topo">
-			<p><strong>{t('Conselho de Segurança')}</strong><br />{t('Sessão {n}', { n: 3 })}</p>
-			<p><Gavel aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Preside')}: {pais('no').nome}</p>
-		</div>
-		{#if passo === 'votacao' || passo === 'resultado'}
-			<div class="conheca-telao-votacao">
-				<p class="conheca-telao-objeto">
-					<span><span class="rotulo">{passo === 'votacao' ? t('Votação aberta') : t('Resultado')}</span> <span class="codigo-doc">{RESOLUCAO}</span></span>
-					{#if passo === 'resultado'}<span class="carimbo">{t('Aprovada')}</span>{/if}
-				</p>
-				<GradeVotos
-					delegacoes={['br', 'fr', 'jp', EU, 'no', 'ec'].map(pais)}
-					votos={Object.entries(votos).map(([delegacao_id, escolha]) => ({ delegacao_id, escolha }))}
-					compacta
-				/>
-			</div>
-		{:else}
-			<div>
-				<p class="rotulo">{t('Com a palavra')}</p>
-				<p class="conheca-telao-nome"><Bandeira codigo={orador} /> {pais(orador).nome}</p>
-				{#if passo === 'fala'}
-					<Cronometro cronometro={{ cronometro_inicio: inicioDaFala, cronometro_duracao_seg: FALA_SEG, cronometro_pausado_restante_seg: null }} avisoSeg={10} diferenca={0} />
-				{:else}
-					<div class="cronometro"><span class="cronometro-tempo">0:12</span></div>
-				{/if}
-			</div>
-			<div class="conheca-telao-fila">
-				<p class="rotulo">{t('Placas levantadas')}</p>
-				<ol>
-					{#each placas as codigo (codigo)}
-						<li class:conheca-telao-eu={codigo === EU}><Bandeira {codigo} /> {pais(codigo).nome}</li>
-					{/each}
-				</ol>
-			</div>
-		{/if}
-	</div>
+	<Telao
+		preside={pais('no').nome}
+		{orador}
+		relogio={passo === 'fala' && inicioDaFala ? { cronometro_inicio: inicioDaFala, cronometro_duracao_seg: FALA_SEG, cronometro_pausado_restante_seg: null } : null}
+		parado="0:12"
+		{placas}
+		eu={EU}
+		votacao={passo === 'votacao' || passo === 'resultado' ? { objeto: RESOLUCAO, votos, aprovada: passo === 'resultado' || undefined } : null}
+	/>
 
 	<div class={['conheca-celular', `minha-vez--${minha.tom}`]} bind:this={celular}>
 		<div aria-live="polite">
@@ -139,8 +104,8 @@
 				<button class="botao botao--secundario" type="button" onclick={recomecar} {@attach dica(t('Volta ao começo do teste.'))}
 					><RotateCcw aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Recomeçar')}</button
 				>
-				<a class="botao" href={contato} {@attach dica(t('Abre um e-mail para quem faz o Diplomacy.'))}
-					><Mail aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Levar para o meu evento')}</a
+				<a class="botao" href="/conheca/sessao" {@attach dica(t('Da chamada à ata, em uns cinco minutos, sem conta.'))}
+					><Presentation aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Ver uma sessão inteira')}</a
 				>
 			{:else if passo === 'fala'}
 				<button class="botao" type="button" onclick={() => ir('votacao')} {@attach dica(t('Encerra a fala e abre a votação do projeto.'))}

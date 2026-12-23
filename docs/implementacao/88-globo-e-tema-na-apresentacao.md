@@ -9,7 +9,7 @@
 
 ## Como fica
 
-- **Globo:** o mesmo desenho da logo (passo 86), inteiro e tracejado em azul (`src/estilos/globo.svg`), atrás do telão na abertura e na faixa final. Só a partir de 1024 px: no celular não sobra espaço, e as linhas passariam atrás do texto. É uma máscara de CSS, vai junto do CSS e não faz outro pedido à rede.
+- **Globo:** o mesmo desenho da logo (passo 86), inteiro e tracejado em azul (`src/estilos/globo.svg`), na abertura e na faixa final. Nasceu atrás do telão, que o escondia; o [passo 89](89-sessao-guiada.md) o pôs atrás do título, também no celular. É uma máscara de CSS, vai junto do CSS e não faz outro pedido à rede.
 - **Tema:** o modo escuro já existia, mas quem estava sem conta só o via se o aparelho estivesse no escuro. O botão do cabeçalho agora aparece também na `/conheca`, ao lado do idioma, e a escolha fica no aparelho.
 - **No celular,** o cabeçalho da `/conheca` mostra só "Diplomacy", numa linha.
 

@@ -491,7 +491,7 @@
 						</form>
 					</Modal>
 				</div>
-			{:else if page.url.pathname === '/conheca'}
+			{:else if page.url.pathname.startsWith('/conheca')}
 				<div class="conheca-botoes">{@render botaoTema()}{@render botaoIdioma()}</div>
 			{/if}
 		</header>

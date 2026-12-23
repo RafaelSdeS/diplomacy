@@ -4,7 +4,7 @@
 	// app com dados de exemplo, não capturas: seguem o tema e o idioma, e não pesam no aparelho.
 	import '@fontsource/spectral/latin-400.css';
 	import '@fontsource/spectral/latin-400-italic.css';
-	import { tituloDaAba, ENCARREGADO } from '#lib/titulo.svelte.ts';
+	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { locale, t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { SELO_NOTA, STATUS_NOTA, type StatusNota } from '#lib/crise.ts';
@@ -13,20 +13,11 @@
 	import Mail from '@lucide/svelte/icons/mail';
 	import Check from '@lucide/svelte/icons/check';
 	import Hand from '@lucide/svelte/icons/hand';
+	import Presentation from '@lucide/svelte/icons/presentation';
 	import Experimente from './Experimente.svelte';
+	import { contato, pais, RESOLUCAO } from './exemplo.ts';
 
-	const regioes = $derived(new Intl.DisplayNames([locale()], { type: 'region' }));
-	const pais = (codigo: string) => regioes.of(codigo.toUpperCase()) ?? codigo;
-
-	const RESOLUCAO = 'CSNU/RES/3';
 	const SIGNATARIOS = ['br', 'mz', 'ec'];
-
-	// O e-mail já vem com o que é preciso saber para combinar uma sessão de teste.
-	const contato = $derived(
-		`mailto:${ENCARREGADO.email}?subject=${encodeURIComponent(t('Diplomacy no meu evento'))}&body=${encodeURIComponent(
-			[t('Nome do evento:'), t('Data prevista:'), t('Quantas pessoas no teste:')].join('\r\n')
-		)}`
-	);
 
 	const trocas = $derived([
 		[t('O tempo passa e o comitê não decide.'), t('Cada proposta mostra quem apoia e quem é contra, e quem preside decide.')],
@@ -65,7 +56,7 @@
 </svelte:head>
 
 {#snippet levar()}
-	<a class="botao botao--secundario botao--grande" href={contato} {@attach dica(t('Abre um e-mail para quem faz o Diplomacy.'))}
+	<a class="botao botao--secundario botao--grande" href={contato()} {@attach dica(t('Abre um e-mail para quem faz o Diplomacy.'))}
 		><Mail aria-hidden="true" size={20} strokeWidth={1.75} /> {t('Levar para o meu evento')}</a
 	>
 {/snippet}
@@ -85,7 +76,7 @@
 			<p class="conheca-resumo"><strong>{t('Gratuito para o evento.')}</strong></p>
 			<div class="acoes">{@render entrar()}{@render levar()}</div>
 		</div>
-		<Experimente {contato} />
+		<Experimente />
 	</div>
 
 	<section class="conheca-secao" aria-labelledby="t-trocar">
@@ -116,7 +107,7 @@
 						<p class="preambular">{t('Preocupado com as secas que atingem mais de um país ao mesmo tempo,')}</p>
 						<p class="diferenca"><span class="numero">1.</span> {t('Solicita aos Estados-membros um relatório')} <del>{t('anual')}</del> <ins>{t('semestral')}</ins> {t('sobre as bacias que atravessam fronteiras;')}</p>
 						<p class="conheca-proposta">
-							<span class="com-bandeira"><Bandeira codigo="mz" /> {t('Proposta de {delegacao}', { delegacao: pais('mz') })}</span>
+							<span class="com-bandeira"><Bandeira codigo="mz" /> {t('Proposta de {delegacao}', { delegacao: pais('mz').nome })}</span>
 							<span class="selo selo--ok"><Check aria-hidden="true" size={16} /> {t('Com consenso')}</span>
 						</p>
 						<p><span class="numero">2.</span> {t('Convida os países vizinhos a partilhar os dados de chuva e de vazão;')}</p>
@@ -124,7 +115,7 @@
 						<p class="signatarios">
 							{t('Assinaturas')}:
 							<span class="bandeiras">{#each SIGNATARIOS as codigo (codigo)}<Bandeira {codigo} />{/each}</span>
-							{new Intl.ListFormat(locale()).format(SIGNATARIOS.map(pais))}
+							{new Intl.ListFormat(locale()).format(SIGNATARIOS.map((c) => pais(c).nome))}
 						</p>
 					</div>
 					<figcaption>{t('Uma proposta em debate, com o que sai e o que entra.')}</figcaption>
@@ -144,7 +135,7 @@
 					<ul class="conheca-notas">
 						{#each notas as [codigo, texto, status] (codigo)}
 							<li>
-								<span><strong><Bandeira {codigo} /> {pais(codigo)}</strong> {texto}</span>
+								<span><strong><Bandeira {codigo} /> {pais(codigo).nome}</strong> {texto}</span>
 								<span class={['selo', SELO_NOTA[status]]}>{STATUS_NOTA[status]}</span>
 							</li>
 						{/each}
@@ -171,16 +162,21 @@
 		<h2 id="t-testar">{t('Como testar')}</h2>
 		<ol class="conheca-etapas">
 			<li>
-				<h3>{t('Agora, nesta página')}</h3>
-				<p>{t('Levante a placa, receba a palavra e vote. Leva um minuto e não pede conta.')}</p>
-				<button class="botao botao--secundario" type="button" onclick={irAoTeste} {@attach dica(t('Volta ao teste, no começo da página.'))}
-					><Hand aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Fazer o teste')}</button
-				>
+				<h3>{t('Agora, sem conta')}</h3>
+				<p>{t('Uma sessão inteira, da chamada à ata, em uns cinco minutos. Ou só o teste de um minuto, no alto desta página.')}</p>
+				<div class="acoes">
+					<a class="botao" href="/conheca/sessao" {@attach dica(t('Da chamada à ata, em uns cinco minutos, sem conta.'))}
+						><Presentation aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Ver uma sessão inteira')}</a
+					>
+					<button class="botao botao--secundario" type="button" onclick={irAoTeste} {@attach dica(t('Volta ao teste, no começo da página.'))}
+						><Hand aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Fazer o teste')}</button
+					>
+				</div>
 			</li>
 			<li>
 				<h3>{t('Com a sua equipe, em até 2 horas')}</h3>
 				<p>{t('Um comitê de treino com seis delegações e um cenário pronto, da chamada à votação. Basta um celular por pessoa e um projetor.')}</p>
-				<a class="botao" href={contato} {@attach dica(t('Abre um e-mail já escrito: complete o evento, a data e o número de pessoas.'))}
+				<a class="botao botao--secundario" href={contato()} {@attach dica(t('Abre um e-mail já escrito: complete o evento, a data e o número de pessoas.'))}
 					><Mail aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Combinar uma sessão de teste')}</a
 				>
 			</li>

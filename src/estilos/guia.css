@@ -1,0 +1,220 @@
+/* A sessão guiada (passo 89): as etapas no alto, o aparelho de quem age e o telão da sala.
+   O telão em miniatura é o de conheca.css. */
+
+.guia > header > h1 {
+	margin: 0 0 0.35rem;
+}
+
+.guia > header > p {
+	max-width: none;
+	margin: 0 0 1rem;
+	color: var(--cor-texto-suave);
+}
+
+.guia-etapas {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+	margin: 0 0 1.25rem;
+	padding: 0;
+	list-style: none;
+}
+
+.guia-palco {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.5rem;
+	align-items: start;
+}
+
+.guia-aparelho {
+	display: grid;
+	gap: 0.7rem;
+	padding: 1rem 1.25rem;
+	border: var(--linha);
+	border-top: 3px solid var(--cor-fio-dourado);
+	background: var(--cor-fundo);
+}
+
+.guia-aparelho > :is(p, h2) {
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.guia-aparelho > h2 {
+	font-size: 1.5rem;
+	scroll-margin-top: 5rem;
+}
+
+.guia-aparelho > h2:focus {
+	outline: none;
+}
+
+.guia-papel {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-weight: 600;
+}
+
+/* Na chamada e nas placas, uma opção por linha ou duas, sem apertar o nome do país. */
+.guia-aparelho .chamada {
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+}
+
+/* O nome e a presença numa linha só, também para o maior dos seis. */
+.guia-aparelho .chamada-item {
+	gap: 0.25rem;
+	padding-inline: 0.6rem 0.25rem;
+	white-space: nowrap;
+}
+
+.guia-lista {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.guia-aparelho .cartao {
+	margin: 0;
+	padding: 1rem;
+}
+
+.guia-aparelho .cartao p {
+	max-width: none;
+	margin: 0 0 0.5rem;
+}
+
+/* No notebook, a Sessão do app põe estas ações por último; aqui, elas vêm antes do "Seguir". */
+.guia-aparelho .acoes-da-delegacao {
+	display: flex;
+	flex-wrap: wrap;
+	order: 0;
+}
+
+.guia-aparelho .acoes-da-delegacao .botao {
+	flex: 1 1 auto;
+}
+
+.guia-aparelho fieldset {
+	margin: 0 0 0.85rem;
+}
+
+.guia-aparelho .conheca-notas {
+	border-top: var(--linha);
+}
+
+.guia-folha {
+	width: auto;
+	min-height: 0;
+	padding: 1.25rem;
+}
+
+/* A resposta da sala: a mesma altura vazia ou cheia, para o "Seguir" ficar no lugar. */
+.guia-resposta {
+	display: grid;
+	align-content: center;
+	min-height: 3.75rem;
+	text-align: center;
+}
+
+.guia-resposta p {
+	max-width: none;
+	margin: 0;
+}
+
+.guia-seguir {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 0.5rem;
+	padding-top: 0.85rem;
+	border-top: var(--linha);
+}
+
+.guia-seguir > :last-child {
+	margin-left: auto;
+}
+
+/* Quando não cabem lado a lado, cada um ocupa a linha. */
+@media (max-width: 639px) {
+	.guia-seguir > .botao {
+		flex: 1 1 auto;
+	}
+}
+
+.guia-palco--ata .guia-seguir > .botao {
+	flex: 1 1 auto;
+}
+
+/* Uma linha acima do palco: a moção em análise ou a crise, com o prazo. */
+.conheca-telao-faixa {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+	padding: 0.5rem 0.75rem;
+	border-left: 4px solid var(--cor-fio-dourado);
+	background: rgb(255 255 255 / 0.08);
+}
+
+.conheca-telao-faixa--urgente {
+	border-left-color: var(--cor-erro);
+}
+
+.conheca-telao-faixa p {
+	margin: 0;
+}
+
+.conheca-telao .conheca-telao-faixa .cronometro-tempo {
+	font-size: 1.5rem;
+}
+
+.guia-ata {
+	width: auto;
+	min-height: 0;
+}
+
+.guia-ata p {
+	max-width: none;
+}
+
+.guia-ata h4 {
+	margin: 1rem 0 0.25rem;
+}
+
+/* No celular, só o número das outras etapas; o nome fica para o leitor de tela. */
+@media (max-width: 1023px) {
+	.guia-etapas .botao--secundario .guia-etapa-nome {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+@media (min-width: 640px) {
+	.conheca-telao-faixa {
+		grid-column: 1 / -1;
+	}
+}
+
+@media (min-width: 1024px) {
+	/* A etapa inteira aparece sem rolar. */
+	.conheca > .guia {
+		padding-block: 1.25rem;
+	}
+
+	.guia-palco {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: 2rem;
+	}
+
+	.guia-palco--ata {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	}
+}

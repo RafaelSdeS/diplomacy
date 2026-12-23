@@ -8,7 +8,7 @@ import type { LayoutLoad } from './$types';
 export const ssr = false;
 
 // Telas que abrem sem login.
-const PUBLICAS = new Set(['/conheca', '/entrar', '/entrar/cracha', '/estilo', '/privacidade', '/sobre']);
+const PUBLICAS = new Set(['/conheca', '/conheca/sessao', '/entrar', '/entrar/cracha', '/estilo', '/privacidade', '/sobre']);
 const ehPublica = (caminho: string) => PUBLICAS.has(caminho) || caminho.startsWith('/verificar/');
 // Passo 74: as telas da secretaria pedem a sessão confirmada com o código do aplicativo
 // autenticador (o banco recusa os poderes da secretaria sem ele).

@@ -239,36 +239,52 @@ main:has(> .conheca),
 	font-weight: 600;
 }
 
-/* O globo da logo, tracejado, no fundo da abertura e da faixa final. Só no notebook, onde sobra
-   espaço: as linhas não passam atrás de texto. */
-@media (min-width: 1024px) {
-	:is(.conheca-abertura, .conheca-fim) {
-		position: relative;
-		isolation: isolate;
-	}
+/* O globo da logo, tracejado, atrás do título da abertura e na faixa final. */
+:is(.conheca-abertura, .conheca-fim) {
+	--contorno: var(--cor-superficie);
 
-	:is(.conheca-abertura, .conheca-fim)::before {
-		content: '';
-		position: absolute;
-		inset: 0;
-		z-index: -1;
-		background: #4a7bd0;
-		opacity: 0.45;
-		/* O centro do telão: a coluna da direita das 72rem. */
-		mask: url('./globo.svg') calc(50% + 17.7rem) 50% / 43rem no-repeat;
+	position: relative;
+	isolation: isolate;
+}
+
+:is(.conheca-abertura, .conheca-fim)::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: #4a7bd0;
+	opacity: 0.55;
+	mask: url('./globo.svg') calc(100% + 9rem) 1.5rem / 24rem no-repeat;
+}
+
+.conheca-fim::before {
+	opacity: 0.7;
+}
+
+.conheca-fim {
+	--contorno: var(--cor-faixa);
+}
+
+/* Como os nomes num mapa: um contorno da cor do fundo afasta as linhas das letras. */
+:is(.conheca-abertura > div, .conheca-fim) :is(h1, h2, p) {
+	text-shadow:
+		0 0 3px var(--contorno),
+		0 0 3px var(--contorno),
+		0 0 5px var(--contorno),
+		0 0 5px var(--contorno),
+		0 0 8px var(--contorno);
+}
+
+@media (min-width: 1024px) {
+	.conheca-abertura::before {
+		/* O centro da coluna do título, nas 72rem. */
+		mask-position: calc(50% - 20rem) 50%;
+		mask-size: 42rem;
 	}
 
 	.conheca-fim::before {
-		opacity: 0.7;
 		mask-position: calc(50% + 22rem) 2.5rem;
 		mask-size: 28rem;
-	}
-
-	.experimente > h2,
-	.experimente-nota {
-		width: fit-content;
-		padding-right: 0.5rem;
-		background: var(--cor-superficie);
 	}
 }
 
