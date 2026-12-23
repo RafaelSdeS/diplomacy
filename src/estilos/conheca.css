@@ -257,6 +257,14 @@ main:has(> .conheca),
 	mask: url('./globo.svg') calc(100% + 9rem) 1.5rem / 24rem no-repeat;
 }
 
+/* Na abertura, o globo sai pela esquerda da página: 70% dele à vista. */
+.conheca-abertura::before {
+	--globo: 24rem;
+
+	mask-position: calc(var(--globo) * -0.3) 1.5rem;
+	mask-size: var(--globo);
+}
+
 .conheca-fim::before {
 	opacity: 0.7;
 }
@@ -277,9 +285,9 @@ main:has(> .conheca),
 
 @media (min-width: 1024px) {
 	.conheca-abertura::before {
-		/* O centro da coluna do título, nas 72rem. */
-		mask-position: calc(50% - 20rem) 50%;
-		mask-size: 42rem;
+		--globo: 42rem;
+
+		mask-position: calc(var(--globo) * -0.3) 50%;
 	}
 
 	.conheca-fim::before {

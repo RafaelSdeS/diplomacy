@@ -26,7 +26,7 @@
 - **Pular** uma etapa faz o que a sala faria, então dá para ir direto a qualquer uma, e a ata sai completa.
 - **Tudo no navegador:** o estado fica em `sessao/guia.svelte.ts`, sem banco. Os textos, as dicas e as peças (votos, cronômetro, chamada, ata) são os do app. O app inteiro, com contas, continua no [passo 48](48-demonstracao-online.md).
 - **Como se chega:** pelo resultado do teste de 1 minuto e por "Como testar", na `/conheca`. O telão em miniatura virou um componente só (`conheca/Telao.svelte`), usado nos dois.
-- **Globo:** agora inteiro, atrás do título, e também no celular. Um contorno da cor do fundo em volta das letras, como nos nomes de um mapa, afasta as linhas do texto.
+- **Globo:** atrás do título, e também no celular. Na abertura, ele sai pela esquerda da página, com 70% à vista (pedido de 23/12/2026, depois de publicado inteiro). Um contorno da cor do fundo em volta das letras, como nos nomes de um mapa, afasta as linhas do texto.
 - **Corrigido no app:** as respostas prontas da mesa às notas de crise saíam em português nos comitês em inglês. Elas não passavam por `t('…')` com o texto escrito, e por isso o `i18n.test.ts` não cobrava a tradução.
 
 ## Testes
