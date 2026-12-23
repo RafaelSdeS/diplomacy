@@ -14,7 +14,7 @@ export function fecharFicha() {
 
 // Passo 47: a prévia de um documento (DPO, carta, working paper ou projeto, notícia), no
 // mesmo painel lateral. O documento completo segue com URL própria, para compartilhar e imprimir.
-export type TipoPrevia = 'dpo' | 'carta' | 'documento' | 'noticia';
+export type TipoPrevia = 'dpo' | 'carta' | 'noticia';
 export const previa = $state({ tipo: 'dpo' as TipoPrevia, id: null as string | null, usada: false });
 
 export function abrirPrevia(tipo: TipoPrevia, id: string) {

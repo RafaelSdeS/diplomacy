@@ -1,0 +1,106 @@
+import { expect, test, type Page } from '@playwright/test';
+import { contaDoTreino, isolado } from '../scripts/delegacoes.ts';
+import { clienteComo, comiteEmDebate, entrar, reabrirTopicoDaSala } from './ajuda.ts';
+
+// Passo 90: todas as telas concordam sobre o texto em debate e sobre o que espera cada um. O tópico
+// tem três working papers, e o debate está no segundo. Cópia do TREINO só deste arquivo.
+const C = isolado('90');
+const MESA = C.conta('mesa-treino@exemplo.test');
+const PARAGUAI = C.conta(contaDoTreino('Paraguai'));
+const CHILE = C.conta(contaDoTreino('Chile'));
+const DOCUMENTOS = `/comite/${C.sigla}/documentos`;
+let comite = '';
+let segundo = '';
+
+test.describe.configure({ mode: 'serial' });
+test.beforeEach(({}, info) => {
+	test.skip(info.project.name !== 'notebook', 'o tópico do comitê de teste é um só');
+});
+
+const semErro = async (r: PromiseLike<{ error: unknown }>) => expect((await r).error).toBeNull();
+const paraVoce = (page: Page) => page.getByRole('region', { name: 'Para você' });
+const precisa = (page: Page) => page.getByRole('article', { name: 'Precisa de você' });
+
+test.beforeAll(async ({}, info) => {
+	if (info.project.name !== 'notebook') return;
+	const { mesa, comite: id } = await comiteEmDebate(MESA, C.sigla, CHILE);
+	comite = id;
+	if (!(await mesa.rpc('agenda_adotada', { p_comite: comite, p_topico: 1 })).data) {
+		const itens = ['A. Causas', 'B. Resposta', 'Ajuda', 'C. Prevenção'].map((texto) => ({ texto, nivel: texto === 'Ajuda' ? 1 : 0 }));
+		const proposta = await mesa.rpc('salvar_proposta_agenda', { p_comite: comite, p_topico: 1, p_itens: itens });
+		await semErro(mesa.rpc('adotar_proposta', { p_proposta: proposta.data! }));
+	}
+	await reabrirTopicoDaSala(C.sigla, 1);
+	const pontos = (await mesa.from('ponto_pauta').select('id, texto').eq('comite_id', comite)).data!;
+	// O subitem em debate conta para o working paper do item grande dele.
+	await semErro(mesa.rpc('marcar_ponto_pauta', { p_ponto: pontos.find((p) => p.texto === 'Ajuda')!.id, p_status: 'em_debate' }));
+	segundo = (await mesa.from('documento').select('id').eq('comite_id', comite).eq('tipo', 'working_paper').eq('titulo', 'B. Resposta').single()).data!.id;
+});
+
+test('o working paper em debate abre de Documentos e da Agora, e o caminho volta a Documentos', async ({ page, browser }) => {
+	await entrar(page, PARAGUAI);
+	await page.goto(DOCUMENTOS);
+	await page.getByRole('article', { name: /^Tópico 1/ }).getByRole('button', { name: /Working papers/ }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'B. Resposta' })).toBeVisible();
+	await page.reload();
+	await page.locator('.caminho').getByRole('link', { name: 'Documentos' }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'Documentos' })).toBeVisible();
+
+	const mesa = await (await browser.newContext()).newPage();
+	await entrar(mesa, MESA);
+	await mesa.goto('/');
+	await expect(mesa.getByRole('link', { name: 'Working paper em debate' })).toHaveAttribute('href', `/documento/${segundo}/sala`);
+	await mesa.context().close();
+});
+
+test('a proposta sem posição espera a delegação nas duas telas, e some quando ela responde', async ({ page }) => {
+	const chile = await clienteComo(CHILE);
+	const proposta = await chile.rpc('propor_no_documento', { p_documento: segundo, p_acao: 'incluir', p_texto: 'Decide cooperar', p_tipo: 'operativa' });
+	expect(proposta.error).toBeNull();
+	await entrar(page, PARAGUAI);
+	for (const [rota, lista] of [[DOCUMENTOS, paraVoce], ['/', precisa]] as const) {
+		await page.goto(rota);
+		await expect(lista(page).getByRole('link', { name: 'Abrir: 1 proposta sem a sua posição' })).toHaveAttribute('href', `/documento/${segundo}/sala`);
+	}
+	const paraguai = await clienteComo(PARAGUAI);
+	const id = (await paraguai.from('proposta_alteracao').select('id').eq('documento_id', segundo).eq('status', 'aberta').single()).data!.id;
+	await semErro(paraguai.rpc('marcar_posicao_proposta', { p_proposta: id, p_posicao: 'apoio' }));
+	for (const rota of [DOCUMENTOS, '/']) {
+		await page.goto(rota);
+		await expect(page.getByRole('link', { name: 'Abrir: Enviar o seu DPO' })).toBeVisible();
+		await expect(page.getByText('sem a sua posição')).toHaveCount(0);
+	}
+	const mesa = await clienteComo(MESA);
+	await semErro(mesa.rpc('decidir_proposta', { p_proposta: id, p_aceitar: true }));
+});
+
+test('o projeto pede a assinatura à delegação e mostra à mesa quantas faltam; assinado, abre pela lista', async ({ page, browser }) => {
+	const mesaApi = await clienteComo(MESA);
+	const projeto = await mesaApi.rpc('transformar_em_projeto', { p_comite: comite, p_topico: 1 });
+	expect(projeto.error).toBeNull();
+	const sala = `/documento/${projeto.data}/sala`;
+	await entrar(page, PARAGUAI);
+	for (const [rota, lista] of [[DOCUMENTOS, paraVoce], ['/', precisa]] as const) {
+		await page.goto(rota);
+		await expect(lista(page).getByRole('link', { name: 'Abrir: Assinar o projeto de resolução' })).toHaveAttribute('href', sala);
+	}
+	await semErro((await clienteComo(PARAGUAI)).rpc('assinar', { p_documento: projeto.data!, p_assinar: true }));
+
+	const mesa = await (await browser.newContext()).newPage();
+	await entrar(mesa, MESA);
+	await mesa.goto(DOCUMENTOS);
+	await expect(paraVoce(mesa).getByRole('listitem').filter({ hasText: 'Projeto do tópico 1' })).toContainText(/1 de \d+ recolhendo assinaturas/);
+	await mesa.goto('/');
+	await expect(mesa.getByRole('link', { name: /^Projeto do tópico 1 1 de \d+ assinaturas/ })).toHaveAttribute('href', sala);
+	await mesa.context().close();
+
+	// Antes, o nome abria uma prévia que não carregava os textos da sala.
+	await page.goto(DOCUMENTOS);
+	await expect(paraVoce(page)).not.toContainText('Assinar o projeto');
+	await page.getByRole('article', { name: /^Seus documentos/ }).getByRole('button', { name: 'Ver todos' }).click();
+	const meu = page.getByRole('dialog', { name: 'Seus documentos' }).getByRole('listitem').filter({ hasText: 'Projeto de resolução' });
+	await expect(meu).toContainText('Recolhendo assinaturas');
+	await meu.getByRole('link').click();
+	await expect(page).toHaveURL(new RegExp(`${sala}$`));
+	await expect(page.getByText('Decide cooperar')).toBeVisible();
+});

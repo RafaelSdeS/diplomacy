@@ -48,7 +48,7 @@ export function momentoDoComite(estado: Estado | null, papel: Papel, topico?: { 
 		return {
 			passo: 'acao',
 			etapa: t('Fase de ação'),
-			agora: mesa ? t('Fase de ação: conduza as emendas e a votação do projeto.') : t('Fase de ação: a mesa conduz as emendas e a votação do projeto.'),
+			agora: mesa ? t('Fase de ação: pergunte se alguma delegação se opõe ao projeto; com objeção, conduza a votação.') : t('Fase de ação: a mesa pergunta se alguma delegação se opõe ao projeto; com objeção, ele vai a voto.'),
 			depois: t('Aprovada a resolução, o comitê passa ao próximo tópico.')
 		};
 	const atual = etapaAtual({ adotada: topico?.adotada ?? false, documentos: topico?.documentos ?? [] });

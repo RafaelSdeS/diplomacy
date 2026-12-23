@@ -123,7 +123,7 @@ test('a mesa abre a votação pelo teclado, o celular em 3G lento vota e o telã
 	await expect(telao.getByText(new RegExp(`${TITULO}\\. Aprovada: 5 a favor, 1 contra`))).toBeVisible({ timeout: 10_000 });
 	await abrirPainel(mesa, 'Projetos de resolução');
 	await expect(mesa.getByRole('region', { name: 'Projetos de resolução' }).getByRole('listitem').filter({ hasText: TITULO })).toContainText(
-		'Aprovado'
+		'Resolução aprovada'
 	);
 	await Promise.all([telao, celular, mesa].map((p) => p.context().close()));
 });

@@ -82,7 +82,7 @@
 	<h2 id="t-blocos" class="so-leitor">{t('Blocos do comitê')}</h2>
 	{#if eu}
 		<div class="acoes">
-			<AcaoEmModal bind:this={novoBloco} rotulo={t('Novo bloco')} icone={Users} descricao={t('Um grupo de delegações que escreve documentos juntas. Quem cria é o redator.')}>
+			<AcaoEmModal bind:this={novoBloco} rotulo={t('Novo bloco')} icone={Users} descricao={t('Um grupo de delegações que negocia junto. O redator propõe as mudanças nos textos por todas; quem cria o bloco é o primeiro redator.')}>
 				<form class="formulario" onsubmit={criarBloco} aria-label={t('Novo bloco')}>
 					<label class="campo">
 						{t('Nome do novo bloco')}
@@ -147,7 +147,7 @@
 											<button
 												class="botao botao--secundario botao--pequeno"
 												type="button"
-												{@attach dica(t('Escolher outra delegação do bloco para redigir no lugar da sua.'))}
+												{@attach dica(t('Escolher outra delegação do bloco para propor no lugar da sua.'))}
 												onclick={() => {
 													tela.erro = '';
 													para = '';
@@ -162,7 +162,7 @@
 										{@attach dica(
 											unicoRedator
 												? t('Sua delegação deixa o bloco. A redação passa à delegação que está no bloco há mais tempo.')
-												: t('Sua delegação deixa o bloco e os documentos dele.')
+												: t('Sua delegação deixa o bloco e volta a propor por conta própria.')
 										)}
 										onclick={() => executar(supabase.rpc('sair_bloco', { p_bloco: bloco.id }))}>{t('Sair do bloco')}</button
 									>
@@ -176,7 +176,7 @@
 								{@attach dica(
 									meuBloco
 										? t('Sua delegação sai do bloco {nome}: cada delegação fica num bloco por vez.', { nome: meuBloco.nome })
-										: t('Sua delegação passa a fazer parte deste bloco e dos documentos dele.')
+										: t('Sua delegação entra no bloco, e o redator dele passa a propor por ela.')
 								)}
 								onclick={() => executar(supabase.rpc('entrar_bloco', { p_bloco: bloco.id }))}>{t('Entrar no bloco')}</button
 							>
@@ -187,7 +187,7 @@
 		{:else}
 			<p class="suave">
 				{eu
-					? t('Ainda não há blocos. Um bloco reúne delegações que escrevem documentos juntas: crie um em "Novo bloco" ou espere um convite.')
+					? t('Ainda não há blocos. Um bloco reúne delegações que negociam juntas, e o redator propõe por todas. Crie um em "Novo bloco" ou entre num bloco quando ele aparecer aqui.')
 					: t('Ainda não há blocos.')}
 			</p>
 		{/each}
@@ -196,7 +196,7 @@
 	<Modal aberto={!!passando} rotulo="t-passar" classe="modal-acao" onclose={() => (passando = null)}>
 		{#if passando}
 			<h3 id="t-passar">{t('Passar a redação')} · {passando.nome}</h3>
-			<p class="suave">{t('A delegação escolhida passa a redigir os documentos do bloco, e a sua deixa de ser redatora.')}</p>
+			<p class="suave">{t('A delegação escolhida passa a propor pelo bloco, e a sua deixa de ser redatora.')}</p>
 			<fieldset class="opcoes">
 				<legend>{t('Para quem')}</legend>
 				{#each passando.membros.filter((m) => m.delegacao && m.delegacao.id !== eu?.delegacao_id) as m (m.delegacao!.id)}

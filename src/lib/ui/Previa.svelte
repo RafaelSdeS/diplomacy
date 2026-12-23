@@ -2,14 +2,13 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { fecharPrevia, previa, type TipoPrevia } from '#lib/ficha.svelte.ts';
-	import { formatarDocumento, nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
 	import { STATUS_DPO } from '#lib/impressao.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import Modal from './Modal.svelte';
 	import Quando from './Quando.svelte';
 
-	// Passo 47: a consulta curta de um documento, por cima da tela. Lê só o que a RLS deixa;
-	// o documento completo (para compartilhar, imprimir ou editar) fica a um clique.
+	// Passo 47: a consulta curta de um DPO, uma carta ou uma matéria, por cima da tela. Lê só o que
+	// a RLS deixa. Passo 90: o working paper e o projeto abrem na própria tela, sem prévia.
 	type Conteudo = {
 		rotulo: string;
 		titulo: string;
@@ -84,26 +83,7 @@
 				}
 			);
 		}
-		const [{ data, error }, clausulas] = await Promise.all([
-			supabase.from('documento').select('tipo, numero, titulo, status, bloco(nome, comite(nome_oficial, idioma))').eq('id', id).maybeSingle(),
-			supabase.from('clausula').select('id, tipo, pai_id, ordem, texto').eq('documento_id', id)
-		]);
-		if (error || clausulas.error) throw error ?? clausulas.error;
-		if (!data?.bloco?.comite) return null;
-		const f = formatarDocumento(clausulas.data, data.bloco.comite, []);
-		const operativas = f.operativas.flatMap((o) => [`${o.numero}. ${o.texto}`, ...o.subitens.map((s) => `${s.letra}) ${s.texto}`)]);
-		return {
-			rotulo: data.bloco.nome,
-			titulo: nomeDoDocumento(data),
-			selo: STATUS_DOCUMENTO[data.status],
-			texto: [
-				...f.textos.map((c) => c.texto),
-				...f.preambulares.map((c) => c.texto),
-				...(operativas.length ? [f.linhaDoComite, ...operativas] : [])
-			].join('\n\n'),
-			href: `/documento/${id}`,
-			link: t('Abrir o documento completo')
-		};
+		return null;
 	}
 
 	let modal = $state<Modal>();

@@ -7,7 +7,8 @@
 	import type { Acoes } from '#lib/acoes.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { dica } from '#lib/dica.ts';
-	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
+	import { nomeDoDocumento, situacaoDoDocumento } from '#lib/formatacao.ts';
+	import { textoEmDebate } from '#lib/ordem.ts';
 	import { bureauPreside, descreverPonto, ehPonto, MOCOES_COM_LISTA, type TipoPonto } from '#lib/sessao.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { assinaturasDesconfianca } from '#lib/votacao.ts';
@@ -34,11 +35,7 @@
 		presidePeloBureau ? pontosAbertos : pontosAbertos.filter((p) => p.status !== 'aberto' || p.aprovado_bureau)
 	);
 	const notas = $derived(data.crise?.notas.length ?? 0);
-	// O texto da sala em debate: o projeto do tópico ou, antes dele, o primeiro working paper.
-	const doTopicoAtual = $derived.by(() => {
-		const daSala = data.ordem.documentos.filter((d) => !d.bloco_id && d.status !== 'rejeitado' && d.topico === data.estado?.topico_atual);
-		return daSala.find((d) => d.tipo === 'projeto') ?? daSala.find((d) => d.tipo === 'working_paper');
-	});
+	const emDebate = $derived(textoEmDebate(data.ordem, data.estado?.topico_atual));
 	let motivo = $state<Record<string, string>>({});
 	// Passo 47: a ficha do ponto, aberta pelo nome, sem mudar a URL.
 	let pontoVisto = $state<string | null>(null);
@@ -83,10 +80,10 @@
 				{/if}
 				{#if data.projetos.length}<li>{@render botaoProjetos()}</li>{/if}
 				{#if !paraJulgar.length && !sessao.avisos.length && !notas}<li class="suave">{t('Nada espera a mesa agora.')}</li>{/if}
-				{#if doTopicoAtual}
+				{#if emDebate}
 					<li>
-						<span>{doTopicoAtual.tipo === 'projeto' ? t('Projeto do tópico') : t('Working papers do tópico {n}', { n: doTopicoAtual.topico ?? 0 })}</span>
-						<a class="botao botao--secundario botao--pequeno" href={`/documento/${doTopicoAtual.id}/sala`} {@attach dica(t('Acompanhar o texto do tópico em debate.'))}>{t('Abrir')}</a>
+						<span>{emDebate.tipo === 'projeto' ? t('Projeto do tópico {n}', { n: emDebate.topico ?? 0 }) : t('Working paper em debate')} <span class="detalhe">{emDebate.titulo}</span></span>
+						<a class="botao botao--secundario botao--pequeno" href={`/documento/${emDebate.id}/sala`} {@attach dica(t('Acompanhar o texto do tópico em debate.'))}>{t('Abrir')}</a>
 					</li>
 				{/if}
 			</ul>
@@ -183,7 +180,7 @@
 						<span>
 							{nomeDoDocumento(p)}
 							<span class="detalhe">
-								<span class="selo {STATUS_DOCUMENTO[p.status].selo}">{STATUS_DOCUMENTO[p.status].rotulo}</span>
+								<span class="selo {situacaoDoDocumento(p).selo}">{situacaoDoDocumento(p).rotulo}</span>
 								{#if p.status === 'aprovado_mesa'}
 									<!-- Passo 63: no projeto da sala, ninguém escolhe antes; o consenso vem primeiro. -->
 									· {p.aprovacao === 'consenso'
@@ -250,7 +247,7 @@
 
 {#snippet botaoProjetos()}
 	<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalProjetos?.abrir()}
-		{@attach dica(t('Os projetos que a mesa aprovou, para consenso ou votação.'))}
+		{@attach dica(t('Os projetos na fase de ação, para consenso ou votação.'))}
 		><span>{t('Projetos de resolução')}</span><span class="selo">{data.projetos.length}</span></button
 	>
 {/snippet}

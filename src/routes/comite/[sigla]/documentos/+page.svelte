@@ -1,17 +1,18 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
-	import { abrirPrevia } from '#lib/ficha.svelte.ts';
 	import { lerLidas, seloDaPublicacao } from '#lib/nao-lidas.ts';
 	import { goto } from '$app/navigation';
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { formatarHora } from '#lib/cronograma.ts';
-	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
-	import { doTopico } from '#lib/ordem.ts';
+	import { nomeDoDocumento, situacaoDoDocumento } from '#lib/formatacao.ts';
+	import { doTopico, textoEmDebate } from '#lib/ordem.ts';
+	import { pendenciasDaDelegacao, pendenciasDaMesa } from '#lib/pendencias.ts';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import GradeAtalhos, { type Atalho } from '#lib/ui/GradeAtalhos.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
+	import Pendencias from '#lib/ui/Pendencias.svelte';
 	import { dica } from '#lib/dica.ts';
 	import TrilhaDoTopico from '#lib/ui/TrilhaDoTopico.svelte';
 	import Mail from '@lucide/svelte/icons/mail';
@@ -32,21 +33,22 @@
 	const seus = $derived(data.documentos.filter((d) => (!!d.bloco_id && data.meusBlocos.includes(d.bloco_id)) || (!d.bloco_id && assinadoPorMim(d))));
 	// Passo 69: as respostas à crise, da sala; aberta enquanto a crise dura e o texto não vai à fase de ação.
 	const respostas = $derived(data.documentos.filter((d) => d.tipo === 'resolucao_crise' && !d.bloco_id));
-	const aberta = (d: Documento) => d.status === 'rascunho' && !!d.incidente && !d.incidente.encerrado_em;
-	const paraAvaliar = $derived(
-		// Passo 69: os documentos antigos dos blocos ficaram só para leitura; esperam a mesa só os da sala.
-		data.ehMesa ? data.documentos.filter((d) => !d.bloco_id && d.status === 'enviado').length : 0
-	);
-	// O que espera a delegação: o DPO por fazer e a assinatura que falta (na resposta à crise aberta).
-	const dposPorFazer = $derived(
-		data.minha
-			? data.comite.topicos
-					.map((_, i) => ({ topico: i + 1, dpo: meusDpos.find((d) => d.topico === i + 1) }))
-					.filter(({ dpo }) => dpo?.status !== 'enviado' && dpo?.status !== 'aprovado')
-			: []
-	);
-	const semMinhaAssinatura = $derived(data.minha ? respostas.filter((d) => aberta(d) && !assinadoPorMim(d)) : []);
-	const nadaParaVoce = $derived(!paraAvaliar && !dposPorFazer.length && !semMinhaAssinatura.length);
+	// Passo 90: a mesma conta do "Precisa de você" da Agora.
+	const paraVoce = $derived([
+		...(data.ehMesa ? pendenciasDaMesa(data.documentos, data.assinaturasMin) : []),
+		...(data.minha
+			? pendenciasDaDelegacao({
+					sigla,
+					delegacao: { id: data.minha, situacao: data.situacao },
+					topicos: data.comite.topicos.length,
+					dpos: meusDpos,
+					documentos: data.documentos,
+					propostas: data.propostas,
+					restrita: data.comite.tecnologia_restrita && data.sessaoAberta,
+					emDebate: textoEmDebate(data.ordem, data.topicoAtual)?.id
+				})
+			: [])
+	]);
 	// Passo 53: enviado, o DPO é do comitê. Passo 81: um por delegação e por tópico.
 	const dposEnviados = $derived(data.dpos.filter((d) => d.status === 'enviado' || d.status === 'aprovado').length);
 	const topicos = $derived(
@@ -64,7 +66,6 @@
 		);
 	let lista = $state<{ topico: number; etapa: Etapa } | null>(null);
 	let modalLista = $state<Modal>();
-	let modalAvaliar = $state<Modal>();
 	let modalSeus = $state<Modal>();
 	let modalRespostas = $state<Modal>();
 	// Passo 58: os documentos da mesa, com "Novo" e "Alterado" pela publicação lida no aparelho.
@@ -80,12 +81,6 @@
 		if (error) erroNovo = mensagemDeErro(error);
 		else await goto(`/comite/${sigla}/documentos/mesa/${id}`);
 	}
-	// Passo 63: os documentos da sala de cada tópico, à vista: o projeto primeiro, depois os
-	// working papers na ordem dos itens da agenda.
-	const salaDoTopico = (topico: number) =>
-		data.documentos
-			.filter((d) => !d.bloco_id && d.topico === topico && d.status !== 'rejeitado')
-			.sort((a, b) => (a.tipo === 'projeto' ? -1 : b.tipo === 'projeto' ? 1 : (a.ponto_pauta?.ordem ?? 0) - (b.ponto_pauta?.ordem ?? 0)));
 	function abrirLista(topico: number, etapa: Etapa) {
 		lista = { topico, etapa };
 		modalLista?.abrir();
@@ -94,16 +89,21 @@
 	// Passo 51: as ações da área em cartões, como na aba Comitê.
 	const atalhos = $derived<Atalho[]>([
 		{ href: `/comite/${sigla}/dpo`, rotulo: t('DPO'), conta: t('{n} de {total}', { n: dposEnviados, total: data.totalDelegacoes * data.comite.topicos.length }), descricao: data.minha ? t('Enviar o seu DPO e ler os do comitê') : t('Ler os DPOs do comitê'), icone: ScrollText },
-		{ href: `/comite/${sigla}/blocos`, rotulo: t('Blocos'), conta: data.contas.blocos, descricao: t('Formar blocos e escrever documentos'), icone: Users },
+		{ href: `/comite/${sigla}/blocos`, rotulo: t('Blocos'), conta: data.contas.blocos, descricao: t('Negociar em grupo e escolher quem propõe por ele'), icone: Users },
 		{ href: `/comite/${sigla}/cartas`, rotulo: t('Cartas'), conta: data.contas.cartas, descricao: t('Ler e escrever cartas diplomáticas'), icone: Mail },
 		...(data.minha ? [{ href: `/comite/${sigla}/caderno`, rotulo: t('Caderno'), conta: data.contas.caderno, descricao: t('Suas anotações sobre as outras delegações e o debate'), icone: NotebookPen }] : [])
 	]);
 </script>
 
+{#snippet situacao(d: Documento)}
+	{@const s = situacaoDoDocumento(d)}
+	<span class="selo {s.selo}">{s.rotulo}</span>
+{/snippet}
+
 {#snippet documento(d: Documento)}
 	<li>
 		<span>
-			<button class="abre-ficha" type="button" onclick={() => abrirPrevia('documento', d.id)} {@attach dica(t('Uma prévia ao lado, sem sair desta tela.'))}>{nomeDoDocumento(d)}</button>
+			<a href={d.bloco_id ? `/documento/${d.id}` : `/documento/${d.id}/sala`}>{nomeDoDocumento(d)}</a>
 			<span class="detalhe">
 				{d.bloco?.nome}
 				{#if d.assinaturas.length}
@@ -113,7 +113,7 @@
 				{/if}
 			</span>
 		</span>
-		{#if STATUS_DOCUMENTO[d.status]}<span class="selo {STATUS_DOCUMENTO[d.status].selo}">{STATUS_DOCUMENTO[d.status].rotulo}</span>{/if}
+		{@render situacao(d)}
 		{#if data.minha && d.assinaturas.some((a) => a.delegacao?.id === data.minha)}<span class="selo selo--ok">{t('assinado por você')}</span>{/if}
 	</li>
 {/snippet}
@@ -127,51 +127,17 @@
 
 <div class="cartoes">
 	{#if data.ehMesa || data.minha}
-		<section class={['cartao', !nadaParaVoce && 'cartao--destaque']} aria-labelledby="t-para-voce">
+		<section class={['cartao', paraVoce.length && 'cartao--destaque']} aria-labelledby="t-para-voce">
 			<h2 id="t-para-voce">{t('Para você')}</h2>
 			<ul class="lista lista--compacta">
-				{#if paraAvaliar}
-					<li>
-						<span>{paraAvaliar === 1 ? t('1 documento espera a avaliação da mesa') : t('{n} documentos esperam a avaliação da mesa', { n: paraAvaliar })}</span>
-						<button
-							class="botao botao--pequeno"
-							type="button"
-							{@attach dica(t('Os documentos que as delegações enviaram e esperam a decisão da mesa.'))}
-							onclick={() => modalAvaliar?.abrir()}>{t('Ler e avaliar')}</button>
-					</li>
-				{/if}
-				{#if dposPorFazer.length}
-					<li>
-						<span>{t('Seu DPO')} <span class="suave">· {t('Tópico')} {dposPorFazer.map((d) => d.topico).join(', ')}</span></span>
-						<a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/dpo`} {@attach dica(t('Enviar ou trocar o PDF do DPO da sua delegação.'))}>{t('Abrir')}</a>
-					</li>
-				{/if}
-				{#if semMinhaAssinatura.length === 1}
-					<li>
-						<span>{nomeDoDocumento(semMinhaAssinatura[0])} <span class="detalhe">{t('falta a assinatura da sua delegação')}</span></span>
-						<a
-							class="botao botao--secundario botao--pequeno"
-							href={`/documento/${semMinhaAssinatura[0].id}/sala`}
-							{@attach dica(t('O documento que espera a assinatura da sua delegação.'))}>{t('Abrir')}</a>
-					</li>
-				{:else if semMinhaAssinatura.length}
-					<!-- Uma linha só, para não rolar: a lista abre num modal. -->
-					<li>
-						<span>{t('{n} documentos sem a sua assinatura', { n: semMinhaAssinatura.length })}</span>
-						<button class="botao botao--secundario botao--pequeno" type="button" {@attach dica(t('As respostas à crise do comitê, cada uma com o seu prazo.'))} onclick={() => modalRespostas?.abrir()}
-							>{t('Abrir')}</button
-						>
-					</li>
-				{/if}
-				{#if nadaParaVoce}<li class="suave">{t('Nada esperando você agora.')}</li>{/if}
+				<Pendencias itens={paraVoce} />
+				{#if !paraVoce.length}<li class="suave">{t('Nada esperando você agora.')}</li>{/if}
 			</ul>
 		</section>
 	{/if}
 
 	{#each topicos as { titulo, topico } (topico)}
 		{@const resumo = doTopico(data.ordem, topico)}
-		{@const daSala = salaDoTopico(topico)}
-		{@const wps = daSala.filter((d) => d.tipo === 'working_paper')}
 		<article class="cartao" aria-labelledby={`t-topico-${topico}`}>
 			<h2 id={`t-topico-${topico}`}>{t('Tópico {n}', { n: topico })} <span class="detalhe">{titulo}</span>{#if topico === data.topicoAtual}{' '}<span class="selo selo--info">{t('em debate')}</span>{/if}</h2>
 			<!-- Cada etapa da trilha abre a lista dela; a agenda leva à aba Agenda. -->
@@ -179,7 +145,7 @@
 					// Passo 63: com documentos da sala, a etapa leva direto a eles (a tela de cada um tem
 					// as abas dos outros); sem eles, abre a lista num modal.
 					const daSalaNaEtapa =
-						etapa === 'working_papers' ? wps[0] : etapa === 'projeto' || etapa === 'acao' ? daSala.find((d) => d.tipo === 'projeto') : undefined;
+						etapa === 'working_papers' ? resumo.workingPaper : resumo.projeto && (etapa !== 'resolucao' || resumo.projeto.status === 'aprovado') ? resumo.projeto : undefined;
 					if (daSalaNaEtapa) void goto(`/documento/${daSalaNaEtapa.id}/sala`);
 					else abrirLista(topico, etapa === 'working_papers' ? 'working_paper' : etapa === 'acao' ? 'projeto' : etapa);
 				}} />
@@ -231,7 +197,7 @@
 					<div class="linha-evento-resumo">
 						<p class="linha-evento-texto">
 							<a href={`/documento/${ultima.id}/sala`}>{ultima.titulo}</a>
-							<span class="selo {STATUS_DOCUMENTO[ultima.status].selo}">{STATUS_DOCUMENTO[ultima.status].rotulo}</span>
+							{@render situacao(ultima)}
 						</p>
 					</div>
 					<button
@@ -254,23 +220,6 @@
 			{#each daEtapa(lista.topico, lista.etapa) as d (d.id)}{@render documento(d)}{:else}<li class="suave">{t('Nada nesta etapa ainda.')}</li>{/each}
 		</ul>
 	{/if}
-	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
-</Modal>
-
-<Modal bind:this={modalAvaliar} nome={t('Para avaliar')} classe="modal-acao">
-	<h3>{t('Para avaliar')}</h3>
-	<ul class="lista">
-		{#each data.documentos.filter((d) => !d.bloco_id && d.status === 'enviado') as d (d.id)}
-			<li>
-				<span>{nomeDoDocumento(d)} <span class="detalhe">{d.bloco?.nome}</span></span>
-				<a
-					class="botao botao--secundario botao--pequeno"
-					href={`/documento/${d.id}`}
-					{@attach dica(t('O documento inteiro, com as decisões da mesa.'))}>{t('Ler e avaliar')}</a
-				>
-			</li>
-		{/each}
-	</ul>
 	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
 </Modal>
 
@@ -318,11 +267,8 @@
 	<ul class="lista">
 		{#each respostas as d (d.id)}
 			<li>
-				<span>
-					<a href={`/documento/${d.id}/sala`}>{d.titulo}</a>
-					{#if aberta(d)}<span class="detalhe">{t('aberta a propostas')}</span>{/if}
-				</span>
-				<span class="selo {STATUS_DOCUMENTO[d.status].selo}">{STATUS_DOCUMENTO[d.status].rotulo}</span>
+				<a href={`/documento/${d.id}/sala`}>{d.titulo}</a>
+				{@render situacao(d)}
 				{#if assinadoPorMim(d)}<span class="selo selo--ok">{t('assinado por você')}</span>{/if}
 			</li>
 		{/each}

@@ -103,6 +103,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [87](87-por-que-e-como-testar.md) | A apresentação responde por que usar e como testar (**pronto** em 23/12/2026): um teste de 1 minuto sem conta, a comparação com o que se usa hoje, a sessão guiada e as dúvidas de quem organiza | 78 e 85 |
 | [88](88-globo-e-tema-na-apresentacao.md) | O globo da logo no fundo da apresentação e o botão de tema para quem está sem conta (**pronto** em 23/12/2026) | 86 e 87 |
 | [89](89-sessao-guiada.md) | Uma sessão guiada, da chamada à ata, para qualquer pessoa ver sem conta (**pronto** em 23/12/2026) | 87 e 88 |
+| [90](90-o-texto-em-debate.md) | O texto em debate e o que espera cada um, iguais em todas as telas; situações com nome claro e o caminho de volta (**pronto** em 23/12/2026) | 63, 69 e 81 |
 
 ## Melhorias depois da revisão
 

@@ -20,12 +20,15 @@
 		adotada: boolean;
 		propostas: number;
 		documentos: Doc[];
+		/** O projeto e o working paper em debate da sala (`doTopico`). */
+		projeto?: Doc;
+		workingPaper?: Doc;
 		mesa?: boolean;
 		compacta?: boolean;
 		/** Na aba Documentos, as etapas depois da agenda abrem a lista num modal. */
 		onetapa?: (etapa: Exclude<Etapa, 'agenda'>) => void;
 	};
-	let { sigla, topico, adotada, propostas, documentos, mesa = false, compacta = false, onetapa }: Props = $props();
+	let { sigla, topico, adotada, propostas, documentos, projeto, workingPaper, mesa = false, compacta = false, onetapa }: Props = $props();
 
 	const doTopico = $derived(documentos.filter((d) => d.topico === topico));
 	const atual = $derived(etapaAtual({ adotada, documentos: doTopico }));
@@ -38,13 +41,11 @@
 		acao: atual === 'acao' ? t('consenso ou voto') : '',
 		resolucao: atual === 'encerrado' ? t('aprovada') : t('nenhuma ainda')
 	});
-	// Passo 63: os documentos da sala do tópico (sem bloco dono).
-	const daSala = (tipo: string) => doTopico.find((d) => d.tipo === tipo && d.id && !d.bloco_id && d.status !== 'rejeitado');
-	const resolucao = $derived(daSala('projeto')?.status === 'aprovado' ? daSala('projeto') : undefined);
+	const resolucao = $derived(projeto?.status === 'aprovado' ? projeto : undefined);
 	const destino = $derived<Record<Etapa, string>>({
 		agenda: `/comite/${sigla}/sessao/agenda?topico=${topico}`,
-		working_papers: daSala('working_paper') ? `/documento/${daSala('working_paper')!.id}/sala` : `/comite/${sigla}/documentos`,
-		projeto: daSala('projeto') ? `/documento/${daSala('projeto')!.id}/sala` : `/comite/${sigla}/documentos`,
+		working_papers: workingPaper ? `/documento/${workingPaper.id}/sala` : `/comite/${sigla}/documentos`,
+		projeto: projeto ? `/documento/${projeto.id}/sala` : `/comite/${sigla}/documentos`,
 		acao: mesa ? `/comite/${sigla}/sessao/presidencia` : `/comite/${sigla}/sessao`,
 		// Passo 64: aprovado, o projeto é a resolução; a etapa leva ao texto dela.
 		resolucao: resolucao ? `/documento/${resolucao.id}/sala` : `/comite/${sigla}/votacoes`
@@ -52,8 +53,8 @@
 	// A dica de cada etapa diz aonde ela leva; na aba Documentos, o botão abre os documentos dela.
 	const dicaDoLink = $derived<Record<Etapa, string>>({
 		agenda: t('Abre a agenda do tópico, com os itens e as propostas.'),
-		working_papers: daSala('working_paper') ? t('Abre o working paper da sala.') : t('Abre a lista de documentos do comitê.'),
-		projeto: daSala('projeto') ? t('Abre o projeto de resolução da sala.') : t('Abre a lista de documentos do comitê.'),
+		working_papers: workingPaper ? t('Abre o working paper em debate.') : t('Abre a lista de documentos do comitê.'),
+		projeto: projeto ? t('Abre o projeto de resolução da sala.') : t('Abre a lista de documentos do comitê.'),
 		acao: mesa ? t('Abre o painel da presidência.') : t('Abre a sessão do comitê.'),
 		resolucao: resolucao ? t('Abre o texto da resolução aprovada.') : t('Abre os resultados das votações do comitê.')
 	});

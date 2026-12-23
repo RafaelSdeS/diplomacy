@@ -76,6 +76,7 @@ const situacao = (rotulo: string, selo: string) => ({
 	},
 	selo
 });
+/** Os documentos antigos dos blocos, que iam à mesa. Os da sala usam `situacaoDoDocumento`. */
 export const STATUS_DOCUMENTO: Record<string, { rotulo: string; selo: string }> = {
 	rascunho: situacao('Rascunho', ''),
 	enviado: situacao('Enviado à mesa', 'selo--info'),
@@ -84,6 +85,27 @@ export const STATUS_DOCUMENTO: Record<string, { rotulo: string; selo: string }> 
 	aprovado: situacao('Aprovado', 'selo--ok'),
 	rejeitado: situacao('Rejeitado', 'selo--erro')
 };
+
+/**
+ * Passo 90: a situação de um documento da sala, no nome do que acontece com ele. O banco usa as
+ * mesmas palavras para todos ("aprovado" é o working paper que virou projeto e também a resolução).
+ */
+export function situacaoDoDocumento(d: {
+	tipo: string;
+	status: string;
+	bloco_id?: string | null;
+	incidente?: { encerrado_em: string | null } | null;
+}): { rotulo: string; selo: string } {
+	if (d.bloco_id) return STATUS_DOCUMENTO[d.status];
+	if (d.status === 'rascunho')
+		return d.incidente?.encerrado_em ? { rotulo: t('Só para leitura'), selo: '' } : { rotulo: t('Aberto a propostas'), selo: 'selo--info' };
+	if (d.tipo === 'working_paper') return { rotulo: t('Virou projeto'), selo: '' };
+	if (d.status === 'enviado') return { rotulo: t('Recolhendo assinaturas'), selo: 'selo--info' };
+	if (d.status === 'aprovado_mesa') return { rotulo: t('Na fase de ação'), selo: 'selo--alerta' };
+	if (d.status === 'aprovado') return { rotulo: t('Resolução aprovada'), selo: 'selo--ok' };
+	if (d.status === 'rejeitado') return { rotulo: t('Rejeitado na votação'), selo: 'selo--erro' };
+	return STATUS_DOCUMENTO[d.status];
+}
 
 /** "Projeto de resolução 2: Financiamento" (o número vem no envio à mesa). */
 /** No idioma da tela; com `idioma`, no do comitê (os documentos impressos). */

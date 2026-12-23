@@ -195,7 +195,7 @@ export const SESSAO: Record<string, string> = {
 	'Fora de ordem': 'Out of order',
 	'Fora de ordem: {pedido}, {delegacao}': 'Out of order: {pedido}, {delegacao}',
 	'Forma de debate': 'Debate format',
-	'Formar um bloco, entrar num bloco e ver os documentos de cada um.': 'Form a bloc, join a bloc and see the documents of each.',
+	'Formar um bloco, entrar num bloco e ver quem propõe por cada um.': 'Form a bloc, join a bloc and see who proposes for each.',
 	'Guarda a agenda; as delegações só a veem depois de liberada.':
 		'Saves the agenda; delegations only see it once it is released.',
 	'Há quórum': 'Quorum present',
@@ -309,8 +309,7 @@ export const SESSAO: Record<string, string> = {
 		"The topic's items and the proposed changes.",
 	'Os pedidos das delegações para aceitar, votar ou recusar.':
 		"The delegations' requests to accept, vote on or reject.",
-	'Os projetos que a mesa aprovou, para consenso ou votação.':
-		'The drafts the dais approved, for consensus or a vote.',
+	'Os projetos na fase de ação, para consenso ou votação.': 'The drafts in the action phase, for consensus or a vote.',
 	'Os resultados das votações do comitê.':
 		"The results of the committee's votes.",
 	'os signatários pedem consenso': 'the sponsors ask for consensus',

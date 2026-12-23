@@ -2,6 +2,7 @@ import { semRede } from '#lib/cache-dados.ts';
 import { noComite, papelPrincipal } from '#lib/papeis.ts';
 import { carregarIncidentes } from '#lib/crise.ts';
 import { carregarOrdem } from '#lib/ordem.ts';
+import { propostasAbertas } from '#lib/pendencias.ts';
 import { carregarSessao } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
 import { lerAoVivo } from '#lib/tempo-real.ts';
@@ -68,14 +69,14 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		)
 	]);
 	const minhaDelegacao = papel === 'delegado' ? (minha?.delegacao_id ?? null) : null;
-	const [aoVivo, bilhetes, mesa, crise, entrevistas, pedidosEntrevista, chamadaColetiva, sala] = await Promise.all([
+	const [aoVivo, bilhetes, crise, entrevistas, pedidosEntrevista, chamadaColetiva, sala] = await Promise.all([
 		comiteAoVivo
 			? Promise.all([
 					carregarSessao(comiteAoVivo),
-					ler('restrita', ['comite'], () => supabase.from('comite').select('tecnologia_restrita').eq('id', comiteAoVivo).single()),
+					ler('restrita', ['comite'], () => supabase.from('comite').select('tecnologia_restrita, topicos').eq('id', comiteAoVivo).single()),
 					carregarIncidentes(comiteAoVivo),
 					carregarOrdem(comiteAoVivo)
-				]).then(([sessao, comite, incidentes, ordem]) => ({ ...sessao, restrita: !!comite.data?.tecnologia_restrita, incidentes, ordem }))
+				]).then(([sessao, comite, incidentes, ordem]) => ({ ...sessao, restrita: !!comite.data?.tecnologia_restrita, topicos: comite.data?.topicos.length ?? 0, incidentes, ordem }))
 			: null,
 		minhaDelegacao
 			? ler('bilhetes', ['mensagem'], () =>
@@ -88,13 +89,6 @@ export const load: PageLoad = async ({ parent, depends }) => {
 						.limit(3)
 				)
 			: { data: [], error: null },
-		papel === 'mesa' && minha?.comite_id
-			? contar(
-					ler('documentos-enviados', ['documento'], () =>
-						supabase.from('documento').select('id', { count: 'exact', head: true }).eq('comite_id', minha.comite_id!).eq('status', 'enviado')
-					)
-				).then((documentos) => ({ documentos }))
-			: null,
 		// Passo 70: a mesa de um comitê com crise vê as notas esperando resposta.
 		papel === 'mesa' && minha?.comite_id && minha.crise_ligada
 			? contar(
@@ -154,7 +148,6 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		minha: minha ?? null,
 		aoVivo,
 		bilhetes: bilhetes.data ?? [],
-		mesa,
 		notasPendentes: crise,
 		entrevistas: (entrevistas.data ?? []).filter((e) => (e.horario ?? '') >= agoraIso).reverse().slice(0, 3),
 		pedidosEntrevista: pedidosEntrevista.data ?? [],
@@ -167,14 +160,13 @@ export const load: PageLoad = async ({ parent, depends }) => {
  * que o service worker guarda: sem rede, a Agora abre com a última versão). */
 async function carregarSala(comite: string) {
 	const [documentos, propostas] = await Promise.all([
-		supabase.from('documento').select('id, tipo, titulo, status, topico').eq('comite_id', comite).is('bloco_id', null).neq('status', 'rejeitado'),
 		supabase
-			.from('proposta_alteracao')
-			.select('id, delegacao_id, documento!inner(id, status, bloco_id), posicoes:posicao_proposta(posicao)')
+			.from('documento')
+			.select('id, tipo, titulo, status, topico, bloco_id, incidente:incidente_crise(encerrado_em), assinaturas:assinatura(delegacao(id, situacao))')
 			.eq('comite_id', comite)
-			.eq('status', 'aberta')
-			.is('documento.bloco_id', null)
-			.eq('documento.status', 'rascunho')
+			.is('bloco_id', null)
+			.neq('status', 'rejeitado'),
+		propostasAbertas(comite)
 	]);
 	// Extra, como as contagens: sem rede, a Agora abre sem os atalhos dos documentos da sala.
 	if (documentos.error || propostas.error) return null;

@@ -326,7 +326,7 @@
 </svelte:head>
 
 <p class="rotulo">
-	{t('Comitê')} · {sigla}{d.topico ? ` · ${t('Tópico {n}', { n: d.topico })}` : ''}
+	{ehWp ? t('Working paper') : t('Comitê')} · {sigla}{d.topico ? ` · ${t('Tópico {n}', { n: d.topico })}` : ''}
 	<AoVivo comiteId={d.comite_id} documentoId={d.id} dependencia="app:sala" bind:diferenca />
 </p>
 <h1>{titulo}</h1>
@@ -540,7 +540,7 @@
 						class="botao botao--secundario botao--pequeno"
 						type="button"
 						aria-pressed={emFoco}
-						{@attach dica(emFoco ? t('A cláusula sai do destaque da sala e do telão.') : t('A sala e o telão passam a debater esta cláusula.'))}
+						{@attach dica(emFoco ? t('A cláusula deixa de estar marcada.') : ehCrise ? t('A sala e o telão passam a debater esta cláusula.') : t('A cláusula fica marcada no texto, para a sala saber qual se debate.'))}
 						onclick={() =>
 							executar(supabase.rpc('focar_clausula', { p_documento: d.id, p_clausula: (emFoco ? null : alvo.id) as string }))}
 						><Crosshair aria-hidden="true" size={16} strokeWidth={1.75} /> {emFoco ? t('Tirar do foco') : t('Pôr em foco')}</button

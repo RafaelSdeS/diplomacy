@@ -40,14 +40,10 @@ export const TELAS: Record<string, string> = {
 		'Opens the notebook with all the notes about this delegation.',
 	'Abre o documento para decidir as propostas que já têm consenso.':
 		'Opens the document to decide the proposals that already have consensus.',
-	'Abre o projeto de resolução do tópico em debate.':
-		'Opens the draft resolution for the topic under debate.',
 	'Abre os certificados emitidos para imprimir ou salvar em PDF.':
 		'Opens the issued certificates to print or save as PDF.',
 	'Abre os crachás de todos os participantes para imprimir.':
 		"Opens every participant's badge for printing.",
-	'Abre os working papers do tópico em debate.':
-		'Opens the working papers for the topic under debate.',
 	'Abre suas anotações para escrever ou consultar, sem sair desta tela.':
 		'Opens your notes to write or look things up without leaving this screen.',
 	'Abre um e-mail já escrito: complete o evento, a data e o número de pessoas.': 'Opens a pre-written email: fill in the event, the date and the number of people.',
@@ -55,7 +51,6 @@ export const TELAS: Record<string, string> = {
 	'Abrir a página da delegação': 'Open the delegation page',
 	'Abrir no veículo': 'Open in the outlet',
 	'Abrir o caderno completo': 'Open the full notebook',
-	'Abrir o documento completo': 'Open the full document',
 	'Acesso': 'Access',
 	'Acompanhar a sessão, julgar os pedidos e confirmar as chegadas.':
 		'Follow the session, rule on requests, and confirm arrivals.',
@@ -87,6 +82,7 @@ export const TELAS: Record<string, string> = {
 		"The delegations' notes, waiting for a reply.",
 	'As notícias dos veículos': 'News from the outlets',
 	'As notificações estão bloqueadas nas configurações do navegador para este site.': 'Notifications are blocked for this site in the browser settings.',
+	'assinaturas': 'signatures',
 	'Assinou': "Signed",
 	'Ata da sessão': 'Session minutes',
 	'Ata da sessão {n}': 'Minutes of session {n}',
@@ -188,8 +184,6 @@ export const TELAS: Record<string, string> = {
 	'Do debate ao texto, sem papel perdido': 'From debate to text, with no lost paper',
 	'Documento para impressão': 'Document for printing',
 	'Documentos da mesa': 'Documents from the dais',
-	'Documentos para avaliar': 'Documents to review',
-	'DPO do tópico {n}': 'Position paper for topic {n}',
 	'DPO, projetos, cartas e caderno': 'Position papers, drafts, letters and notebook',
 	'Dúvidas de quem organiza': 'Questions from organisers',
 	'É gratuito para o evento. Não há cadastro aberto: a organização monta a edição e cria as contas. Escreva para combinar uma sessão de teste.': 'It is free for the event. There is no open sign-up: the organisers set up the edition and create the accounts. Write to arrange a trial session.',
@@ -401,7 +395,6 @@ export const TELAS: Record<string, string> = {
 	'Os dados desta sessão serão removidos deste aparelho.': 'The data from this session will be removed from this device.',
 	'Os delegados e os documentos abertos da sua delegação.':
 		"Your delegation's delegates and public documents.",
-	'Os documentos que esperam a avaliação da mesa.': 'The documents waiting for the dais to review.',
 	'Os horários do evento': 'The event schedule',
 	'Página da delegação': 'Delegation page',
 	'Página não encontrada': 'Page not found',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatarDocumento, linhaDeSignatarios, pontuar } from './formatacao.ts';
+import { formatarDocumento, linhaDeSignatarios, pontuar, situacaoDoDocumento } from './formatacao.ts';
 import { sugerirVerbos } from './verbos.ts';
 
 const c = (id: string, tipo: string, ordem: number, texto: string, pai_id: string | null = null) => ({
@@ -64,6 +64,23 @@ describe('formatarDocumento', () => {
 		expect(pontuar('Texto,  ', ';')).toBe('Texto;');
 		expect(pontuar('Texto.;', '.')).toBe('Texto.');
 	});
+});
+
+it('situacaoDoDocumento: cada documento da sala diz o que acontece com ele (passo 90)', () => {
+	const de = (tipo: string, status: string, resto = {}) => situacaoDoDocumento({ tipo, status, ...resto }).rotulo;
+	expect(de('working_paper', 'rascunho')).toBe('Aberto a propostas');
+	expect(de('working_paper', 'aprovado')).toBe('Virou projeto');
+	expect(['enviado', 'aprovado_mesa', 'em_votacao', 'aprovado', 'rejeitado'].map((s) => de('projeto', s))).toEqual([
+		'Recolhendo assinaturas',
+		'Na fase de ação',
+		'Em votação',
+		'Resolução aprovada',
+		'Rejeitado na votação'
+	]);
+	expect(de('resolucao_crise', 'rascunho', { incidente: { encerrado_em: null } })).toBe('Aberto a propostas');
+	expect(de('resolucao_crise', 'rascunho', { incidente: { encerrado_em: '2026-12-23' } })).toBe('Só para leitura');
+	// O documento antigo de um bloco ia à mesa, e continua dizendo isso.
+	expect(de('projeto', 'enviado', { bloco_id: 'b' })).toBe('Enviado à mesa');
 });
 
 describe('sugerirVerbos', () => {

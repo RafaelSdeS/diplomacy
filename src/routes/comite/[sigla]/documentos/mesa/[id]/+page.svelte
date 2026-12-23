@@ -175,7 +175,7 @@
 </svelte:head>
 
 <p class="rotulo">
-	<a href={`/comite/${sigla}/documentos`}>{t('Documentos')}</a> · {t('Da mesa')}
+	{t('Da mesa')} · {sigla}
 	<AoVivo comiteId={data.comite.id} canais={data.ehMesa ? [`mesa:${data.comite.id}`] : []} tabelas={['documento_mesa', 'documento_mesa_rascunho']} dependencia="app:documento-mesa" />
 </p>
 <h1>{data.ehMesa ? titulo || doc.titulo : doc.titulo}</h1>

@@ -22,6 +22,8 @@ export const TABELAS_SESSAO = [
 	'documento',
 	// Passo 56: a trilha do tópico (agenda adotada).
 	'proposta_agenda',
+	// Passo 90: o item em debate, que diz qual working paper a trilha abre.
+	'ponto_pauta',
 	// Passo 40: com a releitura por tabela, o que a tela mostra precisa do próprio aviso.
 	'proximo_orador',
 	'assinatura_mocao',

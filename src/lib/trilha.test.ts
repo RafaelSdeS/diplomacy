@@ -25,6 +25,9 @@ describe('trilha', () => {
 	});
 	it('o documento usa o comitê carregado', () => {
 		expect(hrefs('/documento/[id]', { id: 'x' }, { comite: { sigla: 'CSNU' } })).toEqual(['/comite/CSNU', '/comite/CSNU/documentos']);
+		// Passo 90: a sala do documento e os da mesa também voltam a Documentos.
+		expect(hrefs('/documento/[id]/sala', { id: 'x' }, { comite: { sigla: 'CSNU' } })).toEqual(['/comite/CSNU', '/comite/CSNU/documentos']);
+		expect(hrefs('/comite/[sigla]/documentos/mesa/[id]')).toEqual(['/comite/UNOCT', '/comite/UNOCT/documentos']);
 	});
 	it('press, secretaria e perfil voltam à tela do menu', () => {
 		expect(hrefs('/press/escrever', {})).toEqual(['/press']);

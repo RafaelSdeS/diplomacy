@@ -159,6 +159,42 @@
 	margin-left: auto;
 }
 
+/* Passo 90: o título ao lado das pendências, como as linhas de "No evento": a Agora cabe sem rolar.
+   Num cartão estreito, a lista desce. */
+.precisa {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 1rem;
+	padding-block: 0.75rem;
+}
+
+.precisa > h2 {
+	flex: 0 0 11rem;
+	margin: 0;
+}
+
+.precisa > .lista {
+	flex: 1 1 20rem;
+	margin: 0;
+	border-top: 0;
+}
+
+.precisa > .lista > li {
+	padding: 0.35rem 0;
+}
+
+.precisa > .lista > li:last-child {
+	border-bottom: 0;
+}
+
+@media (min-width: 1024px) {
+	.precisa .detalhe {
+		display: inline;
+		margin-left: 0.35rem;
+	}
+}
+
 /* Sem pendências, o "Precisa de você" é uma linha só. */
 .precisa-vazio {
 	display: flex;

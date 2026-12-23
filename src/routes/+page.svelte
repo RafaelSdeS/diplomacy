@@ -5,7 +5,8 @@
 	import { formatarDia, formatarHora, formatarQuando, itensAtuais, proximoItem } from '#lib/cronograma.ts';
 	import { FASES } from '#lib/votacao.ts';
 	import { SELO_NOTA, semVoz, STATUS_NOTA, type StatusNota } from '#lib/crise.ts';
-	import { STATUS_DPO } from '#lib/impressao.ts';
+	import { textoEmDebate } from '#lib/ordem.ts';
+	import { pendenciasDaDelegacao, pendenciasDaMesa } from '#lib/pendencias.ts';
 	import { FORMAS } from '#lib/sessao.ts';
 	import { dica } from '#lib/dica.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
@@ -16,6 +17,7 @@
 	import QuemPreside from '#lib/ui/QuemPreside.svelte';
 	import LinhaDoComite from '#lib/ui/LinhaDoComite.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
+	import Pendencias from '#lib/ui/Pendencias.svelte';
 	import Quando from '#lib/ui/Quando.svelte';
 	import ResponderEntrevista from '#lib/ui/ResponderEntrevista.svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -59,9 +61,6 @@
 	let modalPress = $state<Modal>();
 	// Tecnologia restrita: durante a sessão, a mesa opera o app (a placa fica com ela).
 	const restrita = $derived(!!data.aoVivo?.restrita && !!estado);
-	// Passo 43: os DPOs que ainda pedem algo da delegação (um texto antigo não enviado ou um arquivo
-	// que a mesa retirou). Passo 53: a mesa não avalia DPO, só lê.
-	const dposPendentes = $derived(data.dpos.filter((d) => d.status === 'rascunho' || d.status === 'pede_ajustes' || d.status === 'retirado'));
 	const paraJulgar = $derived(
 		(sessao?.pontos ?? []).filter((p) => p.status === 'aberto' && p.aprovado_bureau == null).length
 	);
@@ -72,8 +71,25 @@
 	// Passo 63: os working papers da sala. Quem preside vê as propostas com consenso para decidir; o
 	// redator, as suas em debate; a mesa, os documentos do tópico atual.
 	const topicoAtual = $derived(estado?.topico_atual ?? null);
-	const wpsDoTopico = $derived((data.sala?.documentos ?? []).filter((x) => x.tipo === 'working_paper' && x.topico === topicoAtual));
-	const projetoDoTopico = $derived((data.sala?.documentos ?? []).find((x) => x.tipo === 'projeto' && x.topico === topicoAtual));
+	const emDebate = $derived(data.aoVivo ? textoEmDebate(data.aoVivo.ordem, topicoAtual) : undefined);
+	// Passo 90: a mesma conta do "Para você" de Documentos. Sem rede, sem os documentos da sala, ela não aparece.
+	const nosDocumentos = $derived(
+		minhaDelegacao && data.aoVivo && data.sala
+			? pendenciasDaDelegacao({
+					sigla,
+					delegacao: { id: minhaDelegacao, situacao: data.aoVivo.delegacoes.find((d) => d.id === minhaDelegacao)?.situacao ?? 'membro' },
+					topicos: data.aoVivo.topicos,
+					dpos: data.dpos.filter((d) => d.comite_id === data.minha?.comite_id),
+					documentos: data.sala.documentos,
+					propostas: data.sala.propostas,
+					restrita,
+					emDebate: emDebate?.id
+				})
+			: []
+	);
+	const daMesa = $derived(
+		data.papel === 'mesa' && data.sala && data.aoVivo ? pendenciasDaMesa(data.sala.documentos, data.aoVivo.regras.assinaturas_projeto_min) : []
+	);
 	const minhasPropostas = $derived((data.sala?.propostas ?? []).filter((p) => p.delegacao_id === minhaDelegacao));
 	// O sinal de consenso, como na agenda: ninguém contra e o apoio de pelo menos metade das delegações.
 	const metade = $derived(Math.ceil((data.aoVivo?.delegacoes.length ?? 0) / 2));
@@ -84,9 +100,8 @@
 	);
 	const mesaPreside = $derived(!!data.aoVivo && (data.aoVivo.fase !== 'debate' || !!estado?.mesa_assumiu || !sessao?.presidencia));
 	const nadaParaDelegacao = $derived(
-		!data.pedidosEntrevista.length && !data.chamadaColetiva && !dposPendentes.length && !data.bilhetes.length && !meusPontos && !minhasPropostas.length
+		!data.pedidosEntrevista.length && !data.chamadaColetiva && !nosDocumentos.length && !data.bilhetes.length && !meusPontos && !minhasPropostas.length
 	);
-	const documentosEnviados = $derived(data.mesa?.documentos ?? 0);
 </script>
 
 <svelte:head>
@@ -100,7 +115,7 @@
 <h1>{t('Agora')}</h1>
 
 {#snippet decidir()}
-	<a class="botao botao--pequeno" href={`/documento/${paraDecidir[0].documento.id}/sala`} {@attach dica(t('Abre o documento para decidir as propostas que já têm consenso.'))}
+	<a class="botao botao--pequeno" href={`/documento/${(paraDecidir.find((p) => p.documento.id === emDebate?.id) ?? paraDecidir[0]).documento.id}/sala`} {@attach dica(t('Abre o documento para decidir as propostas que já têm consenso.'))}
 		>{paraDecidir.length === 1 ? t('1 proposta com consenso para decidir') : t('{n} propostas com consenso para decidir', { n: paraDecidir.length })}</a
 	>
 {/snippet}
@@ -154,7 +169,7 @@
 	<!-- Passo 43: o que espera a delegação, cada item a um clique do lugar exato. -->
 	<!-- Passo 51 (lote 2): sem pendências e com a sessão ao vivo à vista, o cartão sai (sem ruído). -->
 	{#if data.papel === 'delegado' && !(nadaParaDelegacao && data.aoVivo)}
-		<article class={['cartao', nadaParaDelegacao ? 'precisa-vazio' : 'cartao--destaque']} aria-labelledby="c-caixa">
+		<article class={['cartao', 'precisa', nadaParaDelegacao ? 'precisa-vazio' : 'cartao--destaque']} aria-labelledby="c-caixa">
 			<h2 id="c-caixa">{t('Precisa de você')}</h2>
 			<ul class="lista">
 				{#if meusPontos}
@@ -181,12 +196,7 @@
 						<ResponderEntrevista entrevista={e} onfeito={() => invalidateAll()} />
 					</li>
 				{/each}
-				{#each dposPendentes as dpo (dpo.id)}
-					<li>
-						<a href={`/comite/${sigla}/dpo`}>{t('DPO do tópico {n}', { n: dpo.topico })}</a>
-						<span class="selo {STATUS_DPO[dpo.status].selo}">{STATUS_DPO[dpo.status].rotulo}</span>
-					</li>
-				{/each}
+				<Pendencias itens={nosDocumentos} />
 				{#each data.bilhetes as b (b.id)}
 					<li><span><strong>{b.de?.nome}</strong> {b.texto}</span> <a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/mensagens`} {@attach dica(t('Abre as mensagens do comitê para responder ao bilhete.'))}>{t('Responder')}</a></li>
 				{/each}
@@ -221,16 +231,12 @@
 						>{t('Notas de crise esperando')} <span class="selo selo--alerta">{data.notasPendentes}</span></a
 					>
 				{/if}
-				{#if documentosEnviados}
-					<a class="botao botao--secundario" href={`/comite/${sigla}/documentos`} {@attach dica(t('Os documentos que esperam a avaliação da mesa.'))}
-						>{t('Documentos para avaliar')} <span class="selo selo--alerta">{documentosEnviados}</span></a
-					>
-				{/if}
-				{#if projetoDoTopico}
-					<a class="botao botao--secundario" href={`/documento/${projetoDoTopico.id}/sala`} {@attach dica(t('Abre o projeto de resolução do tópico em debate.'))}>{t('Projeto do tópico')}</a>
-				{:else if wpsDoTopico.length}
-					<a class="botao botao--secundario" href={`/documento/${wpsDoTopico[0].id}/sala`} {@attach dica(t('Abre os working papers do tópico em debate.'))}
-						>{t('Working papers do tópico {n}', { n: topicoAtual ?? 0 })}</a
+				{#each daMesa as p (p.chave)}
+					<a class="botao botao--secundario" href={p.href} {@attach dica(p.dica)}>{p.texto} <span class="selo">{p.conta} {t('assinaturas')}</span></a>
+				{/each}
+				{#if emDebate && !daMesa.some((p) => p.chave === emDebate.id)}
+					<a class="botao botao--secundario" href={`/documento/${emDebate.id}/sala`} {@attach dica(emDebate.titulo)}
+						>{emDebate.tipo === 'projeto' ? t('Projeto do tópico {n}', { n: topicoAtual ?? 0 }) : t('Working paper em debate')}</a
 					>
 				{/if}
 				{#if mesaPreside && paraDecidir.length}{@render decidir()}{/if}
