@@ -6,7 +6,8 @@ import { clienteComo, CONTAS, entrar, abrirAcao } from './ajuda.ts';
 // Passo 39: a cópia do CSNU-T só deste arquivo (scripts/delegacoes.ts).
 const C = isolado('09');
 
-const BLOCOS = `/comite/${C.sigla}/blocos`;
+// Passo 95: os blocos moram na aba Comitê.
+const BLOCOS = `/comite/${C.sigla}`;
 // O nome do bloco muda a cada execução: blocos não se repetem no comitê.
 const BLOCO = `Bloco de teste ${Date.now()}`;
 const MEMBROS = ['Rússia', 'China', 'Reino Unido', 'França'];
@@ -38,7 +39,7 @@ test('uma delegação cria um bloco, é a redatora, e as outras entram', async (
 });
 
 for (const tema of ['light', 'dark'] as const) {
-	test(`a aba Blocos não tem erros de acessibilidade (tema ${tema})`, async ({ page }) => {
+	test(`os blocos no Comitê não têm erros de acessibilidade (tema ${tema})`, async ({ page }) => {
 		await page.emulateMedia({ colorScheme: tema });
 		await entrar(page, C.conta(CONTAS.delegado));
 		await page.goto(BLOCOS);

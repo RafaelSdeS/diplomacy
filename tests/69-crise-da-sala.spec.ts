@@ -64,7 +64,7 @@ test('a sala responde à crise: o alerta abre a resposta, a mesa aceita a propos
 	const formulario = brasil.getByRole('dialog', { name: 'Propor uma cláusula nova' });
 	await formulario.getByLabel('Texto da cláusula').fill(CLAUSULA);
 	await formulario.getByRole('button', { name: 'Propor', exact: true }).click();
-	await expect(brasil.getByRole('status')).toHaveText('Proposta feita. A sala debate e marca a posição; quem preside decide.');
+	await expect(brasil.getByRole('status')).toHaveText('Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside decide.');
 
 	// Quem preside (a mesa) aceita, sem o sinal de consenso: confirma antes.
 	const mesa = await abrir(browser, MESA, `/documento/${resposta}/sala`);

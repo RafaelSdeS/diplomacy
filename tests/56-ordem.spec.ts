@@ -37,7 +37,7 @@ test.beforeAll(async ({}, info) => {
 	});
 });
 
-const etapaAtual = (page: Page) => page.getByRole('navigation', { name: 'Ordem do tópico 1' }).locator('[aria-current="step"]');
+const etapaAtual = (page: Page) => page.getByRole('navigation', { name: 'Ordem do tópico 1' }).locator('.trilha-etapa--atual');
 const semRolar = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1);
 
 test('a mesa cadastra a agenda pelo teclado e a libera; a delegação propõe; a mesa aceita e registra; a trilha muda na sessão', async ({ page, browser }) => {
@@ -93,7 +93,7 @@ test('a mesa cadastra a agenda pelo teclado e a libera; a delegação propõe; a
 	await agenda.getByRole('button', { name: 'Propor um item no fim' }).click();
 	await agenda.getByRole('dialog').getByLabel('Item novo').fill(item);
 	await agenda.getByRole('dialog').getByRole('button', { name: 'Propor', exact: true }).click();
-	await expect(agenda.getByRole('status')).toHaveText('Proposta feita. A sala debate e marca a posição; quem preside ou a mesa decide.');
+	await expect(agenda.getByRole('status')).toHaveText('Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside ou a mesa decide.');
 	// Passo 64: a lista ao lado leva ao painel do item, onde a mesa aceita.
 	await mesa.getByRole('region', { name: /^Propostas abertas/ }).getByRole('button', { name: item }).click({ timeout: 10_000 });
 	await aceitarProposta(mesa, item);

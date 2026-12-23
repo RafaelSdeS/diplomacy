@@ -7,6 +7,7 @@
 	import { supabase } from '#lib/supabase.ts';
 	import { dica } from '#lib/dica.ts';
 	import { doTopico } from '#lib/ordem.ts';
+	import { aVista, realcar } from '#lib/realce.ts';
 	import { preenchidos } from '#lib/itens.ts';
 	import { temConsenso, type Posicao } from '#lib/propostas.ts';
 	import type { ItemEsboco } from '#lib/votacao.ts';
@@ -129,7 +130,9 @@
 				p_dentro: acao === 'incluir' && !!alvoId && dentro,
 				p_motivo: motivo || undefined
 			}),
-			t('Proposta feita. A sala debate e marca a posição; quem preside ou a mesa decide.')
+			minhaVoz
+				? t('Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside ou a mesa decide.')
+				: t('Proposta feita. A sala debate e marca a posição; quem preside ou a mesa decide.')
 		);
 		// Feita, o painel volta ao item, com a alteração na lista; o item novo do fim fecha.
 		if (ok) {
@@ -159,6 +162,9 @@
 	const minhaPosicao = (a: Alteracao) => (podeAlterar ? a.posicoes.find((x) => x.delegacao_id === minhaVoz)?.posicao : undefined);
 	const consenso = (a: Alteracao) => temConsenso(a.posicoes, data.totalDelegacoes);
 	const lugar = (a: Alteracao) => (a.acao === 'incluir' ? a.depois_de : a.ponto_id);
+	// Passo 95: o item da linha sob o mouse, ao lado, ou o do painel aberto ('': os itens novos no fim).
+	let apontado = $state<string>();
+	const destaque = $derived(painelAberto ? (alvoId ?? '') : apontado);
 	const marcar = (a: Alteracao, p: Posicao | null) => executar(supabase.rpc('marcar_posicao_alteracao', { p_alteracao: a.id, p_posicao: p as string }));
 	const decidir = (a: Alteracao, aceitar: boolean) =>
 		executar(
@@ -191,7 +197,7 @@
 			{@const n = doItem(ponto.id).length}
 			<li>
 				{#if aberta}
-					<button class="linha-item" type="button" aria-haspopup="dialog" onclick={() => abrir(ponto.id)}>{@render linha(ponto, n)}</button>
+					<button class={['linha-item', destaque === ponto.id && 'linha-item--realce']} type="button" aria-haspopup="dialog" onclick={() => abrir(ponto.id)} {@attach aVista(destaque === ponto.id)}>{@render linha(ponto, n)}</button>
 				{:else}
 					<span class="linha-item">{@render linha(ponto, n)}</span>
 				{/if}
@@ -241,7 +247,7 @@
 
 <section aria-labelledby="t-topico">
 	<h2 id="t-topico">{titulo}</h2>
-	<TrilhaDoTopico sigla={data.comite.sigla} mesa={ehMesa} {...doTopico(data.ordem, topico)} />
+	<TrilhaDoTopico sigla={data.comite.sigla} mesa={ehMesa} aqui="agenda" emDebate={topico === data.topicoAtual} {...doTopico(data.ordem, topico)} />
 
 	{#if !painelAberto}{@render avisos()}{/if}
 
@@ -310,14 +316,14 @@
 				</div>
 				{@render arvore(agenda.pontos, null)}
 				{#if doItem(null).length}
-					<button class="linha-item linha-item--novas" type="button" aria-haspopup="dialog" onclick={() => abrir(null)}>
+					<button class={['linha-item linha-item--novas', destaque === '' && 'linha-item--realce']} type="button" aria-haspopup="dialog" onclick={() => abrir(null)} {@attach aVista(destaque === '')}>
 						<span>{doItem(null).length === 1 ? t('1 item novo proposto') : t('{n} itens novos propostos', { n: doItem(null).length })}</span>
 						{#if doItem(null).some(consenso)}<span class="selo selo--ok">{t('consenso')}</span>{/if}
 					</button>
 				{/if}
 			</article>
 
-			<aside class="editor-lado" aria-label={t('Resumo da agenda')}>
+			<aside class="editor-lado" aria-label={t('Resumo da agenda')} {@attach realcar((x) => (apontado = x))}>
 				<p class="suave">
 					{!aberta
 						? t('Só a mesa vê esta agenda. Corrija o que precisar e libere no dia do evento.')
@@ -327,10 +333,10 @@
 				</p>
 				{#if aberta}
 					<PropostasAbertas
-						itens={abertas.map((a) => ({ id: a.id, texto: descrever(a), posicoes: a.posicoes }))}
+						itens={abertas.map((a) => ({ id: a.id, texto: descrever(a), lugar: lugar(a), posicoes: a.posicoes }))}
 						delegacoes={data.totalDelegacoes}
 						eu={minhaVoz}
-						onabrir={(id) => abrir(lugar(abertas.find((a) => a.id === id)!))}
+						onabrir={abrir}
 					/>
 				{/if}
 				{#if respondidas.length}
@@ -338,7 +344,7 @@
 						<summary>{t('Decididas ({n})', { n: respondidas.length })}</summary>
 						<ul class="lista lista--compacta">
 							{#each respondidas as a (a.id)}
-								<li>
+								<li data-lugar={lugar(a) ?? undefined}>
 									<span>{descrever(a)}</span>
 									<span class="selo {a.status === 'aceita' ? 'selo--ok' : 'selo--erro'}">{a.status === 'aceita' ? t('aceita') : t('rejeitada')}</span>
 								</li>

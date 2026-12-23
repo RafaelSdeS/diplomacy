@@ -49,7 +49,7 @@ test('a redatora propõe no working paper da sala, a sala marca posição e quem
 	await formulario.getByLabel('Texto da cláusula').fill(`Decide cooperar ${marca}`);
 	await formulario.getByLabel('Por quê (opcional)').fill('O centro do texto');
 	await formulario.getByRole('button', { name: 'Propor' }).click();
-	await expect(page.getByRole('status')).toHaveText('Proposta feita. A sala debate e marca a posição; quem preside decide.');
+	await expect(page.getByRole('status')).toHaveText('Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside decide.');
 	const descricao = `Incluir (Operativa): "Decide cooperar ${marca}"`;
 	// Passo 64: a cláusula nova fica numa linha no fim do texto, que abre o painel à direita.
 	const NOVAS = /cláusulas? novas? propostas?/;
@@ -109,7 +109,7 @@ test('a redatora propõe no working paper da sala, a sala marca posição e quem
 	await painel.getByRole('button', { name: 'Mudar o texto' }).click();
 	await painel.getByLabel('Texto novo').fill(`Decide cooperar mais ${marca}`);
 	await painel.getByRole('button', { name: 'Propor', exact: true }).click();
-	await expect(painel.getByRole('status')).toHaveText('Proposta feita. A sala debate e marca a posição; quem preside decide.');
+	await expect(painel.getByRole('status')).toHaveText('Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside decide.');
 	await expect(painel.getByRole('list', { name: 'Propostas para esta cláusula' })).toContainText(`Mudar para: "Decide cooperar mais ${marca}"`);
 
 	// Na mesa, a linha mostra a proposta; o painel abre à direita, com a cláusula à vista ao lado.
@@ -148,7 +148,7 @@ test('a conversa do bloco, "Suas propostas" na Agora e os documentos da sala na 
 	await entrar(page, PARAGUAI);
 	await page.goto('/');
 	await expect(page.getByRole('link', { name: 'Suas propostas em debate' })).toHaveAttribute('href', new RegExp(`/documento/.+/sala$`));
-	await page.goto(`/comite/${C.sigla}/blocos`);
+	await page.goto(`/comite/${C.sigla}`);
 	await page.getByRole('article', { name: `Bloco ${nomeDoBloco}` }).getByRole('link', { name: 'Conversa do bloco' }).click();
 	await page.getByLabel(`Escrever para Bloco ${nomeDoBloco}`).fill(`Proponho a preambular ${marca}`);
 	await page.getByRole('button', { name: 'Enviar' }).click();

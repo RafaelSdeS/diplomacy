@@ -1,11 +1,9 @@
 <script lang="ts">
-	import { tituloDaAba } from '#lib/titulo.svelte.ts';
+	// Passo 95: os blocos na aba Comitê (eram uma tela sob Documentos): ver, criar, entrar e sair.
 	import { t } from '#lib/i18n.svelte.ts';
 	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
 	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
-	import { TABELAS_BLOCOS } from '#lib/tempo-real.ts';
-	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
 	import { dica } from '#lib/dica.ts';
@@ -15,7 +13,7 @@
 	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data }: Pick<PageProps, 'data'> = $props();
 	let novoBloco = $state<AcaoEmModal>();
 	// Passo 51: trocar o redator. Quem entra vem antes de quem sai (o bloco precisa de um redator).
 	type Bloco = (typeof data.blocos)[number];
@@ -64,24 +62,10 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{tituloDaAba(t('Blocos'), data.comite.sigla)}</title>
-</svelte:head>
-
-<p class="rotulo">
-	{t('Comitê')} · {data.comite.sigla}
-	<AoVivo comiteId={data.comite.id} tabelas={TABELAS_BLOCOS} dependencia="app:blocos" />
-</p>
-<h1>{t('Blocos')}</h1>
-
-{#if tela.erro}
-	<p class="erro" role="alert">{tela.erro}</p>
-{/if}
-
-<section aria-labelledby="t-blocos">
-	<h2 id="t-blocos" class="so-leitor">{t('Blocos do comitê')}</h2>
-	{#if eu}
-		<div class="acoes">
+<section id="blocos" aria-labelledby="t-blocos">
+	<div class="cartao-timbre">
+		<h2 id="t-blocos">{t('Blocos')} <span class="selo">{blocos.length}</span></h2>
+		{#if eu}
 			<AcaoEmModal bind:this={novoBloco} rotulo={t('Novo bloco')} icone={Users} descricao={t('Um grupo de delegações que negocia junto. O redator propõe as mudanças nos textos por todas; quem cria o bloco é o primeiro redator.')}>
 				<form class="formulario" onsubmit={criarBloco} aria-label={t('Novo bloco')}>
 					<label class="campo">
@@ -96,8 +80,9 @@
 					</div>
 				</form>
 			</AcaoEmModal>
-		</div>
-	{/if}
+		{/if}
+	</div>
+	{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
 	<div class="propostas">
 		{#each blocos as bloco (bloco.id)}
 			{@const membro = souDo(bloco)}

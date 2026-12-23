@@ -199,7 +199,7 @@ test('o redator divide a redação do bloco com outra delegação (passo 51)', a
 	expect((await chile.rpc('entrar_bloco', { p_bloco: bloco })).error).toBeNull();
 
 	await entrar(page, PARAGUAI);
-	await page.goto(`/comite/${C.sigla}/blocos`);
+	await page.goto(`/comite/${C.sigla}`);
 	const cartao = page.getByRole('article', { name: `Bloco ${nome}` });
 	await cartao.getByText('Opções do bloco').click();
 	await cartao.getByRole('button', { name: 'Mudar: Redatores' }).click();
@@ -219,7 +219,7 @@ test('o redator passa a redação a outro membro e deixa de ser redator (passo 5
 	expect((await chile.rpc('entrar_bloco', { p_bloco: bloco })).error).toBeNull();
 
 	await entrar(page, PARAGUAI);
-	await page.goto(`/comite/${C.sigla}/blocos`);
+	await page.goto(`/comite/${C.sigla}`);
 	const cartao = page.getByRole('article', { name: `Bloco ${nome}` });
 	await cartao.getByText('Opções do bloco').click();
 	await cartao.getByRole('button', { name: 'Passar a redação' }).click();

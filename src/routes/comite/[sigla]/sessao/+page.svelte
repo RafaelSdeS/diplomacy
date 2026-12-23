@@ -362,8 +362,8 @@
 						<li class="suave">{t('Nenhum bloco ainda.')}</li>
 					{/each}
 				</ul>
-				<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/blocos`} {@attach dica(t('Formar um bloco, entrar num bloco e ver quem propõe por cada um.'))}
-					>{t('Abrir a aba Blocos')}</a
+				<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}#blocos`} {@attach dica(t('Formar um bloco, entrar num bloco e ver quem propõe por cada um.'))}
+					>{eu ? t('Criar um bloco ou entrar num') : t('Ver os blocos no Comitê')}</a
 				>
 			</details>
 		</div>

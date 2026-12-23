@@ -14,7 +14,10 @@
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import { lerLidas, seloDaPublicacao } from '#lib/nao-lidas.ts';
 	import { doTopico } from '#lib/ordem.ts';
+	import { TABELAS_BLOCOS } from '#lib/tempo-real.ts';
+	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import TrilhaDoTopico from '#lib/ui/TrilhaDoTopico.svelte';
+	import Blocos from './Blocos.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -53,7 +56,10 @@
 	<title>{tituloDaAba(data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">{t('Comitê')} · {data.comite.sigla}</p>
+<p class="rotulo">
+	{t('Comitê')} · {data.comite.sigla}
+	<AoVivo comiteId={data.comite.id} tabelas={TABELAS_BLOCOS} dependencia="app:blocos" />
+</p>
 <h1>{data.comite.nome}</h1>
 
 <section aria-labelledby="t-topicos">
@@ -63,11 +69,13 @@
 			<li>
 				{topico}
 				<!-- Passo 81: a trilha do tópico leva à agenda, aos working papers e ao projeto. -->
-				<TrilhaDoTopico compacta {sigla} mesa={ehMesa} {...doTopico(data.ordem, i + 1)} />
+				<TrilhaDoTopico compacta {sigla} mesa={ehMesa} emDebate={i + 1 === data.topicoAtual} {...doTopico(data.ordem, i + 1)} />
 			</li>
 		{/each}
 	</ol>
 </section>
+
+<Blocos {data} />
 
 <GradeAtalhos nome={t('Atalhos do comitê')} {atalhos} />
 

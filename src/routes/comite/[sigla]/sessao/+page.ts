@@ -13,7 +13,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		carregarSessao(comite.id),
 		carregarIncidentes(comite.id),
 		carregarOrdem(comite.id),
-		// Passo 67: os blocos do comitê, à vista na sessão (a mesma consulta da aba Blocos).
+		// Passo 67: os blocos do comitê, à vista na sessão (a mesma consulta dos blocos do Comitê).
 		lerAoVivo(`blocos-da-sessao:${comite.id}`, ['bloco', 'bloco_membro'], () =>
 			supabase.from('bloco').select('id, nome, membros:bloco_membro(redator, delegacao(id, nome, bandeira))').eq('comite_id', comite.id).order('criado_em')
 		)

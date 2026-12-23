@@ -80,6 +80,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Correção salva.': 'Correction saved.',
 	'Criar bloco': 'Create bloc',
 	'Criar e escrever': 'Create and write',
+	'Criar um bloco, entrar num e ver quem propõe': 'Create a bloc, join one and see who proposes',
 	'Da mesa': 'From the bureau',
 	'Dê um título ao documento primeiro.':
 		'Give the document a title first.',
@@ -153,7 +154,6 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Nada mudou desde o último salvamento.':
 		'Nothing has changed since the last save.',
 	'Nada publicado pela mesa ainda.': 'Nothing published by the bureau yet.',
-	'Negociar em grupo e definir o redator': 'Negotiate as a group and choose the drafter',
 	'Nenhum DPO enviado ainda.': 'No position paper submitted yet.',
 	'Nenhuma cláusula ainda.': 'No clauses yet.',
 	'Nenhuma cláusula ainda. Os redatores propõem as primeiras.': 'No clauses yet. The drafters propose the first ones.',
@@ -212,8 +212,8 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Propõe uma cláusula nova logo depois desta.': 'Proposes a new clause right after this one.',
 	'Propor uma cláusula nova': 'Propose a new clause',
 	'Proposta aceita: o texto mudou.': 'Proposal accepted: the text changed.',
-	'Proposta feita. A sala debate e marca a posição; quem preside decide.':
-		'Proposal made. The room debates and marks positions; the chair decides.',
+	'Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside decide.':
+		'Proposal made, already with your delegation\'s support. The room debates and takes positions; the chair decides.',
 	'Propostas para esta cláusula': 'Proposals for this clause',
 	'Publicado para o comitê.': 'Published to the committee.',
 	'Publicar alterações': 'Publish changes',
@@ -267,6 +267,7 @@ export const DOCUMENTOS: Record<string, string> = {
 		'Your delegation does not accept this proposal.',
 	'Sua delegação sai do bloco {nome}: cada delegação fica num bloco por vez.': 'Your delegation leaves the bloc {nome}: each delegation is in one bloc at a time.',
 	'Sua posição sobre: {proposta}': 'Your position on: {proposta}',
+	'Sua posição: {posicao}': 'Your position: {posicao}',
 	'Suas anotações sobre o debate': 'Your notes on the debate',
 	'Subtópico': 'Subtopic',
 	'Sugerir um texto novo, que a sala debate antes de entrar.':

@@ -10,7 +10,7 @@ const V = isolado('51a');
 // toda ação é uma caixa à vista, com fundo ou contorno (não parece link), e o axe passa nos
 // dois temas.
 const TELAS: [string, string[]][] = [
-	[CONTAS.delegado, ['/', '/comite/CSNU-T', '/comite/CSNU-T/documentos', '/comite/CSNU-T/dpo', '/comite/CSNU-T/blocos', '/perfil']],
+	[CONTAS.delegado, ['/', '/comite/CSNU-T', '/comite/CSNU-T/documentos', '/comite/CSNU-T/dpo', '/perfil']],
 	[CONTAS.mesa, ['/crise/CSNU-T']],
 	[CONTAS.secretaria, ['/secretaria/participantes', '/secretaria/dados']]
 ];
@@ -66,7 +66,7 @@ test('a lista de participantes e a fila da crise rolam por dentro; a página nã
 
 test('o texto digitado num modal de criar sobrevive a fechar e reabrir', async ({ page }) => {
 	await entrar(page, CONTAS.delegado);
-	await page.goto('/comite/CSNU-T/blocos');
+	await page.goto('/comite/CSNU-T');
 	await abrirAcao(page, 'Novo bloco');
 	const modal = page.getByRole('dialog', { name: 'Novo bloco' });
 	await modal.getByLabel('Nome do novo bloco').fill('Bloco do Atlântico');

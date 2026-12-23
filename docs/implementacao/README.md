@@ -108,6 +108,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [92](92-propostas-a-vista.md) | As propostas à vista, com as mesmas palavras (**pronto** em 23/12/2026) | 63, 64 e 91 |
 | [93](93-sessao-ligada-ao-texto.md) | A Sessão e o painel ligados ao texto em debate (**pronto** em 23/12/2026) | 76, 78, 90 e 92 |
 | [94](94-um-nome-para-cada-coisa.md) | Um nome para cada coisa (**pronto** em 23/12/2026) | 90 a 93 |
+| [95](95-onde-estou-e-os-blocos.md) | Onde estou, o que a proposta muda e os blocos à vista (**pronto** em 23/12/2026) | 91, 92 |
 
 ## Melhorias depois da revisão
 

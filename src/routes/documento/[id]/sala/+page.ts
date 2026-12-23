@@ -23,7 +23,7 @@ export const load: PageLoad = async ({ params, parent, depends }) => {
 	const { participacoes } = await parent();
 	const eu = participacoes.find((p) => p.comite_id === d.comite_id && p.papel === 'delegado')?.delegacao_id ?? null;
 	const [comite, clausulas, propostas, assinaturas, regras, podePresidir, delegacoes, irmaos, meuBloco, minha, ordem, incidentes] = await Promise.all([
-		supabase.from('comite').select('id, sigla, nome_oficial, idioma, topicos').eq('id', d.comite_id).single(),
+		supabase.from('comite').select('id, sigla, nome_oficial, idioma, topicos, estado:estado_sessao(topico_atual)').eq('id', d.comite_id).single(),
 		supabase.from('clausula').select('id, tipo, pai_id, ordem, texto, versao').eq('documento_id', d.id).order('ordem'),
 		supabase
 			.from('proposta_alteracao')

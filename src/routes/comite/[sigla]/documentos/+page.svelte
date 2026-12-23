@@ -90,7 +90,7 @@
 	// Passo 51: as ações da área em cartões, como na aba Comitê.
 	const atalhos = $derived<Atalho[]>([
 		{ href: `/comite/${sigla}/dpo`, rotulo: t('DPO'), conta: t('{n} de {total}', { n: dposEnviados, total: data.totalDelegacoes * data.comite.topicos.length }), descricao: data.minha ? t('Enviar o seu DPO e ler os do comitê') : t('Ler os DPOs do comitê'), icone: ScrollText },
-		{ href: `/comite/${sigla}/blocos`, rotulo: t('Blocos'), conta: data.contas.blocos, descricao: t('Negociar em grupo e definir o redator'), icone: Users },
+		{ href: `/comite/${sigla}#blocos`, rotulo: t('Blocos'), conta: data.contas.blocos, descricao: t('Criar um bloco, entrar num e ver quem propõe'), icone: Users },
 		{ href: `/comite/${sigla}/cartas`, rotulo: t('Cartas'), conta: data.contas.cartas, descricao: t('Ler e escrever cartas diplomáticas'), icone: Mail },
 		...(data.minha ? [{ href: `/comite/${sigla}/caderno`, rotulo: t('Caderno'), conta: data.contas.caderno, descricao: t('Suas anotações sobre o debate'), icone: NotebookPen }] : [])
 	]);
@@ -139,7 +139,7 @@
 	{@const { atuais, anteriores } = textosDo(x.topico)}
 	{@const emDebate = x.topico === data.topicoAtual ? (x.projeto ?? x.workingPaper)?.id : undefined}
 	{@const cabem = atuais.length <= NA_LISTA || inteiras[x.topico]}
-	<TrilhaDoTopico compacta {sigla} mesa={data.ehMesa} {...x} />
+	<TrilhaDoTopico compacta {sigla} mesa={data.ehMesa} emDebate={x.topico === data.topicoDoComite} {...x} />
 	<p class="trilha-agora">{oQueFazer(etapaAtual(x), data.ehMesa)}</p>
 	{#if atuais.length}
 		<ul class="lista textos-do-topico">

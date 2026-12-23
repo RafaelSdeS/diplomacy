@@ -52,7 +52,7 @@ test('em Blocos, o da delegação vem primeiro, e redatores e saída ficam em "O
 	ok(await brasil.rpc('criar_bloco', { p_comite: comite, p_nome: `Do Brasil ${marca}` }));
 
 	await entrar(page, BRASIL);
-	await page.goto(`/comite/${C.sigla}/blocos`);
+	await page.goto(`/comite/${C.sigla}`);
 	const meu = page.getByRole('article').first();
 	await expect(meu.getByRole('heading')).toHaveText(`Do Brasil ${marca} Seu bloco`);
 	const sair = meu.getByRole('button', { name: 'Sair do bloco' });

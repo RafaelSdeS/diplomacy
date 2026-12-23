@@ -6,6 +6,7 @@
 	import { supabase } from '#lib/supabase.ts';
 	import { formatarDocumento } from '#lib/formatacao.ts';
 	import { doTopico } from '#lib/ordem.ts';
+	import { aVista, realcar } from '#lib/realce.ts';
 	import { temConsenso, type Posicao } from '#lib/propostas.ts';
 	import { dica } from '#lib/dica.ts';
 	import { sugerirVerbos } from '#lib/verbos.ts';
@@ -129,6 +130,9 @@
 	let alvoId = $state<string | null>(null);
 	let modo = $state<Modo>('ver');
 	const alvo = $derived(alvoId ? data.clausulas.find((c) => c.id === alvoId) : undefined);
+	// Passo 95: a cláusula da linha sob o mouse, ao lado, ou a do painel aberto ('': as novas no fim).
+	let apontada = $state<string>();
+	const destaque = $derived(painelAberto ? (alvoId ?? '') : apontada);
 	let texto = $state('');
 	let tipo = $state<'preambular' | 'operativa'>('operativa');
 	let depois = $state('');
@@ -168,7 +172,7 @@
 				p_depois: acao === 'incluir' ? (alvoId ?? undefined) : acao === 'mover' ? depois || undefined : undefined,
 				p_motivo: motivo || undefined
 			}),
-			t('Proposta feita. A sala debate e marca a posição; quem preside decide.')
+			t('Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside decide.')
 		);
 		// Feita, o painel volta à cláusula, com a proposta na lista; a cláusula nova do fim fecha.
 		if (ok) {
@@ -273,11 +277,17 @@
 {#snippet bloco(id: string, textoFormatado: string, numero = '')}
 	{@const foco = d.clausula_em_foco_id === id}
 	{#if interativo}
-		<button class={['linha-item', foco && 'linha-item--foco']} type="button" aria-haspopup="dialog" onclick={() => abrir(id)}>
+		<button
+			class={['linha-item', foco && 'linha-item--foco', destaque === id && 'linha-item--realce']}
+			type="button"
+			aria-haspopup="dialog"
+			onclick={() => abrir(id)}
+			{@attach aVista(destaque === id)}
+		>
 			{@render linha(textoFormatado, numero, daClausula(id), foco)}
 		</button>
 	{:else}
-		<p class={['linha-item', foco && 'linha-item--foco']}>{@render linha(textoFormatado, numero, [], foco)}</p>
+		<p class={['linha-item', foco && 'linha-item--foco', destaque === id && 'linha-item--realce']} {@attach aVista(destaque === id)}>{@render linha(textoFormatado, numero, [], foco)}</p>
 	{/if}
 {/snippet}
 
@@ -291,7 +301,7 @@
 </p>
 <h1>{titulo}</h1>
 {#if ehCrise}<AlertaCrise incidentes={crises} {diferenca} compacta naResposta />{/if}
-{#if d.topico}<TrilhaDoTopico {sigla} mesa={ehMesa} compacta {...doTopico(data.ordem, d.topico)} />{/if}
+{#if d.topico}<TrilhaDoTopico {sigla} mesa={ehMesa} compacta emDebate={d.topico === data.comite.estado?.topico_atual} aqui={ehWp ? 'working_papers' : d.status === 'aprovado' ? 'resolucao' : 'projeto'} {...doTopico(data.ordem, d.topico)} />{/if}
 
 {#if !painelAberto}{@render avisos()}{/if}
 
@@ -395,7 +405,13 @@
 			<p class="suave">{aberto ? t('Nenhuma cláusula ainda. Os redatores propõem as primeiras.') : t('Nenhuma cláusula.')}</p>
 		{/if}
 		{#if novasNoFim.length}
-			<button class="linha-item linha-item--novas" type="button" aria-haspopup="dialog" onclick={() => abrir(null)}>
+			<button
+				class={['linha-item linha-item--novas', destaque === '' && 'linha-item--realce']}
+				type="button"
+				aria-haspopup="dialog"
+				onclick={() => abrir(null)}
+				{@attach aVista(destaque === '')}
+			>
 				<span>{novasNoFim.length === 1 ? t('1 cláusula nova proposta') : t('{n} cláusulas novas propostas', { n: novasNoFim.length })}</span>
 				{#if novasNoFim.some(consenso)}<span class="selo selo--ok">{t('consenso')}</span>{/if}
 			</button>
@@ -403,14 +419,14 @@
 		{#if formatado.signatarios}<p class="signatarios">{formatado.signatarios}</p>{/if}
 	</article>
 
-	<aside class="editor-lado" aria-label={t('Resumo do documento')}>
+	<aside class="editor-lado" aria-label={t('Resumo do documento')} {@attach realcar((x) => (apontada = x))}>
 		<p class="suave">{situacao}</p>
 		{#if aberto}
 			<PropostasAbertas
-				itens={abertas.map((p) => ({ id: p.id, texto: descrever(p), onde: p.acao === 'incluir' ? undefined : nomes.get(p.clausula_id ?? ''), posicoes: p.posicoes }))}
+				itens={abertas.map((p) => ({ id: p.id, texto: descrever(p), onde: p.acao === 'incluir' ? undefined : nomes.get(p.clausula_id ?? ''), lugar: lugar(p), posicoes: p.posicoes }))}
 				delegacoes={data.totalDelegacoes}
 				eu={data.eu}
-				onabrir={(id) => abrir(lugar(abertas.find((p) => p.id === id)!))}
+				onabrir={abrir}
 			/>
 		{/if}
 		{#if decididas.length}
@@ -418,7 +434,7 @@
 				<summary>{t('Decididas ({n})', { n: decididas.length })}</summary>
 				<ul class="lista lista--compacta">
 					{#each decididas as p (p.id)}
-						<li>
+						<li data-lugar={lugar(p) ?? undefined}>
 							<span>
 								{descrever(p)}
 								<span class="detalhe">{#if p.delegacao}<NomeDelegacao {sigla} delegacao={p.delegacao} />{/if}</span>

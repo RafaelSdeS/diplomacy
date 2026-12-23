@@ -545,7 +545,7 @@ export const TELAS: Record<string, string> = {
 	'Todos os horários do evento.':
 		'The full event schedule.',
 	'Tópico em debate': 'Topic under debate',
-	'Tópicos, regras, mesa e delegações': 'Topics, rules, bureau and delegations',
+	'Tópicos, blocos, delegações e regras': 'Topics, blocs, delegations and rules',
 	'Troca as cores da tela entre claro e escuro.':
 		'Switches the screen colors between light and dark.',
 	'Um app web em SvelteKit (Svelte 5 e TypeScript), sem nada a instalar: funciona no navegador do celular, do notebook e do projetor.':

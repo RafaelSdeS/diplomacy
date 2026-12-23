@@ -63,7 +63,6 @@ export const SESSAO: Record<string, string> = {
 	'Abre o texto que a sala debate agora.': 'Opens the text the room is debating now.',
 	'Abre uma anotação rápida ou o rascunho da sua próxima fala, sem sair da sessão.':
 		'Opens a quick note or the draft of your next speech, without leaving the session.',
-	'Abrir a aba Blocos': 'Open the Blocs tab',
 	'Abrir a ficha de {delegacao}': 'Open the file for {delegacao}',
 	'Abrir a sessão {n}': 'Open session {n}',
 	'Abrir a votação final': 'Open the final vote',
@@ -107,6 +106,7 @@ export const SESSAO: Record<string, string> = {
 		'Moves the opening plenary on to the next stage.',
 	'baixa todas as placas.': 'lowers all placards.',
 	'Baixar todas as placas': 'Lower all placards',
+	'Blocos do comitê': 'Committee blocs',
 	'cada crise tem um documento de toda a sala, como o working paper: os redatores propõem, todas marcam posição e quem preside decide. Com 5 assinaturas, a mesa o leva à fase de ação; aprovado, é a resolução de crise, e o debate do tópico segue de onde parou.':
 		'each crisis has a document for the whole room, like the working paper: the drafters propose, everyone marks a position and the chair decides. With 5 signatures, the bureau takes it to the action phase; adopted, it is the crisis resolution, and the topic debate resumes where it stopped.',
 	'cada delegação escreve à mesa, que responde pela crise. Uma diretiva pode ser conjunta, assinada por várias delegações; com "pede ajuste", a delegação corrige a mesma nota e a reenvia.': 'each delegation writes to the bureau, which answers for the crisis. A directive can be joint, signed by several delegations; with "needs changes", the delegation fixes the same note and resends it.',
@@ -144,6 +144,7 @@ export const SESSAO: Record<string, string> = {
 	'Confirmar presença: {delegacao}': 'Confirm presence: {delegacao}',
 	'Corrigir os itens antes de liberar a agenda.':
 		'Fix the items before releasing the agenda.',
+	'Criar um bloco ou entrar num': 'Create or join a bloc',
 	'dá a palavra a quem está no botão;': 'gives the floor to the delegation on the button;',
 	'Dá mais 1 minuto ao debate.':
 		'Gives the debate 1 more minute.',
@@ -164,6 +165,7 @@ export const SESSAO: Record<string, string> = {
 	'Divisão da questão: operativas votadas em separado': 'Division of the question: operative clauses voted separately',
 	'Do guia de regras do evento, com os ajustes deste comitê.': 'From the event rules guide, with this committee adjustments.',
 	'Dois terços: {n}': 'Two thirds: {n}',
+	'em curso': 'in progress',
 	'Em foco: {clausula}': 'In focus: {clausula}',
 	'Em ordem': 'In order',
 	'Em ordem: {pedido}, {delegacao}': 'In order: {pedido}, {delegacao}',
@@ -351,6 +353,8 @@ export const SESSAO: Record<string, string> = {
 	'Propõe um texto novo para este item.': 'Proposes new wording for this item.',
 	'Propor um item no fim': 'Propose an item at the end',
 	'Proposta aceita: a agenda mudou.': 'Proposal accepted: the agenda has changed.',
+	'Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside ou a mesa decide.':
+		'Proposal made, already with your delegation\'s support. The room debates and takes positions; the chair or the bureau decides.',
 	'Proposta feita. A sala debate e marca a posição; quem preside ou a mesa decide.':
 		'Proposal made. The room debates and marks its position; the chair or the bureau decides.',
 	'Propostas para este item': 'Proposals for this item',
@@ -448,6 +452,7 @@ export const SESSAO: Record<string, string> = {
 	'Vale para as próximas falas e ajusta a fala em curso.':
 		'Applies to the next speeches and adjusts the current one.',
 	'Ver a ficha da votação': 'See the vote details',
+	'Ver os blocos no Comitê': 'See the blocs in Committee',
 	'Ver os detalhes deste pedido.':
 		'See the details of this request.',
 	'Ver os detalhes e os votos desta votação.':
@@ -456,6 +461,7 @@ export const SESSAO: Record<string, string> = {
 		'See which delegations have their placard raised.',
 	'Você deixa de agir no lugar desta delegação.':
 		'You stop acting on behalf of this delegation.',
+	'Você está nesta etapa.': 'You are at this stage.',
 	'Você está no lugar de {delegacao}.': 'You are standing in for {delegacao}.',
 	'Você não preside esta sessão. Quando for a vez da sua delegação, o painel aparece aqui.': 'You are not chairing this session. When it is your delegation\'s turn, the panel appears here.',
 	'Você passa a agir pela delegação escolhida nesta sessão.':

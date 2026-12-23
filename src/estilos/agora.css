@@ -292,7 +292,7 @@
 	grid-row: auto;
 }
 
-.cartoes + nav .grade-atalhos {
+:is(.cartoes, #blocos) + nav .grade-atalhos {
 	margin-top: 1rem;
 }
 

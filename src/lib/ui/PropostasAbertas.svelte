@@ -1,17 +1,19 @@
 <script lang="ts">
 	// Passo 92: todas as propostas abertas ao lado do texto. Cada linha diz onde é, o que muda e se
-	// falta a posição de quem lê, e abre o painel do lugar dela.
+	// falta a posição de quem lê, e abre o painel do lugar dela. Passo 95: `data-lugar` põe a cláusula (ou o
+	// item) em destaque no texto com o mouse em cima (realce.ts), e a linha diz a posição já marcada.
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
-	import { temConsenso, type Posicoes } from '#lib/propostas.ts';
+	import { POSICOES, temConsenso, type Posicao, type Posicoes } from '#lib/propostas.ts';
 
-	type Item = { id: string; texto: string; onde?: string; posicoes: Posicoes };
-	type Props = { itens: Item[]; delegacoes: number; /** A delegação de quem lê. */ eu?: string | null; onabrir: (id: string) => void };
+	type Item = { id: string; texto: string; onde?: string; /** A cláusula ou o item (null: um novo, no fim). */ lugar: string | null; posicoes: Posicoes };
+	type Props = { itens: Item[]; delegacoes: number; /** A delegação de quem lê. */ eu?: string | null; onabrir: (lugar: string | null) => void };
 	let { itens, delegacoes, eu, onabrir }: Props = $props();
 
 	const consenso = (x: Item) => temConsenso(x.posicoes, delegacoes);
-	const falta = (x: Item) => !!eu && !x.posicoes.some((p) => p.delegacao_id === eu);
+	const minha = (x: Item) => (eu ? (x.posicoes.find((p) => p.delegacao_id === eu)?.posicao as Posicao | undefined) : undefined);
+	const falta = (x: Item) => !!eu && !minha(x);
 	// Passo 93: o painel traz quem preside direto às que têm consenso (?consenso).
 	let filtro = $state<'todas' | 'consenso' | 'falta'>(page.url.searchParams.has('consenso') ? 'consenso' : 'todas');
 	const FILTROS = $derived([
@@ -37,12 +39,13 @@
 	<ul class="lista lista--compacta">
 		{#each visiveis as x (x.id)}
 			<li>
-				<button class="linha-item" type="button" aria-haspopup="dialog" onclick={() => onabrir(x.id)}>
+				<button class="linha-item" type="button" aria-haspopup="dialog" data-lugar={x.lugar ?? ''} onclick={() => onabrir(x.lugar)}>
 					<span class="linha-item-resumo">{#if x.onde}<strong>{x.onde}</strong>{' '}{/if}{x.texto}</span>
-					{#if consenso(x) || falta(x)}
+					{#if consenso(x) || eu}
 						<span class="linha-item-selos">
 							{#if consenso(x)}<span class="selo selo--ok">{t('consenso')}</span>{/if}
-							{#if falta(x)}<span class="selo selo--alerta">{t('falta a sua posição')}</span>{/if}
+							{#if minha(x)}<span class="detalhe">{t('Sua posição: {posicao}', { posicao: POSICOES()[minha(x)!].nome })}</span>
+							{:else if eu}<span class="selo selo--alerta">{t('falta a sua posição')}</span>{/if}
 						</span>
 					{/if}
 				</button>

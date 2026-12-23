@@ -25,7 +25,7 @@
 </svelte:head>
 
 <p class="rotulo">
-	<a href={`/comite/${data.comite.sigla}/blocos`}>{t('Comitê')} · {data.comite.sigla}</a> · {t('Bloco')} {d.bloco?.nome}
+	<a href={`/comite/${data.comite.sigla}#blocos`}>{t('Comitê')} · {data.comite.sigla}</a> · {t('Bloco')} {d.bloco?.nome}
 	<AoVivo comiteId={d.comite_id} documentoId={d.id} dependencia="app:documento" />
 </p>
 <h1>{nomeDoDocumento(d)}</h1>

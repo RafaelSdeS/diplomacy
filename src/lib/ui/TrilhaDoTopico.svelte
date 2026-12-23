@@ -5,6 +5,8 @@
 	// paper ou o projeto da sala, o painel da mesa, a sessão). Completa (Agenda): com a linha do que
 	// fazer agora. Compacta: sem ela, que a tela já diz. Passo 91: cada etapa leva ao mesmo lugar em
 	// todas as telas, e a que ainda não existe diz por quê, em vez de levar a uma lista vazia.
+	// Passo 95: no tópico em debate, a etapa em que ele está vem preenchida, com "em curso"; a página aberta (`aqui`)
+	// ganha o contorno. São duas perguntas: onde a sala trabalha e o que estou lendo.
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { ETAPAS, estadoDaEtapa, etapaAtual, oQueFazer, ROTULO_ETAPA, type Doc, type Etapa } from '#lib/ordem.ts';
@@ -18,6 +20,8 @@
 	type Props = {
 		sigla: string;
 		topico: number;
+		/** O tópico em debate no comitê: só nele a etapa atual está "em curso". */
+		emDebate: boolean;
 		adotada: boolean;
 		propostas: number;
 		documentos: Doc[];
@@ -26,8 +30,10 @@
 		workingPaper?: Doc;
 		mesa?: boolean;
 		compacta?: boolean;
+		/** A etapa da página aberta. */
+		aqui?: Etapa;
 	};
-	let { sigla, topico, adotada, propostas, documentos, projeto, workingPaper, mesa = false, compacta = false }: Props = $props();
+	let { sigla, topico, emDebate, adotada, propostas, documentos, projeto, workingPaper, mesa = false, compacta = false, aqui }: Props = $props();
 
 	const doTopico = $derived(documentos.filter((d) => d.topico === topico));
 	const atual = $derived(etapaAtual({ adotada, documentos: doTopico }));
@@ -71,17 +77,19 @@
 			{@const estado = estadoDaEtapa(etapa, atual)}
 			{@const lugar = destino[etapa]}
 			{@const Icone = estado === 'feita' ? Check : ICONES[etapa]}
-			<li class="trilha-etapa trilha-etapa--{estado}">
+			{@const corrente = aqui === etapa ? 'page' : estado === 'atual' ? 'step' : undefined}
+			<li class={['trilha-etapa', `trilha-etapa--${estado}`, emDebate && estado === 'atual' && 'trilha-etapa--em-curso', aqui === etapa && 'trilha-etapa--aqui']}>
 				{#snippet conteudo()}
 					<Icone aria-hidden="true" size={16} strokeWidth={1.75} />
 					<span>{ROTULO_ETAPA()[etapa]}</span>
+					{#if emDebate && estado === 'atual'}<span class="trilha-em-curso">{t('em curso')}</span>{/if}
 					<!-- A contagem só nas etapas feitas e na atual: nas futuras, "0 projetos" é ruído. -->
 					{#if !compacta && estado !== 'depois' && contagem[etapa]}<span class="detalhe">{contagem[etapa]}</span>{/if}
 				{/snippet}
 				{#if 'href' in lugar}
-					<a href={lugar.href} aria-current={estado === 'atual' ? 'step' : undefined} {@attach dica(lugar.dica)}>{@render conteudo()}</a>
+					<a href={lugar.href} aria-current={corrente} {@attach dica(aqui === etapa ? t('Você está nesta etapa.') : lugar.dica)}>{@render conteudo()}</a>
 				{:else}
-					<button type="button" aria-current={estado === 'atual' ? 'step' : undefined} {@attach dica(lugar.falta, true)}>{@render conteudo()}</button>
+					<button type="button" aria-current={corrente} {@attach dica(lugar.falta, true)}>{@render conteudo()}</button>
 				{/if}
 			</li>
 		{/each}

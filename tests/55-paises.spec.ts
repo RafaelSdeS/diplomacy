@@ -67,7 +67,7 @@ async function fichaPelaBusca(page: Page, nome: string) {
 
 test('membro do bloco, remetente do bilhete e signatário abrem a ficha certa', async ({ page }) => {
 	await entrar(page, conta('Brasil'));
-	await page.goto(`/comite/${C.sigla}/blocos`);
+	await page.goto(`/comite/${C.sigla}`);
 	const cartao = page.getByRole('article', { name: `Bloco Bloco do Chaco ${marca}` });
 	await abreAFicha(page, cartao.getByRole('button', { name: 'Chile' }), 'Chile');
 

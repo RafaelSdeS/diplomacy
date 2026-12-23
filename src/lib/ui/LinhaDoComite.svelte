@@ -56,7 +56,7 @@
 				{/each}
 			</ol>
 		{:else if resumo && topico}
-			<TrilhaDoTopico compacta {sigla} mesa={papel === 'mesa'} {...resumo} />
+			<TrilhaDoTopico compacta emDebate {sigla} mesa={papel === 'mesa'} {...resumo} />
 		{/if}
 	{/if}
 	<p class="linha-comite-agora">

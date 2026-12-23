@@ -432,6 +432,14 @@ button.linha-item:hover,
 	border-left-color: var(--cor-fio-dourado);
 }
 
+/* Passo 95: a cláusula (ou o item) da proposta sob o mouse, na lista ao lado, ou do painel aberto. */
+.linha-item.linha-item--realce {
+	outline: 2px solid var(--cor-fio-dourado);
+	outline-offset: -2px;
+	background: var(--cor-alerta-fundo);
+	scroll-margin-block: 1rem; /* a rolagem até ela deixa uma folga */
+}
+
 .linha-item--novas {
 	margin-top: 0.5rem;
 	border: 1px dashed var(--cor-linha);

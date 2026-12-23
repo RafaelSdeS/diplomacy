@@ -79,11 +79,36 @@
 	color: var(--cor-ok);
 }
 
+/* Passo 95: preenchida, a etapa em curso; com contorno, a página aberta. As duas podem coincidir. */
 .trilha-etapa--atual :is(a, button) {
-	border-color: var(--cor-marinho);
-	background: var(--cor-marinho-suave);
 	color: var(--cor-marinho);
 	font-weight: 600;
+}
+
+.trilha-etapa--em-curso :is(a, button) {
+	background: var(--cor-marinho-suave);
+}
+
+.trilha-em-curso {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	font-weight: 400;
+	font-size: 0.85rem;
+}
+
+.trilha-em-curso::before {
+	width: 0.5rem;
+	height: 0.5rem;
+	border-radius: 50%;
+	background: var(--cor-fio-dourado);
+	content: '';
+}
+
+.trilha-etapa--aqui :is(a, button) {
+	border-color: var(--cor-marinho);
+	box-shadow: inset 0 0 0 1px var(--cor-marinho);
+	color: var(--cor-texto);
 }
 
 .trilha-etapa .detalhe {
@@ -113,9 +138,15 @@
 	margin: 0 0 0.5rem;
 }
 
-.cartao-timbre h3,
+.cartao-timbre :is(h2, h3),
 .cartao-timbre .acoes {
 	margin: 0;
+}
+
+/* Passo 95: o fio é do cabeçalho; o do título faria dois. */
+.cartao-timbre h2 {
+	padding: 0;
+	border: 0;
 }
 
 .cartao > .trilha-topico:last-child {

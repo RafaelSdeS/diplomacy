@@ -13,7 +13,7 @@ test.beforeEach(({}, info) => {
 });
 
 const AGENDA1 = `${AGENDA}?topico=1`;
-const etapaAtual = (page: Page) => page.getByRole('navigation', { name: 'Ordem do tópico 1' }).locator('[aria-current="step"]');
+const etapaAtual = (page: Page) => page.getByRole('navigation', { name: 'Ordem do tópico 1' }).locator('.trilha-etapa--atual');
 
 /** Passo 63: adotada a agenda, a etapa "Working papers" de Documentos leva ao working paper da sala do item. */
 async function workingPaperDoItem(page: Page, item: string) {
@@ -74,7 +74,7 @@ test('a delegação propõe, a mesa inclui e registra a adoção; o item ganha o
 	await modal.getByRole('button', { name: 'Mudar o texto' }).click();
 	await modal.getByLabel('Texto novo').fill(texto);
 	await modal.getByRole('button', { name: 'Propor', exact: true }).click();
-	await expect(alemanha.getByRole('status')).toHaveText('Proposta feita. A sala debate e marca a posição; quem preside ou a mesa decide.');
+	await expect(alemanha.getByRole('status')).toHaveText('Proposta feita, já com o apoio da sua delegação. A sala debate e marca a posição; quem preside ou a mesa decide.');
 	// Passo 66: quem propõe já apoia, sem clicar.
 	await expect(modal.getByRole('listitem').filter({ hasText: texto })).toContainText('Apoio 1');
 

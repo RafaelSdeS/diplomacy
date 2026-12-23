@@ -45,10 +45,10 @@ export function menu(participacoes: Participacao[]): Tela[] {
 				// Passo 79: como na trilha, o que se escreve e a sala do documento ficam sob Documentos.
 				{
 					...tela(`/comite/${sigla}/documentos`, t('Documentos'), t('DPO, projetos, cartas e caderno'), FileText),
-					abrange: [...['blocos', 'dpo', 'cartas', 'caderno'].map((p) => `/comite/${sigla}/${p}`), '/documento']
+					abrange: [...['dpo', 'cartas', 'caderno'].map((p) => `/comite/${sigla}/${p}`), '/documento']
 				},
 				tela(`/comite/${sigla}/mensagens`, t('Mensagens'), t('Bilhetes e conversa com a mesa'), MessagesSquare),
-				tela(`/comite/${sigla}`, t('Comitê'), t('Tópicos, regras, mesa e delegações'), Landmark)
+				tela(`/comite/${sigla}`, t('Comitê'), t('Tópicos, blocos, delegações e regras'), Landmark)
 			]
 		: [];
 	const press = tela('/press', t('Press'), t('As notícias dos veículos'), Newspaper);

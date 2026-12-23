@@ -43,7 +43,7 @@ test('as telas do comitê em inglês saem em inglês, para a delegação e para 
 	await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
 	// A tela Agora mostra os avisos gerais da secretaria, escritos em português (dados).
 	for (const rota of ['/comite/UNOCT-T', '/comite/UNOCT-T/sessao', '/comite/UNOCT-T/sessao/agenda',
-		'/comite/UNOCT-T/blocos', '/comite/UNOCT-T/dpo', '/comite/UNOCT-T/cartas', '/comite/UNOCT-T/mensagens',
+		'/comite/UNOCT-T/dpo', '/comite/UNOCT-T/cartas', '/comite/UNOCT-T/mensagens',
 		'/comite/UNOCT-T/crise', '/comite/UNOCT-T/regras', '/perfil']) {
 		await semPortugues(page, rota);
 	}

@@ -6,7 +6,7 @@ export type Elo = { href: string; rotulo: string };
 // tela atual; o título da página já diz onde a pessoa está.
 const DO_COMITE = ['regras', 'crise', 'votacoes', 'delegacao/[id]'];
 // Passo 43: o que se escreve fica sob Documentos (Mensagens e Documentos são telas do menu).
-const DOS_DOCUMENTOS = ['blocos', 'dpo', 'cartas', 'caderno', 'documentos/mesa/[id]'];
+const DOS_DOCUMENTOS = ['dpo', 'cartas', 'caderno', 'documentos/mesa/[id]'];
 const DA_SESSAO = ['presidencia', 'chamada', 'agenda'];
 const DA_PRESS = ['/press/[sigla]', '/press/escrever', '/press/entrevistas', '/press/coletiva'];
 
