@@ -1,6 +1,6 @@
 # Ordem de prioridade dos próximos planos
 
-**Atualizado:** 8 de dezembro de 2026
+**Atualizado:** 23 de dezembro de 2026
 
 Este documento consolida os planos discutidos e define uma ordem para o trabalho futuro. Cada plano virou um passo do [plano de implementação](implementacao/README.md) (passos 44 a 51; os passos 52 a 58 vieram de pedidos depois de usar o app), com esforço e dependências.
 

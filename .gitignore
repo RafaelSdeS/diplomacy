@@ -4,6 +4,9 @@
 !.env.example
 # Senhas de contas de teste da versão online (o repositório é público)
 *.local.md
+# O roteiro da sessão guiada com a senha (docs/sessao-guiada.local.pdf)
+*.local.html
+*.local.pdf
 # Segredos TOTP da secretaria do seed (passo 74), gerados pelo npm run seed
 *.local.json
 

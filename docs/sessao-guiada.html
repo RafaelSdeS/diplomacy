@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Diplomacy para o UFRGSMUN</title>
+<!-- O repositório é público: a senha não entra aqui. A versão com ela (docs/sessao-guiada.local.pdf, fora do
+     git) sai deste arquivo, pelo comando em docs/contas-online.local.md. -->
+<style>
+@font-face { font-family: Spectral; font-weight: 600; src: url(../node_modules/@fontsource/spectral/files/spectral-latin-600-normal.woff2) format('woff2'); }
+@page { size: A4; margin: 17mm 19mm; }
+:root { --marinho: #0c326f; --suave: #eef1f7; --dourado: #c3992a; --linha: #d5d9e0; }
+body { margin: 0; color: #1c1f26; font: 10.3pt/1.5 'Noto Sans', 'DejaVu Sans', sans-serif; }
+h1, h2 { margin: 0; color: var(--marinho); font-family: Spectral, 'Noto Serif', serif; font-weight: 600; break-after: avoid; }
+h1 { font-size: 22pt; }
+h2 { margin-top: 15pt; font-size: 15pt; }
+p { margin: 6pt 0; }
+a { color: var(--marinho); }
+ul, ol { margin: 6pt 0; padding-left: 15pt; }
+li { margin: 3.2pt 0; }
+.pagina { break-before: page; margin-top: 0; }
+.convite { margin: 12pt 0 0; padding: 8pt 11pt; border-left: 3px solid var(--dourado); background: var(--suave); break-inside: avoid; }
+.convite p { margin: 3pt 0; }
+.contas { margin: 8pt 0; }
+.contas div { padding: 3.2pt 8pt; border-bottom: 1px solid var(--linha); break-inside: avoid; }
+.contas .senha { border-left: 3px solid var(--dourado); background: var(--suave); }
+.contas small { display: block; color: #5b6270; font-size: 8pt; line-height: 1.3; }
+.contas code { display: block; font: bold 10.3pt/1.35 'Liberation Mono', 'DejaVu Sans Mono', monospace; }
+.nota { color: #5b6270; font-size: 8.6pt; }
+</style>
+</head>
+<body>
+<h1>Diplomacy para o UFRGSMUN</h1>
+<p>O Diplomacy é um site para rodar a simulação inteira num lugar só: a sessão, os documentos, as mensagens, a crise e a press. Hoje isso tudo fica dividido entre papel, planilhas e grupos de WhatsApp.</p>
+
+<div class="convite">
+<p>Para ver uma sessão do início ao fim, sem conta, abra a sessão guiada: <a href="https://diplomacy.rafesilvadesouza.workers.dev/conheca/sessao">diplomacy.rafesilvadesouza.workers.dev/conheca/sessao</a>.</p>
+<p>São nove etapas, da chamada à ata. Em cada uma você age no lugar da mesa, da presidência ou de uma delegação, e o telão da sala muda ao lado. Dá para pular etapas e recomeçar.</p>
+</div>
+
+<h2>Por que usar</h2>
+<p>Durante o evento, tudo acontece dentro do app. Bilhetes entre delegações, avisos da mesa, notas de crise e matérias da press passam pelos canais oficiais da simulação, então ninguém precisa abrir o WhatsApp no meio do debate. Isso ajuda muito a manter a imersão: quem está na sala segue no papel de delegado do começo ao fim.</p>
+<p>Para a mesa e os diretores, o app faz a parte trabalhosa. Ele controla quem fala e o cronômetro, conta os votos, junta as propostas no texto do documento e deixa a crise organizada, com prazo. Cada pessoa vê só o que tem a ver com o papel dela.</p>
+<ul>
+<li>Mesa: chamada, pontos e moções e votações ficam num painel só. Os votos são contados na hora, e a ata de cada sessão sai pronta para imprimir.</li>
+<li>Presidência: o Painel mostra quem pediu a palavra e o que está em ordem naquele momento. Quem nunca presidiu consegue conduzir sem errar o procedimento.</li>
+<li>Delegações: levantam a placa, fazem pontos e moções, votam e mandam bilhetes pelo celular.</li>
+<li>Documentos: cada item da agenda tem um working paper de toda a sala. Cada proposta mostra só o que muda no texto, e as delegações marcam a posição num toque. Quem preside decide, e o projeto já sai montado, com as assinaturas.</li>
+<li>Crise: quem conduz é a mesa. Ela deixa crises prontas e lança com um toque; as notas chegam numa fila, e a crise aparece no telão com prazo.</li>
+<li>Press: matérias, entrevistas e coletiva no mesmo lugar.</li>
+<li>Organização: monta a edição pela tela, importa as inscrições do Forms e distribui os países por ordem de inscrição ou por sorteio, com duplas. Faz crachás com QR, check-in, certificados e o arquivo da edição. No evento, a sala de controle mostra todos os comitês ao vivo e destaca onde algo está parado.</li>
+</ul>
+<p>Como é um site, ninguém precisa instalar nada. Funciona em português e em inglês, aguenta internet ruim e roda em planos gratuitos (Supabase e Cloudflare). No mês do evento, o Supabase passa ao plano Pro, que aceita 500 conexões ao mesmo tempo (o gratuito aceita 200).</p>
+
+<h2 class="pagina">Como testar com uma conta</h2>
+<p>O endereço é <a href="https://diplomacy.rafesilvadesouza.workers.dev">diplomacy.rafesilvadesouza.workers.dev</a>. Lá existe um comitê de teste, o CSNU-T, um Conselho de Segurança fictício com 15 delegações. Ele está no meio do evento: a sessão 2 está aberta, o tópico 1 tem working papers em debate e o tópico 2 já tem a resolução aprovada. Os dados são de teste, então pode mexer à vontade.</p>
+<div class="contas">
+<div class="senha"><small>Senha, a mesma para todas as contas</small><code id="senha">enviada à parte</code></div>
+<div><small>Presidência (Reino Unido)</small><code>delegado-reino-unido@exemplo.test</code></div>
+<div><small>Delegação dos EUA</small><code>delegado-eua@exemplo.test</code></div>
+<div><small>Delegação da França</small><code>delegado-franca@exemplo.test</code></div>
+<div><small>Mesa</small><code>mesa-csnu@exemplo.test</code></div>
+<div><small>Press</small><code>press-csnu@exemplo.test</code></div>
+<div><small>Mesa (outra conta)</small><code>crise-csnu@exemplo.test</code></div>
+</div>
+<p class="nota">Para copiar no computador, clique três vezes no e-mail ou na senha: a linha inteira fica selecionada.</p>
+<p>Vale abrir duas contas ao mesmo tempo, uma delas numa janela anônima ou no celular, para ver as mudanças aparecerem na outra na hora. O telão fica em <a href="https://diplomacy.rafesilvadesouza.workers.dev/telao/CSNU-T">diplomacy.rafesilvadesouza.workers.dev/telao/CSNU-T</a>.</p>
+
+<h2>Um caminho para testar</h2>
+<ol>
+<li>Entre com a conta dos EUA. Um aviso no topo diz que a delegação preside a próxima sessão. Na tela Agora, levante a placa e abra “Fazer um ponto ou moção”.</li>
+<li>Em outra janela, como Reino Unido, que preside, abra o Painel, clique na placa dos EUA e em “Dar a palavra a EUA”. O cronômetro vai também ao telão.</li>
+<li>Ainda como Reino Unido, em Documentos, abra o working paper “A. Fluxos financeiros ilícitos e lavagem de dinheiro”. Clique numa cláusula, em “Mudar o texto”, e proponha uma mudança. Quem propõe já apoia, e pode retirar a proposta se errou.</li>
+<li>Como França, abra o mesmo working paper. A lista de propostas mostra só o que muda; passe o mouse numa delas para ver a cláusula em destaque e marque Apoio, Ressalva ou Contra ali mesmo. Em Mensagens, mande um bilhete para os EUA.</li>
+<li>Como mesa, no Painel, abra Chamada e veja, na “Preparação”, a ordem sorteada entre as delegações que querem presidir. Depois, em Comitê, abra a ata da sessão 1.</li>
+<li>Em Crise, lance uma crise de 5 minutos e veja o alerta aparecer para as delegações, na tela Agora. Em Crise também fica a fila das notas, com uma esperando resposta.</li>
+<li>Como press, publique uma matéria.</li>
+</ol>
+</body>
+</html>

@@ -4,7 +4,9 @@ App web tudo em um para simulações da ONU (MUNs), começando pelo [UFRGSMUN](h
 
 **No ar:** [diplomacy.rafesilvadesouza.workers.dev](https://diplomacy.rafesilvadesouza.workers.dev). Não há cadastro livre: as contas são criadas pela secretaria.
 
-> **Status (03/12/2026):** tudo o que está descrito aqui está pronto e no ar. Os comitês funcionam em português e em inglês; a secretaria, só em português. A próxima etapa é a sessão de teste do piloto, pelo roteiro em [docs/piloto.md](docs/piloto.md).
+**Para conhecer sem conta:** a [apresentação](https://diplomacy.rafesilvadesouza.workers.dev/conheca), com um teste de um minuto, e a [sessão guiada](https://diplomacy.rafesilvadesouza.workers.dev/conheca/sessao), da chamada à ata. O roteiro com as contas de teste está em [docs/sessao-guiada.pdf](docs/sessao-guiada.pdf).
+
+> **Status (23/12/2026):** tudo o que está descrito aqui está pronto e no ar. Os comitês funcionam em português e em inglês; a secretaria, só em português. A próxima etapa é a sessão de teste do piloto, pelo roteiro em [docs/piloto.md](docs/piloto.md).
 
 ## O problema
 
@@ -26,7 +28,7 @@ O app também faz a parte trabalhosa da mesa e dos diretores: controla quem fala
 | **Mesa** | Chamada, quórum, pontos e moções e votações num painel só. Os votos são contados na hora, e a ata de cada sessão sai pronta para imprimir. |
 | **Presidência** (a delegação da vez) | O painel mostra quem levantou a placa, os relógios e só o que está em ordem. Quem nunca presidiu não erra o procedimento. |
 | **Delegações** | Placa, pontos e moções, votos, bilhetes e documentos no celular, sem sair da cadeira. Cada uma sempre sabe quem preside e o que acontece agora. |
-| **Documentos** | Um working paper por item da agenda, de toda a sala. Quem propõe já apoia, as outras marcam posição, quem preside decide, e o projeto sai montado com as assinaturas. |
+| **Documentos** | Um working paper por item da agenda, de toda a sala. Cada proposta mostra só o que muda e aponta a cláusula. Quem propõe já apoia, as outras marcam a posição num toque, quem preside decide, e o projeto sai montado com as assinaturas. |
 | **Crise** (conduzida pela mesa) | A mesa deixa crises prontas e lança com um toque. As notas chegam numa fila e são respondidas sem papel perdido. A crise vai ao telão com prazo e diz quem foi atingido, e a sala inteira escreve a resposta num documento só. |
 | **Press** | Matérias, entrevistas e coletiva no mesmo lugar, com o plantão no telão. |
 | **Organização** | Monta a edição pela tela, importa as inscrições do Forms e distribui os países por ordem de inscrição ou sorteio. Crachás com QR, check-in, avisos, certificados e o arquivo da edição, com a LGPD cuidada. Durante o evento, a sala de controle mostra todos os comitês ao vivo e destaca o que está parado. |
@@ -42,8 +44,8 @@ Também conta:
 
 | Quem | O que faz no app |
 |---|---|
-| Delegado | Tela "Agora", DPO, agenda, pedido de fala pela placa digital, votação, blocos e resoluções, notas de crise. Preside a sessão quando é a vez da sua delegação. |
-| Mesa (bureau) | Chamada e quórum, rodízio da presidência, aprovação de documentos, votações com as regras de cada comitê, telão. Conduz a crise do comitê: crises preparadas para lançar com um toque, fila de notas que continua clara no pior caso, fichas dos personagens, atualizações para um ou vários comitês. |
+| Delegado | Tela "Agora", DPO, agenda, pedido de fala pela placa digital, votação, blocos (na tela do comitê) e resoluções, notas de crise. Preside a sessão quando é a vez da sua delegação. |
+| Mesa | Chamada e quórum, rodízio da presidência, aprovação de documentos, votações com as regras de cada comitê, telão. Conduz a crise do comitê: crises preparadas para lançar com um toque, fila de notas que continua clara no pior caso, fichas dos personagens, atualizações para um ou vários comitês. |
 | Press | Uma por comitê, cada uma de um veículo. Publica na hora, sem aprovação; o app leva a matéria ao telão, avisa as delegações citadas e prepara a imagem para as redes. |
 | Secretaria | Acompanha todos os comitês ao vivo na sala de controle, que destaca o que está parado. Monta a edição pela tela (comitês, tópicos, países do catálogo da ONU, duplas e a mesa), importa as inscrições, faz crachás, check-in, certificados e o arquivo da edição. |
 
@@ -60,7 +62,7 @@ As regras de procedimento seguem as Rules of Procedure do UNOCT 2026, que valem 
 
 ## Como é feito
 
-Para quem quiser os detalhes técnicos. Os números são de 03/12/2026.
+Para quem quiser os detalhes técnicos. Os números são de 23/12/2026.
 
 ### Arquitetura
 
@@ -70,7 +72,7 @@ Para quem quiser os detalhes técnicos. Os números são de 03/12/2026.
 
 ### Banco de dados
 
-- **Postgres no Supabase:** cerca de 78 tabelas, 247 funções, 103 políticas de RLS e 89 gatilhos, criados por 57 migrações em `supabase/migrations/` (sempre novas, nunca editadas depois de publicadas).
+- **Postgres no Supabase:** 78 tabelas, 258 funções, 103 políticas de RLS e 95 gatilhos, criados por 62 migrações em `supabase/migrations/` (sempre novas, nunca editadas depois de publicadas).
 - **Principais grupos de tabelas:** evento, comitês, delegações e participações (os papéis); sessão, presença, lista de oradores, pontos e moções, votações e votos; agenda e itens; documentos, cláusulas, propostas, posições, comentários e assinaturas; blocos e mensagens; crise (atualizações, incidentes, crises preparadas e notas); press (veículos, notícias, entrevistas e coletiva); DPOs, cartas, caderno, avisos, cronograma, credenciais e registros.
 - **Regras de procedimento por comitê:** os valores que mudam de um comitê para outro (mínimo de assinaturas, maiorias, veto, unanimidade, tecnologia restrita) ficam num JSON com padrões, em `regras_do_guia()`, e são conferidos no banco.
 - **Privacidade:** dados pessoais mínimos, exclusão ao fim do evento (LGPD) e testes que conferem que nada vaza entre contas e comitês.
@@ -86,14 +88,14 @@ Para quem quiser os detalhes técnicos. Os números são de 03/12/2026.
 - Svelte 5 com runes; componentes em `src/lib/ui/`; a lógica pura em `src/lib/*.ts`, com testes de unidade ao lado.
 - Ícones [Lucide](https://lucide.dev), bandeiras [flag-icons](https://flagicons.lipis.dev), fonte Spectral nos títulos, CSS próprio com variáveis de cor e tema escuro (`src/estilos/`, um arquivo por área).
 - Idiomas: português e inglês, com o dicionário em `src/lib/i18n-en/`, um arquivo por área; um teste confere que todo texto da tela e toda mensagem de erro do banco têm tradução.
-- Ações em botões com ícone; criar algo abre um modal no centro. Na agenda, no working paper e no projeto, o texto fica limpo na largura toda, o resumo fica ao lado, e cada item ou cláusula abre um painel à direita com o que dá para fazer nele (passo 64).
+- Ações em botões com ícone; criar algo abre um modal no centro. Na agenda, no working paper e no projeto, o texto fica limpo na largura toda, o resumo fica ao lado, e cada item ou cláusula abre um painel à direita com o que dá para fazer nele (passo 64). As propostas ficam na lista ao lado: só o que muda no texto, a posição num toque e o destaque da cláusula nos dois sentidos (passos 95 e 97). O que se escreve num formulário fica guardado no aparelho até ser enviado.
 - Acessibilidade (WCAG 2.2 AA): o axe roda nos testes de ponta a ponta, nos dois temas; toda ação tem dica ao passar o mouse e no foco do teclado (`src/lib/dica.ts`).
 
 ### Testes e CI
 
-- **Banco:** pgTAP, 44 arquivos e cerca de 720 verificações (`supabase/tests/`).
-- **Unidade:** Vitest, 40 arquivos e 162 testes (`src/lib/*.test.ts`).
-- **Ponta a ponta:** Playwright, 61 arquivos e cerca de 310 testes, no celular (360 px), no notebook (1366 × 768) e no telão (1920 × 1080), com capturas de tela comparadas sempre no mesmo contêiner (`npm run capturas`).
+- **Banco:** pgTAP, 48 arquivos e 790 verificações (`supabase/tests/`).
+- **Unidade:** Vitest, 44 arquivos e 194 testes (`src/lib/*.test.ts`).
+- **Ponta a ponta:** Playwright, 69 arquivos e 374 testes, no celular (360 px), no notebook (1366 × 768) e no telão (1920 × 1080), com capturas de tela comparadas sempre no mesmo contêiner (`npm run capturas`).
 - **CI:** GitHub Actions em três partes (rápido, banco e ponta a ponta), com o Supabase local de verdade.
 
 ### Estrutura do repositório

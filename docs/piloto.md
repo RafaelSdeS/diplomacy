@@ -44,7 +44,7 @@ Roteiro para testar o app com um grupo pequeno (passo 12), no formato do **mock*
 | 20 min | Plenária de abertura | Briefing; discursos de abertura pela lista de oradores; moção do tópico no topo votada no celular; a agenda informal com as propostas lado a lado, e a mesa adota uma (sem agenda adotada, o working paper não abre: passo 56) |
 | 20 min | Debate formal-informal | Assume a primeira delegação da ordem sorteada, que já tinha recebido o aviso (o cabeçalho mostra quem preside); placas levantadas no celular; cronômetro no telão; pontos e moções pelo modal de cartões, incluindo uma moção de debate por lista (aprovada, a palavra segue a ordem das placas: passo 66) |
 | 10 min | Crise | Antes da sessão, a mesa deixa uma crise pronta em **Crise → Lançar uma crise → Guardar para depois**; na sessão, lança com um toque em **Lançar crise**, no painel da presidência (passo 70); publica uma atualização (plantão no telão); as delegações mandam notas; a etiqueta "N notas esperando" leva à fila, e a mesa responde |
-| 20 min | Working paper e projeto | No working paper do item em debate (um por grande item da agenda, de toda a sala), os redatores dos blocos propõem mudanças; a sala marca posição, e quem preside aceita ou rejeita; a mesa ouve a sala e transforma os working papers em projeto, que já traz as assinaturas (mínimo 5) (passo 63) |
+| 20 min | Working paper e projeto | No working paper do item em debate (um por grande item da agenda, de toda a sala), os redatores dos blocos (criados na tela do comitê) propõem mudanças; a sala lê só o que muda e marca a posição na lista ao lado, e quem preside aceita ou rejeita; alguém retira a própria proposta (passos 97 e 98); a mesa ouve a sala e transforma os working papers em projeto, que já traz as assinaturas (mínimo 5) (passo 63) |
 | 10 min | Fase de ação | A mesa assume a presidência, um signatário lê o projeto e a mesa pergunta se alguém se opõe; com objeção, abre a votação no painel (**Projetos de resolução**); as delegações votam no celular; o telão mostra o resultado |
 | o tempo todo | Press | A press publica do celular; uma nota urgente vira plantão no telão; a delegação citada vê na Agora |
 | 5 min | Ata | A mesa abre **Comitê → Atas das sessões** e confere presença, pontos e moções, votações e propostas decididas da sessão (passo 65) |
@@ -91,7 +91,7 @@ Delegado:
 5. Levantar a placa, votar e mandar nota de crise pelo celular foi mais fácil ou mais difícil do que no papel?
 6. Você leu as matérias da press no app?
 7. Durante o debate, você anotou algo no app? O que faltou para preparar a sua fala sem sair da sessão?
-8. Se o seu bloco propôs mudanças no working paper: propor, marcar posição e esperar a decisão de quem preside deu conta? O que travou (ver o que mudou, propostas que se contradizem, discussão que não acabava)?
+8. Se o seu bloco propôs mudanças no working paper: propor, marcar posição e esperar a decisão de quem preside deu conta? O que travou (entender o que a proposta muda, achar a cláusula, propostas que se contradizem, discussão que não acabava)?
 9. A ordem do tópico (agenda, working paper, projeto, resolução) ficou clara na tela? Você soube em que etapa o comitê estava?
 10. (coletiva, só depois do passo 45 parte B) Se a sua delegação foi chamada na coletiva: Ficou claro quando falar, sem ver a pergunta antes?
 

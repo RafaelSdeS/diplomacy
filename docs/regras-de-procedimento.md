@@ -72,6 +72,8 @@ Podem ser levantados entre discursos ou durante o próprio discurso.
 | Divisão da questão | Simples | Lista especial (2 a favor, 2 contra) | Só na votação de um projeto | Vota as operativas separadamente |
 | Votação nominal | Nenhuma | Aprovada automaticamente quando reconhecida | Só na votação de um projeto | A mesa chama cada delegação em ordem alfabética |
 
+No app, quem pede uma moção já vota a favor dela, e quem pede a não-confiança já assina o pedido (passo 96). A mesa corrige o voto, se for o caso.
+
 ## Documentos
 
 Regras oficiais (UNOCT Rules of Procedure), com o caminho decidido pela organização em 26/11/2026 ([passo 63](implementacao/63-um-projeto-por-topico.md)). O que o app faz diferente das regras oficiais está marcado.
@@ -79,6 +81,7 @@ Regras oficiais (UNOCT Rules of Procedure), com o caminho decidido pela organiza
 - **Working paper:** documento informal para ajudar o trabalho (notícias, resoluções anteriores, cláusulas de rascunho, mídia...). Sem formato fixo, não é votado e **não exige signatários**; quem concorda pode assinar. Observadoras podem apresentar. No app:
   - **um por grande item da agenda, de toda a sala** (não de um bloco), criado quando a agenda do tópico é adotada;
   - o redator de cada bloco (ou a delegação sem bloco, que é a própria redatora) propõe incluir, alterar, mover ou retirar cláusulas; toda delegação marca apoio, ressalva ou contra; **quem preside a sessão aceita ou rejeita** depois do debate (o sinal de consenso, ninguém contra e apoio de metade, é só o termômetro);
+  - quem propõe já apoia a própria proposta e pode **retirá-la** enquanto ela está aberta; a mesa e a presidência não retiram a de outra delegação, só rejeitam (passo 98). Na agenda vale o mesmo, e a mesa retira a que ela mesma fez;
   - *diferente das regras oficiais:* não passa pela aprovação da mesa "para ser mencionado", porque já é da sala.
 - **Projeto de resolução:**
   - precisa da aprovação da mesa e de **no mínimo 5 signatários** (as observadoras não assinam);
