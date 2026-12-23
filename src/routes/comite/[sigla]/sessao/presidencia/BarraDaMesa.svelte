@@ -82,7 +82,7 @@
 			<a
 				class="botao botao--secundario botao--pequeno"
 				href={`/comite/${data.comite.sigla}/sessao/agenda`}
-				{@attach dica(t('Os itens do tópico e as alterações propostas.'))}>{t('Agenda')}</a
+				{@attach dica(t('Os itens do tópico e as propostas.'))}>{t('Agenda')}</a
 			>
 			{#if data.crise}
 				<AcaoEmModal

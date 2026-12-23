@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { clienteComo, entrar } from './ajuda.ts';
+import { aceitarProposta, clienteComo, entrar } from './ajuda.ts';
 
 // Passo 22: a agenda vem antes das resoluções; a mesa adota, edita e retira.
 // Usa o Conselho Europeu de teste (CE-T), tópico 1.
@@ -65,7 +65,7 @@ test('a delegação propõe, a mesa inclui e registra a adoção; o item ganha o
 	const alemanha = await (await browser.newContext()).newPage();
 	await entrar(alemanha, ALEMANHA);
 
-	// A Alemanha propõe mudar um item; a mesa vê e inclui.
+	// A Alemanha propõe mudar um item; a mesa vê e aceita.
 	const texto = `B. Respostas e prazos ${Date.now()}`;
 	await alemanha.goto(AGENDA1);
 	// Passo 64: o item abre o painel à direita; o verbo abre o formulário.
@@ -74,15 +74,15 @@ test('a delegação propõe, a mesa inclui e registra a adoção; o item ganha o
 	await modal.getByRole('button', { name: 'Mudar o texto' }).click();
 	await modal.getByLabel('Texto novo').fill(texto);
 	await modal.getByRole('button', { name: 'Propor', exact: true }).click();
-	await expect(alemanha.getByRole('status')).toHaveText('Alteração proposta. As delegações debatem e marcam a posição.');
+	await expect(alemanha.getByRole('status')).toHaveText('Proposta feita. A sala debate e marca a posição; quem preside ou a mesa decide.');
 	// Passo 66: quem propõe já apoia, sem clicar.
 	await expect(modal.getByRole('listitem').filter({ hasText: texto })).toContainText('Apoio 1');
 
 	await page.reload();
-	// A lista ao lado leva ao item; no painel dele, a mesa inclui.
-	await page.getByRole('region', { name: /^Alterações propostas/ }).getByRole('button', { name: texto }).click();
-	await page.getByRole('dialog').getByRole('listitem').filter({ hasText: texto }).getByRole('button', { name: 'Incluir', exact: true }).click();
-	await expect(page.getByRole('status')).toHaveText('Alteração incluída.');
+	// A lista ao lado leva ao item; no painel dele, a mesa aceita.
+	await page.getByRole('region', { name: /^Propostas abertas/ }).getByRole('button', { name: texto }).click();
+	await aceitarProposta(page, texto);
+	await expect(page.getByRole('status')).toHaveText('Proposta aceita: a agenda mudou.');
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('article', { name: 'Agenda do bureau' })).toContainText(texto);
 
@@ -124,9 +124,9 @@ test('o andamento fica ao incluir um item; retirar a adoção volta ao debate da
 	await adotada.getByRole('button', { name: 'Propor um item no fim' }).click();
 	await page.getByRole('dialog').getByLabel('Item novo').fill(item);
 	await page.getByRole('dialog').getByRole('button', { name: 'Propor', exact: true }).click();
-	await page.getByRole('region', { name: /^Alterações propostas/ }).getByRole('button', { name: item }).click();
-	await page.getByRole('dialog').getByRole('listitem').filter({ hasText: item }).getByRole('button', { name: 'Incluir', exact: true }).click();
-	await expect(page.getByRole('status')).toHaveText('Alteração incluída.');
+	await page.getByRole('region', { name: /^Propostas abertas/ }).getByRole('button', { name: item }).click();
+	await aceitarProposta(page, item);
+	await expect(page.getByRole('status')).toHaveText('Proposta aceita: a agenda mudou.');
 	await page.keyboard.press('Escape');
 	await expect(adotada).toContainText(item);
 	await abrirItem(/A\.1 Atores/);

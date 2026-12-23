@@ -72,6 +72,32 @@ test('Documentos mostra os textos do tópico em debate, cada um a um clique; o o
 	await expect(page.getByRole('heading', { level: 1, name: 'C. Prevenção' })).toBeVisible();
 });
 
+// Passo 92: as propostas à vista ao lado do texto, e quem propõe por quem não é redator.
+test('a sala lista as propostas ao lado do texto e diz de quem falta a posição; o membro do bloco vê o redator', async ({ page }) => {
+	const [chile, paraguai] = [await clienteComo(CHILE), await clienteComo(PARAGUAI)];
+	const bloco = await chile.rpc('criar_bloco', { p_comite: comite, p_nome: `Cone Sul ${Date.now()}` });
+	expect(bloco.error).toBeNull();
+	await semErro(paraguai.rpc('entrar_bloco', { p_bloco: bloco.data! }));
+	const proposta = await chile.rpc('propor_no_documento', { p_documento: segundo, p_acao: 'incluir', p_texto: 'Recomenda abrir as fronteiras', p_tipo: 'operativa' });
+	expect(proposta.error).toBeNull();
+
+	await entrar(page, PARAGUAI);
+	await page.goto(`/documento/${segundo}/sala`);
+	const propostas = page.getByRole('region', { name: /^Propostas abertas/ });
+	const linha = propostas.getByRole('button', { name: /Recomenda abrir as fronteiras/ });
+	await expect(linha).toContainText('falta a sua posição');
+	await expect(page.getByText(/^Quem propõe pelo bloco Cone Sul \d+: Chile\.$/)).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Conversa do bloco' })).toHaveAttribute('href', new RegExp(`conversa=bl:${bloco.data}$`));
+	await linha.click();
+	await page.getByRole('group', { name: /^Sua posição sobre: / }).getByRole('button', { name: 'Apoio' }).click();
+	await page.keyboard.press('Escape');
+	await expect(linha).not.toContainText('falta a sua posição');
+
+	await semErro((await clienteComo(MESA)).rpc('decidir_proposta', { p_proposta: proposta.data!, p_aceitar: false }));
+	await expect(propostas).toContainText('Nenhuma proposta aberta.');
+	for (const api of [paraguai, chile]) await semErro(api.rpc('sair_bloco', { p_bloco: bloco.data! }));
+});
+
 test('a proposta sem posição espera a delegação nas duas telas, e some quando ela responde', async ({ page }) => {
 	const chile = await clienteComo(CHILE);
 	const proposta = await chile.rpc('propor_no_documento', { p_documento: segundo, p_acao: 'incluir', p_texto: 'Decide cooperar', p_tipo: 'operativa' });

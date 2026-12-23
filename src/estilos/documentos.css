@@ -438,6 +438,27 @@ button.linha-item:hover,
 	font-family: var(--fonte-ui);
 }
 
+/* Passo 92: na lista ao lado do texto, uma proposta comprida mostra o começo; o painel mostra tudo. */
+.linha-item-resumo {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	line-clamp: 3;
+}
+
+.editor-lado .lista--compacta li:has(> .linha-item) {
+	padding: 0;
+}
+
+.quem-propoe {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35rem 0.75rem;
+	margin: 0;
+}
+
 .linha-item-selos {
 	display: flex;
 	flex-wrap: wrap;

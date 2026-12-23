@@ -48,8 +48,8 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Aprovado: é a resolução do tópico.': "Approved: it is the topic's resolution.",
 	'As assinaturas deixam de mudar. Um signatário lê o projeto, e a mesa pergunta se alguma delegação se opõe.':
 		'The signatures stop changing. A signatory reads the draft, and the dais asks whether any delegation objects.',
-	'As propostas que ainda não chegaram ao consenso.':
-		'The proposals that have not reached consensus yet.',
+	'As propostas em que a sua delegação ainda não marcou apoio, ressalva ou contra.':
+		'The proposals on which your delegation has not yet marked support, reservation or against.',
 	'As respostas à crise do comitê, cada uma com o seu prazo.': "The committee's crisis responses, each with its deadline.",
 	'assinado por você': 'signed by you',
 	'Assinar mostra acordo com o texto. Quando o working paper vira projeto, as assinaturas passam junto (menos as das observadoras).':
@@ -117,6 +117,7 @@ export const DOCUMENTOS: Record<string, string> = {
 		"This working paper became the topic's draft resolution and is read-only.",
 	'Excluir': 'Delete',
 	'Excluir este documento? O comitê deixa de vê-lo.': 'Delete this document? The committee will no longer see it.',
+	'falta a sua posição': 'your position is missing',
 	'Faltam assinaturas: {n} de {min}.': 'Signatures missing: {n} of {min}.',
 	'Ficar com o texto salvo': 'Keep the saved text',
 	'Fixar no topo': 'Pin to the top',
@@ -135,6 +136,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Levar à fase de ação': 'Take to the action phase',
 	'Levar a resposta à crise à fase de ação?': 'Take the crisis response to the action phase?',
 	'Levar o projeto à fase de ação?': 'Take the draft resolution to the action phase?',
+	'Leve a sua sugestão ao redator na conversa do bloco.': 'Take your suggestion to the drafter in the bloc conversation.',
 	'Manter o meu texto': 'Keep my text',
 	'Mensagens só entre as delegações deste bloco.':
 		'Messages only among the delegations in this bloc.',
@@ -156,7 +158,6 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Nenhuma cláusula ainda.': 'No clauses yet.',
 	'Nenhuma cláusula ainda. Os redatores propõem as primeiras.': 'No clauses yet. The drafters propose the first ones.',
 	'Nenhuma cláusula.': 'No clauses.',
-	'Nenhuma proposta aberta.': 'No open proposals.',
 	'Ninguém assinou ainda.': 'Nobody has signed yet.',
 	'Nome do novo bloco': 'New bloc name',
 	'Novo bloco': 'New bloc',
@@ -213,11 +214,10 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Proposta aceita: o texto mudou.': 'Proposal accepted: the text changed.',
 	'Proposta feita. A sala debate e marca a posição; quem preside decide.':
 		'Proposal made. The room debates and marks positions; the chair decides.',
-	'Proposta rejeitada.': 'Proposal rejected.',
-	'Propostas abertas': 'Open proposals',
 	'Propostas para esta cláusula': 'Proposals for this clause',
 	'Publicado para o comitê.': 'Published to the committee.',
 	'Publicar alterações': 'Publish changes',
+	'Quem propõe pelo bloco {bloco}: {redatores}.': 'Who proposes for the {bloco} bloc: {redatores}.',
 	'Rascunho salvo.': 'Draft saved.',
 	'Redator': 'Penholder',
 	'Redatores': 'Drafters',
@@ -239,6 +239,7 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Salvar a correção': 'Save the correction',
 	'Salvar rascunho': 'Save draft',
 	'Salvo.': 'Saved.',
+	'Sem a sua posição': 'Without your position',
 	'Sem delegação contra e com o apoio de pelo menos metade da sala.':
 		'No delegation against, and support from at least half the room.',
 	'Sem texto: veja o PDF.': 'No text: see the PDF.',

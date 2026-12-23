@@ -177,7 +177,7 @@
 		<details class="mais-opcoes">
 			<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Outras telas da sessão, como a agenda, as votações e o telão.'))}>{t('Mais opções')}</summary>
 			<div class="mais-opcoes-corpo">
-				<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/sessao/agenda`} {@attach dica(t('Os itens do tópico e as alterações propostas.'))}
+				<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/sessao/agenda`} {@attach dica(t('Os itens do tópico e as propostas.'))}
 					><ListOrdered aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Agenda')}</a
 				>
 				<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/votacoes`} {@attach dica(t('Os resultados das votações do comitê.'))}

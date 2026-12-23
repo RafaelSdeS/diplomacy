@@ -352,3 +352,9 @@ export async function encerrarCrise(incidente: string) {
 	])
 		if (r.error) throw new Error(r.error.message);
 }
+
+/** Passo 92: aceita a proposta no painel aberto; sem o sinal de consenso, a tela pede a confirmação. */
+export async function aceitarProposta(page: Page, texto: string) {
+	await page.getByRole('group', { name: new RegExp(`^Decidir: .*${texto}`) }).getByRole('button', { name: 'Aceitar' }).click();
+	await page.getByRole('dialog', { name: 'Aceitar sem o sinal de consenso?' }).getByRole('button', { name: 'Aceitar' }).click();
+}

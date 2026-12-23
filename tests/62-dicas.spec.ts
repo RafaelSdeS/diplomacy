@@ -12,7 +12,7 @@ test.beforeEach(({}, info) => {
 });
 
 test('as ações secundárias da sessão ficam em "Mais opções", e cada uma diz o que faz', async ({ page }) => {
-	const texto = 'Os itens do tópico e as alterações propostas.';
+	const texto = 'Os itens do tópico e as propostas.';
 	await entrar(page, CONTAS.delegado);
 	await page.goto('/comite/CSNU-T/sessao');
 	const barra = page.getByRole('navigation', { name: 'Telas da sessão' });

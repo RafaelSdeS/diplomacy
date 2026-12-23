@@ -6,6 +6,7 @@
 	import { supabase } from '#lib/supabase.ts';
 	import { formatarDocumento } from '#lib/formatacao.ts';
 	import { doTopico } from '#lib/ordem.ts';
+	import { temConsenso, type Posicao } from '#lib/propostas.ts';
 	import { dica } from '#lib/dica.ts';
 	import { sugerirVerbos } from '#lib/verbos.ts';
 	import AlertaCrise from '#lib/ui/AlertaCrise.svelte';
@@ -13,12 +14,15 @@
 	import Confirmar from '#lib/ui/Confirmar.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
+	import ItemProposta from '#lib/ui/Proposta.svelte';
+	import PropostasAbertas from '#lib/ui/PropostasAbertas.svelte';
 	import TrilhaDoTopico from '#lib/ui/TrilhaDoTopico.svelte';
 	import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
 	import Crosshair from '@lucide/svelte/icons/crosshair';
 	import Eraser from '@lucide/svelte/icons/eraser';
 	import Gavel from '@lucide/svelte/icons/gavel';
 	import ListPlus from '@lucide/svelte/icons/list-plus';
+	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import PencilLine from '@lucide/svelte/icons/pencil-line';
 	import Printer from '@lucide/svelte/icons/printer';
 	import SpellCheck from '@lucide/svelte/icons/spell-check';
@@ -34,15 +38,7 @@
 	let { data }: PageProps = $props();
 
 	type Proposta = (typeof data.propostas)[number];
-	type Posicao = 'apoio' | 'ressalva' | 'contra';
 	type Acao = 'alterar' | 'incluir' | 'retirar' | 'mover';
-	const POSICOES: Record<Posicao, string> = { apoio: t('Apoio'), ressalva: t('Ressalva'), contra: t('Contra') };
-	const DICA_POSICAO: Record<Posicao, string> = {
-		apoio: t('Sua delegação concorda com esta proposta.'),
-		ressalva: t('Sua delegação aceita, mas com reservas.'),
-		contra: t('Sua delegação não aceita esta proposta.')
-	};
-	const SELO_POSICAO: Record<Posicao, string> = { apoio: 'selo--ok', ressalva: 'selo--alerta', contra: 'selo--erro' };
 	const TIPO: Record<string, string> = { preambular: t('Preambular'), operativa: t('Operativa'), subitem: t('Subitem'), texto: t('Texto livre') };
 
 	const d = $derived(data.documento);
@@ -59,6 +55,8 @@
 	);
 	// Quem entra num bloco passa a escrita ao redator; sem bloco, a delegação é a própria redatora.
 	const possoPropor = $derived(aberto && !!data.eu && (!data.meuBloco || data.meuBloco.redator));
+	// Passo 92: quem não é redator vê quem propõe por ele, em vez de só não ver o botão.
+	const redatores = $derived(aberto && data.meuBloco && !data.meuBloco.redator ? (data.meuBloco.bloco?.membros ?? []).filter((m) => m.redator).map((m) => m.delegacao?.nome) : []);
 	const possoFocar = $derived(aberto && (data.podePresidir || ehMesa));
 	const decido = $derived(aberto && data.podePresidir);
 	const corrijo = $derived(ehMesa && d.tipo === 'projeto' && (d.status === 'enviado' || d.status === 'aprovado_mesa'));
@@ -94,26 +92,16 @@
 	};
 
 	// As propostas: abertas no painel da cláusula; as decididas no histórico.
-	const contar = (p: Proposta, x: Posicao) => p.posicoes.filter((q) => q.posicao === x).length;
-	// O sinal de consenso, como na agenda: ninguém contra e o apoio de pelo menos metade das
-	// delegações. É o termômetro; o consenso se forma no debate.
-	const consenso = (p: Proposta) => !contar(p, 'contra') && contar(p, 'apoio') >= Math.ceil(data.totalDelegacoes / 2);
-	const minha = (p: Proposta) => p.posicoes.find((q) => q.delegacao_id === data.eu)?.posicao as Posicao | undefined;
+	const consenso = (p: Proposta) => temConsenso(p.posicoes, data.totalDelegacoes);
+	const minha = (p: Proposta) => p.posicoes.find((q) => q.delegacao_id === data.eu)?.posicao;
 	const abertas = $derived(data.propostas.filter((p) => p.status === 'aberta'));
 	const decididas = $derived(
 		data.propostas.filter((p) => p.status !== 'aberta').sort((a, b) => (b.decidida_em ?? '').localeCompare(a.decidida_em ?? ''))
 	);
-	let filtro = $state<'todas' | 'consenso' | 'debate'>('todas');
-	const visiveis = $derived(abertas.filter((p) => filtro === 'todas' || (filtro === 'consenso') === consenso(p)));
 	// As propostas de uma cláusula (null: as cláusulas novas no fim do texto).
-	const daClausula = (id: string | null, lista = abertas) => lista.filter((p) => (p.acao === 'incluir' ? p.depois_de : p.clausula_id) === id);
-	const novasNoFim = $derived(daClausula(null, visiveis));
-	const FILTROS = $derived([
-		{ valor: 'todas', nome: t('Todas'), n: abertas.length, dica: t('Cada proposta ainda em aberto, com ou sem consenso.') },
-		{ valor: 'consenso', nome: t('Com consenso'), n: abertas.filter(consenso).length, dica: t('Sem delegação contra e com o apoio de pelo menos metade da sala.') },
-		{ valor: 'debate', nome: t('Em debate'), n: abertas.filter((p) => !consenso(p)).length, dica: t('As propostas que ainda não chegaram ao consenso.') }
-	] as const);
-
+	const lugar = (p: Proposta) => (p.acao === 'incluir' ? p.depois_de : p.clausula_id);
+	const daClausula = (id: string | null) => abertas.filter((p) => lugar(p) === id);
+	const novasNoFim = $derived(daClausula(null));
 	const descrever = (p: Proposta) =>
 		p.acao === 'alterar'
 			? t('Mudar para: "{texto}"', { texto: p.texto_novo ?? '' })
@@ -127,8 +115,7 @@
 
 	const tela = new Acoes('app:sala');
 	const { executar } = tela;
-	const marcar = (p: Proposta, x: Posicao) =>
-		executar(supabase.rpc('marcar_posicao_proposta', { p_proposta: p.id, p_posicao: (minha(p) === x ? null : x) as string }));
+	const marcar = (p: Proposta, x: Posicao | null) => executar(supabase.rpc('marcar_posicao_proposta', { p_proposta: p.id, p_posicao: x as string }));
 	const decidir = (p: Proposta, aceitar: boolean) =>
 		executar(
 			supabase.rpc('decidir_proposta', { p_proposta: p.id, p_aceitar: aceitar }),
@@ -246,55 +233,28 @@
 {/snippet}
 
 {#snippet proposta(p: Proposta)}
-	<li>
-		<span>
-			<strong>{descrever(p)}</strong>
-			<span class="detalhe">
-				{#if p.delegacao}<NomeDelegacao {sigla} delegacao={p.delegacao} />{/if}{#if p.bloco}{` · ${p.bloco.nome}`}{/if}{#if p.motivo}{` · ${p.motivo}`}{/if}
-			</span>
-			{#each Object.entries(POSICOES) as [x, nome] (x)}
-				{@const n = contar(p, x as Posicao)}
-				{#if n}<span class="selo {SELO_POSICAO[x as Posicao]}">{nome} {n}</span>{/if}
-			{/each}
-			{#if consenso(p)}<span class="selo selo--ok">{t('consenso')}</span>{/if}
-		</span>
-		<span class="acoes">
-			{#if data.eu && aberto}
-				<span class="acoes" role="group" aria-label={t('Sua posição sobre: {proposta}', { proposta: descrever(p) })}>
-					{#each Object.entries(POSICOES) as [x, nome] (x)}
-						<button
-							class={['botao botao--pequeno', minha(p) !== x && 'botao--secundario']}
-							type="button"
-							aria-pressed={minha(p) === x}
-							{@attach dica(DICA_POSICAO[x as Posicao])}
-							onclick={() => marcar(p, x as Posicao)}>{nome}</button
-						>
-					{/each}
-				</span>
-			{/if}
-			{#if decido}
-				<span class="acoes" role="group" aria-label={t('Decidir: {proposta}', { proposta: descrever(p) })}>
-					{#if consenso(p)}
-						<button class="botao botao--pequeno" type="button" onclick={() => decidir(p, true)} {@attach dica(t('A mudança proposta passa a valer no texto.'))}>{t('Aceitar')}</button>
-					{:else}
-						<Confirmar
-							classe="botao botao--pequeno"
-							rotulo={t('Aceitar')}
-							pergunta={t('Aceitar sem o sinal de consenso?')}
-							explicacao={t('Há delegação contra, ou o apoio não chega à metade. O consenso se forma no debate: aceite se a sala chegou a ele.')}
-							acao={() => decidir(p, true)}
-						/>
-					{/if}
-					<button
-						class="botao botao--secundario botao--pequeno"
-						type="button"
-						{@attach dica(t('A proposta sai do debate, e o texto fica como está.'))}
-						onclick={() => decidir(p, false)}>{t('Rejeitar')}</button
-					>
-				</span>
-			{/if}
-		</span>
-	</li>
+	<ItemProposta
+		{sigla}
+		texto={descrever(p)}
+		autor={p.delegacao}
+		bloco={p.bloco?.nome}
+		motivo={p.motivo}
+		posicoes={p.posicoes}
+		delegacoes={data.totalDelegacoes}
+		minha={minha(p)}
+		onmarcar={data.eu && aberto ? (x) => marcar(p, x) : undefined}
+		ondecidir={decido ? (aceitar) => decidir(p, aceitar) : undefined}
+	/>
+{/snippet}
+
+<!-- Passo 92: quem propõe pela delegação, e onde levar a sugestão. -->
+{#snippet quemPropoe()}
+	<p class="quem-propoe">
+		<span>{t('Quem propõe pelo bloco {bloco}: {redatores}.', { bloco: data.meuBloco?.bloco?.nome ?? '', redatores: redatores.join(', ') })}</span>
+		<a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/mensagens?conversa=bl:${data.meuBloco?.bloco?.id}`} {@attach dica(t('Leve a sua sugestão ao redator na conversa do bloco.'))}
+			><MessagesSquare aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Conversa do bloco')}</a
+		>
+	</p>
 {/snippet}
 
 <!-- Passo 64: a cláusula é uma linha limpa, com no máximo dois selos; clicar abre o painel. -->
@@ -314,7 +274,7 @@
 	{@const foco = d.clausula_em_foco_id === id}
 	{#if interativo}
 		<button class={['linha-item', foco && 'linha-item--foco']} type="button" aria-haspopup="dialog" onclick={() => abrir(id)}>
-			{@render linha(textoFormatado, numero, daClausula(id, visiveis), foco)}
+			{@render linha(textoFormatado, numero, daClausula(id), foco)}
 		</button>
 	{:else}
 		<p class={['linha-item', foco && 'linha-item--foco']}>{@render linha(textoFormatado, numero, [], foco)}</p>
@@ -357,6 +317,7 @@
 			{/if}
 		</div>
 	{/if}
+	{#if redatores.length}{@render quemPropoe()}{/if}
 	{#if ehMesa && ehWp && aberto}
 		<Confirmar
 			classe="botao botao--secundario"
@@ -444,34 +405,14 @@
 
 	<aside class="editor-lado" aria-label={t('Resumo do documento')}>
 		<p class="suave">{situacao}</p>
-		{#if abertas.length}
-			<section aria-labelledby="t-propostas">
-				<h2 id="t-propostas">{t('Propostas abertas')}</h2>
-				<div class="acoes" role="group" aria-label={t('Mostrar as propostas')}>
-					{#each FILTROS as f (f.valor)}
-						<button class={['botao botao--pequeno', filtro !== f.valor && 'botao--secundario']} type="button" aria-pressed={filtro === f.valor} onclick={() => (filtro = f.valor)}
-							{@attach dica(f.dica)}
-							>{f.nome} <span class="selo">{f.n}</span></button
-						>
-					{/each}
-				</div>
-			</section>
+		{#if aberto}
+			<PropostasAbertas
+				itens={abertas.map((p) => ({ id: p.id, texto: descrever(p), onde: p.acao === 'incluir' ? undefined : nomes.get(p.clausula_id ?? ''), posicoes: p.posicoes }))}
+				delegacoes={data.totalDelegacoes}
+				eu={data.eu}
+				onabrir={(id) => abrir(lugar(abertas.find((p) => p.id === id)!))}
+			/>
 		{/if}
-		<section aria-labelledby="t-assinaturas">
-			<h2 id="t-assinaturas">{t('Assinaturas')} <span class="selo">{data.assinaturas.length}</span></h2>
-			<p class="suave">
-				{ehWp
-					? t('Assinar mostra acordo com o texto. Quando o working paper vira projeto, as assinaturas passam junto (menos as das observadoras).')
-					: ehCrise
-						? t('A resposta precisa de {n} assinaturas de delegações membros para ir à fase de ação. As observadoras assinam, mas não contam.', { n: minimo })
-						: t('O projeto precisa de {n} assinaturas de delegações membros para ir à fase de ação.', { n: minimo })}
-			</p>
-			{#if data.assinaturas.length}
-				<ul class="lista lista--compacta">
-					{#each data.assinaturas as a (a.id)}<li><NomeDelegacao {sigla} delegacao={a} /></li>{/each}
-				</ul>
-			{/if}
-		</section>
 		{#if decididas.length}
 			<details>
 				<summary>{t('Decididas ({n})', { n: decididas.length })}</summary>
@@ -488,6 +429,21 @@
 				</ul>
 			</details>
 		{/if}
+		<section aria-labelledby="t-assinaturas">
+			<h2 id="t-assinaturas">{t('Assinaturas')} <span class="selo">{data.assinaturas.length}</span></h2>
+			<p class="suave">
+				{ehWp
+					? t('Assinar mostra acordo com o texto. Quando o working paper vira projeto, as assinaturas passam junto (menos as das observadoras).')
+					: ehCrise
+						? t('A resposta precisa de {n} assinaturas de delegações membros para ir à fase de ação. As observadoras assinam, mas não contam.', { n: minimo })
+						: t('O projeto precisa de {n} assinaturas de delegações membros para ir à fase de ação.', { n: minimo })}
+			</p>
+			{#if data.assinaturas.length}
+				<ul class="lista lista--compacta">
+					{#each data.assinaturas as a (a.id)}<li><NomeDelegacao {sigla} delegacao={a} /></li>{/each}
+				</ul>
+			{/if}
+		</section>
 		{#if d.status !== 'aprovado'}
 			<p><a class="botao botao--secundario botao--pequeno" href={`/imprimir/documento/${d.id}`} {@attach dica(t('O documento formatado, pronto para imprimir ou guardar.'))}>{t('Imprimir ou salvar como PDF')}</a></p>
 		{/if}

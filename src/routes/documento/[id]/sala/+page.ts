@@ -45,7 +45,7 @@ export const load: PageLoad = async ({ params, parent, depends }) => {
 			.eq('topico', d.topico ?? 0)
 			.is('bloco_id', null)
 			.neq('status', 'rejeitado'),
-		eu ? supabase.from('bloco_membro').select('redator, bloco(id, nome)').eq('delegacao_id', eu).maybeSingle() : null,
+		eu ? supabase.from('bloco_membro').select('redator, bloco(id, nome, membros:bloco_membro(redator, delegacao(nome)))').eq('delegacao_id', eu).maybeSingle() : null,
 		eu ? supabase.from('delegacao').select('situacao').eq('id', eu).single() : null,
 		// Passo 64: a trilha do tópico no topo da sala.
 		carregarOrdem(d.comite_id),

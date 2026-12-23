@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { isolado } from '../scripts/delegacoes.ts';
-import { adotarAgenda, clienteComo, comiteEmDebate, entrar } from './ajuda.ts';
+import { aceitarProposta, adotarAgenda, clienteComo, comiteEmDebate, entrar } from './ajuda.ts';
 
 // Passo 56: a ordem do tópico (agenda → working papers → projeto → resolução), a aba Agenda
 // sem sintaxe e a aba Documentos pela ordem. A cópia do CE-T só deste arquivo.
@@ -93,11 +93,11 @@ test('a mesa cadastra a agenda do bureau pelo teclado e a libera; a delegação 
 	await agenda.getByRole('button', { name: 'Propor um item no fim' }).click();
 	await agenda.getByRole('dialog').getByLabel('Item novo').fill(item);
 	await agenda.getByRole('dialog').getByRole('button', { name: 'Propor', exact: true }).click();
-	await expect(agenda.getByRole('status')).toHaveText('Alteração proposta. As delegações debatem e marcam a posição.');
-	// Passo 64: a lista ao lado leva ao painel do item, onde a mesa inclui.
-	await mesa.getByRole('region', { name: /^Alterações propostas/ }).getByRole('button', { name: item }).click({ timeout: 10_000 });
-	await mesa.getByRole('dialog').getByRole('listitem').filter({ hasText: item }).getByRole('button', { name: 'Incluir', exact: true }).click();
-	await expect(mesa.getByRole('status')).toHaveText('Alteração incluída.');
+	await expect(agenda.getByRole('status')).toHaveText('Proposta feita. A sala debate e marca a posição; quem preside ou a mesa decide.');
+	// Passo 64: a lista ao lado leva ao painel do item, onde a mesa aceita.
+	await mesa.getByRole('region', { name: /^Propostas abertas/ }).getByRole('button', { name: item }).click({ timeout: 10_000 });
+	await aceitarProposta(mesa, item);
+	await expect(mesa.getByRole('status')).toHaveText('Proposta aceita: a agenda mudou.');
 	await mesa.keyboard.press('Escape');
 	await expect(mesa.getByRole('article', { name: /^Agenda/ })).toContainText(item);
 	await mesa.getByRole('button', { name: 'Registrar a adoção' }).click();
