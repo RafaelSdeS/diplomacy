@@ -45,9 +45,9 @@ select pg_temp.entrar(1);
 select public.enviar_ponto('00000000-0000-0000-0000-0000000000c1', 'ponto_duvida', 'Qual é o tempo?');
 select pg_temp.entrar(2);
 select throws_ok($$select public.responder_ponto(pg_temp.ponto('ponto_duvida'), 'aceito')$$,
-	'P0001', 'O bureau ainda não aprovou este pedido.', 'a presidência não concede antes do bureau');
+	'P0001', 'A mesa ainda não aprovou este pedido.', 'a presidência não concede antes do bureau');
 select throws_ok($$select public.responder_ponto(pg_temp.ponto('ponto_duvida'), 'recusado')$$,
-	'P0001', 'O bureau ainda não aprovou este pedido.', 'nem recusa no lugar do bureau');
+	'P0001', 'A mesa ainda não aprovou este pedido.', 'nem recusa no lugar do bureau');
 select pg_temp.entrar(1);
 select throws_ok($$select public.julgar_ponto(pg_temp.ponto('ponto_duvida'), true)$$, '42501', null, 'delegado não julga');
 

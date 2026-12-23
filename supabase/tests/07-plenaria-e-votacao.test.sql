@@ -151,7 +151,8 @@ select throws_ok($$select public.abrir_votacao_livre('00000000-0000-0000-0000-00
 	'23505', null, 'só uma votação aberta por comitê');
 
 select pg_temp.entrar('00000000-0000-0000-0000-0000000000a1');
-select lives_ok($$select public.votar(pg_temp.votacao(), 'a_favor')$$, 'a delegação presente vota');
+select results_eq($$select delegacao_id, escolha::text from public.voto where votacao_id = pg_temp.votacao()$$,
+	$$values ('00000000-0000-0000-0000-000000000001'::uuid, 'a_favor')$$, 'a votação da moção abre com o voto de quem a pediu (passo 96)');
 select throws_ok($$select public.votar(pg_temp.votacao(), 'contra')$$,
 	'23505', null, 'a mesma delegação não vota duas vezes');
 select throws_ok(

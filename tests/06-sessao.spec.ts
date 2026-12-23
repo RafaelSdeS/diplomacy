@@ -159,16 +159,16 @@ test('plenária de abertura: discursos pela lista de oradores e moção do tópi
 	await russia.getByRole('button', { name: 'Falar a favor' }).click();
 	await expect(page.getByRole('region', { name: 'Lista especial' })).toContainText('Rússia');
 
-	// Votação: o voto dado no celular aparece no telão.
+	// Votação: o voto dado no celular aparece no telão. O dos EUA, que pediram a moção, entra sozinho (passo 96).
 	await abrirPainel(page, 'Pontos e moções');
 	await pontos.getByRole('button', { name: /^Votar/ }).click();
 	const telao = await abrir(browser, C.conta(CONTAS.mesa), TELAO, { width: 1920, height: 1080 });
 	const grade = telao.getByRole('complementary', { name: 'Votação' });
 	await expect(grade).toContainText('Tópico 2 no topo da agenda');
-	await eua.getByRole('button', { name: 'A favor' }).click();
 	await expect(grade.getByRole('listitem').filter({ hasText: 'EUA' })).toContainText('A favor');
 	await expect(eua.getByText('Voto da sua delegação: A favor')).toBeVisible();
 	await russia.getByRole('button', { name: 'A favor' }).click();
+	await expect(grade.getByRole('listitem').filter({ hasText: 'Rússia' })).toContainText('A favor');
 
 	// Voto de placa, registrado pela mesa; a votação procedimental não aceita abstenção.
 	await page.getByText('Registrar votos de placa').click();

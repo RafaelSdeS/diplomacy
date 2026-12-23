@@ -98,7 +98,7 @@
 		situacaoDaDelegacao({
 			impedida,
 			ausente,
-			votacao: votacao && { pode: posso.length > 0, voto: meuVoto },
+			votacao: votacao && { pode: posso.length > 0, voto: meuVoto, propria: votacao.ponto?.delegacao_id === id },
 			comAPalavra: minhaVez,
 			listaAberta: podeInscrever ? descreverPonto(emDiscussao!) : null,
 			pausa: pausa && !preside,

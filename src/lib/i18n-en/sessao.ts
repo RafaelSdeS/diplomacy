@@ -32,6 +32,8 @@ export const SESSAO: Record<string, string> = {
 	'A mesa levanta a placa pela delegação, na tecnologia restrita.':
 		'The bureau raises the placard for the delegation, under restricted technology.',
 	'A mesa libera a agenda no dia do evento. A primeira sessão do tópico a debate.': 'The bureau releases the bureau agenda on the day of the event. The first session of the topic debates it.',
+	'A moção é sua: o voto a favor entrou sozinho. O resultado aparece quando a votação for encerrada.':
+		'It is your motion: the vote in favour was recorded automatically. The result appears when the vote closes.',
 	'A ordem é sorteada entre as delegações que querem presidir (observadoras não presidem). A mesa preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem. Para dar espaço a outra, ponha no fim quem já presidiu, ou tire da lista.': 'The order is drawn among the delegations that want to chair (observers do not chair). The bureau chairs the opening plenary and the action phase; during debate, the next in order chairs. To make room for others, move a delegation that has chaired to the end, or remove it from the list.',
 	'A palavra é sua': 'You have the floor',
 	'A presidência concede os pedidos que a mesa aprovou.': 'The chair grants the requests the bureau approved.',

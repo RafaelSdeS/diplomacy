@@ -17,6 +17,7 @@ describe('situacaoDaDelegacao', () => {
 		const votacao = { pode: true };
 		expect(frase({ votacao, comAPalavra: true, vez: 2, placa: true }).texto).toBe('Vote agora');
 		expect(frase({ votacao: { pode: true, voto: 'a_favor' } }).texto).toBe('Voto da sua delegação: A favor');
+		expect(frase({ votacao: { pode: true, voto: 'a_favor', propria: true } }).detalhe).toMatch(/A moção é sua/);
 		expect(frase({ votacao: { pode: false } }).texto).toMatch(/não vota nesta questão/);
 		// Ausente, ela não vota: o caminho é avisar a mesa.
 		expect(frase({ votacao: { pode: false }, ausente: 'sem-aviso' }).texto).toMatch(/ausente na chamada/);

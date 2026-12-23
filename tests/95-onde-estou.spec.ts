@@ -4,7 +4,7 @@ import { contaDoTreino, isolado } from '../scripts/delegacoes.ts';
 import { abrirAcao, adotarAgenda, clienteComo, comiteEmDebate, entrar, reabrirTopicoDaSala } from './ajuda.ts';
 
 // Passo 95: a trilha separa a página aberta da etapa em curso; a proposta sob o mouse, na lista ao lado,
-// destaca a cláusula; e os blocos ficam à vista no Comitê.
+// destaca a cláusula; e os blocos ficam à vista no Comitê. Passo 96: quem pede uma moção já vota a favor.
 const C = isolado('95');
 const MESA = C.conta('mesa-treino@exemplo.test');
 const PARAGUAI = C.conta(contaDoTreino('Paraguai'));
@@ -152,4 +152,21 @@ test('os blocos ficam no Comitê: criar sem rolar, e Documentos, Sessão e o end
 	await page.goto(`/comite/${C.sigla}/blocos`);
 	await naTela();
 	await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Comitê' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('quem pede a moção já tem o voto a favor quando a votação abre (passo 96)', async ({ page }) => {
+	const [mesa, paraguai] = [await clienteComo(MESA), await clienteComo(PARAGUAI)];
+	await entrar(page, PARAGUAI);
+	await page.goto(`/comite/${C.sigla}/sessao`);
+	ok(await paraguai.rpc('enviar_ponto', { p_comite: comite, p_tipo: 'debate_lista' }));
+	const ponto = ok(
+		await mesa.from('ponto_mocao').select('id').eq('comite_id', comite).eq('tipo', 'debate_lista').eq('status', 'aberto').order('criado_em', { ascending: false }).limit(1).single()
+	).id;
+	const votacao = ok(await mesa.rpc('abrir_votacao', { p_ponto: ponto }));
+	try {
+		await expect(page.getByText('Voto da sua delegação: A favor').first()).toBeVisible({ timeout: 10_000 });
+		await expect(page.getByText(/A moção é sua: o voto a favor entrou sozinho/)).toBeVisible();
+	} finally {
+		ok(await mesa.rpc('encerrar_votacao', { p_votacao: votacao }));
+	}
 });

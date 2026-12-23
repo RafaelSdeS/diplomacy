@@ -15,8 +15,8 @@ export type DadosDaSituacao = {
 	impedida?: string | null;
 	/** Fora da chamada; `avisou` depois do "Cheguei". */
 	ausente?: 'sem-aviso' | 'avisou' | null;
-	/** A votação aberta: se ela pode votar e o voto dado. */
-	votacao?: { pode: boolean; voto?: Escolha } | null;
+	/** A votação aberta: se ela pode votar, o voto dado e se a moção é dela (passo 96: o voto entrou sozinho). */
+	votacao?: { pode: boolean; voto?: Escolha; propria?: boolean } | null;
 	comAPalavra?: boolean;
 	/** A moção com a lista especial aberta, em que ela ainda pode se inscrever. */
 	listaAberta?: string | null;
@@ -44,7 +44,13 @@ export function situacaoDaDelegacao(d: DadosDaSituacao): Situacao {
 			detalhe: t('Chegou agora? Avise a mesa para entrar na chamada e votar.')
 		};
 	if (d.votacao?.voto)
-		return { tom: 'espera', texto: `${t('Voto da sua delegação:')} ${ESCOLHAS[d.votacao.voto]}`, detalhe: t('O resultado aparece quando a votação for encerrada.') };
+		return {
+			tom: 'espera',
+			texto: `${t('Voto da sua delegação:')} ${ESCOLHAS[d.votacao.voto]}`,
+			detalhe: d.votacao.propria
+				? t('A moção é sua: o voto a favor entrou sozinho. O resultado aparece quando a votação for encerrada.')
+				: t('O resultado aparece quando a votação for encerrada.')
+		};
 	if (d.votacao && !d.restrita)
 		return { tom: 'calmo', texto: t('Sua delegação não vota nesta questão (ausente na chamada, observadora ou suspensa).') };
 	if (d.listaAberta)
