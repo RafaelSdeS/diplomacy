@@ -47,6 +47,7 @@
 	import QuemPreside from '#lib/ui/QuemPreside.svelte';
 	import OrdemDaPresidencia from '#lib/ui/OrdemDaPresidencia.svelte';
 	import LinhaDoComite from '#lib/ui/LinhaDoComite.svelte';
+	import TextoEmDebate from '#lib/ui/TextoEmDebate.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -227,6 +228,7 @@
 			ordem={data.ordem}
 			topicos={data.comite.topicos}
 		/>
+		{#if data.texto}<TextoEmDebate texto={data.texto} />{/if}
 	</div>
 
 	{#if tela.erro}

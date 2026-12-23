@@ -8,13 +8,13 @@
 	import { contador } from '#lib/contador.ts';
 	import { dica } from '#lib/dica.ts';
 	import { nomeDoDocumento, situacaoDoDocumento } from '#lib/formatacao.ts';
-	import { textoEmDebate } from '#lib/ordem.ts';
 	import { bureauPreside, descreverPonto, ehPonto, MOCOES_COM_LISTA, type TipoPonto } from '#lib/sessao.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { assinaturasDesconfianca } from '#lib/votacao.ts';
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import FichaPonto from '#lib/ui/FichaPonto.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
+	import TextoEmDebate from '#lib/ui/TextoEmDebate.svelte';
 	import type { PageData } from './$types';
 
 	type Props = {
@@ -35,7 +35,6 @@
 		presidePeloBureau ? pontosAbertos : pontosAbertos.filter((p) => p.status !== 'aberto' || p.aprovado_bureau)
 	);
 	const notas = $derived(data.crise?.notas.length ?? 0);
-	const emDebate = $derived(textoEmDebate(data.ordem, data.estado?.topico_atual));
 	let motivo = $state<Record<string, string>>({});
 	// Passo 47: a ficha do ponto, aberta pelo nome, sem mudar a URL.
 	let pontoVisto = $state<string | null>(null);
@@ -80,12 +79,7 @@
 				{/if}
 				{#if data.projetos.length}<li>{@render botaoProjetos()}</li>{/if}
 				{#if !paraJulgar.length && !sessao.avisos.length && !notas}<li class="suave">{t('Nada espera a mesa agora.')}</li>{/if}
-				{#if emDebate}
-					<li>
-						<span>{emDebate.tipo === 'projeto' ? t('Projeto do tópico {n}', { n: emDebate.topico ?? 0 }) : t('Working paper em debate')} <span class="detalhe">{emDebate.titulo}</span></span>
-						<a class="botao botao--secundario botao--pequeno" href={`/documento/${emDebate.id}/sala`} {@attach dica(t('Acompanhar o texto do tópico em debate.'))}>{t('Abrir')}</a>
-					</li>
-				{/if}
+				{#if data.texto}<li><TextoEmDebate texto={data.texto} /></li>{/if}
 			</ul>
 		</section>
 	</div>
@@ -118,6 +112,8 @@
 			</li>
 		{/if}
 		{#if ehMesa && data.projetos.length}<li>{@render botaoProjetos()}</li>{/if}
+		<!-- Passo 93: o texto que a sala debate, e as propostas com consenso, que esperam quem preside. -->
+		{#if data.texto}<li><TextoEmDebate texto={data.texto} decide /></li>{/if}
 	</ul>
 </section>
 {/if}

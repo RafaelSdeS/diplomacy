@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Passo 92: todas as propostas abertas ao lado do texto. Cada linha diz onde é, o que muda e se
 	// falta a posição de quem lê, e abre o painel do lugar dela.
+	import { page } from '$app/state';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { temConsenso, type Posicoes } from '#lib/propostas.ts';
@@ -11,7 +12,8 @@
 
 	const consenso = (x: Item) => temConsenso(x.posicoes, delegacoes);
 	const falta = (x: Item) => !!eu && !x.posicoes.some((p) => p.delegacao_id === eu);
-	let filtro = $state<'todas' | 'consenso' | 'falta'>('todas');
+	// Passo 93: o painel traz quem preside direto às que têm consenso (?consenso).
+	let filtro = $state<'todas' | 'consenso' | 'falta'>(page.url.searchParams.has('consenso') ? 'consenso' : 'todas');
 	const FILTROS = $derived([
 		{ valor: 'todas', nome: t('Todas'), n: itens.length, dica: t('Cada proposta ainda em aberto, com ou sem consenso.') },
 		{ valor: 'consenso', nome: t('Com consenso'), n: itens.filter(consenso).length, dica: t('Sem delegação contra e com o apoio de pelo menos metade da sala.') },
@@ -23,7 +25,7 @@
 <section aria-labelledby="t-propostas">
 	<h2 id="t-propostas">{t('Propostas abertas')} <span class="selo">{itens.length}</span></h2>
 	<!-- Com poucas, a lista inteira já se lê de uma vez. -->
-	{#if itens.length > 3}
+	{#if itens.length > 3 || filtro !== 'todas'}
 		<div class="acoes" role="group" aria-label={t('Mostrar as propostas')}>
 			{#each FILTROS as f (f.valor)}
 				<button class={['botao botao--pequeno', filtro !== f.valor && 'botao--secundario']} type="button" aria-pressed={filtro === f.valor} onclick={() => (filtro = f.valor)} {@attach dica(f.dica)}

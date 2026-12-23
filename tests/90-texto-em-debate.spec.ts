@@ -119,6 +119,43 @@ test('a proposta sem posição espera a delegação nas duas telas, e some quand
 	await semErro(mesa.rpc('decidir_proposta', { p_proposta: id, p_aceitar: true }));
 });
 
+// Passo 93: a Sessão e o painel levam ao texto em debate num clique.
+test('a Sessão abre o texto em debate, com a cláusula em foco; o painel conta, ao vivo, as propostas com consenso e abre nelas', async ({ page, browser }) => {
+	const [chile, paraguai, uruguai, mesaApi] = [await clienteComo(CHILE), await clienteComo(PARAGUAI), await clienteComo(C.conta(contaDoTreino('Uruguai'))), await clienteComo(MESA)];
+	const clausula = (await mesaApi.from('clausula').select('id').eq('documento_id', segundo).eq('texto', 'Decide cooperar').limit(1).single()).data!.id;
+	await semErro(mesaApi.rpc('focar_clausula', { p_documento: segundo, p_clausula: clausula }));
+
+	await entrar(page, PARAGUAI);
+	await page.goto(`/comite/${C.sigla}/sessao`);
+	const texto = page.getByRole('link', { name: /^Texto em debate: B\. Resposta/ });
+	await expect(texto).toContainText('Decide cooperar');
+	await texto.click();
+	await expect(page).toHaveURL(new RegExp(`/documento/${segundo}/sala$`));
+
+	const mesa = await (await browser.newContext()).newPage();
+	await entrar(mesa, MESA);
+	await mesa.goto(`/comite/${C.sigla}/sessao/presidencia`);
+	const noPainel = mesa.getByRole('region', { name: 'Para decidir' }).getByRole('link', { name: /^Texto em debate: B\. Resposta/ });
+	await expect(noPainel).toBeVisible();
+	await expect(noPainel).not.toContainText('com consenso');
+	await expect(mesa.getByText('Ao vivo', { exact: true })).toBeVisible();
+	const proposta = await chile.rpc('propor_no_documento', { p_documento: segundo, p_acao: 'incluir', p_texto: 'Recomenda um fundo comum', p_tipo: 'operativa' });
+	expect(proposta.error).toBeNull();
+	// Metade das delegações (3 de 6), e ninguém contra: o sinal de consenso.
+	for (const api of [paraguai, uruguai]) await semErro(api.rpc('marcar_posicao_proposta', { p_proposta: proposta.data!, p_posicao: 'apoio' }));
+	await expect(noPainel).toContainText('1 com consenso', { timeout: 10_000 });
+	// No celular, o nome comprido encurta em vez de alargar a tela.
+	await mesa.setViewportSize({ width: 360, height: 740 });
+	expect(await mesa.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+	await noPainel.click();
+	await expect(mesa.getByRole('button', { name: /^Com consenso/ })).toHaveAttribute('aria-pressed', 'true');
+	await expect(mesa.getByRole('region', { name: /^Propostas abertas/ }).getByRole('button', { name: /Recomenda um fundo comum/ })).toBeVisible();
+	await mesa.context().close();
+
+	await semErro(mesaApi.rpc('decidir_proposta', { p_proposta: proposta.data!, p_aceitar: false }));
+	await semErro(mesaApi.rpc('focar_clausula', { p_documento: segundo, p_clausula: null as unknown as string }));
+});
+
 test('o projeto pede a assinatura à delegação e mostra à mesa quantas faltam; assinado, abre pela lista', async ({ page, browser }) => {
 	const mesaApi = await clienteComo(MESA);
 	const projeto = await mesaApi.rpc('transformar_em_projeto', { p_comite: comite, p_topico: 1 });

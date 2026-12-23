@@ -4,6 +4,7 @@ export const SESSAO: Record<string, string> = {
 	'(item retirado)': '(item removed)',
 	'+1 min': '+1 min',
 	'+30 s': '+30 s',
+	'1 com consenso': '1 with consensus',
 	'1 item novo proposto': '1 new item proposed',
 	'A agenda e as propostas deste tópico.': 'The agenda and the proposals for this topic.',
 	'A agenda precisa de pelo menos um item.':
@@ -56,6 +57,9 @@ export const SESSAO: Record<string, string> = {
 		'Opens the list with up to 2 speeches in favor and 2 against.',
 	'Abre o editor para escrever os itens da agenda deste tópico.':
 		'Opens the editor to write the agenda items for this topic.',
+	'Abre o texto nas propostas que já têm consenso, para você decidir.':
+		'Opens the text on the proposals that already have consensus, for you to decide.',
+	'Abre o texto que a sala debate agora.': 'Opens the text the room is debating now.',
 	'Abre uma nota rápida ou o rascunho da sua próxima fala, sem sair da sessão.':
 		'Opens a quick note or the draft of your next speech, without leaving the session.',
 	'Abrir a aba Blocos': 'Open the Blocs tab',
@@ -66,7 +70,6 @@ export const SESSAO: Record<string, string> = {
 	'Abrir o working paper deste item': "Open this item's working paper",
 	'Abrir sessão': 'Open session',
 	'Abrir votação': 'Open vote',
-	'Acompanhar o texto do tópico em debate.': 'Follow the text of the topic under debate.',
 	'Acrescenta um item no fim, no primeiro nível.':
 		'Adds an item at the end, at the top level.',
 	'Acrescenta um subitem dentro do último item.':
@@ -159,6 +162,7 @@ export const SESSAO: Record<string, string> = {
 	'Divisão da questão: operativas votadas em separado': 'Division of the question: operative clauses voted separately',
 	'Do guia de regras do evento, com os ajustes deste comitê.': 'From the event rules guide, with this committee adjustments.',
 	'Dois terços: {n}': 'Two thirds: {n}',
+	'Em foco: {clausula}': 'In focus: {clausula}',
 	'Em ordem': 'In order',
 	'Em ordem: {pedido}, {delegacao}': 'In order: {pedido}, {delegacao}',
 	'Encerrar a pausa': 'End the pause',
@@ -407,6 +411,7 @@ export const SESSAO: Record<string, string> = {
 	'Tempo do informal-informal esgotado': 'Unmoderated caucus time is up',
 	'Termina a pausa para pontos e moções e volta ao debate.':
 		'Ends the pause for points and motions and returns to the debate.',
+	'Texto em debate': 'Text under debate',
 	'Tira 1 minuto do debate.':
 		'Takes 1 minute off the debate.',
 	'Tira 10 segundos da fala.':
@@ -460,6 +465,7 @@ export const SESSAO: Record<string, string> = {
 	'Votar esta parte': 'Vote on this part',
 	'{delegacao} com a palavra': '{delegacao} has the floor',
 	'{delegacao} não perde a vez: preside numa próxima sessão.': '{delegacao} keeps its turn and chairs a later session.',
+	'{n} com consenso': '{n} with consensus',
 	'{n} de {total} assinaturas': '{n} of {total} signatures',
 	'{n} de {total} assinaturas para ir a voto': '{n} of {total} signatures needed to go to a vote',
 	'{n} de {total} votaram': '{n} of {total} voted',

@@ -1,5 +1,5 @@
 import { carregarIncidentes, carregarPreparadas } from '#lib/crise.ts';
-import { carregarOrdem } from '#lib/ordem.ts';
+import { carregarOrdem, carregarTextoEmDebate } from '#lib/ordem.ts';
 import { carregarSessao, ultimaSessao } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
 import { lerAoVivo } from '#lib/tempo-real.ts';
@@ -40,7 +40,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	if (operativas.error) throw operativas.error;
 	// Sem sessão aberta, o painel mostra o resumo da última.
 	const resumo = sessao.estado ? null : await lerAoVivo(`resumo:${comite.id}`, ['estado_sessao'], () => ultimaSessao(comite.id));
-	return { ...sessao, projetos: projetos.data, operativas: operativas.data, resumo, incidentes, crise, ordem };
+	const texto = await carregarTextoEmDebate(ordem, sessao.estado?.topico_atual, sessao.delegacoes.length);
+	return { ...sessao, projetos: projetos.data, operativas: operativas.data, resumo, incidentes, crise, ordem, texto };
 };
 
 async function carregarCrise(comiteId: string) {

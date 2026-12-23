@@ -1,4 +1,5 @@
 import { t } from './i18n.svelte.ts';
+import { temConsenso } from './propostas.ts';
 import { supabase } from './supabase.ts';
 import { lerAoVivo } from './tempo-real.ts';
 
@@ -126,3 +127,32 @@ export function textoEmDebate(ordem: Ordem, topico: number | null | undefined) {
 	const { projeto, workingPaper } = doTopico(ordem, topico);
 	return projeto ?? workingPaper;
 }
+
+/**
+ * Passo 93: o texto em debate para a Sessão e o painel, com a cláusula em foco. Com `delegacoes` (o painel),
+ * também quantas propostas já têm consenso; elas avisam no canal do documento, não no do comitê.
+ */
+export async function carregarTextoEmDebate(ordem: Ordem, topico: number | null | undefined, delegacoes = 0) {
+	const doc = textoEmDebate(ordem, topico);
+	if (!doc) return null;
+	const [foco, propostas] = await Promise.all([
+		doc.clausula_em_foco_id
+			? lerAoVivo(`foco:${doc.clausula_em_foco_id}`, ['documento', 'clausula'], () => supabase.from('clausula').select('texto').eq('id', doc.clausula_em_foco_id!).maybeSingle())
+			: null,
+		delegacoes && doc.status === 'rascunho'
+			? lerAoVivo(`propostas-do-texto:${doc.id}`, ['documento', 'proposta_alteracao', 'posicao_proposta'], () =>
+					supabase.from('proposta_alteracao').select('posicoes:posicao_proposta(delegacao_id, posicao)').eq('documento_id', doc.id).eq('status', 'aberta')
+				)
+			: null
+	]);
+	if (foco?.error) throw foco.error;
+	if (propostas?.error) throw propostas.error;
+	return {
+		id: doc.id,
+		tipo: doc.tipo,
+		titulo: doc.titulo,
+		foco: foco?.data?.texto ?? null,
+		comConsenso: (propostas?.data ?? []).filter((p) => temConsenso(p.posicoes, delegacoes)).length
+	};
+}
+export type TextoEmDebate = NonNullable<Awaited<ReturnType<typeof carregarTextoEmDebate>>>;

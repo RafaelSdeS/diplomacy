@@ -1,5 +1,5 @@
 import { carregarIncidentes } from '#lib/crise.ts';
-import { carregarOrdem } from '#lib/ordem.ts';
+import { carregarOrdem, carregarTextoEmDebate } from '#lib/ordem.ts';
 import { carregarSessao } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
 import { lerAoVivo } from '#lib/tempo-real.ts';
@@ -21,19 +21,23 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	if (blocos.error) throw blocos.error;
 	// As votações encerradas desta sessão, com os votos de cada delegação (passo 23).
 	const sessao = dados.estado?.sessao?.id;
-	const votacoes = sessao
-		? await lerAoVivo(`votacoes-encerradas:${sessao}`, ['votacao', 'voto'], () =>
-				supabase
-					.from('votacao')
-					.select('id, objeto, tipo, regra, aprovada, a_favor, contra, abstencoes, necessario, votos:voto(delegacao_id, escolha)')
-					.eq('sessao_id', sessao)
-					.not('encerrada_em', 'is', null)
-					.order('encerrada_em', { ascending: false })
-			)
-		: { data: [], error: null };
+	const [votacoes, texto] = await Promise.all([
+		sessao
+			? lerAoVivo(`votacoes-encerradas:${sessao}`, ['votacao', 'voto'], () =>
+					supabase
+						.from('votacao')
+						.select('id, objeto, tipo, regra, aprovada, a_favor, contra, abstencoes, necessario, votos:voto(delegacao_id, escolha)')
+						.eq('sessao_id', sessao)
+						.not('encerrada_em', 'is', null)
+						.order('encerrada_em', { ascending: false })
+				)
+			: { data: [], error: null },
+		// Passo 93: o texto em debate, a um clique.
+		carregarTextoEmDebate(ordem, dados.estado?.topico_atual)
+	]);
 	if (votacoes.error) throw votacoes.error;
 	// Passo 59: para a delegação que preside, a sessão é o painel (ela conduz, vota e fala dali).
 	const ehMesa = participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === comite.id) || p.papel === 'secretaria');
 	if (dados.podePresidir && !ehMesa) redirect(307, `/comite/${comite.sigla}/sessao/presidencia`);
-	return { ...dados, votacoes: votacoes.data, incidentes, ordem, blocos: blocos.data };
+	return { ...dados, votacoes: votacoes.data, incidentes, ordem, blocos: blocos.data, texto };
 };

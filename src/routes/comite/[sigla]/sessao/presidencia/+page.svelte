@@ -138,8 +138,8 @@
 			{t('Comitê')} · {data.comite.sigla}
 			<AoVivo
 				comiteId={data.comite.id}
-				canais={data.crise ? [`mesa:${data.comite.id}`] : []}
-				tabelas={data.crise ? [...TABELAS_SESSAO, 'nota_crise', 'crise_preparada'] : TABELAS_SESSAO}
+				canais={[...(data.crise ? [`mesa:${data.comite.id}`] : []), ...(data.texto ? [`documento:${data.texto.id}`] : [])]}
+				tabelas={[...TABELAS_SESSAO, 'proposta_alteracao', 'posicao_proposta', ...(data.crise ? ['nota_crise', 'crise_preparada'] : [])]}
 				bind:diferenca
 			/>
 		</p>

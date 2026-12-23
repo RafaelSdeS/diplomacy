@@ -255,6 +255,35 @@ dialog.modal-acao {
 	flex-basis: 100%;
 }
 
+/* Passo 93: o texto em debate ocupa o que sobra na linha (de quem preside, na Sessão; de "Para
+   decidir", no painel); o nome comprido encurta. */
+.texto-em-debate {
+	max-width: 100%;
+	justify-content: flex-start;
+}
+
+.texto-em-debate > :is(svg, .texto-em-debate-rotulo, .selo) {
+	flex: none;
+}
+
+.texto-em-debate-nome {
+	overflow: hidden;
+	font-weight: 400;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.sessao-contexto > .texto-em-debate,
+.para-decidir .lista li:has(> .texto-em-debate) {
+	flex: 1 1 18rem;
+	min-width: 0;
+}
+
+.para-decidir .lista:has(.texto-em-debate) {
+	flex: 1 1 30rem;
+	min-width: 0;
+}
+
 .sessao-palavra {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
