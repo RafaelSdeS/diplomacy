@@ -319,6 +319,86 @@
 	max-width: none;
 }
 
+/* Passo 91: a aba Documentos. Os tópicos e os textos à esquerda; à direita, o que espera a pessoa e o
+   da mesa. No celular, "Para você" vem primeiro (é a ordem do HTML e do teclado). */
+.documentos-do-comite,
+.topicos-e-textos {
+	display: grid;
+	gap: 1rem;
+	align-content: start;
+}
+
+.documentos-do-comite {
+	margin-bottom: 1rem;
+}
+
+.documentos-do-comite .cartao {
+	max-width: none;
+	margin: 0;
+}
+
+.documentos-do-comite .linha-evento {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.documentos-do-comite .linha-evento-resumo {
+	grid-column: 1 / -1;
+	grid-row: 2;
+}
+
+.documentos-do-comite .linha-evento:first-child {
+	border-top: 0;
+}
+
+.documentos-do-comite .cartao > :last-child,
+.documentos-do-comite .grade-atalhos {
+	margin-bottom: 0;
+}
+
+/* O título longo quebra ao lado da seta, e não embaixo dela. */
+.topicos-e-textos .recolhivel > summary h2 {
+	flex: 1;
+	min-width: 0;
+}
+
+.linha-item--foco .selo {
+	background: var(--cor-fundo);
+}
+
+@media (min-width: 1024px) {
+	.documentos-do-comite {
+		grid-template-columns: minmax(0, 1fr) 22rem;
+		grid-template-rows: auto auto 1fr;
+		align-items: start;
+	}
+
+	.documentos-do-comite > :is(.cartao, nav) {
+		grid-column: 2;
+	}
+
+	.topicos-e-textos {
+		grid-column: 1;
+		grid-row: 1 / span 3;
+	}
+}
+
+.textos-do-topico {
+	margin: 0.5rem 0;
+}
+
+.textos-do-topico li {
+	padding: 0;
+}
+
+a.linha-item {
+	color: var(--cor-marinho);
+	text-decoration: none;
+}
+
+a.linha-item > span:first-child {
+	flex: 1 1 14rem;
+}
+
 /* O item ou a cláusula: uma linha só, sem botões dentro; o clique abre o painel. */
 .linha-item {
 	display: flex;
@@ -342,6 +422,7 @@ button.linha-item {
 	cursor: pointer;
 }
 
+a.linha-item:hover,
 button.linha-item:hover,
 .linha-item--foco {
 	background: var(--cor-marinho-suave);

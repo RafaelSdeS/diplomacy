@@ -13,6 +13,7 @@ export const COMUM: Record<string, string> = {
 	'a mesa retirou o arquivo': 'the bureau took the file down',
 	'A palavra': 'The floor',
 	'A palavra segue a ordem das placas.': 'The floor follows the order of the placards.',
+	'A resolução é o projeto do tópico depois de aprovado.': 'The resolution is the draft on the topic once adopted.',
 	'Aberta': 'Open',
 	'Aberto a propostas': 'Open to proposals',
 	'Abre a agenda do tópico, com os itens e as propostas.':
@@ -20,8 +21,6 @@ export const COMUM: Record<string, string> = {
 	'Abre a crise no formulário abaixo para mudar o texto, o prazo ou as delegações atingidas.': 'Opens the crisis in the form below to change the text, the deadline or the affected delegations.',
 	'Abre a ficha da delegação por cima da tela, com as suas anotações.':
 		"Opens the delegation's card over the screen, with your notes.",
-	'Abre a lista de documentos do comitê.':
-		"Opens the committee's document list.",
 	'Abre a lista, com filtro, para escolher uma.':
 		'Opens the list, with a filter, to pick one.',
 	'Abre a lista, com filtro, para marcar quantas quiser.':
@@ -30,8 +29,6 @@ export const COMUM: Record<string, string> = {
 		"Opens the delegation's page.",
 	'Abre a sessão do comitê.':
 		'Opens the committee session.',
-	'Abre as resoluções deste tópico.':
-		"Opens this topic's resolutions.",
 	'Abre o briefing inteiro da crise, com quem foi atingido.':
 		'Opens the full crisis briefing, with who was affected.',
 	'Abre o painel da presidência.':
@@ -46,12 +43,8 @@ export const COMUM: Record<string, string> = {
 		'Opens the text, to mark support, reservation or against on each proposal.',
 	'Abre o texto: leia e assine, se a sua delegação concordar.': 'Opens the text: read it and sign, if your delegation agrees.',
 	'Abre o working paper em debate.': 'Opens the working paper under debate.',
-	'Abre os projetos de resolução deste tópico.':
-		"Opens this topic's draft resolutions.",
 	'Abre os resultados das votações do comitê.':
 		"Opens the committee's voting results.",
-	'Abre os working papers deste tópico.':
-		"Opens this topic's working papers.",
 	'Abrir': 'Open',
 	'Abrir a resposta do comitê': "Open the committee's response",
 	'Abrir a sessão': 'Open the session',
@@ -315,6 +308,8 @@ export const COMUM: Record<string, string> = {
 	'Mudar o texto': 'Change the text',
 	'Mudar para: "{texto}"': 'Change to: "{texto}"',
 	'Na fase de ação': 'In the action phase',
+	'Na fase de ação, o projeto do tópico vai a consenso ou a voto. Ainda não há projeto.':
+		'In the action phase, the draft on the topic goes to consensus or a vote. There is no draft yet.',
 	'Na fila': 'In queue',
 	'Na pauta': 'On the agenda',
 	'Na press': 'In the press',
@@ -349,6 +344,7 @@ export const COMUM: Record<string, string> = {
 	'O documento em que o comitê escreve a resposta à crise: os redatores propõem, quem preside decide.':
 		'The document where the committee writes its response to the crisis: the drafters propose, the chair decides.',
 	'O pedido vai à mesa, que julga se está em ordem.': 'The request goes to the dais, which rules whether it is in order.',
+	'O projeto aparece quando a mesa junta os working papers do tópico.': 'The draft shows up when the bureau merges the working papers of the topic.',
 	'O próximo tópico.': 'The next topic.',
 	'O que aconteceu': 'What happened',
 	'O que aconteceu com ela': 'What happened to them',
@@ -360,6 +356,7 @@ export const COMUM: Record<string, string> = {
 	'Ordem do tópico {n}': 'Order of topic {n}',
 	'Os pontos e moções que esperam o bureau julgar se estão em ordem.':
 		'The points and motions waiting for the bureau to rule whether they are in order.',
+	'Os working papers aparecem quando a agenda é adotada: um por item.': 'Working papers show up when the agenda is adopted: one per item.',
 	'ou':
 		'or',
 	'Ouça a sala e transforme os working papers em projeto.':

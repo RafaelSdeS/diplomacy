@@ -283,6 +283,15 @@
 	padding-inline: 0.2rem;
 }
 
+/* Passo 91: dois por linha, só com o nome e a conta. */
+.grade-atalhos--compacta {
+	grid-template-columns: 1fr 1fr;
+}
+
+.grade-atalhos--compacta svg {
+	grid-row: auto;
+}
+
 .cartoes + nav .grade-atalhos {
 	margin-top: 1rem;
 }

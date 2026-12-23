@@ -140,6 +140,7 @@ export const DOCUMENTOS: Record<string, string> = {
 		'Messages only among the delegations in this bloc.',
 	'Meu DPO': 'My position paper',
 	'Mostrar as propostas': 'Show the proposals',
+	'Mostrar menos': 'Show less',
 	'Mostrar no telão': 'Show on the big screen',
 	'Mover para depois de "{outra}"': 'Move after "{outra}"',
 	'Mover para o começo': 'Move to the start',
@@ -149,9 +150,8 @@ export const DOCUMENTOS: Record<string, string> = {
 		'Nothing has changed since the last publication.',
 	'Nada mudou desde o último salvamento.':
 		'Nothing has changed since the last save.',
-	'Nada nesta etapa ainda.': 'Nothing at this stage yet.',
 	'Nada publicado pela mesa ainda.': 'Nothing published by the dais yet.',
-	'Negociar em grupo e escolher quem propõe por ele': 'Negotiate as a group and choose who proposes for it',
+	'Negociar em grupo e definir o redator': 'Negotiate as a group and choose the drafter',
 	'Nenhum DPO enviado ainda.': 'No position paper submitted yet.',
 	'Nenhuma cláusula ainda.': 'No clauses yet.',
 	'Nenhuma cláusula ainda. Os redatores propõem as primeiras.': 'No clauses yet. The drafters propose the first ones.',
@@ -197,6 +197,8 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Os outros working papers e o projeto deste tópico.': 'The other working papers and the draft resolution of this topic.',
 	'os que a sua delegação assinou': 'the ones your delegation signed',
 	'Os redatores do bloco e a saída da sua delegação.': "The bloc's drafters and leaving the bloc.",
+	'Os textos aparecem aqui quando a agenda for adotada: um working paper por item.':
+		'The texts show up here once the agenda is adopted: one working paper per item.',
 	'Para você': 'For you',
 	'Passar a redação': 'Hand over drafting',
 	'Pede confirmação e mostra esta versão a todo o comitê.':
@@ -224,7 +226,6 @@ export const DOCUMENTOS: Record<string, string> = {
 	'Remove o arquivo anexado. O texto fica como está.':
 		'Removes the attached file. The text stays as it is.',
 	'Resolução do tópico {n}': 'Resolution on topic {n}',
-	'Resoluções': 'Resolutions',
 	'Resposta à crise: {titulo}': 'Crisis response: {titulo}',
 	'Resumo do documento': 'Document summary',
 	'Retirar a assinatura': 'Withdraw signature',
@@ -265,13 +266,14 @@ export const DOCUMENTOS: Record<string, string> = {
 		'Your delegation does not accept this proposal.',
 	'Sua delegação sai do bloco {nome}: cada delegação fica num bloco por vez.': 'Your delegation leaves the bloc {nome}: each delegation is in one bloc at a time.',
 	'Sua posição sobre: {proposta}': 'Your position on: {proposta}',
-	'Suas anotações sobre as outras delegações e o debate': 'Your notes on the other delegations and the debate',
+	'Suas anotações sobre o debate': 'Your notes on the debate',
 	'Subtópico': 'Subtopic',
 	'Sugerir um texto novo, que a sala debate antes de entrar.':
 		'Suggest new text, which the room debates before it goes in.',
 	'Texto da cláusula': 'Clause text',
 	'Texto do documento': 'Document text',
 	'Texto livre': 'Free text',
+	'Textos anteriores ({n})': 'Earlier texts ({n})',
 	'Tipo da cláusula': 'Clause type',
 	'Tipo da cláusula nova': 'Type of the new clause',
 	'Tira o arquivo do comitê, com um motivo que a delegação vê.':
@@ -293,6 +295,7 @@ export const DOCUMENTOS: Record<string, string> = {
 		'A note from the dais that only this delegation reads, or withdraw the file.',
 	'Ver alterações': 'See changes',
 	'Ver o comentário': 'See the comment',
+	'Ver todos ({n})': 'See all ({n})',
 	'Verbos sugeridos': 'Suggested verbs',
 	'Voltar o telão à sessão': 'Return the big screen to the session',
 	'{nomes} também está editando este documento.': '{nomes} is also editing this document.',

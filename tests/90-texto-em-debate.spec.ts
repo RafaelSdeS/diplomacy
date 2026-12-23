@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { contaDoTreino, isolado } from '../scripts/delegacoes.ts';
-import { clienteComo, comiteEmDebate, entrar, reabrirTopicoDaSala } from './ajuda.ts';
+import { aprovarProjeto, clienteComo, comiteEmDebate, entrar, reabrirTopicoDaSala } from './ajuda.ts';
 
 // Passo 90: todas as telas concordam sobre o texto em debate e sobre o que espera cada um. O tópico
 // tem três working papers, e o debate está no segundo. Cópia do TREINO só deste arquivo.
@@ -40,7 +40,7 @@ test.beforeAll(async ({}, info) => {
 test('o working paper em debate abre de Documentos e da Agora, e o caminho volta a Documentos', async ({ page, browser }) => {
 	await entrar(page, PARAGUAI);
 	await page.goto(DOCUMENTOS);
-	await page.getByRole('article', { name: /^Tópico 1/ }).getByRole('button', { name: /Working papers/ }).click();
+	await page.getByRole('article', { name: /^Tópico 1/ }).getByRole('link', { name: /Working papers/ }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'B. Resposta' })).toBeVisible();
 	await page.reload();
 	await page.locator('.caminho').getByRole('link', { name: 'Documentos' }).click();
@@ -51,6 +51,25 @@ test('o working paper em debate abre de Documentos e da Agora, e o caminho volta
 	await mesa.goto('/');
 	await expect(mesa.getByRole('link', { name: 'Working paper em debate' })).toHaveAttribute('href', `/documento/${segundo}/sala`);
 	await mesa.context().close();
+});
+
+// Passo 91: a aba Documentos mostra cada texto pelo nome.
+test('Documentos mostra os textos do tópico em debate, cada um a um clique; o outro tópico fica em uma linha', async ({ page }) => {
+	await entrar(page, PARAGUAI);
+	await page.goto(DOCUMENTOS);
+	const topico = page.getByRole('article', { name: /^Tópico 1/ });
+	await expect(topico.getByRole('listitem').filter({ hasText: 'Aberto a propostas' }).getByRole('link')).toHaveText([/^A\. Causas/, /^B\. Resposta em debate/, /^C\. Prevenção/]);
+	// A etapa que ainda não existe diz por quê, em vez de abrir uma lista vazia.
+	const resolucao = topico.getByRole('button', { name: 'Resolução' });
+	await expect(resolucao).toHaveAttribute('aria-disabled', 'true');
+	await expect(resolucao).toHaveAccessibleDescription('A resolução é o projeto do tópico depois de aprovado.');
+	const outro = page.getByRole('article', { name: /^Tópico 2/ });
+	await expect(outro.getByRole('navigation')).toBeHidden();
+	await outro.locator('summary').click();
+	await expect(outro.getByRole('navigation', { name: 'Ordem do tópico 2' })).toBeVisible();
+
+	await topico.getByRole('link', { name: /^C\. Prevenção/ }).click();
+	await expect(page.getByRole('heading', { level: 1, name: 'C. Prevenção' })).toBeVisible();
 });
 
 test('a proposta sem posição espera a delegação nas duas telas, e some quando ela responde', async ({ page }) => {
@@ -103,4 +122,16 @@ test('o projeto pede a assinatura à delegação e mostra à mesa quantas faltam
 	await meu.getByRole('link').click();
 	await expect(page).toHaveURL(new RegExp(`${sala}$`));
 	await expect(page.getByText('Decide cooperar')).toBeVisible();
+
+	// Com o projeto, os working papers que o formaram ficam recolhidos; aprovado, "Resolução" abre o texto.
+	await page.goto(DOCUMENTOS);
+	const topico = page.getByRole('article', { name: /^Tópico 1/ });
+	await expect(topico.getByRole('link', { name: /^Projeto de resolução.*Recolhendo assinaturas \(1 de \d+\)/ })).toBeVisible();
+	await expect(topico.getByRole('link', { name: /^A\. Causas/ })).toBeHidden();
+	await topico.getByText('Textos anteriores (3)').click();
+	await expect(topico.getByRole('link', { name: /^A\. Causas Virou projeto/ })).toBeVisible();
+	await aprovarProjeto(projeto.data!);
+	await page.reload();
+	await topico.getByRole('link', { name: /^Resolução$/ }).click();
+	await expect(page).toHaveURL(new RegExp(`${sala}$`));
 });

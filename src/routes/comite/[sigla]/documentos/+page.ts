@@ -37,8 +37,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 			.eq('comite_id', comite.id)
 			.order('fixado', { ascending: false })
 			.order('publicado_em', { ascending: false, nullsFirst: true }),
-		// Passo 90: o que espera a pessoa: as propostas sem a posição dela e, para a mesa, as assinaturas que faltam.
-		minha ? propostasAbertas(comite.id) : Promise.resolve({ data: [], error: null }),
+		// Passo 90: as propostas sem a posição da delegação e, para a mesa, as assinaturas que faltam.
+		propostasAbertas(comite.id),
 		supabase.rpc('regras', { p_comite: comite.id }, { get: true })
 	]);
 	for (const r of [dpos, documentos, meusBlocos, blocos, cartas, caderno, delegacoes, estado, daMesa, propostas, regras]) if (r.error) throw r.error;
@@ -51,6 +51,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		meusBlocos: meusBlocos.data!.map((b) => b.bloco_id),
 		contas: { blocos: blocos.count ?? 0, cartas: cartas.count ?? 0, caderno: caderno.count ?? 0 },
 		topicoAtual: estado.data?.sessao_id ? estado.data.topico_atual : null,
+		// Passo 91: entre as sessões, o tópico em que o comitê parou.
+		topicoDoComite: estado.data?.topico_atual ?? null,
 		totalDelegacoes: delegacoes.data!.length,
 		situacao: delegacoes.data!.find((d) => d.id === minha)?.situacao ?? 'membro',
 		sessaoAberta: !!estado.data?.sessao_id,

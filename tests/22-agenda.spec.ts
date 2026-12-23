@@ -18,7 +18,7 @@ const etapaAtual = (page: Page) => page.getByRole('navigation', { name: 'Ordem d
 /** Passo 63: adotada a agenda, a etapa "Working papers" de Documentos leva ao working paper da sala do item. */
 async function workingPaperDoItem(page: Page, item: string) {
 	await page.goto('/comite/CE-T/documentos');
-	await page.getByRole('navigation', { name: 'Ordem do tópico 1' }).getByRole('button', { name: /^Working papers/ }).click();
+	await page.getByRole('navigation', { name: 'Ordem do tópico 1' }).getByRole('link', { name: /^Working papers/ }).click();
 	await expect(page).toHaveURL(/\/documento\/.+\/sala$/);
 	// Passo 66: os documentos do tópico ficam num menu recolhido.
 	await page.getByText(/^Documentos do tópico \(\d+\)$/).click();

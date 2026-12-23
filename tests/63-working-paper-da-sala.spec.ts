@@ -159,7 +159,7 @@ test('a conversa do bloco, "Suas propostas" na Agora e os documentos da sala na 
 	await chile.goto(`/comite/${C.sigla}/mensagens?conversa=bl:${bloco}`);
 	await expect(chile.getByText(`Proponho a preambular ${marca}`).first()).toBeVisible();
 	await chile.goto(`/comite/${C.sigla}/documentos`);
-	await chile.getByRole('navigation', { name: 'Ordem do tópico 1' }).getByRole('button', { name: /^Working papers/ }).click();
+	await chile.getByRole('navigation', { name: 'Ordem do tópico 1' }).getByRole('link', { name: /^Working papers/ }).click();
 	await expect(chile).toHaveURL(/\/documento\/.+\/sala$/);
 });
 

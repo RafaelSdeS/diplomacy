@@ -300,12 +300,14 @@ export async function reabrirTopicoDaSala(sigla: string, topico: number) {
 	return comite;
 }
 
-/** Passo 63: o projeto rejeitado na votação, direto no banco local (a votação tem o teste dela). */
-export async function rejeitarProjeto(id: string) {
+/** Passo 63: o resultado da votação do projeto, direto no banco local (a votação tem o teste dela). */
+async function resultadoDoProjeto(id: string, status: 'aprovado' | 'rejeitado') {
 	admin ??= (await conectarAdmin('TESTES_PERMITIR_REMOTO')).db;
-	const { error } = await admin.from('documento').update({ status: 'rejeitado' }).eq('id', id);
+	const { error } = await admin.from('documento').update({ status }).eq('id', id);
 	if (error) throw new Error(error.message);
 }
+export const rejeitarProjeto = (id: string) => resultadoDoProjeto(id, 'rejeitado');
+export const aprovarProjeto = (id: string) => resultadoDoProjeto(id, 'aprovado');
 
 /**
  * Passo 69: uma crise lançada no comitê, direto no banco local (service role), para os testes que
