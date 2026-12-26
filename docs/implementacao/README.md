@@ -112,6 +112,16 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [96](96-apoio-a-propria-mocao.md) | Quem pede uma moção já vota a favor (**pronto** em 23/12/2026) | 16, 66 |
 | [97](97-propostas-num-toque.md) | Ler, comparar e se posicionar num toque (**pronto** em 23/12/2026) | 92, 95 |
 | [98](98-retirar-a-propria-proposta.md) | Quem propôs retira a própria proposta (**pronto** em 23/12/2026) | 63, 60, 97 |
+| [99](99-o-comite-da-tela.md) | O comitê da tela, para quem está em mais de um (planejado) | 43, 54, 61, 79 |
+| [100](100-secretaria-atua-como-mesa.md) | A secretaria acompanha e, se precisar, atua como mesa (planejado) | 44, 73, 74, 99 |
+| [101](101-painel-por-momento.md) | O Painel muda com o momento da sessão (planejado) | 29, 59, 61, 76, 80, 93, 106 |
+| [102](102-abrir-a-sessao.md) | Abrir a sessão em três passos (planejado) | 21, 77, 80, 101 |
+| [103](103-responder-a-crise.md) | Responder às notas de crise em sequência (planejado) | 08, 35, 70 |
+| [104](104-conduzir-a-coletiva.md) | A Coletiva começa pelo que está em andamento (planejado) | 17, 45 |
+| [105](105-consertos-do-visual.md) | Três consertos do visual (planejado) | 66, 78, 79, 86 |
+| [106](106-uma-linguagem-visual.md) | Uma linguagem visual (planejado) | 51, 67, 79, 95 |
+| [107](107-menu-conta-e-agora-da-secretaria.md) | O menu, o botão "Conta" e a Agora da secretaria (planejado) | 51, 73, 79, 84, 99 |
+| [108](108-mensagens-e-documentos-sem-repeticao.md) | Mensagens e Documentos sem repetição (planejado) | 51, 81, 91, 106 |
 
 ## Melhorias depois da revisão
 
