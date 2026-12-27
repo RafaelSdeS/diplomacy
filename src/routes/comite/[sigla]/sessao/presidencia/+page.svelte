@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { ehDaMesa } from '#lib/papeis.ts';
 	import { goto } from '$app/navigation';
 	import { bureauPreside, quemFalaASeguir, SITUACAO_PONTO } from '#lib/sessao.ts';
 	import { Acoes } from '#lib/acoes.svelte.ts';
@@ -30,9 +31,7 @@
 
 	const comite = $derived(data.comite.id);
 	const sessao = $derived(data.estado?.sessao);
-	const ehMesa = $derived(
-		data.participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === data.comite.id) || p.papel === 'secretaria')
-	);
+	const ehMesa = $derived(ehDaMesa(data.participacoes, data.comite.id));
 	const emDiscussao = $derived(sessao?.pontos.find((p) => p.status === 'em_discussao'));
 	const lista = $derived(listaAtiva(data.lista, emDiscussao?.id, data.fase));
 	const daLista = $derived(proximoDaLista(lista));

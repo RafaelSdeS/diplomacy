@@ -49,6 +49,17 @@ describe('menu', () => {
 		expect(menu(nos, 'CSNU').map((m) => m.href)).toContain('/crise/CSNU');
 		expect(menu(nos)).toEqual(menu(nos, 'CSNU'));
 	});
+	it('a secretaria dentro de um comitê vê as telas dele, sem Painel nem Mensagens (passo 100)', () => {
+		const acompanha = (crise: boolean) => menu([{ papel: 'secretaria', comite_sigla: null }], '', { sigla: 'CSNU', crise }).map((m) => m.href);
+		expect(acompanha(true).slice(0, 6)).toEqual(['/', '/comite/CSNU/sessao', '/comite/CSNU/documentos', '/comite/CSNU', '/crise/CSNU', '/secretaria']);
+		expect(acompanha(false)).not.toContain('/crise/CSNU');
+		// Mesa de outro comitê: o menu é o do comitê aberto.
+		const nos: Parameters<typeof menu>[0] = [
+			{ papel: 'secretaria', comite_sigla: null },
+			{ papel: 'mesa', comite_sigla: 'OEA', crise_ligada: false }
+		];
+		expect(menu(nos, 'OEA', { sigla: 'CSNU', crise: false })[1].href).toBe('/comite/CSNU/sessao');
+	});
 	it('marca o item em que a tela mora, como na trilha (passo 79)', () => {
 		const mesa = menu([{ papel: 'mesa', comite_sigla: 'CSNU' }]);
 		const onde = (caminho: string) => telaMarcada(mesa, caminho);

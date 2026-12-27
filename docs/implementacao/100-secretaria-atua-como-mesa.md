@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026: "a secretaria pode ter a opção de atuar como mesa, mas normalmente não são".
 **Depende de:** 44, 73, 74, 99
 **Esforço:** M
-**Situação:** planejado. Tem uma migração pequena.
+**Situação:** feito em 27/12/2026. Tem uma migração pequena.
 **Objetivo:** a secretaria entra em qualquer comitê sem ver botão que não funciona e, quando falta alguém, assume a mesa em dois toques.
 
 ## Antes
@@ -34,6 +34,13 @@ Nas telas:
 - `src/lib/papeis.ts`: `ehDaMesa(participacoes, comite)` (age) e `acompanha(participacoes, comite)` (vê: mesa ou secretaria). Hoje a conta de `ehMesa` está copiada em cada tela.
 - `ehDaMesa` em: sessão, painel, chamada, agenda, sala do documento e Documentos. `acompanha` em: crise, atas, telão e a agenda ainda não liberada.
 - Depois de entrar ou sair: `esquecerConta()` e `invalidate('app:sessao')`.
+
+## Como ficou
+
+- A faixa é `src/lib/ui/FaixaDaSecretaria.svelte`, em todas as telas de `/comite`, `/crise` e `/documento`. Sem o código do autenticador (passo 74), no lugar dos botões há "Confirmar o código para mudar".
+- O Painel é de quem conduz: a secretaria que só acompanha é levada à Sessão. Por isso, "Deixar a mesa" no Painel volta à Sessão.
+- O menu do comitê acompanhado não tem Mensagens (o banco não mostra a conversa com a mesa à secretaria), e a Crise vem depois de Comitê. No celular, ela fica em "Mais", que guarda o comitê de onde a pessoa veio.
+- Quem é da secretaria e já está no comitê (delegação, press) continua com o próprio menu.
 
 ## Testes
 

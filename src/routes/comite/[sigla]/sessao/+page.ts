@@ -1,4 +1,5 @@
 import { carregarIncidentes } from '#lib/crise.ts';
+import { ehDaMesa } from '#lib/papeis.ts';
 import { carregarOrdem, carregarTextoEmDebate } from '#lib/ordem.ts';
 import { carregarSessao } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
@@ -37,7 +38,6 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	]);
 	if (votacoes.error) throw votacoes.error;
 	// Passo 59: para a delegação que preside, a sessão é o painel (ela conduz, vota e fala dali).
-	const ehMesa = participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === comite.id) || p.papel === 'secretaria');
-	if (dados.podePresidir && !ehMesa) redirect(307, `/comite/${comite.sigla}/sessao/presidencia`);
+	if (dados.podePresidir && !ehDaMesa(participacoes, comite.id)) redirect(307, `/comite/${comite.sigla}/sessao/presidencia`);
 	return { ...dados, votacoes: votacoes.data, incidentes, ordem, blocos: blocos.data, texto };
 };

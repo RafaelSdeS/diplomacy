@@ -6,6 +6,7 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { ehDaMesa } from '#lib/papeis.ts';
 	import { page } from '$app/state';
 	import {
 		bureauPreside,
@@ -68,9 +69,7 @@
 				? { delegacao_id: representada.id, delegacao_nome: representada.nome, delegacao_bandeira: representada.bandeira }
 				: undefined)
 	);
-	const ehMesa = $derived(
-		data.participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === data.comite.id) || p.papel === 'secretaria')
-	);
+	const ehMesa = $derived(ehDaMesa(data.participacoes, data.comite.id));
 	const sessao = $derived(data.estado?.sessao);
 	const pontos = $derived(sessao?.pontos ?? []);
 	const meusPontos = $derived(pontos.filter((p) => p.delegacao?.id === eu?.delegacao_id));

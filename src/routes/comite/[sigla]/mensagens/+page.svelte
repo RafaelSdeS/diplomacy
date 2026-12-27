@@ -11,6 +11,7 @@
 	import { contador } from '#lib/contador.ts';
 	import { guardarRascunho, lerRascunho } from '#lib/rascunho.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { ehDaMesa } from '#lib/papeis.ts';
 	import { untrack } from 'svelte';
 	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -33,9 +34,8 @@
 	let { data }: PageProps = $props();
 	const agora = new Date();
 
-	const papeis = $derived(data.participacoes.filter((p) => p.comite_id === data.comite.id || p.papel === 'secretaria'));
-	const eu = $derived(papeis.find((p) => p.papel === 'delegado'));
-	const ehMesa = $derived(papeis.some((p) => p.papel === 'mesa' || p.papel === 'secretaria'));
+	const eu = $derived(data.participacoes.find((p) => p.comite_id === data.comite.id && p.papel === 'delegado'));
+	const ehMesa = $derived(ehDaMesa(data.participacoes, data.comite.id));
 	const canais = $derived([
 		...(eu?.delegacao_id ? [`delegacao:${eu.delegacao_id}`] : []),
 		...(ehMesa ? [`mesa:${data.comite.id}`] : []),

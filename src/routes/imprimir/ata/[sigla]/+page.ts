@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { acompanha } from '#lib/papeis.ts';
 import { comitePorSigla } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
 import type { PageLoad } from './$types';
@@ -9,7 +10,7 @@ import type { PageLoad } from './$types';
 export const load: PageLoad = async ({ params, url, parent }) => {
 	const comite = await comitePorSigla(params.sigla);
 	const { participacoes } = await parent();
-	if (!participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_id === comite.id)))
+	if (!acompanha(participacoes, comite.id))
 		error(403, 'A ata da sessão é da mesa.');
 
 	const sessoes = await supabase.from('sessao').select('id, numero, inicio, fim, presidencia_delegacao_id').eq('comite_id', comite.id).order('numero');

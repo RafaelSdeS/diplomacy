@@ -9,13 +9,13 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { idioma } from '#lib/i18n.svelte.ts';
-	import { alternarIdioma, alternarTema, comiteAtual, favoritos, pedirSaida, tema, temaAtual, TROCAR_IDIOMA } from '#lib/preferencias.svelte.ts';
+	import { alternarIdioma, alternarTema, acompanhado, comiteAtual, favoritos, pedirSaida, tema, temaAtual, TROCAR_IDIOMA } from '#lib/preferencias.svelte.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 
 	// Passo 43: as telas que não cabem na barra do celular, cada uma dizendo para que serve.
-	const todas = $derived(menu(data.participacoes, comiteAtual.sigla));
+	const todas = $derived(menu(data.participacoes, comiteAtual.sigla, acompanhado.comite));
 	// Passo 51 (preferências): as favoritas (marcadas no "Ir para…") vêm primeiro.
 	const favoritas = $derived(favoritos.hrefs.flatMap((h) => todas.filter((i) => i.href === h)));
 	const telas = $derived(todas.filter((i) => i.mais && !favoritos.hrefs.includes(i.href)));

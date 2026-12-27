@@ -698,3 +698,21 @@ main.main-sem-moldura {
 .como-funciona ol li {
 	margin: 0.35rem 0;
 }
+
+/* Passo 100: a secretaria dentro de um comitê: o que ela é ali e o botão para entrar ou sair da mesa. */
+.faixa-secretaria {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.35rem 1rem;
+	margin-bottom: 0.75rem;
+	padding: 0.4rem 0.75rem;
+	border-left: 3px solid var(--cor-fio-dourado);
+	background: var(--cor-marinho-suave);
+}
+
+.faixa-secretaria > p {
+	margin: 0;
+	font-size: 0.95rem;
+}

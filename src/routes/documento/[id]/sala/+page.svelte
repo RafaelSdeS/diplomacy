@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { ehDaMesa } from '#lib/papeis.ts';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { Acoes, mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
@@ -54,9 +55,7 @@
 	const criseAberta = $derived(crises.some((i) => !i.encerrado_em));
 	const aberto = $derived((ehWp || (ehCrise && criseAberta)) && d.status === 'rascunho');
 	let diferenca = $state(0);
-	const ehMesa = $derived(
-		data.participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === d.comite_id) || p.papel === 'secretaria')
-	);
+	const ehMesa = $derived(ehDaMesa(data.participacoes, d.comite_id));
 	// Quem entra num bloco passa a escrita ao redator; sem bloco, a delegação é a própria redatora.
 	const possoPropor = $derived(aberto && !!data.eu && (!data.meuBloco || data.meuBloco.redator));
 	// Passo 92: quem não é redator vê quem propõe por ele, em vez de só não ver o botão.

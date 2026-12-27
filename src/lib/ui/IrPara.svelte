@@ -12,7 +12,7 @@
 	import { supabase } from '#lib/supabase.ts';
 	import Bandeira from './Bandeira.svelte';
 	import Star from '@lucide/svelte/icons/star';
-	import { alternarFavorito, comiteAtual, favoritos, MAX_FAVORITOS } from '#lib/preferencias.svelte.ts';
+	import { alternarFavorito, acompanhado, comiteAtual, favoritos, MAX_FAVORITOS } from '#lib/preferencias.svelte.ts';
 	import Modal from './Modal.svelte';
 
 	// Passo 43: achar o que se quer sem saber onde fica. Telas do papel, delegações do
@@ -24,7 +24,7 @@
 
 	const comite = $derived(noComite(participacoes, comiteAtual.sigla));
 	const telas = $derived([
-		...menu(participacoes, comiteAtual.sigla).map((m) => ({ href: m.href, rotulo: m.rotulo, descricao: m.descricao })),
+		...menu(participacoes, comiteAtual.sigla, acompanhado.comite).map((m) => ({ href: m.href, rotulo: m.rotulo, descricao: m.descricao })),
 		{ href: '/perfil', rotulo: t('Perfil'), descricao: t('Seus dados, idioma, tema e notificações') }
 	]);
 

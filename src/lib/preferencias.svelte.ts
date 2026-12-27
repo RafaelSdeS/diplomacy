@@ -60,6 +60,9 @@ export function definirComiteAtual(sigla: string) {
 	gravar('comite', sigla);
 }
 
+/** Passo 100: o comitê que a secretaria acompanha agora, sem estar nele: o menu mostra as telas dele. */
+export const acompanhado = $state<{ comite: { sigla: string; crise: boolean } | null }>({ comite: null });
+
 export const MAX_FAVORITOS = 5;
 export const favoritos = $state({ hrefs: typeof document === 'undefined' ? [] : lerLista('favoritos').slice(0, MAX_FAVORITOS) });
 

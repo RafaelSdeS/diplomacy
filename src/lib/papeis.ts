@@ -39,6 +39,14 @@ export const noComite = <P extends { papel: Papel; comite_sigla: string | null }
 export const meusComites = <P extends { papel: Papel; comite_sigla: string | null }>(participacoes: P[]): P[] =>
 	[...new Set(participacoes.map((p) => p.comite_sigla))].flatMap((sigla) => (sigla ? (noComite(participacoes, sigla) ?? []) : []));
 
+type NoComite = { papel: Papel; comite_id: string | null };
+/** Passo 100: quem **age** como mesa no comitê. É só a mesa dele: o banco recusa a secretaria. */
+export const ehDaMesa = (participacoes: NoComite[], comite: string | null | undefined) =>
+	participacoes.some((p) => p.papel === 'mesa' && p.comite_id === comite);
+/** Quem **vê** o que é da mesa (crise, atas, telão): ela e a secretaria, que acompanha. */
+export const acompanha = (participacoes: NoComite[], comite: string | null | undefined) =>
+	ehDaMesa(participacoes, comite) || participacoes.some((p) => p.papel === 'secretaria');
+
 /** A tela principal do papel num comitê: o Painel (mesa), a Sessão (delegação) ou o Comitê. */
 export const telaDoPapel = ({ papel, comite_sigla }: { papel: Papel; comite_sigla: string | null }) =>
 	`/comite/${comite_sigla}${papel === 'mesa' ? '/sessao/presidencia' : papel === 'delegado' ? '/sessao' : ''}`;

@@ -8,7 +8,7 @@ export const load: PageLoad = async ({ params, depends }) => {
 	depends('app:documento');
 	const documento = await supabase
 		.from('documento')
-		.select('id, tipo, numero, titulo, status, topico, comite_id, ponto_pauta(texto), bloco(id, nome, comite(id, sigla, nome_oficial, idioma, topicos))')
+		.select('id, tipo, numero, titulo, status, topico, comite_id, ponto_pauta(texto), bloco(id, nome, comite(id, sigla, nome_oficial, idioma, topicos, crise_ligada))')
 		.eq('id', params.id)
 		.maybeSingle();
 	if (documento.error) throw documento.error;

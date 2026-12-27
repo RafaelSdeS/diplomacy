@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
+	import { ehDaMesa } from '#lib/papeis.ts';
 	import { untrack } from 'svelte';
 	import { filtrarDelegacoes, LISTA_LONGA } from '#lib/filtro.ts';
 	import { Acoes } from '#lib/acoes.svelte.ts';
@@ -40,9 +41,7 @@
 	const participar = (delegacao: string, participa: boolean) =>
 		tela.rpc('participar_do_rodizio', { p_comite: data.comite.id, p_delegacao: delegacao, p_participa: participa });
 
-	const ehMesa = $derived(
-		data.participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === data.comite.id) || p.papel === 'secretaria')
-	);
+	const ehMesa = $derived(ehDaMesa(data.participacoes, data.comite.id));
 	const previstas = $derived(data.delegacoes.filter((d) => d.situacao !== 'suspensa'));
 	const presentes = $derived(new Set((data.sessao?.presenca ?? []).map((p) => p.delegacao_id)));
 	const haQuorum = $derived(presentes.size >= data.quorum);

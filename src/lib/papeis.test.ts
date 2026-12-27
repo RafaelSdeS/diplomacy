@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { meusComites, noComite, PAPEIS, papelPrincipal, telaDoPapel } from './papeis.ts';
+import { acompanha, ehDaMesa, meusComites, noComite, PAPEIS, papelPrincipal, telaDoPapel } from './papeis.ts';
 
 describe('papelPrincipal', () => {
 	it('escolhe o papel mais amplo da pessoa', () => {
@@ -30,5 +30,17 @@ describe('o comitê da tela (passo 99)', () => {
 	it('um por comitê, cada um com a tela principal do papel', () => {
 		expect(meusComites([...nos]).map(telaDoPapel)).toEqual(['/comite/ARF/sessao', '/comite/CSNU/sessao/presidencia', '/comite/OEA/sessao/presidencia']);
 		expect(telaDoPapel({ papel: 'press', comite_sigla: 'OEA' })).toBe('/comite/OEA');
+	});
+});
+
+describe('ehDaMesa e acompanha (passo 100)', () => {
+	const em = (papel: 'mesa' | 'secretaria' | 'delegado', comite_id: string | null) => [{ papel, comite_id }];
+	it('só a mesa do próprio comitê age; ela e a secretaria veem', () => {
+		expect(ehDaMesa(em('mesa', 'a'), 'a')).toBe(true);
+		expect(ehDaMesa(em('mesa', 'a'), 'b')).toBe(false);
+		expect(ehDaMesa(em('secretaria', null), 'a')).toBe(false);
+		expect(acompanha(em('secretaria', null), 'a')).toBe(true);
+		expect(acompanha(em('mesa', 'a'), 'b')).toBe(false);
+		expect(acompanha(em('delegado', 'a'), 'a')).toBe(false);
 	});
 });

@@ -317,6 +317,16 @@ verificar(
 	'mesa de dois comitês'
 );
 
+// Passo 100: uma conta de secretaria só do teste (a secretaria01 é de muitos ao mesmo tempo).
+const secretariaDo100 = isolado('100').conta('secretaria@exemplo.test');
+verificar(
+	await db
+		.from('convite')
+		.upsert({ email: secretariaDo100, evento_id: evento.id, papel: 'secretaria', comite_id: null }, { onConflict: 'email,evento_id,papel,comite_id', ignoreDuplicates: true }),
+	'secretaria do passo 100'
+);
+contasIsoladas.push({ email: secretariaDo100, nome: 'Secretaria 100', papel: 'secretaria' });
+
 await criarContas(db, [...contas, ...contasIsoladas]);
 
 // Cronograma de dois dias fictícios do evento (horário de Brasília). As datas ficam

@@ -13,7 +13,7 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { definirIdioma, idioma } from '#lib/i18n.svelte.ts';
-	import { alternarIdioma, alternarTema, aparencia, comiteAtual, definirAparencia, definirComiteAtual, saida, tema, temaAtual, TROCAR_IDIOMA } from '#lib/preferencias.svelte.ts';
+	import { alternarIdioma, alternarTema, aparencia, acompanhado, comiteAtual, definirAparencia, definirComiteAtual, saida, tema, temaAtual, TROCAR_IDIOMA } from '#lib/preferencias.svelte.ts';
 	import { bureauPreside } from '#lib/sessao.ts';
 	import Gavel from '@lucide/svelte/icons/gavel';
 	import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
@@ -33,9 +33,10 @@
 	import { anterior, antesDeNavegar, depoisDeNavegar } from '#lib/voltar.svelte.ts';
 	import { abrirAnotacao, anotacao, ficha, previa } from '#lib/ficha.svelte.ts';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
-	import { noComite, papelPrincipal, rotuloPapel } from '#lib/papeis.ts';
+	import { ehDaMesa, noComite, papelPrincipal, rotuloPapel } from '#lib/papeis.ts';
 	import Modal from '#lib/ui/Modal.svelte';
 	import CaixaDeSaida from '#lib/ui/CaixaDeSaida.svelte';
+	import FaixaDaSecretaria from '#lib/ui/FaixaDaSecretaria.svelte';
 	import MenuDaConta from '#lib/ui/MenuDaConta.svelte';
 	import TrocarDeComite from '#lib/ui/TrocarDeComite.svelte';
 	import Trilha from '#lib/ui/Trilha.svelte';
@@ -53,7 +54,7 @@
 	// O menu por tarefa (passo 43, #lib/menu.ts): no celular, 4 telas e "Mais"; no
 	// notebook, todas na lateral.
 	const principal = $derived(papelPrincipal(data.participacoes));
-	const itens = $derived(menu(data.participacoes, comiteAtual.sigla));
+	const itens = $derived(menu(data.participacoes, comiteAtual.sigla, acompanhado.comite));
 	// Passo 43: quem a pessoa é no evento fica sempre à vista na faixa (país ou papel).
 	// Passo 54: o papel no comitê primeiro, e os outros papéis depois ("Mesa · CSNU-T · Secretaria").
 	const eu = $derived(noComite(data.participacoes, comiteAtual.sigla) ?? data.participacoes.find((p) => p.papel === principal) ?? data.participacoes[0]);
@@ -108,14 +109,25 @@
 		const sigla = page.route.id?.startsWith('/press') ? undefined : siglaDaTela;
 		if (sigla && data.participacoes.some((p) => p.comite_sigla === sigla)) definirComiteAtual(sigla);
 	});
-	const mesaDaTela = $derived(
-		data.participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_sigla === siglaDaTela))
-	);
+	const mesaDaTela = $derived(data.participacoes.some((p) => p.papel === 'mesa' && p.comite_sigla === siglaDaTela));
+	// Passo 100: a secretaria dentro de um comitê: acompanha ou, se entrou na mesa dele, atua.
+	const secretaria = $derived(data.participacoes.find((p) => p.papel === 'secretaria'));
+	const comiteDaTela = $derived((page.data as { comite?: { id: string; sigla: string; crise_ligada?: boolean } }).comite);
+	const visitado = $derived(secretaria && comiteDaTela?.id && /^\/(comite|crise|documento)\//.test(page.url.pathname) ? comiteDaTela : null);
+	const atuaComoMesa = $derived(!!visitado && ehDaMesa(data.participacoes, visitado.id));
+	// O menu mostra o comitê acompanhado; no celular, "Mais" é o resto do mesmo menu.
+	$effect.pre(() => {
+		if (page.url.pathname !== '/mais') acompanhado.comite = visitado && !data.participacoes.some((p) => p.comite_id === visitado.id) ? { sigla: visitado.sigla, crise: !!visitado.crise_ligada } : null;
+	});
 	const elos = $derived(trilha(page.route.id, page.params, page.data, mesaDaTela));
 	// "Voltar" leva à tela de onde a pessoa veio (passo 43).
 	beforeNavigate(antesDeNavegar);
 	afterNavigate(depoisDeNavegar);
-	const volta = $derived(anterior());
+	const volta = $derived.by(() => {
+		const tela = anterior();
+		// Passo 100: quem deixou a mesa não volta ao Painel, que o devolveria à Sessão.
+		return acompanhado.comite && tela?.href.endsWith('/sessao/presidencia') ? null : tela;
+	});
 	// A ficha da delegação (e as bandeiras dela) só carrega na primeira vez que alguém a abre.
 	const fichaDelegacao = $derived(ficha.usada ? import('#lib/ui/FichaDelegacao.svelte') : null);
 	// A prévia de documento (passo 47), também só na primeira vez.
@@ -553,6 +565,9 @@
 		{/if}
 
 		<main id="conteudo">
+			{#if visitado && secretaria?.evento_id && data.usuario}
+				<FaixaDaSecretaria comite={visitado} evento={secretaria.evento_id} pessoa={data.usuario.id} atua={atuaComoMesa} duasEtapas={data.duasEtapas} />
+			{/if}
 			{#if volta || elos.length}
 				<div class="caminho">
 					{#if volta}

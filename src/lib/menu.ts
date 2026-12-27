@@ -26,18 +26,19 @@ export const NA_BARRA = 4;
  * do celular, as outras em "Mais". No notebook, a lateral mostra todas. O comitê é o
  * `atual` (o da tela, passo 99), se a pessoa está nele.
  */
-export function menu(participacoes: Participacao[], atual?: string | null): Tela[] {
+export function menu(participacoes: Participacao[], atual?: string | null, acompanhado?: { sigla: string; crise: boolean } | null): Tela[] {
 	const principal = papelPrincipal(participacoes);
 	const papeis = new Set(participacoes.map((p) => p.papel));
 	// Passo 54: o comitê aparece sempre que a pessoa tem um comitê, qualquer que seja o principal.
 	const meu = noComite(participacoes, atual);
-	const sigla = meu?.comite_sigla;
+	// Passo 100: a secretaria dentro de um comitê em que não está vê as telas dele, sem Painel nem Mensagens.
+	const sigla = acompanhado?.sigla ?? meu?.comite_sigla;
 	// Passo 70: a mesa conduz a crise do próprio comitê, quando ele tem crise.
-	const siglaCrise = participacoes.find((p) => p.papel === 'mesa' && p.crise_ligada && p.comite_sigla === sigla)?.comite_sigla;
+	const siglaCrise = (acompanhado ? acompanhado.crise : participacoes.some((p) => p.papel === 'mesa' && p.crise_ligada && p.comite_sigla === sigla)) ? sigla : null;
 	const tela = (href: string, rotulo: string, descricao: string, icone: typeof House, grupo: Tela['grupo'] = 'comite'): Omit<Tela, 'mais'> => ({ href, rotulo, descricao, icone, grupo });
 
 	const sessao = sigla
-		? meu?.papel === 'mesa'
+		? !acompanhado && meu?.papel === 'mesa'
 			? { ...tela(`/comite/${sigla}/sessao/presidencia`, t('Painel'), t('Conduzir a sessão: palavra, pontos e votações'), Gavel), abrange: [`/comite/${sigla}/sessao`] }
 			: tela(`/comite/${sigla}/sessao`, t('Sessão'), t('A sessão ao vivo: placa, pontos e votos'), Gavel)
 		: null;
@@ -49,10 +50,11 @@ export function menu(participacoes: Participacao[], atual?: string | null): Tela
 					...tela(`/comite/${sigla}/documentos`, t('Documentos'), t('DPO, projetos, cartas e caderno'), FileText),
 					abrange: [...['dpo', 'cartas', 'caderno'].map((p) => `/comite/${sigla}/${p}`), '/documento']
 				},
-				tela(`/comite/${sigla}/mensagens`, t('Mensagens'), t('Bilhetes e conversa com a mesa'), MessagesSquare),
+				...(acompanhado ? [] : [tela(`/comite/${sigla}/mensagens`, t('Mensagens'), t('Bilhetes e conversa com a mesa'), MessagesSquare)]),
 				// Passo 107: a Crise depois de Mensagens; os quatro primeiros itens são a barra do celular.
-				...crise,
-				tela(`/comite/${sigla}`, t('Comitê'), t('Tópicos, blocos, delegações e regras'), Landmark)
+				...(acompanhado ? [] : crise),
+				tela(`/comite/${sigla}`, t('Comitê'), t('Tópicos, blocos, delegações e regras'), Landmark),
+				...(acompanhado ? crise : [])
 			]
 		: [];
 	const press = tela('/press', t('Press'), t('As notícias dos veículos'), Newspaper, 'evento');

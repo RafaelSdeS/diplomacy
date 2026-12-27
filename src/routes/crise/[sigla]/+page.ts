@@ -1,4 +1,5 @@
 import { error } from '@sveltejs/kit';
+import { acompanha } from '#lib/papeis.ts';
 import { carregarIncidentes, carregarPreparadas } from '#lib/crise.ts';
 import { comitePorSigla } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
@@ -10,7 +11,7 @@ export const load: PageLoad = async ({ params, parent, depends }) => {
 	const comite = await lerAoVivo(`comite:${params.sigla}`, ['comite'], () => comitePorSigla(params.sigla));
 	// Passo 70: a crise é da mesa do comitê (e da secretaria); a RLS só lhes entrega as notas.
 	const { participacoes } = await parent();
-	if (!participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_id === comite.id)))
+	if (!acompanha(participacoes, comite.id))
 		error(403, 'A crise do comitê é da mesa.');
 	const [notas, atualizacoes, incidentes, delegacoes, preparadas] = await Promise.all([
 		supabase

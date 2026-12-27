@@ -1,4 +1,5 @@
 import { carregarOrdem } from '#lib/ordem.ts';
+import { ehDaMesa } from '#lib/papeis.ts';
 import { propostasAbertas } from '#lib/pendencias.ts';
 import type { Regras } from '#lib/regras.ts';
 import { supabase } from '#lib/supabase.ts';
@@ -10,7 +11,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	depends('app:documentos');
 	const { comite, participacoes } = await parent();
 	const minha = participacoes.find((p) => p.comite_id === comite.id && p.papel === 'delegado')?.delegacao_id ?? null;
-	const ehMesa = participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_id === comite.id));
+	const ehMesa = ehDaMesa(participacoes, comite.id);
 
 	const [dpos, documentos, meusBlocos, blocos, cartas, caderno, delegacoes, estado, ordem, daMesa, propostas, regras] = await Promise.all([
 		supabase.from('dpo').select('id, topico, status, delegacao(id)').eq('comite_id', comite.id).order('topico'),

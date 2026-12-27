@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { bilingue, t } from '#lib/i18n.svelte.ts';
+	import { acompanha, ehDaMesa } from '#lib/papeis.ts';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import { abrirFicha } from '#lib/ficha.svelte.ts';
 	import { dica } from '#lib/dica.ts';
@@ -24,9 +25,8 @@
 
 	const SITUACOES = bilingue({ membro: '', observadora: 'Observadora', suspensa: 'Suspensa' } as const);
 	const sigla = $derived(data.comite.sigla);
-	const ehMesa = $derived(
-		data.participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_id === data.comite.id))
-	);
+	const ehMesa = $derived(ehDaMesa(data.participacoes, data.comite.id));
+	const vejoTudo = $derived(acompanha(data.participacoes, data.comite.id)); // o telão e as atas
 	// Passo 58: "Novo" e "Alterado" pela publicação lida neste aparelho, como em Documentos.
 	const lidas = $derived(lerLidas(data.comite.id));
 	const SELO = (): Record<string, string> => ({ novo: t('Novo'), alterado: t('Alterado') });
@@ -42,9 +42,9 @@
 				: null,
 			{ href: `/comite/${sigla}/votacoes`, rotulo: t('Votações'), descricao: t('Quem votou como, em cada votação'), icone: Vote },
 			{ href: `/comite/${sigla}/regras`, rotulo: t('Regras de procedimento'), descricao: t('Quórum, maiorias, tempos e moções'), icone: Scale },
-			ehMesa ? { href: `/telao/${sigla}`, rotulo: t('Telão'), descricao: t('Para o projetor da sala'), icone: Presentation } : null,
+			vejoTudo ? { href: `/telao/${sigla}`, rotulo: t('Telão'), descricao: t('Para o projetor da sala'), icone: Presentation } : null,
 			// Passo 65: a ata de cada sessão é da mesa.
-			ehMesa ? { href: `/imprimir/ata/${sigla}`, rotulo: t('Atas das sessões'), descricao: t('A ata de cada sessão, pronta para imprimir'), icone: ClipboardCheck } : null,
+			vejoTudo ? { href: `/imprimir/ata/${sigla}`, rotulo: t('Atas das sessões'), descricao: t('A ata de cada sessão, pronta para imprimir'), icone: ClipboardCheck } : null,
 			data.comite.guia_url
 				? { href: data.comite.guia_url, rotulo: t('Guia de estudos'), descricao: t('O guia do comitê (abre em outra aba)'), icone: BookOpen, externo: true }
 				: null

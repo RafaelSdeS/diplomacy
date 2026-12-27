@@ -2,6 +2,7 @@
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
 	import { bilingue, t } from '#lib/i18n.svelte.ts';
+	import { acompanha, ehDaMesa } from '#lib/papeis.ts';
 	import { page } from '$app/state';
 	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
@@ -39,9 +40,7 @@
 	type Alteracao = (typeof data.alteracoes)[number];
 	const ANDAMENTO = bilingue({ pendente: 'Pendente', em_debate: 'Em debate', debatido: 'Debatido' } as const);
 	const eu = $derived(data.participacoes.find((p) => p.comite_id === data.comite.id && p.papel === 'delegado'));
-	const ehMesa = $derived(
-		data.participacoes.some((p) => (p.papel === 'mesa' && p.comite_id === data.comite.id) || p.papel === 'secretaria')
-	);
+	const ehMesa = $derived(ehDaMesa(data.participacoes, data.comite.id));
 	const podeAlterar = $derived(!!eu || ehMesa);
 	const minhaVoz = $derived(eu?.delegacao_id ?? null);
 
@@ -50,7 +49,7 @@
 	const titulo = $derived(data.topicos.find((tp) => tp.numero === topico)?.titulo ?? '');
 	const base = $derived(data.propostas.find((p) => p.topico === topico && !p.delegacao));
 	const adotada = $derived(data.propostas.find((p) => p.topico === topico && p.adotada));
-	const agenda = $derived(adotada ?? (base && (base.liberada || ehMesa) ? base : undefined));
+	const agenda = $derived(adotada ?? (base && (base.liberada || acompanha(data.participacoes, data.comite.id)) ? base : undefined));
 	const aberta = $derived(!!agenda && (agenda.liberada || agenda.adotada));
 	const alteracoes = $derived(data.alteracoes.filter((a) => a.proposta_id === agenda?.id));
 	const abertas = $derived(alteracoes.filter((a) => a.status === 'aberta'));
