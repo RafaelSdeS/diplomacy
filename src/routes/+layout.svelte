@@ -8,7 +8,6 @@
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import Search from '@lucide/svelte/icons/search';
 	import Bell from '@lucide/svelte/icons/bell';
-	import CircleUser from '@lucide/svelte/icons/circle-user';
 	import Languages from '@lucide/svelte/icons/languages';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Moon from '@lucide/svelte/icons/moon';
@@ -27,7 +26,7 @@
 	import { esquecerConta } from '#lib/conta.ts';
 	import { esquecerRascunhos } from '#lib/rascunho.ts';
 	import { desativarPush } from '#lib/push.ts';
-	import { APP, marca, mensagensNovas } from '#lib/titulo.svelte.ts';
+	import { APP, contagemDe, marca, mensagensNovas, notasEsperando } from '#lib/titulo.svelte.ts';
 	import { lerLidas, naoLidas } from '#lib/nao-lidas.ts';
 	import MessageSquare from '@lucide/svelte/icons/message-square';
 	import { trilha } from '#lib/trilha.ts';
@@ -37,6 +36,7 @@
 	import { noComite, papelPrincipal, rotuloPapel } from '#lib/papeis.ts';
 	import Modal from '#lib/ui/Modal.svelte';
 	import CaixaDeSaida from '#lib/ui/CaixaDeSaida.svelte';
+	import MenuDaConta from '#lib/ui/MenuDaConta.svelte';
 	import TrocarDeComite from '#lib/ui/TrocarDeComite.svelte';
 	import Trilha from '#lib/ui/Trilha.svelte';
 	import AvisoDaVez from '#lib/ui/AvisoDaVez.svelte';
@@ -205,8 +205,25 @@
 		const fim = setTimeout(() => (aviso = null), 8000);
 		return () => clearTimeout(fim);
 	});
-	const ehMensagens = (href: string) => href.endsWith('/mensagens');
-	const mensagensEmMais = $derived(itens.some((i) => i.mais && ehMensagens(i.href)));
+	// Passo 107: as notas de crise que esperam a mesa, pelo canal que já avisa as mensagens.
+	const comiteDaCrise = $derived(eu?.papel === 'mesa' && eu.crise_ligada ? eu.comite_id : null);
+	$effect(() => {
+		const comite = comiteDaCrise;
+		notasEsperando.n = 0;
+		if (!comite) return;
+		const ler = async () => {
+			const { count, error } = await supabase
+				.from('nota_crise')
+				.select('id', { count: 'exact', head: true })
+				.eq('comite_id', comite)
+				.eq('status', 'pendente');
+			// Sem rede, fica a última contagem.
+			if (!error && comite === comiteDaCrise) notasEsperando.n = count ?? 0;
+		};
+		void ler();
+		return assinar([`mesa:${comite}`], ['nota_crise'], () => void ler());
+	});
+	const emMais = $derived(itens.filter((i) => i.mais).reduce((n, i) => n + contagemDe(i.href), 0));
 
 	// O nome do evento da pessoa, para os títulos e o cabeçalho (passo 27).
 	const nomeDoEvento = $derived(data.participacoes[0]?.evento_nome ?? null);
@@ -279,9 +296,10 @@
 	// Passo 47: sair sempre pergunta antes, dizendo de que conta e o que sai do aparelho. Com itens
 	// na caixa de saída, avisa que eles se perderiam e oferece enviar antes (passo 44).
 	let avisoSaida = $state<Modal>();
-	const quemSai = $derived(
-		[data.nome, eu?.papel === 'delegado' ? eu.delegacao_nome : eu && rotuloPapel(eu.papel), eu?.comite_sigla, ...outrosPapeis].filter(Boolean).join(' · ')
+	const papelNoEvento = $derived(
+		[eu?.papel === 'delegado' ? eu.delegacao_nome : eu && rotuloPapel(eu.papel), eu?.comite_sigla, ...outrosPapeis].filter(Boolean).join(' · ')
 	);
+	const quemSai = $derived([data.nome, papelNoEvento].filter(Boolean).join(' · '));
 	let enviandoAntes = $state(false);
 	let semRedeAoSair = $state(false);
 	// Passo 47: o "Sair" do "Mais" (celular) pede a mesma confirmação do cabeçalho.
@@ -329,13 +347,13 @@
 	});
 </script>
 
-{#snippet contagemNovas()}
-	<span class="contagem-menu">{mensagensNovas.n}<span class="so-leitor"> {mensagensNovas.n === 1 ? t('não lida') : t('não lidas')}</span></span>
+{#snippet contagem(n: number, crise: boolean)}
+	<span class="contagem-menu">{n}<span class="so-leitor"> {crise ? t('esperando resposta') : n === 1 ? t('não lida') : t('não lidas')}</span></span>
 {/snippet}
 
 {#snippet botaoTema()}
 	<button
-		class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
+		class="botao botao--secundario botao--pequeno botao--icone"
 		type="button"
 		aria-label={escuro ? t('Usar o tema claro') : t('Usar o tema escuro')}
 		onclick={alternarTema}
@@ -347,7 +365,7 @@
 
 {#snippet botaoIdioma()}
 	<button
-		class={['botao botao--secundario botao--pequeno', comMenu && 'so-largo']}
+		class="botao botao--secundario botao--pequeno"
 		type="button"
 		aria-label={idioma.atual === 'en' ? `EN · ${TROCAR_IDIOMA.pt}` : `PT · ${TROCAR_IDIOMA.en}`}
 		onclick={trocarIdioma}
@@ -451,27 +469,22 @@
 					{/if}
 					{#if !online}<span class="selo selo--alerta">{t('Sem conexão')}</span>{/if}
 					<CaixaDeSaida {pendentes} />
-					<!-- Passos 47 e 79: no celular, tema, idioma, Perfil e Sair ficam em "Mais" (.so-largo). -->
-					{@render botaoTema()}
-					{@render botaoIdioma()}
+					<!-- Passo 107: no notebook, Perfil, tema, idioma e Sair no botão "Conta"; no celular, em
+						 "Mais" (passo 79). Sem menu (/sem-acesso), os três continuam à vista. -->
 					{#if comMenu}
-						<a
-							class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
-							href="/perfil"
-							aria-label={t('Perfil')}
-							aria-current={page.url.pathname === '/perfil' ? 'page' : undefined}
-							{@attach dica(t('Seus dados, seus papéis no evento e suas preferências.'))}
-							><CircleUser aria-hidden="true" size={16} strokeWidth={1.75} /></a
+						<MenuDaConta nome={data.nome} quem={papelNoEvento} {escuro} aoTrocarIdioma={trocarIdioma} aoSair={pedirSaida} />
+					{:else}
+						{@render botaoTema()}
+						{@render botaoIdioma()}
+						<!-- Passo 51: Sair só com o ícone (a confirmação evita sair sem querer). -->
+						<button
+							class="botao botao--secundario botao--pequeno botao--icone"
+							type="button"
+							aria-label={t('Sair')}
+							{@attach dica(t('Sai da sua conta neste aparelho; antes, pede para confirmar.'))}
+							onclick={pedirSaida}><LogOut aria-hidden="true" size={16} strokeWidth={1.75} /></button
 						>
 					{/if}
-					<!-- Passo 51: Sair só com o ícone (a confirmação evita sair sem querer). -->
-					<button
-						class={['botao botao--secundario botao--pequeno botao--icone', comMenu && 'so-largo']}
-						type="button"
-						aria-label={t('Sair')}
-						{@attach dica(t('Sai da sua conta neste aparelho; antes, pede para confirmar.'))}
-						onclick={pedirSaida}><LogOut aria-hidden="true" size={16} strokeWidth={1.75} /></button
-					>
 					<Modal bind:this={avisoSaida} rotulo="aviso-saida-titulo">
 						<h3 id="aviso-saida-titulo">{pendentes ? t('Itens não enviados: {n}', { n: pendentes }) : t('Sair da conta?')}</h3>
 						{#if quemSai}<p class="suave">{quemSai}</p>{/if}
@@ -511,12 +524,12 @@
 		{#if comMenu}
 			<nav class="navegacao" aria-label={t('Principal')}>
 				<ul>
-					{#each itens as item (item.href)}
-						<li class:item-de-mais={item.mais}>
+					{#each itens as item, i (item.href)}
+						<li class={[item.mais && 'item-de-mais', i > 1 && item.grupo !== itens[i - 1].grupo && 'item-novo-grupo']}>
 							<a href={item.href} aria-current={atual(item.href)}>
 								<item.icone aria-hidden="true" size={20} strokeWidth={1.5} />
 								<span>{item.rotulo}</span>
-								{#if ehMensagens(item.href) && mensagensNovas.n}{@render contagemNovas()}{/if}
+								{#if contagemDe(item.href)}{@render contagem(contagemDe(item.href), item.href.startsWith('/crise/'))}{/if}
 							</a>
 						</li>
 					{/each}
@@ -525,7 +538,7 @@
 						<a href="/mais" aria-current={maisMarcado}>
 							<Ellipsis aria-hidden="true" size={20} strokeWidth={1.5} />
 							<span>{t('Mais')}</span>
-							{#if mensagensEmMais && mensagensNovas.n}{@render contagemNovas()}{/if}
+							{#if emMais}{@render contagem(emMais, !!notasEsperando.n)}{/if}
 						</a>
 					</li>
 					<!-- Passo 66: no notebook, o menu se recolhe e abre ao passar o mouse (ou no foco do teclado). -->

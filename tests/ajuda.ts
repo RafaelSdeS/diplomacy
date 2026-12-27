@@ -73,10 +73,21 @@ export async function irPeloMenu(page: Page, nome: string) {
 }
 
 // Passo 47: Sair pede confirmação, no modal.
-/** Abre a confirmação de saída: no cabeçalho ou, no celular, em "Mais" (passo 47). */
+/** Passo 107: no notebook, Perfil, tema, idioma e Sair ficam no botão "Conta". Devolve o menu aberto. */
+export async function abrirConta(page: Page) {
+	await page.getByRole('banner').getByRole('button', { name: 'Conta', exact: true }).click();
+	const conta = page.getByRole('group', { name: 'Conta' });
+	await expect(conta).toBeVisible();
+	return conta;
+}
+
+/** Abre a confirmação de saída: em "Conta" ou, no celular, em "Mais" (passo 47). Sem menu, no cabeçalho. */
 export async function pedirSaida(page: Page) {
-	const noCabecalho = page.getByRole('banner').getByRole('button', { name: 'Sair', exact: true });
+	const cabecalho = page.getByRole('banner');
+	const noCabecalho = cabecalho.getByRole('button', { name: 'Sair', exact: true });
 	if (await noCabecalho.isVisible()) return noCabecalho.click();
+	if (await cabecalho.getByRole('button', { name: 'Conta', exact: true }).isVisible())
+		return (await abrirConta(page)).getByRole('button', { name: 'Sair', exact: true }).click();
 	await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Mais', exact: true }).click();
 	await page.getByRole('main').getByRole('button', { name: /^Sair/ }).click();
 }

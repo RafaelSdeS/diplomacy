@@ -140,7 +140,7 @@ test('conta sem convite cai em /sem-acesso, sem menu', async ({ page }) => {
 const MENUS = {
 	delegado: ['Agora', 'Sessão', 'Documentos', 'Mensagens', 'Comitê', 'Press', 'Cronograma', 'Avisos'],
 	// Passo 70: a mesa de um comitê com crise conduz a crise.
-	mesa: ['Agora', 'Painel', 'Documentos', 'Mensagens', 'Comitê', 'Press', 'Cronograma', 'Avisos', 'Crise'],
+	mesa: ['Agora', 'Painel', 'Documentos', 'Mensagens', 'Crise', 'Comitê', 'Press', 'Cronograma', 'Avisos'],
 	press: ['Agora', 'Press', 'Escrever', 'Mensagens', 'Sessão', 'Documentos', 'Comitê', 'Cronograma', 'Avisos'],
 	// Passo 73: a sala de controle é a primeira tela da secretaria.
 	secretaria: ['Agora', 'Sala de controle', 'Participantes', 'Comitês', 'Press', 'Cronograma', 'Avisos']
@@ -152,9 +152,10 @@ for (const [papel, itens] of Object.entries(MENUS)) {
 		await entrar(page, CONTAS[papel as keyof typeof MENUS]);
 		const links = page.getByRole('navigation', { name: 'Principal' }).getByRole('link');
 		const celular = info.project.name === 'celular' && itens.length > 5;
-		// Passo 61: "Mensagens" (ou "Mais") pode trazer a contagem de não lidas depois do nome.
+		// Passo 61: "Mensagens" (ou "Mais") pode trazer a contagem de não lidas depois do nome;
+		// passo 107: "Crise", a das notas que esperam a mesa.
 		const nomes = celular ? [...itens.slice(0, 4), 'Mais'] : [...itens];
-		await expect(links).toHaveText(nomes.map((n) => new RegExp(`^\\s*${n}\\s*(\\d+\\s*não lidas?)?\\s*$`)));
+		await expect(links).toHaveText(nomes.map((n) => new RegExp(`^\\s*${n}\\s*(\\d+\\s*(não lidas?|esperando resposta))?\\s*$`)));
 	});
 }
 

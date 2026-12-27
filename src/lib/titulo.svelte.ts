@@ -11,5 +11,10 @@ export const marca = $state<{ evento: string | null }>({ evento: null });
 /** O título da aba: as partes, e no fim o nome do evento (ou do app). */
 // Passo 61: as mensagens não lidas também aparecem no título da aba ("(2) Sessão · …").
 export const mensagensNovas = $state({ n: 0 });
+// Passo 107: as notas de crise que esperam a mesa, no menu e em "Mais".
+export const notasEsperando = $state({ n: 0 });
+/** O que espera a pessoa numa tela do menu: as mensagens não lidas ou as notas da crise. */
+export const contagemDe = (href: string) =>
+	href.endsWith('/mensagens') ? mensagensNovas.n : href.startsWith('/crise/') ? notasEsperando.n : 0;
 export const tituloDaAba = (...partes: (string | null | undefined)[]) =>
 	(mensagensNovas.n ? `(${mensagensNovas.n}) ` : '') + [...partes.filter((p) => p), marca.evento ?? APP].join(' · ');

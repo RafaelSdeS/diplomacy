@@ -6,6 +6,7 @@ import { carregarOrdem } from '#lib/ordem.ts';
 import { propostasAbertas } from '#lib/pendencias.ts';
 import { carregarSessao } from '#lib/sessao.ts';
 import { supabase } from '#lib/supabase.ts';
+import { TABELAS_SALA, type SalaDeControle } from '#lib/sala-de-controle.ts';
 import { lerAoVivo } from '#lib/tempo-real.ts';
 import type { PageLoad } from './$types';
 
@@ -18,7 +19,7 @@ const contar = async (consulta: PromiseLike<{ count: number | null; error: unkno
 export const load: PageLoad = async ({ parent, depends }) => {
 	depends('app:avisos');
 	depends('app:sessao-ao-vivo');
-	const { usuario, participacoes } = await parent();
+	const { usuario, participacoes, duasEtapas } = await parent();
 	// Passo 32: o Agora de cada papel. Delegado e mesa veem a sessão ao vivo do comitê.
 	const principal = papelPrincipal(participacoes);
 	// Passo 54: o bloco do comitê vem da participação no comitê, qualquer que seja o principal
@@ -69,8 +70,18 @@ export const load: PageLoad = async ({ parent, depends }) => {
 				.limit(3)
 		)
 	]);
+	// Passo 107: a secretaria vê o estado do evento (a mesma consulta da Sala de controle). Sem o
+	// código do autenticador, o banco recusa; e quem também é mesa vê o bloco do comitê dela.
+	const evento = participacoes.find((p) => p.papel === 'secretaria')?.evento_id ?? null;
+	const lerEvento =
+		evento && duasEtapas && !papel
+			? ler('evento', TABELAS_SALA, () => supabase.rpc('sala_de_controle', { p_evento: evento })).then(
+					(r) => (r.error ? null : { id: evento, sala: r.data as unknown as SalaDeControle }),
+					() => null
+				)
+			: null;
 	const minhaDelegacao = papel === 'delegado' ? (minha?.delegacao_id ?? null) : null;
-	const [aoVivo, bilhetes, crise, entrevistas, pedidosEntrevista, chamadaColetiva, sala] = await Promise.all([
+	const [aoVivo, bilhetes, crise, entrevistas, pedidosEntrevista, chamadaColetiva, sala, eventoAgora] = await Promise.all([
 		comiteAoVivo
 			? Promise.all([
 					carregarSessao(comiteAoVivo),
@@ -123,7 +134,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		// Passo 63: os documentos da sala e as propostas em debate neles (para quem preside, para o
 		// redator e para a mesa). Leitura direta: essas tabelas avisam no canal do documento, não no
 		// do comitê, e o cache do lerAoVivo ficaria velho.
-		comiteAoVivo ? carregarSala(comiteAoVivo).catch(() => null) : null
+		comiteAoVivo ? carregarSala(comiteAoVivo).catch(() => null) : null,
+		lerEvento
 	]);
 	for (const r of [bilhetes, entrevistas, pedidosEntrevista, chamadaColetiva]) if (r.error) throw r.error;
 	if (dpos.error) throw dpos.error;
@@ -153,7 +165,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		entrevistas: (entrevistas.data ?? []).filter((e) => (e.horario ?? '') >= agoraIso).reverse().slice(0, 3),
 		pedidosEntrevista: pedidosEntrevista.data ?? [],
 		chamadaColetiva: chamadaColetiva.data?.[0] ?? null,
-		sala
+		sala,
+		eventoAgora
 	};
 };
 

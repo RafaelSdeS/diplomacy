@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { CONTAS, entrar, irPeloMenu, sair, abrirAcao } from './ajuda.ts';
+import { abrirConta, CONTAS, entrar, irPeloMenu, sair, abrirAcao } from './ajuda.ts';
 
 // Hora fixa no primeiro dia do evento de teste (seed), durante a Sessão 1. Fica no
 // passado: com o relógio depois do vencimento da sessão, o login seria renovado o tempo todo.
@@ -124,10 +124,11 @@ test('a página do comitê mostra tópicos, mesa e as 15 delegações com bandei
 test('o perfil salva a minibiografia e envia a foto', async ({ page }, info) => {
 	const bio = `Minibiografia de teste ${Date.now()}`;
 	await entrar(page, CONTA_DO_PROJETO[info.project.name]);
-	// Passo 47: no notebook, no cabeçalho; no celular, em "Mais".
-	const perfil = page.getByRole('banner').getByRole('link', { name: 'Perfil' });
-	if (await perfil.isVisible()) await perfil.click();
-	else await irPeloMenu(page, 'Perfil');
+	// Passo 107: no notebook, em "Conta"; no celular, em "Mais".
+	if (await page.getByRole('banner').getByRole('button', { name: 'Conta', exact: true }).isVisible()) {
+		await (await abrirConta(page)).getByRole('link', { name: 'Perfil' }).click();
+		await expect(page.getByRole('group', { name: 'Conta' })).toBeHidden();
+	} else await irPeloMenu(page, 'Perfil');
 
 	// Passo 51: editar o perfil abre num modal.
 	await abrirAcao(page, 'Editar perfil');

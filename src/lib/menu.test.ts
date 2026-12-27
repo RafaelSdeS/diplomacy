@@ -23,6 +23,22 @@ describe('menu', () => {
 		expect(hrefs([{ papel: 'mesa', comite_sigla: 'AGNU', crise_ligada: false }]).some((h) => h.startsWith('/crise/'))).toBe(false);
 		expect(hrefs([{ papel: 'delegado', comite_sigla: 'CSNU', crise_ligada: true }]).some((h) => h.startsWith('/crise/'))).toBe(false);
 	});
+	it('a mesa: a Crise depois de Mensagens, a barra do celular não muda, e dois grupos (passo 107)', () => {
+		const m = menu([{ papel: 'mesa', comite_sigla: 'CSNU', crise_ligada: true }]);
+		expect(m.map((x) => x.href)).toEqual([
+			'/',
+			'/comite/CSNU/sessao/presidencia',
+			'/comite/CSNU/documentos',
+			'/comite/CSNU/mensagens',
+			'/crise/CSNU',
+			'/comite/CSNU',
+			'/press',
+			'/cronograma',
+			'/avisos'
+		]);
+		expect(m.filter((x) => !x.mais).map((x) => x.href)).toEqual(m.slice(0, 4).map((x) => x.href));
+		expect(m.slice(1).map((x) => x.grupo)).toEqual([...Array(5).fill('comite'), ...Array(3).fill('evento')]);
+	});
 	it('segue o comitê da tela, e a Crise é a do mesmo comitê (passo 99)', () => {
 		const nos: Parameters<typeof menu>[0] = [
 			{ papel: 'mesa', comite_sigla: 'CSNU', crise_ligada: true },

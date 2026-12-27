@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tituloDaAba } from '#lib/titulo.svelte.ts';
+	import { contagemDe, tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { menu } from '#lib/menu.ts';
 	import { dica } from '#lib/dica.ts';
@@ -49,7 +49,7 @@
 		<li>
 			<a href={tela.href}>
 				<tela.icone aria-hidden="true" size={24} strokeWidth={1.5} />
-				<span class="grade-atalhos-nome">{tela.rotulo}</span>
+				<span class="grade-atalhos-nome">{tela.rotulo}{#if contagemDe(tela.href)} <span class="contagem-menu">{contagemDe(tela.href)}</span>{/if}</span>
 				<span class="grade-atalhos-descricao">{tela.descricao}</span>
 			</a>
 		</li>

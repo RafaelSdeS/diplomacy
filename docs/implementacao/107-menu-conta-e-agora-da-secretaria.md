@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026.
 **Depende de:** 51, 73, 79, 84, 99
 **Esforço:** P
-**Situação:** planejado. Só telas, sem migração. Junto do passo 99, que mexe no mesmo cabeçalho e no mesmo menu.
+**Situação:** feito em 27/12/2026. Só telas, sem migração.
 **Objetivo:** o que se usa na sessão fica à mão, e o que se usa uma vez por dia sai da frente.
 
 ## Antes
@@ -31,6 +31,14 @@ Tema, idioma, Perfil e Sair se juntam num botão "Conta". Substitui a decisão d
 - `src/lib/menu.ts`: cada tela diz o seu `grupo`; a Crise entra depois de Mensagens. O comitê é o da tela (passo 99).
 - A contagem de notas: o mesmo caminho das mensagens novas, pelo canal `mesa:<comitê>`, que já transmite `nota_crise`. Só para a mesa de comitê com crise ligada.
 - `src/routes/+page.ts` e `+page.svelte`: para a secretaria, a RPC `sala_de_controle` e a função `agrupar`, que a Sala já usa, com o canal `secretaria:<evento>` (um só). Quem também é mesa continua com a versão compacta.
+
+## Como ficou
+
+- Sem menu (`/sem-acesso`), tema, idioma e Sair continuam à vista no cabeçalho.
+- "Conta" abre embaixo do botão, com a posição medida na hora de abrir (`onbeforetoggle`). As dicas (`dica.ts`) passam a nascer dentro do menu ou do modal aberto: fora dele, ficariam atrás.
+- A Agora da secretaria lista até três comitês que precisam de ajuda, com o motivo e "Abrir"; os outros ficam na Sala de controle. Sem o código do autenticador (passo 74), a lista não aparece, porque o banco recusa a consulta.
+- "Participantes" e "Avisos" saíram do cartão da secretaria: estão no menu, ao lado.
+- A contagem de Crise só conta as notas `pendente`: ao assumir uma nota, a mesa já cuida dela, e o número cai.
 
 ## Testes
 

@@ -15,7 +15,7 @@ import { t } from './i18n.svelte.ts';
 import { noComite, papelPrincipal } from './papeis.ts';
 import type { Papel } from './supabase.ts';
 
-export type Tela = { href: string; rotulo: string; descricao: string; icone: typeof House; mais: boolean; /** Outras pastas cujas telas ficam sob este item. */ abrange?: string[] };
+export type Tela = { href: string; rotulo: string; descricao: string; icone: typeof House; mais: boolean; /** Passo 107: no notebook, uma linha separa os grupos. */ grupo: 'comite' | 'evento' | 'secretaria'; /** Outras pastas cujas telas ficam sob este item. */ abrange?: string[] };
 type Participacao = { papel: Papel; comite_sigla: string | null; crise_ligada?: boolean | null };
 
 /** No celular cabem 4 telas na barra de baixo; o resto vai para "Mais". */
@@ -34,13 +34,14 @@ export function menu(participacoes: Participacao[], atual?: string | null): Tela
 	const sigla = meu?.comite_sigla;
 	// Passo 70: a mesa conduz a crise do próprio comitê, quando ele tem crise.
 	const siglaCrise = participacoes.find((p) => p.papel === 'mesa' && p.crise_ligada && p.comite_sigla === sigla)?.comite_sigla;
-	const tela = (href: string, rotulo: string, descricao: string, icone: typeof House): Omit<Tela, 'mais'> => ({ href, rotulo, descricao, icone });
+	const tela = (href: string, rotulo: string, descricao: string, icone: typeof House, grupo: Tela['grupo'] = 'comite'): Omit<Tela, 'mais'> => ({ href, rotulo, descricao, icone, grupo });
 
 	const sessao = sigla
 		? meu?.papel === 'mesa'
 			? { ...tela(`/comite/${sigla}/sessao/presidencia`, t('Painel'), t('Conduzir a sessão: palavra, pontos e votações'), Gavel), abrange: [`/comite/${sigla}/sessao`] }
 			: tela(`/comite/${sigla}/sessao`, t('Sessão'), t('A sessão ao vivo: placa, pontos e votos'), Gavel)
 		: null;
+	const crise = siglaCrise ? [tela(`/crise/${siglaCrise}`, t('Crise'), t('A fila de notas da crise'), Siren)] : [];
 	const comite: Omit<Tela, 'mais'>[] = sigla
 		? [
 				// Passo 79: como na trilha, o que se escreve e a sala do documento ficam sob Documentos.
@@ -49,35 +50,36 @@ export function menu(participacoes: Participacao[], atual?: string | null): Tela
 					abrange: [...['dpo', 'cartas', 'caderno'].map((p) => `/comite/${sigla}/${p}`), '/documento']
 				},
 				tela(`/comite/${sigla}/mensagens`, t('Mensagens'), t('Bilhetes e conversa com a mesa'), MessagesSquare),
+				// Passo 107: a Crise depois de Mensagens; os quatro primeiros itens são a barra do celular.
+				...crise,
 				tela(`/comite/${sigla}`, t('Comitê'), t('Tópicos, blocos, delegações e regras'), Landmark)
 			]
 		: [];
-	const press = tela('/press', t('Press'), t('As notícias dos veículos'), Newspaper);
+	const press = tela('/press', t('Press'), t('As notícias dos veículos'), Newspaper, 'evento');
 	const geral = [
-		tela('/cronograma', t('Cronograma'), t('Os horários do evento'), CalendarDays),
-		tela('/avisos', t('Avisos'), t('Os avisos da organização'), Megaphone)
+		tela('/cronograma', t('Cronograma'), t('Os horários do evento'), CalendarDays, 'evento'),
+		tela('/avisos', t('Avisos'), t('Os avisos da organização'), Megaphone, 'evento')
 	];
-	const crise = siglaCrise ? [tela(`/crise/${siglaCrise}`, t('Crise'), t('A fila de notas da crise'), Siren)] : [];
 	const secretaria: Omit<Tela, 'mais'>[] = papeis.has('secretaria')
 		? [
 				// Passo 73: a primeira tela da secretaria, com todos os comitês ao vivo.
-				tela('/secretaria', t('Sala de controle'), t('Todos os comitês ao vivo, numa tela só'), LayoutDashboard),
+				tela('/secretaria', t('Sala de controle'), t('Todos os comitês ao vivo, numa tela só'), LayoutDashboard, 'secretaria'),
 				{
-					...tela('/secretaria/participantes', t('Participantes'), t('Convites, check-in e dados'), Users),
+					...tela('/secretaria/participantes', t('Participantes'), t('Convites, check-in e dados'), Users, 'secretaria'),
 					abrange: ['checkin', 'importar', 'dados', 'certificados'].map((p) => `/secretaria/${p}`)
 				},
 				// Passo 71: montar a edição (comitês, tópicos e países).
-				tela('/secretaria/comites', t('Comitês'), t('Comitês, tópicos e países da edição'), Globe)
+				tela('/secretaria/comites', t('Comitês'), t('Comitês, tópicos e países da edição'), Globe, 'secretaria')
 			]
 		: [];
 
 	const agora = tela('/', t('Agora'), t('O que acontece e o que precisa de você'), House);
 	const ordem =
 		principal === 'press'
-			? [agora, press, tela('/press/escrever', t('Escrever'), t('Escrever uma notícia'), PenLine), ...comite.slice(1, 2), ...(sessao ? [sessao] : []), comite[0], comite[2], ...geral]
+			? [agora, press, tela('/press/escrever', t('Escrever'), t('Escrever uma notícia'), PenLine, 'evento'), ...comite.slice(1, 2), ...(sessao ? [sessao] : []), comite[0], comite[2], ...geral]
 			: principal === 'secretaria'
 				? [agora, ...(sessao ? [sessao] : []), ...comite, ...secretaria, press, ...geral]
-				: [agora, ...(sessao ? [sessao] : []), ...comite, press, ...geral, ...crise, ...secretaria];
+				: [agora, ...(sessao ? [sessao] : []), ...comite, press, ...geral, ...secretaria];
 	const telas = ordem.filter((x) => !!x);
 	return telas.map((x, i) => ({ ...x, mais: i >= NA_BARRA }));
 }

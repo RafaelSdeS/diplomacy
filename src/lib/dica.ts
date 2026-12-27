@@ -18,8 +18,8 @@ export function dica(texto: string | null | undefined, indisponivel = false) {
 		balao.setAttribute('role', 'tooltip');
 		balao.hidden = true;
 		balao.textContent = texto;
-		// No modal (camada de cima), o balão fica dentro dele; senão, no fim da página.
-		(alvo.closest('dialog') ?? document.body).append(balao);
+		// No modal ou num popover (camada de cima), o balão fica dentro dele; senão, no fim da página.
+		(alvo.closest('dialog, [popover]') ?? document.body).append(balao);
 		const descricao = alvo.getAttribute('aria-describedby');
 		alvo.setAttribute('aria-describedby', [descricao, balao.id].filter(Boolean).join(' '));
 

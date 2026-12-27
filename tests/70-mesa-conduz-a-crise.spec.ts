@@ -79,6 +79,9 @@ test('a mesa guarda a crise, lança pela presidência e responde a nota que cheg
 		p_texto: 'O Brasil propõe abrir um corredor humanitário.'
 	});
 	expect(error).toBeNull();
+	// Passo 107: a contagem também está no menu, em qualquer tela, e cai quando a mesa cuida da nota.
+	const noMenu = page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: /^Crise/ });
+	await expect(noMenu).toHaveText(/1\s*esperando resposta/, { timeout: 10_000 });
 	await page.getByRole('link', { name: '1 nota esperando' }).click({ timeout: 10_000 });
 	await expect(page).toHaveURL(new RegExp(`/crise/${C.sigla}$`));
 
@@ -88,6 +91,7 @@ test('a mesa guarda a crise, lança pela presidência e responde a nota que cheg
 	await page.getByLabel('Resposta', { exact: true }).fill('O corredor está aberto por 10 minutos.');
 	await page.getByRole('button', { name: 'Aprovar' }).click();
 	await expect(page.getByRole('status')).toHaveText('Nota respondida.');
+	await expect(noMenu).toHaveText(/^\s*Crise\s*$/, { timeout: 10_000 });
 });
 
 for (const tema of ['light', 'dark'] as const) {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
-	import { t } from '#lib/i18n.svelte.ts';
+	import { t, traduzirMensagem } from '#lib/i18n.svelte.ts';
 	import { abrirPrevia } from '#lib/ficha.svelte.ts';
 	import { formatarDia, formatarHora, formatarQuando, itensAtuais, proximoItem } from '#lib/cronograma.ts';
 	import { FASES } from '#lib/votacao.ts';
@@ -9,6 +9,7 @@
 	import { pendenciasDaDelegacao, pendenciasDaMesa } from '#lib/pendencias.ts';
 	import { FORMAS } from '#lib/sessao.ts';
 	import { meusComites, rotuloPapel, telaDoPapel } from '#lib/papeis.ts';
+	import { agrupar, TABELAS_SALA } from '#lib/sala-de-controle.ts';
 	import { dica } from '#lib/dica.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import TipoItem from '#lib/ui/TipoItem.svelte';
@@ -58,6 +59,10 @@
 			.filter((p) => p.comite_id !== data.minha?.comite_id)
 			.map((p) => ({ ...p, estado: data.comitesAoVivo.find((c) => c.comite_id === p.comite_id && c.sessao_id) }))
 	);
+	// Passo 107: o evento agora, para a secretaria: a mesma conta da Sala de controle.
+	const comitesDoEvento = $derived(data.eventoAgora?.sala.comites ?? []);
+	const precisamDeAjuda = $derived(agrupar(comitesDoEvento, agora.getTime() + diferenca).ajuda);
+	const NO_CARTAO = 3;
 	// Passo 35: a delegação atingida pela crise fica sem voz.
 	const impedida = $derived(semVoz(data.aoVivo?.incidentes ?? [], minhaDelegacao, agoraMs + diferenca));
 	// Passo 47: a ficha da nota, sem sair da Agora.
@@ -117,7 +122,7 @@
 
 <p class="rotulo">
 	{data.participacoes[0]?.evento_nome} · {formatarDia(new Date().toISOString())}
-	{#if data.aoVivo && data.minha?.comite_id}<AoVivo comiteId={data.minha.comite_id} bind:diferenca />{/if}
+	{#if data.aoVivo && data.minha?.comite_id}<AoVivo comiteId={data.minha.comite_id} bind:diferenca />{:else if data.eventoAgora}<AoVivo canais={[`secretaria:${data.eventoAgora.id}`]} tabelas={TABELAS_SALA} bind:diferenca />{/if}
 </p>
 <h1>{t('Agora')}</h1>
 
@@ -289,12 +294,32 @@
 	{#if data.secretaria}
 		<article class={['cartao', !data.papel && 'cartao--destaque']} aria-labelledby="c-secretaria">
 			<h2 id="c-secretaria">{t('Secretaria')}</h2>
+			{#if data.eventoAgora}
+				{@const emSessao = comitesDoEvento.filter((c) => c.numero !== null).length}
+				{@const crises = comitesDoEvento.filter((c) => c.crise).length}
+				{@const checkins = data.eventoAgora.sala.checkins_hoje}
+				<ul class="evento-agora">
+					<li><strong>{precisamDeAjuda.length}</strong> {precisamDeAjuda.length === 1 ? t('comitê precisa de ajuda') : t('comitês precisam de ajuda')}</li>
+					<li><strong>{emSessao}</strong> {emSessao === 1 ? t('comitê em sessão') : t('comitês em sessão')}</li>
+					<li><strong>{crises}</strong> {crises === 1 ? t('crise em curso') : t('crises em curso')}</li>
+					<li><strong>{checkins}</strong> {checkins === 1 ? t('check-in hoje') : t('check-ins hoje')}</li>
+				</ul>
+				{#if precisamDeAjuda.length}
+					<ul class="lista" aria-label={t('Precisam de ajuda')}>
+						{#each precisamDeAjuda.slice(0, NO_CARTAO) as { c, parado } (c.id)}
+							<li>
+								<span><strong>{c.sigla}</strong> <span class="detalhe">{parado.map(traduzirMensagem).join(' · ')}</span></span>
+								<a class="botao botao--secundario botao--pequeno" href={`/comite/${c.sigla}/sessao`} aria-label={t('Abrir {comite}', { comite: c.sigla })}>{t('Abrir')}</a>
+							</li>
+						{/each}
+						{#if precisamDeAjuda.length > NO_CARTAO}<li class="suave">{t('E mais {n}, na Sala de controle.', { n: precisamDeAjuda.length - NO_CARTAO })}</li>{/if}
+					</ul>
+				{/if}
+			{/if}
 			<div class="acoes">
-				<!-- Passo 73: a sala de controle primeiro. -->
-				<a class={['botao', data.papel && 'botao--pequeno']} href="/secretaria" {@attach dica(t('Todos os comitês ao vivo: onde a sessão está parada e o que espera a mesa.'))}>{t('Sala de controle')}</a>
+				<!-- Passo 107: só o que o menu não tem à mão; o resto está ao lado. -->
+				<a class={['botao', data.papel && 'botao--pequeno']} href="/secretaria" {@attach dica(t('Todos os comitês ao vivo: onde a sessão está parada e o que espera a mesa.'))}>{t('Abrir a Sala de controle')}</a>
 				<a class={['botao botao--secundario', data.papel && 'botao--pequeno']} href="/secretaria/checkin" {@attach dica(t('Registra a chegada dos participantes ao evento.'))}>{t('Check-in')}</a>
-				<a class={['botao botao--secundario', data.papel && 'botao--pequeno']} href="/secretaria/participantes" {@attach dica(t('Quem está no evento, com papéis e comitês.'))}>{t('Participantes')}</a>
-				{#if !data.papel}<a class="botao botao--secundario" href="/avisos" {@attach dica(t('Os avisos publicados para o evento.'))}>{t('Avisos')}</a>{/if}
 			</div>
 		</article>
 	{/if}

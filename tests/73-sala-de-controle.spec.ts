@@ -67,6 +67,16 @@ test('a sessão aberta e a nota parada aparecem no cartão sem recarregar, e o t
 	await expect(noGrupo(page, /^Em sessão/)).toHaveCount(0);
 	await expect(cartao(page)).toContainText('1 nota esperando');
 
+	// Passo 107: a Agora da secretaria diz quantos comitês precisam de ajuda, e quais. Outros testes
+	// mudam outros comitês ao mesmo tempo: este só entra na lista se couber nos três primeiros.
+	await page.goto('/');
+	const secretaria = page.getByRole('article', { name: 'Secretaria' });
+	await expect(secretaria.getByText(/comitês? precisa(m)? de ajuda/)).toBeVisible();
+	const parados = secretaria.getByRole('list', { name: 'Precisam de ajuda' });
+	await expect(parados).toContainText(/esperando há|esgotado|não está na chamada/);
+	await expect(parados.getByRole('link', { name: /^Abrir / }).first()).toHaveAttribute('href', /^\/comite\/.+\/sessao$/);
+	await secretaria.getByRole('link', { name: 'Abrir a Sala de controle' }).click();
+
 	// O cartão inteiro abre a sessão do comitê (o canto do cartão, longe dos botões).
 	await cartao(page).click({ position: { x: 8, y: 8 } });
 	await expect(page).toHaveURL(new RegExp(`/comite/${C.sigla}/sessao$`));

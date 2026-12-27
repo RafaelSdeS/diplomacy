@@ -419,6 +419,13 @@ main.main-sem-moldura {
 		border-radius: var(--raio);
 	}
 
+	/* Passo 107: uma linha entre as telas do comitê e as do evento. */
+	.navegacao .item-novo-grupo {
+		margin-top: 0.35rem;
+		padding-top: 0.35rem;
+		border-top: var(--linha);
+	}
+
 	.navegacao a[aria-current] {
 		background: var(--cor-marinho-suave);
 		box-shadow: inset 3px 0 0 var(--cor-fio-dourado);
@@ -570,6 +577,55 @@ main.main-sem-moldura {
 	.caminho:has(.voltar) .trilha {
 		display: none;
 	}
+}
+
+/* Passo 107: o menu "Conta" do cabeçalho. Fica na camada de cima, com as cores da página. */
+.menu-conta {
+	position: absolute;
+	inset: auto;
+	width: 16rem;
+	margin: 0;
+	padding: 0.5rem;
+	border: var(--linha);
+	border-radius: var(--raio);
+	background: var(--cor-fundo);
+	color: var(--cor-texto);
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.menu-conta-quem {
+	display: grid;
+	margin: 0 0 0.35rem;
+	padding: 0.35rem 0.6rem 0.6rem;
+	border-bottom: var(--linha);
+}
+
+.menu-conta > :is(a, button) {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.25rem 0.6rem;
+	border: 0;
+	border-radius: var(--raio);
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.menu-conta > :is(a, button):hover,
+.menu-conta > a[aria-current] {
+	background: var(--cor-marinho-suave);
+}
+
+.menu-conta > .menu-conta-sair {
+	margin-top: 0.35rem;
+	border-top: var(--linha);
+	border-radius: 0 0 var(--raio) var(--raio);
 }
 
 /* O que chegou: a contagem no menu e o aviso no canto. */

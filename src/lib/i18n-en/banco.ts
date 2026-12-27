@@ -265,6 +265,10 @@ export const EN_PADROES: [RegExp, string][] = [
 	[/^A emenda precisa de pelo menos (\d+) signatários\.$/, 'The amendment needs at least $1 signatories.'],
 	[/^A resposta à crise precisa de pelo menos (\d+) signatários\.$/, 'The crisis response needs at least $1 signatories.'],
 	[/^A não-confiança precisa de (\d+) assinaturas antes da votação\.$/, 'No confidence needs $1 signatures before the vote.'],
+	// Os motivos da Sala de controle, na Agora da secretaria (passo 107).
+	[/^Nota de crise esperando há (\d+) min$/, 'Crisis note waiting for $1 min'],
+	[/^Prazo da crise esgotado: (.+)$/, 'Crisis deadline passed: $1'],
+	[/^(.+) preside e não está na chamada$/, '$1 chairs but is not in the roll call'],
 	[/^O evento termina em (.+)\.$/, 'The event ends on $1.'],
 	[/^O documento já teve as (\d+) rodadas\.$/, 'The document has already had its $1 rounds.'],
 	[/^O informal-informal passaria de (\d+) minutos nesta sessão\.$/, 'The unmoderated caucus would exceed $1 minutes in this session.'],

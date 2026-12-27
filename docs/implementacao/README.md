@@ -120,7 +120,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [104](104-conduzir-a-coletiva.md) | A Coletiva começa pelo que está em andamento (planejado) | 17, 45 |
 | [105](105-consertos-do-visual.md) | Três consertos do visual (**pronto** em 27/12/2026) | 66, 78, 79, 86 |
 | [106](106-uma-linguagem-visual.md) | Uma linguagem visual (planejado) | 51, 67, 79, 95 |
-| [107](107-menu-conta-e-agora-da-secretaria.md) | O menu, o botão "Conta" e a Agora da secretaria (planejado) | 51, 73, 79, 84, 99 |
+| [107](107-menu-conta-e-agora-da-secretaria.md) | O menu, o botão "Conta" e a Agora da secretaria (**pronto** em 27/12/2026) | 51, 73, 79, 84, 99 |
 | [108](108-mensagens-e-documentos-sem-repeticao.md) | Mensagens e Documentos sem repetição (planejado) | 51, 81, 91, 106 |
 
 ## Melhorias depois da revisão

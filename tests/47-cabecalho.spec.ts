@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { contaDoTreino, isolado } from '../scripts/delegacoes.ts';
-import { clienteComo, comiteEmDebate, entrar, escolher, desfazerRapido, abrirAcao } from './ajuda.ts';
+import { abrirConta, clienteComo, comiteEmDebate, entrar, escolher, desfazerRapido, abrirAcao } from './ajuda.ts';
 
 // Passo 47 (item 8): o cabeçalho com ícones. Só a lupa e o sino ficam sem texto; no celular,
 // tema, idioma, Perfil e Sair ficam em "Mais". A conta é do comitê isolado 47: trocar o
@@ -56,6 +56,7 @@ test('a lupa e o sino têm nome; tema e idioma trocam na hora; Tab percorre tudo
 		// Passo 79: o cabeçalho cabe numa linha; Perfil, Sair, tema e idioma ficam em "Mais".
 		await expect(cabecalho.getByRole('button', { name: 'Sair', exact: true })).toBeHidden();
 		await expect(cabecalho.getByRole('link', { name: 'Perfil' })).toBeHidden();
+		await expect(cabecalho.getByRole('button', { name: 'Conta', exact: true })).toBeHidden();
 		expect((await cabecalho.boundingBox())!.height).toBeLessThan(60);
 		await expect(cabecalho.getByRole('button', { name: /^Usar o tema/ })).toBeHidden();
 		await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Mais', exact: true }).click();
@@ -63,26 +64,50 @@ test('a lupa e o sino têm nome; tema e idioma trocam na hora; Tab percorre tudo
 		await expect(page.locator('html')).toHaveAttribute('data-theme', /dark|light/);
 		return;
 	}
-	await cabecalho.getByRole('button', { name: /^Usar o tema/ }).click();
+	// Passo 107: Perfil, tema, idioma e Sair saem da frente, no botão "Conta".
+	await expect(cabecalho.getByRole('button', { name: /^(Sair|Usar o tema.*)$/ })).toHaveCount(0);
+	const conta = await abrirConta(page);
+	await expect(conta).toContainText('Uruguai');
+	await conta.getByRole('button', { name: /^Usar o tema/ }).click();
 	const tema = await page.locator('html').getAttribute('data-theme');
 	expect(tema).toMatch(/dark|light/);
-	await cabecalho.getByRole('button', { name: /^Usar o tema/ }).click();
+	await conta.getByRole('button', { name: /^Usar o tema/ }).click();
 	await expect(page.locator('html')).not.toHaveAttribute('data-theme', tema!);
+	for (const _ of [1, 2]) {
+		expect((await new AxeBuilder({ page }).include('header').analyze()).violations).toEqual([]);
+		await conta.getByRole('button', { name: /^Usar o tema/ }).click();
+	}
 
-	// Idioma: um clique troca o app inteiro, e outro volta.
-	await cabecalho.getByRole('button', { name: 'Switch the app to English' }).click();
-	await expect(cabecalho.getByRole('link', { name: 'Profile' })).toBeVisible();
-	await cabecalho.getByRole('button', { name: 'Mudar o app para português' }).click();
-	await expect(cabecalho.getByRole('link', { name: 'Perfil' })).toBeVisible();
+	// Idioma: um clique troca o app inteiro, e outro volta. A linha está na língua para onde leva.
+	const linhas = page.locator('#menu-conta');
+	await expect(conta.getByText('English')).toBeVisible();
+	await conta.getByRole('button', { name: 'Switch the app to English' }).click();
+	await expect(linhas.getByRole('link', { name: 'Profile' })).toBeVisible();
+	await linhas.getByRole('button', { name: 'Mudar o app para português' }).click();
+	await expect(linhas.getByRole('link', { name: 'Perfil' })).toBeVisible();
 
-	// Tab passa pela lupa, pelo sino, pelo tema, pelo idioma, pelo Perfil e pelo Sair.
+	// Esc fecha e devolve o foco; Tab passa pelo sino e chega a Conta, e dentro dela a Perfil e Sair.
+	await page.keyboard.press('Escape');
+	await expect(conta).toBeHidden();
+	const botao = cabecalho.getByRole('button', { name: 'Conta', exact: true });
+	await expect(botao).toBeFocused();
 	await cabecalho.getByRole('button', { name: 'Ir para…' }).focus();
 	const nomes: string[] = [];
-	for (let i = 0; i < 7; i++) {
-		await page.keyboard.press('Tab');
-		nomes.push(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent?.trim() ?? ''));
-	}
-	expect(nomes).toEqual(expect.arrayContaining(['Avisos', 'Perfil', 'Sair']));
+	const tab = async (vezes: number) => {
+		for (let i = 0; i < vezes; i++) {
+			await page.keyboard.press('Tab');
+			nomes.push(await page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.textContent?.trim() ?? ''));
+		}
+	};
+	for (let i = 0; i < 6 && nomes.at(-1) !== 'Conta'; i++) await tab(1);
+	expect(nomes).toEqual(expect.arrayContaining(['Avisos', 'Conta']));
+	await page.keyboard.press('Enter');
+	await expect(conta).toBeVisible();
+	await tab(4);
+	expect(nomes.slice(-4)).toEqual(['Perfil', expect.stringMatching(/^Usar o tema/), 'Switch the app to English', 'Sair']);
+	// Um clique fora também fecha.
+	await page.getByRole('heading', { level: 1 }).click();
+	await expect(conta).toBeHidden();
 	expect((await new AxeBuilder({ page }).include('header').analyze()).violations).toEqual([]);
 });
 
