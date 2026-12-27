@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import { contaDoTreino, isolado } from '../scripts/delegacoes.ts';
-import { clienteComo, entrar, sair, pedirSaida, abrirAcao } from './ajuda.ts';
+import { clienteComo, entrar, irPeloMenu, sair, pedirSaida, abrirAcao } from './ajuda.ts';
 
 // Passo 44: num aparelho compartilhado, uma conta nunca vê o que outra leu; sair apaga
 // tudo; o cache offline vale 12 horas e nunca guarda o que é sensível.
@@ -42,6 +42,20 @@ const guardadas = (page: Page) =>
 	});
 
 const sairPeloMenu = pedirSaida;
+
+test('a Agora recarregada no meio da saída leva ao login, não à apresentação', async ({ browser }) => {
+	const page = await (await aparelho(browser)).newPage();
+	await entrar(page, PARAGUAI);
+	await page.goto('/cronograma');
+	await expect(page.getByRole('heading', { level: 1, name: 'Cronograma' })).toBeVisible();
+	// A sessão acaba antes de o app sair da tela, e a próxima leitura é a da Agora.
+	await page.evaluate(() => Object.keys(localStorage).filter((k) => k.endsWith('-auth-token')).forEach((k) => localStorage.removeItem(k)));
+	await irPeloMenu(page, 'Agora');
+	await expect(page).toHaveURL(/\/entrar$/);
+	// Quem chega sem conta continua vendo a apresentação.
+	await page.goto('/');
+	await expect(page).toHaveURL(/\/conheca$/);
+});
 
 test('sair apaga os dados da conta; quem entra depois, sem rede, não vê nada dela', async ({ browser }) => {
 	const contexto = await aparelho(browser);

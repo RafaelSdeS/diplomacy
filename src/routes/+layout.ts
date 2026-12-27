@@ -14,6 +14,10 @@ const ehPublica = (caminho: string) => PUBLICAS.has(caminho) || caminho.startsWi
 // autenticador (o banco recusa os poderes da secretaria sem ele).
 const DA_SECRETARIA = /^\/(secretaria(?!\/duas-etapas)|imprimir\/(crachas|certificados|arquivo))(\/|$)/;
 
+// Quem acabou de sair vai ao login, não à apresentação: um aviso ao vivo que recarrega a Agora no
+// meio da saída passaria na frente do `goto('/entrar')`.
+let tinhaSessao = false;
+
 export const load: LayoutLoad = async ({ url, depends }) => {
 	depends('app:sessao');
 	const publica = ehPublica(url.pathname);
@@ -23,12 +27,14 @@ export const load: LayoutLoad = async ({ url, depends }) => {
 	} = await supabase.auth.getSession();
 
 	if (!session) {
+		if (url.pathname === '/entrar') tinhaSessao = false;
 		// Passo 85: o endereço do app, sem sessão, abre a apresentação. Um link de e-mail vencido ou
 		// um login do Google recusado também volta ao "/", com o erro no endereço: esse segue para entrar.
-		if (url.pathname === '/' && !/[?#&]error=/.test(location.href)) redirect(307, '/conheca');
+		if (url.pathname === '/' && !tinhaSessao && !/[?#&]error=/.test(location.href)) redirect(307, '/conheca');
 		if (!publica) redirect(307, '/entrar');
 		return { usuario: null, nome: null, participacoes: [], duasEtapas: false };
 	}
+	tinhaSessao = true;
 	if (url.pathname === '/entrar') redirect(307, '/');
 
 	const { participacoes, nome, idioma } = await carregarConta(session.user);
