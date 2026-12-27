@@ -5,17 +5,21 @@
 	import { t } from '#lib/i18n.svelte.ts';
 	import { ehDaMesa } from '#lib/papeis.ts';
 	import { goto } from '$app/navigation';
-	import { bureauPreside, quemFalaASeguir, SITUACAO_PONTO } from '#lib/sessao.ts';
+	import { bureauPreside, momentoDoDebate, quemFalaASeguir, SITUACAO_PONTO } from '#lib/sessao.ts';
 	import { Acoes } from '#lib/acoes.svelte.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
 	import { manterTelaAcesa } from '#lib/aparelho.ts';
 	import { dica } from '#lib/dica.ts';
+	import { MediaQuery } from 'svelte/reactivity';
+	import { esperaASala, listaEsgotada, momentoDoPainel } from '#lib/momento-do-painel.ts';
+	import LinhaDoComite from '#lib/ui/LinhaDoComite.svelte';
+	import FaseDeAcao from './FaseDeAcao.svelte';
 	import AlertaCrise from '#lib/ui/AlertaCrise.svelte';
 	import MinhaSessao from '#lib/ui/MinhaSessao.svelte';
 	import { TABELAS_SESSAO } from '#lib/tempo-real.ts';
-	import { listaAtiva, proximoDaLista } from '#lib/votacao.ts';
+	import { ETAPAS, listaAtiva, proximoDaLista } from '#lib/votacao.ts';
 	import BarraDaMesa from './BarraDaMesa.svelte';
 	import ColunaFila from './ColunaFila.svelte';
 	import ColunaPalavra from './ColunaPalavra.svelte';
@@ -69,6 +73,26 @@
 		const relogio = setInterval(() => (agora = Date.now()), 1000);
 		return () => clearInterval(relogio);
 	});
+	// Passo 101: o centro muda com o momento da sessão.
+	const daMesa = $derived(bureauPreside(data.fase, data.estado?.mesa_assumiu, sessao?.presidencia?.id));
+	const naPausa = $derived(!!data.estado && momentoDoDebate(data.estado, agora + diferenca) === 'pausa');
+	const daSala = $derived(data.projetos.filter(esperaASala));
+	const momento = $derived(
+		momentoDoPainel({ fase: data.fase, votando, emDiscussao: !!emDiscussao, pausa: naPausa, projeto: ehMesa && daSala.length > 0 })
+	);
+	const pontosAbertos = $derived((sessao?.pontos ?? []).filter((p) => !['aceito', 'recusado', 'retirado'].includes(p.status)));
+	// Passo 29: com uma delegação presidindo, a mesa aprova antes, e a presidência só vê o aprovado.
+	const paraJulgar = $derived(pontosAbertos.filter((p) => p.status === 'aberto' && p.aprovado_bureau == null));
+	const paraConceder = $derived(daMesa ? pontosAbertos : pontosAbertos.filter((p) => p.status !== 'aberto' || p.aprovado_bureau));
+	// Até dois pedidos abertos. No meio de uma fala, só a contagem: os botões do palco não saem do lugar.
+	const doisPedidos = $derived(paraConceder.filter((p) => p.status === 'aberto').slice(0, 2));
+	const naFaixa = $derived((momento === 'debate' || momento === 'plenaria') && !data.estado?.orador ? doisPedidos : []);
+	// Com os pedidos ou o projeto no centro, o palco encolhe, e a última votação dá o lugar.
+	const centroOcupado = $derived(momento === 'acao' || naFaixa.length > 0);
+	let paraDecidir = $state<ParaDecidir>();
+	const fimDaEtapa = $derived(data.estado?.etapa_plenaria !== 'discursos' || (listaEsgotada(lista) && !data.estado?.orador));
+	// No celular, o palco vem primeiro, e a barra da sessão desce.
+	const celular = new MediaQuery('max-width: 1023px');
 	// Passo 59: acabada a presidência (fim da sessão ou não-confiança), a delegação volta à sessão.
 	let presidia = untrack(() => data.podePresidir);
 	$effect(() => {
@@ -145,9 +169,7 @@
 				>{:else if sessao}<span class="painel-quem">{' · '}{t('Mesa')}</span>{/if}
 		</h1>
 	</div>
-	{#if (data.podePresidir || ehMesa) && data.estado && sessao}
-		<BarraDaMesa {data} estado={data.estado} {sessao} {tela} {ehMesa} instante={agora + diferenca} />
-	{/if}
+	{#if !celular.current}{@render barra()}{/if}
 </div>
 
 {#if !data.podePresidir && !ehMesa}
@@ -198,6 +220,27 @@
 		<p class="erro" role="alert">{tela.erro}</p>
 	{/if}
 
+	<!-- Passo 101: o que fazer agora e o que vem depois, com a passagem de etapa da plenária ao lado. -->
+	{#if data.podePresidir && !votando}
+		{@const proxima = data.fase === 'plenaria' && ehMesa && ETAPAS[data.estado.etapa_plenaria].proxima}
+		<div class="agora-painel">
+			<LinhaDoComite recolhida frase sigla={data.comite.sigla} estado={data.estado} papel={daMesa ? 'mesa' : 'presidencia'} ordem={data.ordem} topicos={data.comite.topicos} />
+			{#if proxima}
+				<button
+					class={['botao', !fimDaEtapa && 'botao--secundario']}
+					type="button"
+					{@attach dica(t('Avança a plenária de abertura para a próxima etapa.'))}
+					onclick={(e) => {
+						// O botão troca de texto ("Passar à moção..."): solto o foco para um Enter,
+						// o atalho de dar a palavra, não avançar a plenária por engano.
+						e.currentTarget.blur();
+						void rpc('avancar_plenaria', { p_comite: comite });
+					}}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {proxima}</button
+				>
+			{/if}
+		</div>
+	{/if}
+
 	<!-- Passo 62: a crise é uma faixa acima das colunas; "Com a palavra" fica sempre à vista. -->
 	<AlertaCrise compacta incidentes={data.incidentes} {diferenca} />
 	<!-- Passo 76: as delegações à esquerda e um palco no centro. Com a votação aberta, ninguém fala:
@@ -206,7 +249,13 @@
 		<div class="painel-coluna">
 			<!-- Passo 59: com a delegação da vez conduzindo, a mesa é só bureau. -->
 			{#if !data.podePresidir}{@render bureau(data.estado)}{/if}
-			<ParaDecidir {data} {sessao} {tela} {ehMesa} />
+			{#if !celular.current || !data.podePresidir}{@render decidir(sessao)}{/if}
+			{#if momento === 'acao'}
+				<section class="cartao cartao--destaque" aria-labelledby="t-acao">
+					<h2 id="t-acao">{t('Fase de ação')}</h2>
+					<FaseDeAcao {data} projetos={daSala} {tela} centro />
+				</section>
+			{/if}
 			{#if data.podePresidir && !votando}
 				<ColunaPalavra
 					{data}
@@ -224,10 +273,19 @@
 					{seguinte}
 					proximos={porLista || daLista ? [] : proximos}
 					{lista}
-					emDiscussao={!!emDiscussao}
+					{emDiscussao}
+					{momento}
+					menor={centroOcupado}
+					pedidos={doisPedidos}
+					total={paraConceder.length}
+					verTodos={() => paraDecidir?.verTodos()}
+					verPonto={(id) => paraDecidir?.verPonto(id)}
 				/>
 			{/if}
-			<Votacao {data} {sessao} {tela} {ehMesa} />
+			<!-- No celular, o que decidir vem depois do palco, ou da votação aberta. -->
+			{#if celular.current && data.podePresidir && !votando}{@render decidir(sessao)}{/if}
+			{#if !centroOcupado}<Votacao {data} {sessao} {tela} {ehMesa} />{/if}
+			{#if celular.current && votando}{@render decidir(sessao)}{/if}
 		</div>
 		{#if data.podePresidir && !votando}
 			<div class="painel-delegacoes">
@@ -246,7 +304,29 @@
 			</div>
 		{/if}
 	</div>
+	{#if celular.current}{@render barra()}{/if}
 {/if}
+
+{#snippet barra()}
+	{#if (data.podePresidir || ehMesa) && data.estado && sessao}
+		<BarraDaMesa {data} estado={data.estado} {sessao} {tela} {ehMesa} instante={agora + diferenca} />
+	{/if}
+{/snippet}
+
+{#snippet decidir(sessao: NonNullable<NonNullable<typeof data.estado>['sessao']>)}
+	<ParaDecidir
+		bind:this={paraDecidir}
+		{data}
+		{sessao}
+		{tela}
+		{ehMesa}
+		presidePeloBureau={daMesa}
+		{paraJulgar}
+		{paraConceder}
+		abertos={naFaixa}
+		projetosNoCentro={momento === 'acao'}
+	/>
+{/snippet}
 
 <!-- Passo 80: a mesa acompanha a sessão daqui, com o palco que as delegações veem. -->
 {#snippet bureau(estado: NonNullable<typeof data.estado>)}

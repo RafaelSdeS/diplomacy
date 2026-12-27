@@ -1,29 +1,27 @@
 <script lang="ts">
 	import Siren from '@lucide/svelte/icons/siren';
-	import X from '@lucide/svelte/icons/x';
-	import Vote from '@lucide/svelte/icons/vote';
 	import UserCheck from '@lucide/svelte/icons/user-check';
 	import ScrollText from '@lucide/svelte/icons/scroll-text';
 	import Hand from '@lucide/svelte/icons/hand';
 	import ClipboardList from '@lucide/svelte/icons/clipboard-list';
 	import Check from '@lucide/svelte/icons/check';
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	// O que espera uma decisão: pontos e moções, o bureau, as chegadas e os projetos de
-	// resolução, cada um num modal, e a ficha de cada pedido.
+	// resolução. Passo 101: sem ninguém falando, os pedidos ficam abertos; o resto abre num modal.
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Acoes } from '#lib/acoes.svelte.ts';
-	import { contador } from '#lib/contador.ts';
 	import { dica } from '#lib/dica.ts';
-	import { nomeDoDocumento, situacaoDoDocumento } from '#lib/formatacao.ts';
-	import { bureauPreside, descreverPonto, ehPonto, MOCOES_COM_LISTA, type TipoPonto } from '#lib/sessao.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { assinaturasDesconfianca } from '#lib/votacao.ts';
+	import { esperaASala } from '#lib/momento-do-painel.ts';
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
 	import FichaPonto from '#lib/ui/FichaPonto.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
 	import TextoEmDebate from '#lib/ui/TextoEmDebate.svelte';
+	import AcoesDoPedido from './AcoesDoPedido.svelte';
+	import FaseDeAcao from './FaseDeAcao.svelte';
+	import Pedidos, { type Ponto } from './Pedidos.svelte';
 	import type { PageData } from './$types';
 
 	type Props = {
@@ -31,40 +29,38 @@
 		sessao: NonNullable<NonNullable<PageData['estado']>['sessao']>;
 		tela: Acoes;
 		ehMesa: boolean;
+		/** A mesa preside: ela mesma concede, sem julgar antes (passo 29). */
+		presidePeloBureau: boolean;
+		paraJulgar: Ponto[];
+		paraConceder: Ponto[];
+		/** Os pedidos abertos na faixa, até dois; vazio, só a contagem. */
+		abertos: Ponto[];
+		/** Os projetos que esperam a sala já estão no centro. */
+		projetosNoCentro: boolean;
 	};
-	let { data, sessao, tela, ehMesa }: Props = $props();
+	let { data, sessao, tela, ehMesa, presidePeloBureau, paraJulgar, paraConceder, abertos, projetosNoCentro }: Props = $props();
 	const comite = $derived(data.comite.id);
-	const votacao = $derived(data.votacao);
-
-	const pontosAbertos = $derived(sessao.pontos.filter((p) => !['aceito', 'recusado', 'retirado'].includes(p.status)));
-	// Passo 29: com uma delegação presidindo, o bureau aprova antes e a presidência só vê o aprovado.
-	const presidePeloBureau = $derived(bureauPreside(data.fase, data.estado?.mesa_assumiu, sessao.presidencia?.id));
-	const paraJulgar = $derived(pontosAbertos.filter((p) => p.status === 'aberto' && p.aprovado_bureau == null));
-	const paraConceder = $derived(
-		presidePeloBureau ? pontosAbertos : pontosAbertos.filter((p) => p.status !== 'aberto' || p.aprovado_bureau)
-	);
 	const notas = $derived(data.crise?.notas.length ?? 0);
-	let motivo = $state<Record<string, string>>({});
+	const comProjetos = $derived(projetosNoCentro ? data.projetos.some((p) => !esperaASala(p)) : data.projetos.length > 0);
 	// Passo 47: a ficha do ponto, aberta pelo nome, sem mudar a URL.
 	let pontoVisto = $state<string | null>(null);
 	const pontoDaFicha = $derived(sessao.pontos.find((p) => p.id === pontoVisto));
-	const julgar = (ponto: string, emOrdem: boolean) =>
-		tela.rpc('julgar_ponto', { p_ponto: ponto, p_em_ordem: emOrdem, p_motivo: emOrdem ? undefined : motivo[ponto] || undefined });
 	let modalPontos = $state<Modal>();
 	let modalBureau = $state<Modal>();
 	let modalChegadas = $state<Modal>();
 	let modalProjetos = $state<Modal>();
+	/** O palco também abre a lista inteira e a ficha, na pausa. */
+	export const verTodos = () => modalPontos?.abrir();
+	export const verPonto = (id: string) => (pontoVisto = id);
 	// Passo 64: o projeto na fase de ação leva até aqui com ?projetos, e a lista já abre. Só ao
 	// entrar na tela: num $effect, cada evento ao vivo reabria a lista já fechada.
 	onMount(() => {
-		if (page.url.searchParams.has('projetos')) modalProjetos?.abrir();
+		if (page.url.searchParams.has('projetos') && !projetosNoCentro) modalProjetos?.abrir();
 	});
 	// Passo 51 (lote 1): uma ação dentro do modal fecha ele e volta ao painel (a ficha, não).
 	const fecharAoAgir = (m: Modal | undefined) => (e: MouseEvent) => {
 		if ((e.target as Element).closest('button:not(.abre-ficha)')) setTimeout(() => m?.fechar(), 400);
 	};
-	// A divisão da questão: as operativas marcadas para votar em separado.
-	let parte = $state<string[]>([]);
 	// Abrir, encerrar e aceitar quem chegou depois (passo 21).
 	const confirmarPresenca = (delegacao: string) =>
 		tela.executar(supabase.from('presenca').upsert({ sessao_id: sessao.id, comite_id: comite, delegacao_id: delegacao }));
@@ -85,24 +81,42 @@
 						>
 					</li>
 				{/if}
-				{#if data.projetos.length}<li>{@render botaoProjetos()}</li>{/if}
+				{#if comProjetos}<li>{@render botaoProjetos()}</li>{/if}
 				{#if !paraJulgar.length && !sessao.avisos.length && !notas}<li class="suave">{t('Nada espera a mesa agora.')}</li>{/if}
 				{#if data.texto}<li><TextoEmDebate texto={data.texto} /></li>{/if}
 			</ul>
 		</section>
 	</div>
 {:else}
+{#if abertos.length}
+	<!-- Passo 101: sem ninguém falando, os pedidos ficam abertos, com a decisão à mão. -->
+	<section class="cartao cartao--destaque pedidos-abertos" aria-labelledby="t-pedidos">
+		<div class="pedidos-topo">
+			<h2 id="t-pedidos">{t('Pontos e moções')}</h2>
+			{#if paraConceder.length > abertos.length}
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={verTodos} {@attach dica(t('Os pedidos das delegações para aceitar, votar ou recusar.'))}
+					>{t('Ver todos ({n})', { n: paraConceder.length })}</button
+				>
+			{/if}
+		</div>
+		<Pedidos {data} pontos={abertos} {tela} vazio="" aoVer={verPonto} />
+	</section>
+{/if}
 <!-- Passo 51 (lote 1): o que espera uma decisão vira contagem; cada uma abre um modal no centro.
-	 Passo 76: uma faixa acima do palco. Com zero, o botão some (menos pontos e moções, a entrada de sempre). -->
+	 Passo 76: uma faixa acima do palco. Com zero, o botão some, menos o dos pontos e moções: um pedido
+	 que chega no meio da fala não pode criar a faixa e empurrar os botões do palco (passo 101). -->
+{#if !abertos.length || (ehMesa && ((!presidePeloBureau && paraJulgar.length) || sessao.avisos.length || comProjetos)) || data.texto}
 <section class="para-decidir" aria-labelledby="t-para-decidir">
 	<h2 id="t-para-decidir">{t('Para decidir')}</h2>
 	<ul class="lista">
-		<li>
-			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalPontos?.abrir()}
-				{@attach dica(t('Os pedidos das delegações para aceitar, votar ou recusar.'))}
-				><Hand aria-hidden="true" size={16} strokeWidth={1.75} /> <span>{t('Pontos e moções')}</span><span class={['selo', paraConceder.length && 'selo--alerta']}>{paraConceder.length}</span></button
-			>
-		</li>
+		{#if !abertos.length}
+			<li>
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={verTodos}
+					{@attach dica(t('Os pedidos das delegações para aceitar, votar ou recusar.'))}
+					><Hand aria-hidden="true" size={16} strokeWidth={1.75} /> <span>{t('Pontos e moções')}</span><span class={['selo', paraConceder.length && 'selo--alerta']}>{paraConceder.length}</span></button
+				>
+			</li>
+		{/if}
 		{#if ehMesa && !presidePeloBureau && paraJulgar.length}
 			<li>
 				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalBureau?.abrir()}
@@ -119,11 +133,12 @@
 				>
 			</li>
 		{/if}
-		{#if ehMesa && data.projetos.length}<li>{@render botaoProjetos()}</li>{/if}
+		{#if ehMesa && comProjetos}<li>{@render botaoProjetos()}</li>{/if}
 		<!-- Passo 93: o texto que a sala debate, e as propostas com consenso, que esperam quem preside. -->
 		{#if data.texto}<li><TextoEmDebate texto={data.texto} decide /></li>{/if}
 	</ul>
 </section>
+{/if}
 {/if}
 
 <Modal bind:this={modalPontos} nome={t('Pontos e moções')} classe="modal-acao modal-painel">
@@ -133,24 +148,7 @@
 		<section class="cartao" aria-labelledby="t-pontos">
 			<h2 id="t-pontos">{t('Pontos e moções')}</h2>
 			{#if !presidePeloBureau}<p class="suave">{t('A presidência concede os pedidos que a mesa aprovou.')}</p>{/if}
-			<ul class="lista">
-				{#each paraConceder as ponto (ponto.id)}
-					<li>
-						<span>
-							<button class="abre-ficha" type="button" onclick={() => (pontoVisto = ponto.id)} {@attach dica(t('Ver os detalhes deste pedido.'))}>{descreverPonto(ponto)}</button>
-							{#if ponto.aprovado_bureau && ponto.status === 'aberto'}<span class="selo selo--ok">{t('Aprovado pela mesa')}</span>{/if}
-							<span class="detalhe"
-								>{ponto.delegacao?.nome}{ponto.detalhe ? ` · ${ponto.detalhe}` : ''}{ponto.tipo === 'voto_desconfianca'
-									? ` · ${t('{n} de {total} assinaturas', { n: ponto.assinaturas.length, total: assinaturasDesconfianca(data.regras.assinaturas_desconfianca_fracao, data.delegacoes) })}`
-									: ''}</span
-							>
-						</span>
-						<span class="acoes">{@render concederPonto(ponto)}</span>
-					</li>
-				{:else}
-					<li class="suave">{t('Nenhum ponto ou moção.')}</li>
-				{/each}
-			</ul>
+			<Pedidos {data} pontos={paraConceder} {tela} vazio={t('Nenhum ponto ou moção.')} aoVer={verPonto} />
 		</section>
 	</div>
 	<div class="acoes"><button class="botao botao--secundario" type="button" onclick={() => modalPontos?.fechar()}>{t('Fechar')}</button></div>
@@ -178,72 +176,7 @@
 	<div onclick={fecharAoAgir(modalProjetos)}>
 		<section class="cartao" aria-labelledby="t-projetos">
 			<h2 id="t-projetos">{t('Projetos de resolução')}</h2>
-			<ul class="lista">
-				{#each data.projetos as p (p.id)}
-					<li>
-						<span>
-							{nomeDoDocumento(p)}
-							<span class="detalhe">
-								<span class="selo {situacaoDoDocumento(p).selo}">{situacaoDoDocumento(p).rotulo}</span>
-								{#if p.status === 'aprovado_mesa'}
-									<!-- Passo 63: no projeto da sala, ninguém escolhe antes; o consenso vem primeiro. -->
-									· {p.aprovacao === 'consenso'
-										? t('os signatários pedem consenso')
-										: p.aprovacao === 'votacao'
-											? t('os signatários pedem votação')
-											: t('pergunte se alguma delegação se opõe: sem objeção, consenso; com objeção, votação')}
-								{/if}
-							</span>
-						</span>
-						{#if p.status === 'aprovado_mesa' || (p.status === 'em_votacao' && !votacao?.aberta)}
-							<span class="acoes">
-								{#if p.status === 'aprovado_mesa'}
-									<button
-										class="botao botao--pequeno"
-										type="button"
-										aria-label={`Aprovar por consenso: ${nomeDoDocumento(p)}`}
-										{@attach dica(t('Sem objeção na sala, o projeto é aprovado sem votação.'))}
-										onclick={() => tela.rpc('aprovar_por_consenso', { p_documento: p.id })}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aprovar por consenso')}</button
-									>
-									<button
-										class="botao botao--secundario botao--pequeno"
-										type="button"
-										aria-label={`Iniciar a votação (sala fechada): ${nomeDoDocumento(p)}`}
-										{@attach dica(t('Fecha a sala para votar; dá para dividir a questão antes.'))}
-										onclick={() => tela.rpc('iniciar_votacao_projeto', { p_documento: p.id })}><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Iniciar a votação')}</button
-									>
-								{/if}
-								<button
-									class={['botao botao--pequeno', p.status === 'aprovado_mesa' && 'botao--secundario']}
-									type="button"
-									aria-label={`Abrir a votação: ${nomeDoDocumento(p)}`}
-									{@attach dica(t('As delegações votam o projeto inteiro agora.'))}
-									onclick={() => tela.rpc('abrir_votacao_projeto', { p_documento: p.id })}
-									><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {p.status === 'em_votacao' ? t('Abrir a votação final') : t('Abrir votação')}</button
-								>
-							</span>
-						{/if}
-					</li>
-					{#if p.status === 'em_votacao' && !votacao?.aberta}
-						{@const ops = data.operativas.filter((o) => o.documento_id === p.id)}
-						<li>
-							<fieldset class="opcoes">
-								<legend>{t('Divisão da questão: operativas votadas em separado')}</legend>
-								{#each ops as o, i (o.id)}
-									<label class="opcao"><input type="checkbox" value={o.id} bind:group={parte} /> {i + 1}. {o.texto}</label>
-								{/each}
-								<button
-									class="botao botao--secundario botao--pequeno"
-									type="button"
-									{@attach dica(parte.length ? t('As delegações votam só as operativas marcadas.') : t('Marque as operativas desta parte primeiro.'), !parte.length)}
-									onclick={() => tela.rpc('abrir_votacao_parte', { p_documento: p.id, p_clausulas: parte }).then(() => (parte = []))}
-									><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Votar esta parte')}</button
-								>
-							</fieldset>
-						</li>
-					{/if}
-				{/each}
-			</ul>
+			<FaseDeAcao {data} projetos={data.projetos} {tela} />
 		</section>
 	</div>
 	<div class="acoes"><button class="botao botao--secundario" type="button" onclick={() => modalProjetos?.fechar()}>{t('Fechar')}</button></div>
@@ -259,19 +192,7 @@
 {#snippet pedidosDoBureau()}
 	<section class="cartao cartao--destaque" aria-labelledby="t-julgar">
 		<h2 id="t-julgar">{t('Pedidos para a mesa aprovar')}</h2>
-		<ul class="lista">
-			{#each paraJulgar as ponto (ponto.id)}
-				<li>
-					<span
-						><button class="abre-ficha" type="button" onclick={() => (pontoVisto = ponto.id)} {@attach dica(t('Ver os detalhes deste pedido.'))}>{descreverPonto(ponto)}</button>
-						<span class="detalhe">{ponto.delegacao?.nome}{ponto.detalhe ? ` · ${ponto.detalhe}` : ''}</span></span
-					>
-					<span class="acoes">{@render julgarPonto(ponto)}</span>
-				</li>
-			{:else}
-				<li class="suave">{t('Nenhum pedido esperando a mesa.')}</li>
-			{/each}
-		</ul>
+		<Pedidos {data} pontos={paraJulgar} {tela} julga vazio={t('Nenhum pedido esperando a mesa.')} aoVer={verPonto} />
 	</section>
 {/snippet}
 
@@ -297,84 +218,11 @@
 	</section>
 {/snippet}
 
-{#snippet julgarPonto(ponto: (typeof paraJulgar)[number])}
-	{@const nome = descreverPonto(ponto)}
-	<button
-		class="botao botao--pequeno"
-		type="button"
-		aria-label={t('Em ordem: {pedido}, {delegacao}', { pedido: nome, delegacao: ponto.delegacao?.nome ?? '' })}
-		{@attach dica(t('O pedido segue para a presidência conceder.'))}
-		onclick={() => julgar(ponto.id, true)}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Em ordem')}</button
-	>
-	<input
-		class="motivo"
-		maxlength="200"
-		placeholder={t('Motivo (opcional)')}
-		aria-label={t('Motivo da recusa: {pedido}', { pedido: nome })}
-		bind:value={motivo[ponto.id]} {@attach contador(motivo[ponto.id])}
-	/>
-	<button
-		class="botao botao--secundario botao--pequeno"
-		type="button"
-		aria-label={t('Fora de ordem: {pedido}, {delegacao}', { pedido: nome, delegacao: ponto.delegacao?.nome ?? '' })}
-		{@attach dica(t('Recusa o pedido, com o motivo ao lado, se houver.'))}
-		onclick={() => julgar(ponto.id, false)}><X aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Fora de ordem')}</button
-	>
-{/snippet}
-
-{#snippet concederPonto(ponto: (typeof paraConceder)[number])}
-	{@const nome = descreverPonto(ponto)}
-	{#if ponto.tipo === 'votacao_nominal' && ponto.status === 'aberto'}
-		<button
-			class="botao botao--pequeno"
-			type="button"
-			aria-label={`Reconhecer: ${nome}`}
-			{@attach dica(t('A votação seguinte será nominal, com chamada em ordem alfabética.'))}
-			onclick={() => tela.rpc('responder_ponto', { p_ponto: ponto.id, p_status: 'aceito' })}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Reconhecer')}</button
-		>
-	{:else if ehPonto(ponto.tipo)}
-		<button
-			class="botao botao--pequeno"
-			type="button"
-			aria-label={`Aceitar: ${nome}, ${ponto.delegacao?.nome}`}
-			{@attach dica(t('Concede o ponto, e a delegação é atendida agora.'))}
-			onclick={() => tela.rpc('responder_ponto', { p_ponto: ponto.id, p_status: 'aceito' })}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aceitar')}</button
-		>
-	{:else if ponto.status !== 'em_votacao'}
-		{#if ponto.status === 'aberto' && MOCOES_COM_LISTA.includes(ponto.tipo as TipoPonto)}
-			<button
-				class="botao botao--pequeno"
-				type="button"
-				aria-label={`Abrir lista especial: ${nome}`}
-				{@attach dica(t('Abre a lista com até 2 discursos a favor e 2 contra.'))}
-				onclick={() => tela.rpc('abrir_lista_especial', { p_ponto: ponto.id })}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir lista especial')}</button
-			>
-		{/if}
-		<button
-			class="botao botao--pequeno"
-			type="button"
-			aria-label={`Votar: ${nome}`}
-			{@attach dica(t('A sala vota esta moção agora.'))}
-			onclick={() => tela.rpc('abrir_votacao', { p_ponto: ponto.id })}><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Votar')}</button
-		>
-	{/if}
-	{#if ponto.status !== 'em_votacao'}
-		<button
-			class="botao botao--secundario botao--pequeno"
-			type="button"
-			aria-label={`${ehPonto(ponto.tipo) ? t('Recusar') : t('Fora de ordem')}: ${nome}, ${ponto.delegacao?.nome}`}
-			{@attach dica(t('A presidência não concede o pedido.'))}
-			onclick={() => tela.rpc('responder_ponto', { p_ponto: ponto.id, p_status: 'recusado' })}
-			><X aria-hidden="true" size={16} strokeWidth={1.75} /> {ehPonto(ponto.tipo) ? t('Recusar') : t('Fora de ordem')}</button
-		>
-	{/if}
-{/snippet}
-
-{#snippet acoesDaFicha(ponto: (typeof paraConceder)[number])}
+{#snippet acoesDaFicha(ponto: Ponto)}
 	{#if ehMesa && !presidePeloBureau && paraJulgar.some((p) => p.id === ponto.id)}
-		{@render julgarPonto(ponto)}
+		<AcoesDoPedido {ponto} julga {tela} />
 	{:else if paraConceder.some((p) => p.id === ponto.id)}
-		{@render concederPonto(ponto)}
+		<AcoesDoPedido {ponto} {tela} />
 	{/if}
 {/snippet}
 

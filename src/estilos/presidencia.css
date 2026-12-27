@@ -319,6 +319,92 @@ button.delegacao-linha,
 	line-height: 1.1;
 }
 
+/* Passo 101: o que fazer agora, e o botão que passa de etapa na plenária. */
+.agora-painel {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem 1rem;
+	margin-bottom: 0.75rem;
+}
+
+.agora-painel > .linha-comite {
+	flex: 1 1 20rem;
+	min-width: 0;
+	margin: 0;
+}
+
+/* A linha inteira na letra pequena: na plenária, a frase é comprida, e a altura é do palco. */
+.agora-painel .linha-comite {
+	padding-block: 0.4rem;
+	font-size: var(--letra-p);
+}
+
+.linha-comite-frase {
+	margin-left: 0.75rem;
+}
+
+.palco-mocao {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 0.35rem 1rem;
+}
+
+/* Os pedidos abertos, acima do palco ou na pausa: uma linha cada. */
+.palco-pedidos {
+	flex-basis: 100%;
+	text-align: left;
+}
+
+.painel :is(.pedidos-abertos, .palco-pedidos) .lista {
+	margin: 0;
+}
+
+.painel :is(.pedidos-abertos, .palco-pedidos) .lista li {
+	padding-block: 0.2rem;
+}
+
+/* Com pedidos, a pergunta, a contagem e o fim da pausa cabem numa linha, em cima deles. */
+.palco-pausa:has(.palco-pedidos) .palco-nome {
+	flex-basis: auto;
+	font-size: 1.75rem;
+}
+
+.palco-pausa:has(.palco-pedidos) .palco-contagem {
+	font-size: 1.75rem;
+}
+
+.painel section:has(> #t-acao) .lista {
+	margin-bottom: 0;
+}
+
+.pedidos-topo {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem 1rem;
+}
+
+.painel .pedidos-topo h2 {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+@media (min-width: 1024px) {
+	.painel :is(.pedidos-abertos, .palco-pedidos) .lista .detalhe {
+		display: inline;
+		margin-left: 0.5rem;
+	}
+}
+
+/* Com os pedidos ou o projeto no centro, o palco fica menor, embaixo. */
+.palco--menor .cronometro--grande .cronometro-tempo {
+	font-size: 3rem;
+}
+
 /* Três botões do mesmo tamanho: o nome do país muda, e o botão não sai do lugar. */
 .palco-acoes {
 	display: grid;
@@ -336,6 +422,23 @@ button.delegacao-linha,
 	justify-content: center;
 	min-height: 3.25rem;
 	font-size: var(--letra-m);
+}
+
+@media (max-width: 1023px) {
+	.palco-acoes.presa-ao-pe {
+		grid-template-columns: auto auto minmax(0, 1fr);
+		gap: 0.4rem;
+		width: auto;
+	}
+
+	.palco-acoes.presa-ao-pe .botao {
+		flex-direction: column;
+		gap: 0.1rem;
+		min-height: 3.25rem;
+		padding: 0.25rem 0.6rem;
+		font-size: var(--letra-p);
+		line-height: 1.2;
+	}
 }
 
 .palco-tempo {
@@ -426,7 +529,7 @@ button.delegacao-linha,
 }
 
 /* Passo 43: o painel cabe na tela do notebook. A página não rola; cada coluna rola
-   sozinha, e o raro (assumir delegação, atalhos, encerrar) fica recolhido. */
+   sozinha, e o raro (assumir delegação, atalhos) fica recolhido. */
 .painel-quem {
 	font-weight: 400;
 }

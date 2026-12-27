@@ -129,11 +129,13 @@ test('plenária de abertura: discursos pela lista de oradores e moção do tópi
 	await entrar(page, C.conta(CONTAS.mesa));
 	await page.goto(PRESIDENCIA);
 	await aoVivo(page);
-	const plenaria = page.getByRole('region', { name: 'Plenária de abertura' });
-	test.skip(!(await plenaria.isVisible()), 'o comitê já passou da plenária (banco reaproveitado)');
+	// A fase vem do banco: decidida pela tela, uma mudança nela pularia este teste sem ninguém ver.
+	const { data: estado } = await (await clienteComo(C.conta(CONTAS.mesa))).from('estado_sessao').select('fase, comite!inner(sigla)').eq('comite.sigla', C.sigla).single();
+	test.skip(estado!.fase !== 'plenaria', 'o comitê já passou da plenária (banco reaproveitado)');
+	const plenaria = page.locator('.agora-painel');
 
 	// Briefing → discursos: todas as presentes na lista, em ordem alfabética.
-	await expect(plenaria).toContainText('Briefing e diálogo interativo');
+	await expect(plenaria).toContainText('Briefing: apresente os tópicos');
 	await plenaria.getByRole('button', { name: 'Começar os discursos de abertura' }).click();
 	const lista = page.getByRole('region', { name: 'Lista de oradores' });
 	await expect(lista.getByRole('listitem')).toHaveText(PRESENTES.map((n) => new RegExp(n)));
@@ -143,7 +145,7 @@ test('plenária de abertura: discursos pela lista de oradores e moção do tópi
 
 	// Discursos → moção do tópico no topo, proposta por uma delegação no celular.
 	await plenaria.getByRole('button', { name: 'Passar à moção do tópico no topo' }).click();
-	await expect(plenaria).toContainText('Moção do tópico no topo da agenda');
+	await expect(plenaria).toContainText('Moção do tópico: espere a moção');
 	const eua = await abrir(browser, C.conta(CONTAS.delegado), SESSAO, { width: 360, height: 740 });
 	await abrirAcao(eua, 'Fazer um ponto ou moção');
 	await eua.getByRole('radio', { name: /^Moção de introdução do tópico no topo da agenda/ }).check();
@@ -276,8 +278,8 @@ test('um ponto chega à presidência, e a resposta volta à delegação', async 
 	// Passo 29: o bureau aprova, e só então a presidência vê o pedido.
 	const painel = await abrir(browser, C.conta(contaDaDelegacao(preside)), PRESIDENCIA);
 	const pontos = painel.getByRole('region', { name: 'Pontos e moções' });
-	await abrirPainel(painel, 'Pontos e moções');
-	await expect(pontos).not.toContainText('Qual é o tempo de fala?');
+	const semPedidos = painel.getByRole('region', { name: 'Para decidir' }).getByRole('button', { name: /^Pontos e moções\s*0/ });
+	await expect(semPedidos).toBeVisible();
 	await expect(delegado.getByRole('list', { name: 'Seus pontos e moções' })).toContainText('Aguardando a mesa');
 	const mesa = await abrir(browser, C.conta(CONTAS.mesa), PRESIDENCIA);
 	await abrirPainel(mesa, 'Pedidos para a mesa aprovar');
@@ -286,11 +288,11 @@ test('um ponto chega à presidência, e a resposta volta à delegação', async 
 		.getByRole('button', { name: `Em ordem: Ponto de dúvida, ${outra}` })
 		.click();
 	await expect(delegado.getByRole('list', { name: 'Seus pontos e moções' })).toContainText('Aprovado pela mesa');
+	await abrirPainel(painel, 'Pontos e moções');
 	await expect(pontos).toContainText('Qual é o tempo de fala?');
 	await pontos.getByRole('button', { name: `Aceitar: Ponto de dúvida, ${outra}` }).click();
 	await expect(painel.getByRole('dialog', { name: 'Pontos e moções' })).toBeHidden();
-	await abrirPainel(painel, 'Pontos e moções');
-	await expect(pontos).toContainText('Nenhum ponto ou moção');
+	await expect(semPedidos).toBeVisible();
 
 	await expect(delegado.getByRole('list', { name: 'Seus pontos e moções' })).toContainText('Aceito');
 	// Os eventos ao vivo (o bureau aprovou, a presidência aceitou) não reabrem o modal.

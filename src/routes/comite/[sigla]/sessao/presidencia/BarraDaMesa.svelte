@@ -120,9 +120,22 @@
 				{/if}
 			{/if}
 		{/if}
-		<!-- Passo 76: o raro num menu só: os casos excepcionais, as teclas e o fim da sessão. -->
+		<!-- Passo 101: acontece em toda sessão, então fica à vista. -->
+		{#if ehMesa}
+			<Confirmar
+				classe="botao botao--secundario botao--pequeno"
+				rotulo={t('Encerrar sessão')}
+				icone={FlagOff}
+				pergunta={t('Encerrar a sessão {n}?', { n: sessao.numero })}
+				explicacao={data.votacao?.aberta
+					? t('Há uma votação aberta: ela fecha sem resultado (um projeto volta a esperar a mesa). Para ter o resultado, encerre a votação antes.')
+					: t('O cronômetro para e a presidência passa à próxima delegação na sessão seguinte.')}
+				acao={encerrarSessao}
+			/>
+		{/if}
+		<!-- Passo 76: o raro num menu só: os casos excepcionais, a ordem da presidência e as teclas. -->
 		<details class="menu-painel" bind:this={menu} bind:open={menuAberto}>
-			<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('O que se usa pouco: assumir, os atalhos do teclado e encerrar a sessão.'))}
+			<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('O que se usa pouco: assumir, a ordem da presidência e os atalhos do teclado.'))}
 				><Ellipsis aria-hidden="true" size={16} strokeWidth={1.75} /> {representada ? t('No lugar de {delegacao}', { delegacao: representada.nome }) : t('Mais opções')}</summary
 			>
 			<div class="cartao">
@@ -196,18 +209,6 @@
 						<kbd>{t('Espaço')}</kbd> {t('pausa ou retoma;')} <kbd>{t('Enter')}</kbd> {t('dá a palavra a quem está no botão;')} <kbd>B</kbd> {t('baixa todas as placas.')}
 					</p>
 				</section>
-				{#if ehMesa}
-					<Confirmar
-						classe="botao botao--secundario botao--pequeno"
-						rotulo={t('Encerrar sessão')}
-						icone={FlagOff}
-						pergunta={t('Encerrar a sessão {n}?', { n: sessao.numero })}
-						explicacao={data.votacao?.aberta
-							? t('Há uma votação aberta: ela fecha sem resultado (um projeto volta a esperar a mesa). Para ter o resultado, encerre a votação antes.')
-							: t('O cronômetro para e a presidência passa à próxima delegação na sessão seguinte.')}
-						acao={encerrarSessao}
-					/>
-				{/if}
 			</div>
 		</details>
 	</div>

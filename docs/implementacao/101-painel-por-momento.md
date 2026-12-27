@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026: melhorar o fluxo do painel.
 **Depende de:** 29, 59, 61, 76, 80, 93, 106
 **Esforço:** G
-**Situação:** planejado. Só telas, sem migração.
+**Situação:** feito em 27/12/2026. Só telas, sem migração.
 **Objetivo:** quem preside olha um lugar só: o que fazer agora, com a ação principal sempre à vista.
 
 ## Antes
@@ -50,6 +50,15 @@ A estrutura do passo 76 fica: delegações à esquerda, palco no centro, três b
 - `ColunaPalavra.svelte`: recebe a moção em discussão, e o cartão "Plenária de abertura" vira parte da linha "Agora".
 - `LinhaDoComite` recolhida ganha a frase "Agora" no resumo, para o painel.
 - `?projetos` (passo 64) continua levando ao projeto.
+
+## Como ficou
+
+- **O momento** sai de `momentoDoPainel`. A votação aberta vence tudo, e a moção em discussão vence a pausa: a fala da lista especial também abre uma pausa.
+- **Os pedidos** ficam abertos quando ninguém fala. No meio de uma fala, só a contagem, que está sempre na faixa, mesmo com zero: se ela surgisse com o primeiro pedido, empurraria os botões do palco.
+- **"Votar a moção"** ocupa o lugar de "Dar a palavra" quando todos os inscritos falaram; antes disso, fica ao lado do nome da moção. Uma lista vazia ainda espera inscrições.
+- **Para caber em 1366 × 768**, com os pedidos ou o projeto no centro, o relógio parado e o cartão "Última votação" dão o lugar.
+- **No celular**, a barra da sessão muda de lugar na página, não só na tela: a ordem do teclado acompanha.
+- Os botões de um pedido moram em `AcoesDoPedido.svelte`, usado pela lista (`Pedidos.svelte`) e pela ficha.
 
 ## O que não pode quebrar
 

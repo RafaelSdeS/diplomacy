@@ -10,8 +10,8 @@
 	// de fala com um toque e quem vem a seguir. Na pausa, os pontos e moções tomam o lugar do orador.
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { Acoes } from '#lib/acoes.svelte.ts';
-	import { FORMAS, momentoDoDebate, pausaRestanteSeg } from '#lib/sessao.ts';
-	import { ETAPAS } from '#lib/votacao.ts';
+	import { descreverPonto, FORMAS, pausaRestanteSeg } from '#lib/sessao.ts';
+	import { listaEsgotada, type MomentoDoPainel } from '#lib/momento-do-painel.ts';
 	import { relogioDebate, restanteSeg, temDebate } from '#lib/cronometro.ts';
 	import { dica } from '#lib/dica.ts';
 	import Bandeira from '#lib/ui/Bandeira.svelte';
@@ -19,6 +19,8 @@
 	import Cronometro from '#lib/ui/Cronometro.svelte';
 	import Modal from '#lib/ui/Modal.svelte';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
+	import Vote from '@lucide/svelte/icons/vote';
+	import Pedidos, { type Ponto } from './Pedidos.svelte';
 	import type { PageData } from './$types';
 
 	type Estado = NonNullable<PageData['estado']>;
@@ -44,7 +46,16 @@
 		proximos: Delegacao[];
 		/** A lista de oradores, ou a especial do ponto em discussão. */
 		lista: PageData['lista'];
-		emDiscussao: boolean;
+		/** A moção que a sala discute na lista especial. */
+		emDiscussao: Ponto | undefined;
+		momento: MomentoDoPainel;
+		/** Outra coisa ocupa o centro (os pedidos, o projeto): o palco encolhe. */
+		menor: boolean;
+		/** Na pausa, os pedidos ficam no centro: até dois, e quantos há. */
+		pedidos: Ponto[];
+		total: number;
+		verTodos: () => void;
+		verPonto: (id: string) => void;
 	};
 	let {
 		data,
@@ -62,7 +73,13 @@
 		seguinte,
 		proximos,
 		lista,
-		emDiscussao
+		emDiscussao,
+		momento,
+		menor,
+		pedidos,
+		total,
+		verTodos,
+		verPonto
 	}: Props = $props();
 	const comite = $derived(data.comite.id);
 
@@ -75,8 +92,9 @@
 		comDebate && estado.forma === 'informal_informal' && restanteSeg(relogioDebate(estado), instante) === 0
 	);
 	const aplicarTempo = (seg: number) => tela.rpc('aplicar_tempo_fala', { p_comite: comite, p_seg: seg });
-	// Debate rápido (passo 30): a pausa para pontos e moções depois de cada fala.
-	const momento = $derived(momentoDoDebate(estado, instante));
+	// Passo 101: todos falaram da moção, e o botão grande passa a pôr a voto. O Enter só dá a palavra.
+	const horaDeVotar = $derived(!!emDiscussao && !seguinte && !estado.orador && listaEsgotada(lista));
+	const votarMocao = () => emDiscussao && tela.rpc('abrir_votacao', { p_ponto: emDiscussao.id });
 	let modalAjustes = $state<Modal>();
 
 	// Depois de um clique, solta o foco: o Espaço seguinte pausa a fala, em vez de repetir o botão. E o
@@ -102,39 +120,36 @@
 	</section>
 {/if}
 
-{#if ehMesa && data.fase === 'plenaria'}
-	<section class="cartao cartao--destaque" aria-labelledby="t-plenaria">
-		<h2 id="t-plenaria">{t('Plenária de abertura')}</h2>
-		<p class="destaque">{ETAPAS[estado.etapa_plenaria].rotulo}</p>
-		{#if ETAPAS[estado.etapa_plenaria].proxima}
-			<button
-				class="botao"
-				type="button"
-				{@attach dica(t('Avança a plenária de abertura para a próxima etapa.'))}
-				onclick={(e) => {
-					// O botão troca de texto ("Passar à moção..."): solto o foco para um Enter,
-					// o atalho de dar a palavra, não avançar a plenária por engano.
-					e.currentTarget.blur();
-					void tela.rpc('avancar_plenaria', { p_comite: comite });
-				}}
-			>
-				{ETAPAS[estado.etapa_plenaria].proxima}
-			</button>
-		{:else}
-			<p class="suave">{t('Uma delegação propõe o tópico no topo; a votação dessa moção encerra a plenária.')}</p>
-		{/if}
-	</section>
-{/if}
-<section class="cartao cartao--ao-vivo palco" aria-labelledby="t-palavra">
+<section class={['cartao cartao--ao-vivo palco', menor && 'palco--menor']} aria-labelledby="t-palavra">
+	{#if emDiscussao}
+		<p class="palco-mocao">
+			<span><strong>{t('Em discussão')}:</strong> {descreverPonto(emDiscussao)}, {emDiscussao.delegacao?.nome}</span>
+			{#if !horaDeVotar}
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={votarMocao} {@attach dica(t('A sala vota esta moção agora.'))}
+					><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Votar a moção')}</button
+				>
+			{/if}
+		</p>
+	{/if}
 	<h2 id="t-palavra">{t('Com a palavra')}</h2>
 	{#if momento === 'pausa'}
 		<section class="palco-pausa" aria-labelledby="t-pausa">
 			<h3 id="t-pausa" class="palco-nome">{t('Há pontos ou moções?')}</h3>
 			<p class="palco-contagem" aria-live="polite">{t('{n} s', { n: pausaRestanteSeg(estado.pausa_ate, instante) })}</p>
-			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => tela.rpc('encerrar_pausa', { p_comite: comite })}
+			<button class={['botao botao--pequeno', pedidos.length && 'botao--secundario']} type="button" onclick={() => tela.rpc('encerrar_pausa', { p_comite: comite })}
 				{@attach dica(t('Termina a pausa para pontos e moções e volta ao debate.'))}
 				><FlagOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Encerrar a pausa')}</button
 			>
+			{#if pedidos.length}
+				<div class="palco-pedidos">
+					<Pedidos {data} pontos={pedidos} {tela} vazio="" aoVer={verPonto} />
+					{#if total > pedidos.length}
+						<button class="botao botao--secundario botao--pequeno" type="button" onclick={verTodos} {@attach dica(t('Os pedidos das delegações para aceitar, votar ou recusar.'))}
+							>{t('Ver todos ({n})', { n: total })}</button
+						>
+					{/if}
+				</div>
+			{/if}
 		</section>
 	{:else}
 		{#if estado.orador}
@@ -142,9 +157,10 @@
 		{:else}
 			<p class="palco-nome palco-nome--vazio">{t('Ninguém com a palavra.')}</p>
 		{/if}
-		<Cronometro cronometro={estado} avisoSeg={data.regras.aviso_fala_seg} {diferenca} grande />
+		{#if estado.orador || !menor}<Cronometro cronometro={estado} avisoSeg={data.regras.aviso_fala_seg} {diferenca} grande />{/if}
 	{/if}
-	<div class="palco-acoes">
+	<!-- No celular, os três ficam presos ao pé (passo 101). -->
+	<div class="palco-acoes presa-ao-pe">
 		<button
 			class="botao botao--secundario"
 			type="button"
@@ -159,13 +175,19 @@
 			{@attach dica(estado.orador ? t('A delegação deixa de falar, e o cronômetro para.') : t('Ninguém está com a palavra.'), !estado.orador)}
 			><FlagOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Encerrar fala')}</button
 		>
-		<button class={['botao', estado.orador && 'botao--secundario']} type="button" onclick={umaVez(() => seguinte && darPalavra(seguinte.id))}
+		{#if horaDeVotar}
+			<button class="botao" type="button" onclick={umaVez(votarMocao)} {@attach dica(t('Todos falaram: a sala vota esta moção agora.'))}
+				><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Votar a moção')}</button
+			>
+		{:else}
+		<button class={['botao', (estado.orador || momento === 'pausa') && 'botao--secundario']} type="button" onclick={umaVez(() => seguinte && darPalavra(seguinte.id))}
 			{@attach dica(
 				seguinte ? t('Esta delegação passa a falar, e o cronômetro começa (atalho: Enter).') : t('Escolha a próxima entre as placas levantadas.'),
 				!seguinte
 			)}
 			><Mic aria-hidden="true" size={16} strokeWidth={1.75} /> {seguinte ? t('Dar a palavra a {delegacao}', { delegacao: seguinte.nome }) : t('Dar a palavra')}</button
 		>
+		{/if}
 	</div>
 	<div class="palco-tempo">
 		<span class="acoes">

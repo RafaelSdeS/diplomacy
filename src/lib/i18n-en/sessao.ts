@@ -60,6 +60,7 @@ export const SESSAO: Record<string, string> = {
 		'Opens the list with up to 2 speeches in favor and 2 against.',
 	'Abre o editor para escrever os itens da agenda deste tópico.':
 		'Opens the editor to write the agenda items for this topic.',
+	'Abre o texto do projeto.': 'Opens the text of the draft.',
 	'Abre o texto nas propostas que já têm consenso, para você decidir.':
 		'Opens the text on the proposals that already have consensus, for you to decide.',
 	'Abre o texto que a sala debate agora.': 'Opens the text the room is debating now.',
@@ -169,6 +170,7 @@ export const SESSAO: Record<string, string> = {
 	'Do guia de regras do evento, com os ajustes deste comitê.': 'From the event rules guide, with this committee adjustments.',
 	'Dois terços: {n}': 'Two thirds: {n}',
 	'em curso': 'in progress',
+	'Em discussão': 'Under discussion',
 	'Em foco: {clausula}': 'In focus: {clausula}',
 	'Em ordem': 'In order',
 	'Em ordem: {pedido}, {delegacao}': 'In order: {pedido}, {delegacao}',
@@ -290,8 +292,8 @@ export const SESSAO: Record<string, string> = {
 	'O que anotar': 'What to note',
 	'O que cada um faz': 'Who does what',
 	'O que fazer neste item': 'What to do with this item',
-	'O que se usa pouco: assumir, os atalhos do teclado e encerrar a sessão.':
-		'Rarely used: taking over, keyboard shortcuts and closing the session.',
+	'O que se usa pouco: assumir, a ordem da presidência e os atalhos do teclado.':
+		'Rarely used: taking over, the presidency order and keyboard shortcuts.',
 	'O que você quer lembrar?': 'What do you want to remember?',
 	'O tempo acabou: o debate volta à forma formal-informal.':
 		'Time is up: the debate goes back to the formal-informal format.',
@@ -431,6 +433,7 @@ export const SESSAO: Record<string, string> = {
 		'Takes the request back from the bureau; you can undo it right after.',
 	'Tirar: item {n}': 'Remove: item {n}',
 	'Todas estão com a placa levantada.': 'All of them have their placard raised.',
+	'Todos falaram: a sala vota esta moção agora.': 'Everyone has spoken: the room votes on this motion now.',
 	'Troca o item de lugar com o de baixo.':
 		'Swaps the item with the one below.',
 	'Troca o item de lugar com o de cima.':
@@ -438,6 +441,7 @@ export const SESSAO: Record<string, string> = {
 	'Troca todos os itens acima pelos da lista colada.':
 		'Replaces all the items above with the ones from the pasted list.',
 	'Tudo o que a sua delegação já anotou.': 'Everything your delegation has noted.',
+	'Votar a moção': 'Vote on the motion',
 	'Última votação': 'Last vote',
 	'um por tópico: a mesa ouve a sala e transforma os working papers nele, com os preâmbulos primeiro e as assinaturas junto. Nasce fechado e vai à fase de ação com 5 assinaturas.':
 		'one per topic: the bureau listens to the room and turns the working papers into it, preambular clauses first and the signatures along. It is born closed and goes to the action phase with 5 signatures.',
@@ -445,7 +449,6 @@ export const SESSAO: Record<string, string> = {
 		"a signatory reads the draft, and the bureau asks whether any delegation objects: with no objection, it is approved by consensus; with an objection, it goes to a vote. Approved, it is the topic's resolution; rejected, the working papers reopen.",
 	'Um toque alterna entre presente e ausente.':
 		'One tap switches between present and absent.',
-	'Uma delegação propõe o tópico no topo; a votação dessa moção encerra a plenária.': 'A delegation proposes the topic at the top; the vote on that motion closes the plenary.',
 	'uma delegação propõe qual tópico abre o debate ("Fazer um ponto ou moção" → "Moção de introdução do tópico no topo"), e a sala vota.': 'a delegation proposes which topic opens the debate ("Make a point or motion" → "Motion to put the topic at the top of the agenda"), and the room votes.',
 	'Uma linha por item. Dois espaços (ou um traço) no começo põem o item dentro do anterior.': 'One line per item. Two spaces (or a dash) at the start nest the item under the previous one.',
 	'Vai à tela da sessão para pedir a palavra e votar por ela.':

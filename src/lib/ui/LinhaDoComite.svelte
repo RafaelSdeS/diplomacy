@@ -3,6 +3,7 @@
 	// discursos → moção do tópico) e depois cada tópico, pela ordem dele. O momento atual em
 	// destaque, com o "Agora" e o "Depois" de cada papel. Compacta (Agora): só as duas frases.
 	// Recolhida (passo 78, a Sessão da delegação): uma linha com o momento, que abre o caminho inteiro.
+	// Com a frase (passo 101, o Painel), a linha recolhida já diz o "Agora" e o "Depois".
 	import { t } from '#lib/i18n.svelte.ts';
 	import { momentoDoComite, type Estado, type Papel } from '#lib/momento.ts';
 	import { doTopico, type Ordem } from '#lib/ordem.ts';
@@ -10,8 +11,8 @@
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import TrilhaDoTopico from './TrilhaDoTopico.svelte';
 
-	type Props = { sigla: string; estado: Estado | null; papel: Papel; ordem: Ordem; topicos?: string[]; compacta?: boolean; recolhida?: boolean };
-	let { sigla, estado, papel, ordem, topicos = [], compacta = false, recolhida = false }: Props = $props();
+	type Props = { sigla: string; estado: Estado | null; papel: Papel; ordem: Ordem; topicos?: string[]; compacta?: boolean; recolhida?: boolean; frase?: boolean };
+	let { sigla, estado, papel, ordem, topicos = [], compacta = false, recolhida = false, frase = false }: Props = $props();
 
 	const topico = $derived(estado?.topico_atual ?? null);
 	const resumo = $derived(topico ? doTopico(ordem, topico) : null);
@@ -30,7 +31,9 @@
 	{#if recolhida}
 		<details class="recolhivel">
 			<summary {@attach dica(t('O caminho do comitê: onde ele está e o que vem depois.'))}
-				>{naPlenaria ? t('Plenária de abertura') : topico ? t('Tópico {n}', { n: topico }) : t('Debate dos tópicos')} · <strong>{momento.etapa}</strong></summary
+				>{naPlenaria ? t('Plenária de abertura') : topico ? t('Tópico {n}', { n: topico }) : t('Debate dos tópicos')} {#if !frase || momento.passo === 'topico'} · <strong>{momento.etapa}</strong>{/if}{#if frase}<span class="linha-comite-frase"><strong>{t('Agora')}:</strong> {momento.agora}</span>{' '}<span class="linha-comite-frase suave"
+						><strong>{t('Depois')}:</strong> {momento.depois}</span
+					>{/if}</summary
 			>
 			{@render caminho()}
 		</details>
@@ -59,11 +62,15 @@
 			<TrilhaDoTopico compacta emDebate {sigla} mesa={papel === 'mesa'} {...resumo} />
 		{/if}
 	{/if}
-	<p class="linha-comite-agora">
-		<strong>{t('Agora')}:</strong> {momento.agora}
-		{#if compacta}{@render ajuda()}{/if}
-	</p>
-	{#if !compacta}
+	{#if frase}
+		<p>{@render ajuda()}</p>
+	{:else}
+		<p class="linha-comite-agora">
+			<strong>{t('Agora')}:</strong> {momento.agora}
+			{#if compacta}{@render ajuda()}{/if}
+		</p>
+	{/if}
+	{#if !compacta && !frase}
 		<p class="linha-comite-depois"><strong>{t('Depois')}:</strong> {momento.depois} {@render ajuda()}</p>
 	{/if}
 {/snippet}

@@ -24,9 +24,10 @@ export const CONTAS = {
  * celular, o que não cabe na barra fica em "Mais".
  */
 /** Passo 51 (lote 1): abre uma linha do "Para decidir" do painel da presidência (um modal). Para a
- *  mesa que é só bureau, a lista já está aberta na tela (passo 80). */
+ *  mesa que é só bureau, a lista já está aberta na tela (passo 80); os pontos e moções também, sem
+ *  ninguém falando (passo 101): por isso, espera o pedido chegar antes de abrir. */
 export async function abrirPainel(page: Page, nome: string) {
-	const inicio = new RegExp(`^${nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`);
+	const inicio = new RegExp(`^${nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}${nome === 'Pontos e moções' ? '\\s*[1-9]' : ''}`);
 	const linha = page.getByRole('region', { name: 'Para decidir' }).getByRole('button', { name: inicio });
 	const aberta = page.getByRole('region', { name: nome });
 	await expect(linha.or(aberta).first()).toBeVisible();
