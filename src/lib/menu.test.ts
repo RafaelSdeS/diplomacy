@@ -23,6 +23,16 @@ describe('menu', () => {
 		expect(hrefs([{ papel: 'mesa', comite_sigla: 'AGNU', crise_ligada: false }]).some((h) => h.startsWith('/crise/'))).toBe(false);
 		expect(hrefs([{ papel: 'delegado', comite_sigla: 'CSNU', crise_ligada: true }]).some((h) => h.startsWith('/crise/'))).toBe(false);
 	});
+	it('segue o comitê da tela, e a Crise é a do mesmo comitê (passo 99)', () => {
+		const nos: Parameters<typeof menu>[0] = [
+			{ papel: 'mesa', comite_sigla: 'CSNU', crise_ligada: true },
+			{ papel: 'mesa', comite_sigla: 'OEA', crise_ligada: false }
+		];
+		expect(menu(nos, 'OEA').map((m) => m.href)).toContain('/comite/OEA/documentos');
+		expect(menu(nos, 'OEA').some((m) => m.href.startsWith('/crise/'))).toBe(false);
+		expect(menu(nos, 'CSNU').map((m) => m.href)).toContain('/crise/CSNU');
+		expect(menu(nos)).toEqual(menu(nos, 'CSNU'));
+	});
 	it('marca o item em que a tela mora, como na trilha (passo 79)', () => {
 		const mesa = menu([{ papel: 'mesa', comite_sigla: 'CSNU' }]);
 		const onde = (caminho: string) => telaMarcada(mesa, caminho);

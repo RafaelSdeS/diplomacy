@@ -14,7 +14,7 @@
 	import Moon from '@lucide/svelte/icons/moon';
 	import Sun from '@lucide/svelte/icons/sun';
 	import { definirIdioma, idioma } from '#lib/i18n.svelte.ts';
-	import { alternarIdioma, alternarTema, aparencia, definirAparencia, saida, tema, temaAtual, TROCAR_IDIOMA } from '#lib/preferencias.svelte.ts';
+	import { alternarIdioma, alternarTema, aparencia, comiteAtual, definirAparencia, definirComiteAtual, saida, tema, temaAtual, TROCAR_IDIOMA } from '#lib/preferencias.svelte.ts';
 	import { bureauPreside } from '#lib/sessao.ts';
 	import Gavel from '@lucide/svelte/icons/gavel';
 	import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
@@ -37,6 +37,7 @@
 	import { noComite, papelPrincipal, rotuloPapel } from '#lib/papeis.ts';
 	import Modal from '#lib/ui/Modal.svelte';
 	import CaixaDeSaida from '#lib/ui/CaixaDeSaida.svelte';
+	import TrocarDeComite from '#lib/ui/TrocarDeComite.svelte';
 	import Trilha from '#lib/ui/Trilha.svelte';
 	import AvisoDaVez from '#lib/ui/AvisoDaVez.svelte';
 	import { supabase, type Papel } from '#lib/supabase.ts';
@@ -52,10 +53,10 @@
 	// O menu por tarefa (passo 43, #lib/menu.ts): no celular, 4 telas e "Mais"; no
 	// notebook, todas na lateral.
 	const principal = $derived(papelPrincipal(data.participacoes));
-	const itens = $derived(menu(data.participacoes));
+	const itens = $derived(menu(data.participacoes, comiteAtual.sigla));
 	// Passo 43: quem a pessoa é no evento fica sempre à vista na faixa (país ou papel).
 	// Passo 54: o papel no comitê primeiro, e os outros papéis depois ("Mesa · CSNU-T · Secretaria").
-	const eu = $derived(noComite(data.participacoes) ?? data.participacoes.find((p) => p.papel === principal) ?? data.participacoes[0]);
+	const eu = $derived(noComite(data.participacoes, comiteAtual.sigla) ?? data.participacoes.find((p) => p.papel === principal) ?? data.participacoes[0]);
 	const outrosPapeis = $derived([...new Set(data.participacoes.map((p) => p.papel))].filter((p) => p !== eu?.papel).map(rotuloPapel));
 	// As bandeiras (271 arquivos) ficam fora da primeira abertura: o componente vem sob demanda.
 	const bandeira = import('#lib/ui/Bandeira.svelte');
@@ -101,6 +102,12 @@
 	);
 	// Passo 43: na trilha, a mesa volta ao Painel (não à tela do delegado).
 	const siglaDaTela = $derived(page.params.sigla ?? (page.data as { comite?: { sigla: string } }).comite?.sigla);
+	// Passo 99: o comitê atual é o da tela aberta, se a pessoa está nele; fora das telas de comitê,
+	// o último aberto. Ler o jornal de outro comitê (/press) não troca.
+	$effect.pre(() => {
+		const sigla = page.route.id?.startsWith('/press') ? undefined : siglaDaTela;
+		if (sigla && data.participacoes.some((p) => p.comite_sigla === sigla)) definirComiteAtual(sigla);
+	});
 	const mesaDaTela = $derived(
 		data.participacoes.some((p) => p.papel === 'secretaria' || (p.papel === 'mesa' && p.comite_sigla === siglaDaTela))
 	);
@@ -139,7 +146,7 @@
 	// e no título e, com o app aberto fora de Mensagens, um aviso por alguns segundos. O que já
 	// foi lido fica no aparelho (#lib/nao-lidas.ts).
 	const naConversa = $derived.by(() => {
-		const p = noComite(data.participacoes);
+		const p = noComite(data.participacoes, comiteAtual.sigla);
 		return p?.comite_id && (p.papel === 'delegado' || p.papel === 'mesa')
 			? { comite: p.comite_id, sigla: p.comite_sigla, minha: p.papel === 'delegado' ? p.delegacao_id : null }
 			: null;
@@ -255,6 +262,7 @@
 		await desativarPush().catch(() => {});
 		await caixa.limpar().catch(() => {});
 		esquecerRascunhos();
+		definirComiteAtual('');
 		esquecerConta();
 		esquecerLeituras();
 	}
@@ -399,6 +407,7 @@
 							{#each outrosPapeis as outro (outro)}<span class="identidade-comite so-largo">{outro}</span>{/each}
 						</span>
 					{/if}
+					<TrocarDeComite participacoes={data.participacoes} />
 					<!-- Passo 66: para as outras, quem preside a sessão agora. -->
 					{#if presidencia && !presido && !mesaPreside}
 						<span class="preside-agora" {@attach dica(t('Quem preside a sessão agora.'))}>

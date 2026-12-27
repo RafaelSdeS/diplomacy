@@ -1,5 +1,6 @@
 import { semRede } from '#lib/cache-dados.ts';
 import { noComite, papelPrincipal } from '#lib/papeis.ts';
+import { comiteAtual } from '#lib/preferencias.svelte.ts';
 import { carregarIncidentes } from '#lib/crise.ts';
 import { carregarOrdem } from '#lib/ordem.ts';
 import { propostasAbertas } from '#lib/pendencias.ts';
@@ -21,8 +22,8 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	// Passo 32: o Agora de cada papel. Delegado e mesa veem a sessão ao vivo do comitê.
 	const principal = papelPrincipal(participacoes);
 	// Passo 54: o bloco do comitê vem da participação no comitê, qualquer que seja o principal
-	// (quem é secretaria e mesa vê a sessão da mesa).
-	const minha = noComite(participacoes);
+	// (quem é secretaria e mesa vê a sessão da mesa). Passo 99: o último comitê aberto neste aparelho.
+	const minha = noComite(participacoes, comiteAtual.sigla);
 	const papel = minha?.papel ?? null;
 	const comiteAoVivo = papel === 'delegado' || papel === 'mesa' ? (minha?.comite_id ?? null) : null;
 	// Sem a hora na consulta: a mesma URL sempre, para a resposta guardada abrir o Agora sem
@@ -33,7 +34,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 	const delegacoes = participacoes.filter((p) => p.papel === 'delegado' && p.delegacao_id).map((p) => p.delegacao_id!);
 	// Passo 40: uma mudança ao vivo (sessão ou aviso) só relê as leituras da tabela que mudou.
 	const ler = <T>(nome: string, tabelas: string[], consulta: () => PromiseLike<T>) =>
-		lerAoVivo(`agora:${usuario!.id}:${nome}`, tabelas, consulta);
+		lerAoVivo(`agora:${usuario!.id}:${minha?.comite_id ?? ''}:${nome}`, tabelas, consulta);
 
 	const [cronograma, avisos, pessoa, comitesAoVivo, respostasCrise, dpos, citacoes] = await Promise.all([
 		ler('cronograma', ['cronograma_item'], () => supabase.from('cronograma_item').select('id, titulo, local, inicio, fim, comite_id, tipo').order('inicio')),
@@ -41,7 +42,7 @@ export const load: PageLoad = async ({ parent, depends }) => {
 		ler('avisos-vistos', ['aviso'], () => supabase.from('pessoa').select('avisos_vistos_em').eq('id', usuario!.id).single()),
 		// O andamento de cada comitê da pessoa: plenária, tópico em debate ou fase de ação.
 		ler('comites', ['estado_sessao'], () =>
-			supabase.from('estado_sessao').select('fase, topico_atual, comite(sigla, topicos)').in('comite_id', comites)
+			supabase.from('estado_sessao').select('comite_id, sessao_id, fase, topico_atual, comite(sigla, topicos)').in('comite_id', comites)
 		),
 		// As últimas respostas da crise às notas da delegação da pessoa.
 		ler('respostas-crise', ['nota_crise'], () =>

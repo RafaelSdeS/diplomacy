@@ -303,6 +303,20 @@ verificar(
 	'secretaria e mesa'
 );
 
+// Passo 99: a mesa do TREINO-99 também é a do TREINO-99a (trocar de comitê).
+verificar(
+	await db.from('convite').upsert(
+		{
+			email: isolado('99').conta('mesa-treino@exemplo.test'),
+			evento_id: evento.id,
+			papel: 'mesa',
+			comite_id: verificar(await db.from('comite').select('id').eq('sigla', isolado('99a').sigla).eq('evento_id', evento.id).single(), 'TREINO-99a').id
+		},
+		{ onConflict: 'email,evento_id,papel,comite_id', ignoreDuplicates: true }
+	),
+	'mesa de dois comitês'
+);
+
 await criarContas(db, [...contas, ...contasIsoladas]);
 
 // Cronograma de dois dias fictícios do evento (horário de Brasília). As datas ficam

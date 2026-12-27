@@ -89,7 +89,7 @@
 			{/each}
 		</ul>
 		<p>
-			<button class="botao botao--secundario" type="button" onclick={() => abrirAnotacao(d.id)}
+			<button class="botao botao--secundario" type="button" onclick={() => abrirAnotacao(d.id, data.comite.sigla)}
 				{@attach dica(t('Abre o caderno para anotar sobre esta delegação.'))}
 				><NotebookPen aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Anotar sobre {delegacao}', { delegacao: d.nome })}</button
 			>

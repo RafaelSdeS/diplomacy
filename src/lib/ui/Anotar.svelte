@@ -6,7 +6,9 @@
 	import { caixa, mensagemDoEnvio } from '#lib/caixa.ts';
 	import { contador } from '#lib/contador.ts';
 	import { guardarRascunho, lerRascunho } from '#lib/rascunho.ts';
-	import { supabase } from '#lib/supabase.ts';
+	import { meusComites, noComite } from '#lib/papeis.ts';
+	import { comiteAtual } from '#lib/preferencias.svelte.ts';
+	import { supabase, type Papel } from '#lib/supabase.ts';
 	import { semAcento } from '#lib/filtro.ts';
 	import NomeDelegacao from './NomeDelegacao.svelte';
 	import Escolha from './Escolha.svelte';
@@ -16,12 +18,15 @@
 	// Passo 51 (lotes 0 e 0b): o caderno de qualquer tela, para escrever e para ler. A
 	// delegação vem preenchida quando a pessoa abre a partir da ficha ou da página dela, e
 	// então a lista mostra o que já foi anotado sobre ela. O texto fica salvo no aparelho.
-	type Participacao = { papel: string; comite_id: string | null; comite_sigla: string | null; delegacao_id: string | null };
+	type Participacao = { papel: Papel; comite_id: string | null; comite_sigla: string | null; delegacao_id: string | null };
 	let { participacoes }: { participacoes: Participacao[] } = $props();
 	// Passo 55: a mesa também anota (o caderno da mesa, que só ela lê).
-	const eu = $derived(
-		participacoes.find((p) => p.papel === 'delegado' && p.comite_id) ?? participacoes.find((p) => p.papel === 'mesa' && p.comite_id)
-	);
+	// Passo 99: o caderno é o do comitê da delegação que abriu ou, sem ela, o do comitê atual. No
+	// mesmo comitê, a delegação vem antes da mesa, como em salvar_anotacao.
+	const comCaderno = $derived(participacoes.filter((p) => p.papel === 'delegado' || p.papel === 'mesa'));
+	const sigla = $derived(noComite(comCaderno, anotacao.sigla || comiteAtual.sigla)?.comite_sigla);
+	const doComite = $derived(comCaderno.filter((p) => p.comite_id && p.comite_sigla === sigla));
+	const eu = $derived(doComite.find((p) => p.papel === 'delegado') ?? doComite[0]);
 
 	let modal = $state<Modal>();
 	let delegacoes = $state<{ id: string; nome: string; nome_oficial: string; bandeira: string | null }[]>([]);
@@ -49,12 +54,14 @@
 	let texto = $state('');
 	let erro = $state('');
 	let enviando = $state(false);
-	const RASCUNHO = 'anotacao';
+	// Um rascunho por comitê (passo 99), guardado a cada tecla: num $effect, trocar de comitê gravaria
+	// o texto de um no rascunho do outro.
+	const rascunho = $derived(`anotacao:${eu?.comite_id}`);
 
 	$effect(() => {
 		if (!anotacao.aberta || !modal || !eu?.comite_id) return;
 		sobre = anotacao.sobre;
-		texto = lerRascunho(RASCUNHO);
+		texto = lerRascunho(rascunho);
 		erro = '';
 		modal.abrir();
 		busca = '';
@@ -67,7 +74,6 @@
 			.then(({ data }) => (delegacoes = (data ?? []).filter((d) => d.id !== eu.delegacao_id)));
 		void lerNotas(comite);
 	});
-	$effect(() => guardarRascunho(RASCUNHO, texto));
 
 	async function salvar(evento: SubmitEvent) {
 		evento.preventDefault();
@@ -88,19 +94,20 @@
 			return;
 		}
 		texto = '';
+		guardarRascunho(rascunho, '');
 		anotacao.salvas++;
 		await Promise.all([invalidate('app:caderno'), lerNotas(eu.comite_id)]);
 	}
 </script>
 
 <Modal bind:this={modal} rotulo="anotar-titulo" classe="modal-acao modal-caderno" onclose={() => (anotacao.aberta = false)}>
-	<h3 id="anotar-titulo">{t('Caderno')}</h3>
+	<h3 id="anotar-titulo">{t('Caderno')}{meusComites(comCaderno).length > 1 ? ` · ${sigla}` : ''}</h3>
 	<p class="suave">{eu?.papel === 'mesa' ? t('Só a mesa do comitê lê o que anotar aqui.') : t('Só a sua delegação lê o que anotar aqui.')}</p>
 	<form class="formulario" onsubmit={salvar}>
 		<Escolha unica rotulo={t('Sobre a delegação (opcional)')} botao={t('Escolher')} opcoes={delegacoes} bind:valor={sobre} />
 		<label class="campo">
 			{t('Anotação')}
-			<textarea required rows="4" maxlength="4000" bind:value={texto} {@attach contador(texto)}></textarea>
+			<textarea required rows="4" maxlength="4000" bind:value={texto} oninput={(e) => guardarRascunho(rascunho, e.currentTarget.value)} {@attach contador(texto)}></textarea>
 		</label>
 		{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 		<div class="acoes">

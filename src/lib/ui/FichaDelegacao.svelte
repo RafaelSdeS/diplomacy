@@ -158,12 +158,12 @@
 			<h4 id="ficha-notas-titulo">{eu ? t('Minhas anotações') : t('Anotações da mesa')} ({minhas.length})</h4>
 			<div class="acoes">
 				{#if minhas.length > 3}
-					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => ficha.id && abrirAnotacao(ficha.id)}
+					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => ficha.id && abrirAnotacao(ficha.id, ficha.sigla)}
 						{@attach dica(t('Abre o caderno com todas as anotações sobre esta delegação.'))}
 						>{t('Ver todas')}</button
 					>
 				{/if}
-				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => ficha.id && abrirAnotacao(ficha.id)}
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => ficha.id && abrirAnotacao(ficha.id, ficha.sigla)}
 					{@attach dica(t('Escreve no caderno uma anotação sobre esta delegação.'))}
 					>{t('Anotar')}</button
 				>

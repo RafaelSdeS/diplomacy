@@ -33,6 +33,14 @@
 	--cor-erro: #c9191e;
 	--cor-erro-fundo: #fef4f4;
 
+	/* As cores da página, para o que abre de dentro do cabeçalho (.timbre troca as de cima, passo 99). */
+	--pagina-fundo: var(--cor-fundo);
+	--pagina-marinho: var(--cor-marinho);
+	--pagina-marinho-suave: var(--cor-marinho-suave);
+	--pagina-sobre-marinho: var(--cor-sobre-marinho);
+	--pagina-texto-suave: var(--cor-texto-suave);
+	--pagina-foco: var(--cor-foco);
+
 	--fonte-ui: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
 	--fonte-titulo: 'Spectral', Georgia, 'Noto Serif', serif;
 	--fonte-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Noto Sans Mono', monospace;

@@ -42,7 +42,7 @@
 
 <p class="rotulo">
 	{t('Press · Simulação')}
-	<AoVivo comiteId={data.comites[0]} tabelas={['entrevista']} dependencia="app:entrevistas" />
+	<AoVivo canais={data.comites.map((c) => `comite:${c}`)} tabelas={['entrevista']} dependencia="app:entrevistas" />
 </p>
 <h1>{t('Entrevistas')}</h1>
 <p class="suave">{t('Peça pelo app; a delegação aceita e escolhe o horário.')}</p>

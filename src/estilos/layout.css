@@ -92,6 +92,16 @@ h3 {
 	--cor-foco: var(--cor-sobre-faixa);
 }
 
+/* Passo 99: um modal ou menu aberto do cabeçalho é da página, não da faixa (o texto sumia no marinho). */
+.timbre :is(dialog, [popover]) {
+	--cor-fundo: var(--pagina-fundo);
+	--cor-marinho: var(--pagina-marinho);
+	--cor-marinho-suave: var(--pagina-marinho-suave);
+	--cor-sobre-marinho: var(--pagina-sobre-marinho);
+	--cor-texto-suave: var(--pagina-texto-suave);
+	--cor-foco: var(--pagina-foco);
+}
+
 .conta {
 	display: flex;
 	flex-wrap: wrap; /* em 320 px (zoom de 200%), identidade, busca e conta quebram a linha */
@@ -201,6 +211,24 @@ a.identidade:hover .identidade-nome {
 
 	.timbre .preside-agora {
 		padding-inline: 0.4rem 0;
+	}
+
+	/* Passo 99: com o botão de trocar de comitê, quem preside sai do cabeçalho (está na Sessão e no
+	   Painel), e o nome do papel encurta antes de quebrar a linha. */
+	.timbre .conta:has(.trocar-comite) {
+		flex-wrap: nowrap;
+	}
+
+	.conta:has(.trocar-comite) .preside-agora {
+		display: none;
+	}
+
+	.conta:has(.trocar-comite) .identidade,
+	.conta:has(.trocar-comite) .identidade-nome {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 }
 

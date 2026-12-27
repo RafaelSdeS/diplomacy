@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026: "caso alguém da organização esteja em mais de um comitê, como essa pessoa consegue acessar os diferentes comitês?".
 **Depende de:** 43, 54, 61, 79
 **Esforço:** M
-**Situação:** planejado. Só telas, sem migração.
+**Situação:** feito em 27/12/2026. Só telas, sem migração.
 **Objetivo:** quem está em mais de um comitê troca de um para o outro em dois toques, e tudo na tela fala do comitê aberto.
 
 ## Antes
@@ -40,6 +40,14 @@ Quase ninguém fica em mais de um comitê, mas a opção ajuda os organizadores 
 - `src/lib/ficha.svelte.ts`: `abrirAnotacao(sobre, sigla)`. O rascunho da anotação passa a ser um por comitê.
 - `src/routes/press/entrevistas`: os outros comitês entram em `canais`.
 - `src/routes/perfil`: a credencial lista todas as participações.
+
+## Como ficou
+
+- Ler o jornal de outro comitê (`/press/<sigla>`) não troca o comitê atual.
+- O botão da troca é um ícone (duas setas) ao lado do crachá. No celular, quem tem esse botão não vê "Preside" no cabeçalho: está na Sessão e no Painel.
+- O rascunho da anotação é guardado a cada tecla, não num `$effect`: ao trocar de comitê, o texto de um iria para o rascunho do outro.
+- As leituras guardadas da Agora (`lerAoVivo`) levam o comitê na chave.
+- **Defeito achado pelo axe, que já estava no ar:** os modais abertos do cabeçalho ("Sair da conta?", "Não enviados") herdavam as cores da faixa marinho, e parte do texto sumia. Agora usam as cores da página (`--pagina-*`, em `base.css`).
 
 ## Testes
 

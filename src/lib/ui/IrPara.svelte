@@ -7,11 +7,12 @@
 	import { nomeDoDocumento } from '#lib/formatacao.ts';
 	import { irPara } from '#lib/ir-para.svelte.ts';
 	import { menu } from '#lib/menu.ts';
+	import { noComite } from '#lib/papeis.ts';
 	import type { Papel } from '#lib/supabase.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import Bandeira from './Bandeira.svelte';
 	import Star from '@lucide/svelte/icons/star';
-	import { alternarFavorito, favoritos, MAX_FAVORITOS } from '#lib/preferencias.svelte.ts';
+	import { alternarFavorito, comiteAtual, favoritos, MAX_FAVORITOS } from '#lib/preferencias.svelte.ts';
 	import Modal from './Modal.svelte';
 
 	// Passo 43: achar o que se quer sem saber onde fica. Telas do papel, delegações do
@@ -21,9 +22,9 @@
 	type Participacao = { papel: Papel; comite_id: string | null; comite_sigla: string | null };
 	let { participacoes }: { participacoes: Participacao[] } = $props();
 
-	const comite = $derived(participacoes.find((p) => p.comite_id));
+	const comite = $derived(noComite(participacoes, comiteAtual.sigla));
 	const telas = $derived([
-		...menu(participacoes).map((m) => ({ href: m.href, rotulo: m.rotulo, descricao: m.descricao })),
+		...menu(participacoes, comiteAtual.sigla).map((m) => ({ href: m.href, rotulo: m.rotulo, descricao: m.descricao })),
 		{ href: '/perfil', rotulo: t('Perfil'), descricao: t('Seus dados, idioma, tema e notificações') }
 	]);
 

@@ -8,6 +8,7 @@
 	import { textoEmDebate } from '#lib/ordem.ts';
 	import { pendenciasDaDelegacao, pendenciasDaMesa } from '#lib/pendencias.ts';
 	import { FORMAS } from '#lib/sessao.ts';
+	import { meusComites, rotuloPapel, telaDoPapel } from '#lib/papeis.ts';
 	import { dica } from '#lib/dica.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
 	import TipoItem from '#lib/ui/TipoItem.svelte';
@@ -51,6 +52,12 @@
 	const sessao = $derived(estado?.sessao ?? null);
 	const minhaDelegacao = $derived(data.papel === 'delegado' ? (data.minha?.delegacao_id ?? null) : null);
 	const preside = $derived(!!minhaDelegacao && sessao?.presidencia?.id === minhaDelegacao && data.aoVivo?.fase === 'debate');
+	// Passo 99: para quem está em mais de um comitê, o estado dos outros.
+	const outrosComites = $derived(
+		meusComites(data.participacoes)
+			.filter((p) => p.comite_id !== data.minha?.comite_id)
+			.map((p) => ({ ...p, estado: data.comitesAoVivo.find((c) => c.comite_id === p.comite_id && c.sessao_id) }))
+	);
 	// Passo 35: a delegação atingida pela crise fica sem voz.
 	const impedida = $derived(semVoz(data.aoVivo?.incidentes ?? [], minhaDelegacao, agoraMs + diferenca));
 	// Passo 47: a ficha da nota, sem sair da Agora.
@@ -241,6 +248,20 @@
 				{/if}
 				{#if mesaPreside && paraDecidir.length}{@render decidir()}{/if}
 			</div>
+		</article>
+	{/if}
+
+	{#if outrosComites.length}
+		<article class="cartao" aria-labelledby="c-outros">
+			<h2 id="c-outros">{t('Seus outros comitês')}</h2>
+			<ul class="lista">
+				{#each outrosComites as p (p.comite_id)}
+					<li>
+						<span><strong>{p.comite_sigla}</strong> · {p.delegacao_nome ?? rotuloPapel(p.papel)} <span class="detalhe">{p.estado ? FASES[p.estado.fase] : t('Nenhuma sessão aberta.')}</span></span>
+						<a class="botao botao--secundario botao--pequeno" href={telaDoPapel(p)} aria-label={t('Abrir {comite}', { comite: p.comite_sigla ?? '' })}>{t('Abrir')}</a>
+					</li>
+				{/each}
+			</ul>
 		</article>
 	{/if}
 

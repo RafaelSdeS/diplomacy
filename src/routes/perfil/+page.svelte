@@ -110,7 +110,6 @@
 <h1>{t('Perfil')}</h1>
 
 {#if data.participacoes[0]}
-	{@const p = data.participacoes[0]}
 	<article class="credencial" aria-label={t('Credencial')}>
 		{#if fotoUrl}
 			<img class="foto" src={fotoUrl} alt={t('Sua foto')} width="96" height="96" />
@@ -118,12 +117,15 @@
 			<span class="foto foto--iniciais" aria-hidden="true">{data.pessoa.nome.slice(0, 1).toUpperCase()}</span>
 		{/if}
 		<div>
-			<p class="rotulo">{p.evento_nome}</p>
+			<p class="rotulo">{data.participacoes[0].evento_nome}</p>
 			<p class="credencial-nome">{data.pessoa.nome}</p>
-			<p class="com-bandeira">
-				<Bandeira codigo={p.delegacao_bandeira} />
-				{[rotuloPapel(p.papel), p.delegacao_nome, p.comite_sigla].filter(Boolean).join(' · ')}
-			</p>
+			<!-- Passo 99: todas as participações, uma por linha. -->
+			{#each data.participacoes as p (p.id)}
+				<p class="com-bandeira">
+					<Bandeira codigo={p.delegacao_bandeira} />
+					{[rotuloPapel(p.papel), p.delegacao_nome, p.comite_sigla].filter(Boolean).join(' · ')}
+				</p>
+			{/each}
 		</div>
 	</article>
 {/if}

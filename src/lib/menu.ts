@@ -23,16 +23,17 @@ export const NA_BARRA = 4;
 
 /**
  * O menu por tarefa (passo 43), na ordem de uso de cada papel: as primeiras ficam na barra
- * do celular, as outras em "Mais". No notebook, a lateral mostra todas.
+ * do celular, as outras em "Mais". No notebook, a lateral mostra todas. O comitê é o
+ * `atual` (o da tela, passo 99), se a pessoa está nele.
  */
-export function menu(participacoes: Participacao[]): Tela[] {
+export function menu(participacoes: Participacao[], atual?: string | null): Tela[] {
 	const principal = papelPrincipal(participacoes);
 	const papeis = new Set(participacoes.map((p) => p.papel));
 	// Passo 54: o comitê aparece sempre que a pessoa tem um comitê, qualquer que seja o principal.
-	const meu = noComite(participacoes);
+	const meu = noComite(participacoes, atual);
 	const sigla = meu?.comite_sigla;
 	// Passo 70: a mesa conduz a crise do próprio comitê, quando ele tem crise.
-	const siglaCrise = participacoes.find((p) => p.papel === 'mesa' && p.crise_ligada)?.comite_sigla;
+	const siglaCrise = participacoes.find((p) => p.papel === 'mesa' && p.crise_ligada && p.comite_sigla === sigla)?.comite_sigla;
 	const tela = (href: string, rotulo: string, descricao: string, icone: typeof House): Omit<Tela, 'mais'> => ({ href, rotulo, descricao, icone });
 
 	const sessao = sigla

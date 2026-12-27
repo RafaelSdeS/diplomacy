@@ -44,6 +44,7 @@ export const COMUM: Record<string, string> = {
 	'Abre o working paper em debate.': 'Opens the working paper under debate.',
 	'Abre os resultados das votações do comitê.':
 		"Opens the committee's voting results.",
+	'Abrir {comite}': 'Open {comite}',
 	'Abrir': 'Open',
 	'Abrir a resposta do comitê': "Open the committee's response",
 	'Abrir a sessão': 'Open the session',

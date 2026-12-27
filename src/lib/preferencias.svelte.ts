@@ -51,6 +51,15 @@ function lerLista(chave: string): string[] {
 	}
 }
 
+/** Passo 99: o último comitê aberto neste aparelho, para quem está em mais de um. Vale para o menu,
+ * o cabeçalho, a Agora, o caderno e o "Ir para…"; sai do aparelho junto com a conta. */
+export const comiteAtual = $state({ sigla: typeof document === 'undefined' ? '' : ler('comite') });
+export function definirComiteAtual(sigla: string) {
+	if (sigla === comiteAtual.sigla) return;
+	comiteAtual.sigla = sigla;
+	gravar('comite', sigla);
+}
+
 export const MAX_FAVORITOS = 5;
 export const favoritos = $state({ hrefs: typeof document === 'undefined' ? [] : lerLista('favoritos').slice(0, MAX_FAVORITOS) });
 

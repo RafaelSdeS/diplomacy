@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PAPEIS, papelPrincipal } from './papeis.ts';
+import { meusComites, noComite, PAPEIS, papelPrincipal, telaDoPapel } from './papeis.ts';
 
 describe('papelPrincipal', () => {
 	it('escolhe o papel mais amplo da pessoa', () => {
@@ -11,5 +11,24 @@ describe('papelPrincipal', () => {
 	});
 	it('não oferece mais o papel crise: a mesa conduz a crise (passo 70)', () => {
 		expect(PAPEIS.map((p) => p.valor)).not.toContain('crise');
+	});
+});
+
+describe('o comitê da tela (passo 99)', () => {
+	const nos = [
+		{ papel: 'delegado', comite_sigla: 'ARF' },
+		{ papel: 'mesa', comite_sigla: 'CSNU' },
+		{ papel: 'mesa', comite_sigla: 'OEA' },
+		{ papel: 'press', comite_sigla: 'OEA' },
+		{ papel: 'secretaria', comite_sigla: null }
+	] as const;
+	it('a sigla da tela vence; sem ela, ou fora dos comitês da pessoa, vale a ordem de sempre', () => {
+		expect(noComite([...nos], 'ARF')).toEqual(nos[0]);
+		expect(noComite([...nos], 'OEA')).toEqual(nos[2]);
+		for (const sigla of [undefined, '', 'UNOCT']) expect(noComite([...nos], sigla)).toEqual(nos[1]);
+	});
+	it('um por comitê, cada um com a tela principal do papel', () => {
+		expect(meusComites([...nos]).map(telaDoPapel)).toEqual(['/comite/ARF/sessao', '/comite/CSNU/sessao/presidencia', '/comite/OEA/sessao/presidencia']);
+		expect(telaDoPapel({ papel: 'press', comite_sigla: 'OEA' })).toBe('/comite/OEA');
 	});
 });

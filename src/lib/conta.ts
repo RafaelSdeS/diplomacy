@@ -13,7 +13,8 @@ export function esquecerConta() {
 export async function carregarConta(usuario: { id: string; email?: string }) {
 	if (guardado?.usuario === usuario.id) return guardado;
 	const [resposta, pessoa] = await Promise.all([
-		supabase.from('minhas_participacoes').select('*'),
+		// Sempre na mesma ordem: a primeira participação decide o que aparece (passo 99).
+		supabase.from('minhas_participacoes').select('*').order('comite_sigla').order('papel'),
 		supabase.from('pessoa').select('nome, idioma').eq('id', usuario.id).maybeSingle()
 	]);
 	if (resposta.error) throw resposta.error;
