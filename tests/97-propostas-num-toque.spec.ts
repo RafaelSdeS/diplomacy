@@ -134,8 +134,14 @@ test('o texto abre na cláusula em foco; se ela muda com a tela aberta, um botã
 	await expect(noTexto(page, 10)).toBeFocused();
 	await expect(ir).toHaveCount(0);
 
+	// Mesmo quando a letra do documento demora e o texto cresce depois de aberto.
+	await page.route(/\.woff2/, async (r) => {
+		await new Promise((f) => setTimeout(f, 700));
+		await r.continue();
+	});
 	await page.goto(`/comite/${C.sigla}/documentos`);
 	await abrirSala(page);
+	await page.evaluate(() => document.fonts.ready);
 	await expect(noTexto(page, 10)).toBeInViewport({ ratio: 1 });
 	ok(await mesa.rpc('focar_clausula', { p_documento: wp, p_clausula: null as unknown as string }));
 });

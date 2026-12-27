@@ -198,7 +198,13 @@
 	afterNavigate(({ type }) => {
 		// Ao voltar, vale a rolagem de antes; com um filtro no endereço, quem chega veio pela lista.
 		// Rola só o que falta: num texto curto, o topo com as ações continua à vista.
-		if (aberto && type !== 'popstate' && !location.search) emFoco()?.scrollIntoView({ block: 'nearest' });
+		if (!aberto || type === 'popstate' || location.search) return;
+		const rolar = () => emFoco()?.scrollIntoView({ block: 'nearest' });
+		rolar();
+		// A letra do documento chega depois, o texto cresce e a cláusula sairia da tela: rola de novo, se
+		// a pessoa ainda não rolou.
+		const y = scrollY;
+		void document.fonts.ready.then(() => scrollY === y && rolar());
 	});
 	const TITULO = $derived<Record<Acao, string>>({
 		alterar: t('Mudar o texto'),
