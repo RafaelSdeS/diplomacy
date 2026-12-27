@@ -144,4 +144,5 @@ export const PRESS: Record<string, string> = {
 	'Título da matéria': 'Article title',
 	'Torna a matéria visível para todo o evento.':
 		'Makes the story visible to the whole event.',
+	'Encerrada': 'Closed'
 };

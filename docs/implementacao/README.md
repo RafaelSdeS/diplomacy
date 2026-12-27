@@ -117,7 +117,7 @@ Cada passo só começa quando os passos de que ele depende estão prontos. As re
 | [101](101-painel-por-momento.md) | O Painel muda com o momento da sessão (**pronto** em 27/12/2026) | 29, 59, 61, 76, 80, 93, 106 |
 | [102](102-abrir-a-sessao.md) | Abrir a sessão em três passos (**pronto** em 27/12/2026) | 21, 77, 80, 101 |
 | [103](103-responder-a-crise.md) | Responder às notas de crise em sequência (**pronto** em 27/12/2026) | 08, 35, 70 |
-| [104](104-conduzir-a-coletiva.md) | A Coletiva começa pelo que está em andamento (planejado) | 17, 45 |
+| [104](104-conduzir-a-coletiva.md) | A Coletiva começa pelo que está em andamento (**pronto** em 27/12/2026) | 17, 45 |
 | [105](105-consertos-do-visual.md) | Três consertos do visual (**pronto** em 27/12/2026) | 66, 78, 79, 86 |
 | [106](106-uma-linguagem-visual.md) | Uma linguagem visual (**pronto** em 27/12/2026) | 51, 67, 79, 95 |
 | [107](107-menu-conta-e-agora-da-secretaria.md) | O menu, o botão "Conta" e a Agora da secretaria (**pronto** em 27/12/2026) | 51, 73, 79, 84, 99 |

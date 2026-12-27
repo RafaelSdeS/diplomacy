@@ -16,8 +16,6 @@
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
-	// "Encerrar a coletiva" fica fora do formulário de abrir: o modal tem o próprio
-	// <form method="dialog">, e formulário não se aninha.
 	import { Acoes } from '#lib/acoes.svelte.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import AoVivo from '#lib/ui/AoVivo.svelte';
@@ -35,6 +33,7 @@
 
 	let { data }: PageProps = $props();
 	let novaPergunta = $state<AcaoEmModal>();
+	let novaColetiva = $state<AcaoEmModal>();
 	let titulo = $state('Coletiva de imprensa');
 	let delegacao = $state('');
 	let pergunta = $state('');
@@ -92,69 +91,35 @@
 	<p class="sucesso" role="status">{tela.mensagem}</p>
 {/if}
 
-{#if data.diretoria}
-	<form
-		class="formulario"
-		aria-label={t('Abrir coletiva')}
-		onsubmit={(e) => {
-			e.preventDefault();
-			void executar(supabase.rpc('abrir_coletiva', { p_evento: data.evento, p_titulo: titulo }), t('Coletiva aberta.'));
-		}}
-	>
-		<label class="campo">
-			{t('Título da coletiva')}
-			<input required maxlength="200" bind:value={titulo} {@attach contador(titulo)} />
-		</label>
-		<button class="botao" {@attach dica(t('Começa uma coletiva com este título; a press já pode mandar perguntas.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir uma coletiva')}</button>
-	</form>
-	{#if data.coletiva?.aberta}
-		<Confirmar
-			rotulo={t('Encerrar a coletiva')}
-			icone={FlagOff}
-			classe="botao botao--secundario"
-			pergunta={t('Encerrar a coletiva?')}
-			explicacao={t('A press não pode mais enviar perguntas a esta coletiva.')}
-			acao={() => executar(supabase.rpc('encerrar_coletiva', { p_coletiva: data.coletiva!.id }), t('Coletiva encerrada.'))}
-		/>
-	{/if}
+<!-- Passo 104: com uma coletiva aberta, a tela começa por ela; abrir outra só depois de encerrar. -->
+{#if data.diretoria && !data.coletiva?.aberta}
+	<div class="acoes">
+		<AcaoEmModal bind:this={novaColetiva} rotulo={t('Abrir coletiva')} icone={ArrowRight} descricao={t('Começa uma coletiva com este título; a press já pode mandar perguntas.')}>
+			<form
+				class="formulario"
+				aria-label={t('Abrir coletiva')}
+				onsubmit={async (e) => {
+					e.preventDefault();
+					if (await executar(supabase.rpc('abrir_coletiva', { p_evento: data.evento, p_titulo: titulo }), t('Coletiva aberta.'))) novaColetiva?.fechar();
+				}}
+			>
+				<label class="campo">
+					{t('Título da coletiva')}
+					<input required maxlength="200" bind:value={titulo} {@attach contador(titulo)} />
+				</label>
+				{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
+				<div class="acoes">
+					<button class="botao"><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir uma coletiva')}</button>
+					<button class="botao botao--secundario" type="button" onclick={() => novaColetiva?.fechar()}>{t('Cancelar')}</button>
+				</div>
+			</form>
+		</AcaoEmModal>
+	</div>
 {/if}
 
 {#if data.coletiva}
 	<section aria-labelledby="t-pauta">
-		<h2 id="t-pauta">{data.coletiva.titulo} {data.coletiva.aberta ? '' : '(encerrada)'}</h2>
-		{#if data.souPress && data.coletiva.aberta}
-			<div class="acoes">
-				<AcaoEmModal
-					bind:this={novaPergunta}
-					rotulo={t('Nova pergunta')}
-					icone={MessageSquarePlus}
-					descricao={t('A pergunta entra na pauta da coletiva, para a delegação escolhida.')}
-				>
-					<form
-						class="formulario"
-						aria-label={t('Nova pergunta')}
-						onsubmit={async (e) => {
-							e.preventDefault();
-							if (await executar(supabase.rpc('perguntar_na_coletiva', { p_coletiva: data.coletiva!.id, p_delegacao: delegacao, p_pergunta: pergunta }), t('Pergunta na pauta.'))) {
-								pergunta = '';
-								novaPergunta?.fechar();
-							}
-						}}
-					>
-						<Escolha unica rotulo={t('Delegação')} botao={t('Escolher')} opcoes={data.delegacoes} bind:valor={delegacao} />
-						<label class="campo">
-							{t('Pergunta')}
-							<input required maxlength="300" bind:value={pergunta} {@attach contador(pergunta)} />
-						</label>
-						{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
-						<div class="acoes">
-							<button class="botao" {@attach dica(t('Põe a pergunta na fila da coletiva; a delegação só a ouve na hora.'))}><Plus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pôr na pauta')}</button>
-							<button class="botao botao--secundario" type="button" onclick={() => novaPergunta?.fechar()}>{t('Cancelar')}</button>
-						</div>
-					</form>
-				</AcaoEmModal>
-			</div>
-		{/if}
+		<h2 id="t-pauta">{data.coletiva.titulo} {#if !data.coletiva.aberta}<span class="selo">{t('Encerrada')}</span>{/if}</h2>
 		<!-- Passo 45, parte B: a delegação chamada vê o aviso, sem a pergunta, até começar a responder. -->
 		{#if minhaChamada}
 			<article class="cartao cartao--destaque coletiva-chamada" aria-labelledby="t-chamada">
@@ -235,10 +200,53 @@
 				{:else}
 					<p class="suave">{t('Nenhuma pergunta esperando na pauta.')}</p>
 				{/if}
-				<p><a class="botao botao--secundario botao--pequeno" href="/telao/coletiva" {@attach dica(t('Abre a tela da coletiva para projetar na sala.'))}><Presentation aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o telão da coletiva')}</a></p>
+				<div class="acoes">
+					<a class="botao botao--secundario botao--pequeno" href="/telao/coletiva" {@attach dica(t('Abre a tela da coletiva para projetar na sala.'))}><Presentation aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o telão da coletiva')}</a>
+					<Confirmar
+						rotulo={t('Encerrar a coletiva')}
+						icone={FlagOff}
+						classe="botao botao--secundario botao--pequeno"
+						pergunta={t('Encerrar a coletiva?')}
+						explicacao={t('A press não pode mais enviar perguntas a esta coletiva.')}
+						acao={() => executar(supabase.rpc('encerrar_coletiva', { p_coletiva: data.coletiva!.id }), t('Coletiva encerrada.'))}
+					/>
+				</div>
 			</article>
 		{/if}
 
+		{#if data.souPress && data.coletiva.aberta}
+			<div class="acoes">
+				<AcaoEmModal
+					bind:this={novaPergunta}
+					rotulo={t('Nova pergunta')}
+					icone={MessageSquarePlus}
+					descricao={t('A pergunta entra na pauta da coletiva, para a delegação escolhida.')}
+				>
+					<form
+						class="formulario"
+						aria-label={t('Nova pergunta')}
+						onsubmit={async (e) => {
+							e.preventDefault();
+							if (await executar(supabase.rpc('perguntar_na_coletiva', { p_coletiva: data.coletiva!.id, p_delegacao: delegacao, p_pergunta: pergunta }), t('Pergunta na pauta.'))) {
+								pergunta = '';
+								novaPergunta?.fechar();
+							}
+						}}
+					>
+						<Escolha unica rotulo={t('Delegação')} botao={t('Escolher')} opcoes={data.delegacoes} bind:valor={delegacao} />
+						<label class="campo">
+							{t('Pergunta')}
+							<input required maxlength="300" bind:value={pergunta} {@attach contador(pergunta)} />
+						</label>
+						{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
+						<div class="acoes">
+							<button class="botao" {@attach dica(t('Põe a pergunta na fila da coletiva; a delegação só a ouve na hora.'))}><Plus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pôr na pauta')}</button>
+							<button class="botao botao--secundario" type="button" onclick={() => novaPergunta?.fechar()}>{t('Cancelar')}</button>
+						</div>
+					</form>
+				</AcaoEmModal>
+			</div>
+		{/if}
 		<ol class="lista" aria-label={t('Pauta')}>
 			{#each data.perguntas as p (p.id)}
 				<li>

@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026.
 **Depende de:** 17, 45
 **Esforço:** P
-**Situação:** planejado. Só telas, sem migração.
+**Situação:** feito em 27/12/2026. Só telas, sem migração.
 **Objetivo:** a Diretoria da Press conduz a coletiva sem passar por um formulário que já usou.
 
 ## Antes
@@ -20,6 +20,12 @@
 ## Como fazer
 
 `src/routes/press/coletiva/+page.svelte`: `AcaoEmModal` no lugar do formulário, e a ordem dos blocos.
+
+## Como ficou
+
+- O botão "Abrir coletiva" só existe sem coletiva aberta: abrir uma segunda fecharia a primeira no meio.
+- "Nova pergunta" desceu para junto da pauta, depois da condução.
+- "Encerrar a coletiva" fica no fim da condução, ao lado do telão.
 
 ## Testes
 

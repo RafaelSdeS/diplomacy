@@ -31,8 +31,19 @@ test('a Diretoria chama, a delegação só vê a pergunta ao responder, e o tel�
 	const nota = 'O Brasil disse que vai propor uma mediação.';
 
 	const diretoria = await abrir(browser, DIRETORIA, '/press/coletiva');
-	await diretoria.getByRole('button', { name: 'Abrir uma coletiva' }).click();
+	// Passo 104: com uma coletiva aberta (banco reaproveitado), não há botão de abrir: encerra antes.
+	const encerrar = diretoria.getByRole('button', { name: 'Encerrar a coletiva' });
+	const abrirColetiva = diretoria.getByRole('button', { name: 'Abrir coletiva', exact: true });
+	await expect(encerrar.or(abrirColetiva).first()).toBeVisible();
+	if (await encerrar.isVisible()) {
+		await encerrar.click();
+		await diretoria.getByRole('dialog').getByRole('button', { name: 'Encerrar a coletiva' }).click();
+	}
+	await abrirColetiva.click();
+	await diretoria.getByRole('form', { name: 'Abrir coletiva' }).getByRole('button', { name: 'Abrir uma coletiva' }).click();
 	await expect(diretoria.getByRole('status')).toHaveText('Coletiva aberta.');
+	await expect(diretoria.getByRole('dialog')).toHaveCount(0);
+	await expect(abrirColetiva).toHaveCount(0);
 
 	const press = await abrir(browser, CONTAS.press, '/press/coletiva');
 	await abrirAcao(press, 'Nova pergunta');
@@ -52,6 +63,9 @@ test('a Diretoria chama, a delegação só vê a pergunta ao responder, e o tel�
 
 	// Chamando: o aviso chega ao celular, sem a pergunta; a delegação diz que está pronta.
 	const conduzir = diretoria.getByRole('article', { name: 'Conduzir a coletiva' });
+	const [acima, pauta] = [(await conduzir.boundingBox())!, (await diretoria.getByRole('list', { name: 'Pauta' }).boundingBox())!];
+	expect(acima.y + acima.height, 'a condução vem antes da pauta').toBeLessThanOrEqual(pauta.y);
+	await semErros(diretoria);
 	await conduzir.getByRole('button', { name: 'Chamar a próxima' }).click();
 	const chamada = brasil.getByRole('article', { name: 'Sua delegação foi chamada' });
 	await expect(chamada).toContainText('Aguarde o microfone', { timeout: 10_000 });
@@ -91,6 +105,8 @@ test('a Diretoria chama, a delegação só vê a pergunta ao responder, e o tel�
 	await diretoria.getByRole('button', { name: 'Encerrar a coletiva' }).click();
 	await confirmacao.getByRole('button', { name: 'Encerrar a coletiva' }).click();
 	await expect(diretoria.getByRole('status')).toHaveText('Coletiva encerrada.');
+	await expect(diretoria.getByRole('heading', { name: /Encerrada$/ })).toBeVisible();
+	await expect(abrirColetiva).toBeVisible();
 	await expect(telao.getByText('Coletiva encerrada')).toBeVisible({ timeout: 10_000 });
 	await Promise.all([diretoria, press, brasil, telao].map((p) => p.context().close()));
 });
