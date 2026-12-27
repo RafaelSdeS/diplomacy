@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { conectarAdmin } from '../scripts/admin.ts';
 import { isolado } from '../scripts/delegacoes.ts';
 import AxeBuilder from '@axe-core/playwright';
 import { abrirMenuDoPainel, entrar, abrirPainel } from './ajuda.ts';
@@ -29,6 +30,11 @@ async function abrir(browser: Browser, conta: string, rota: string) {
 	return page;
 }
 
+async function semErrosDeAcessibilidade(page: Page) {
+	const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+	expect(violations).toEqual([]);
+}
+
 /** Banco reaproveitado: encerra a sessão que ficou aberta, para começar do zero. */
 async function semSessaoAberta(page: Page) {
 	await page.goto(PAINEL);
@@ -41,17 +47,49 @@ async function semSessaoAberta(page: Page) {
 	}
 }
 
-test('a mesa abre a sessão, faz a chamada em poucos toques e conclui', async ({ page }) => {
+test('do Painel sem sessão, a mesa decide quem preside, abre a sessão, faz a chamada em poucos toques e conclui', async ({ page }) => {
 	await entrar(page, MESA);
 	await semSessaoAberta(page);
-	await page.goto(CHAMADA);
+	const { db } = await conectarAdmin('TESTES_PERMITIR_REMOTO');
+	const comite = (await db.from('comite').select('id').eq('sigla', C.sigla).single()).data!.id;
+	await db.from('rodizio_presidencia').delete().eq('comite_id', comite);
+
+	// Passo 102: "Abrir sessão" mora num lugar só, a Chamada.
+	await expect(page.getByRole('button', { name: /^Abrir/ })).toHaveCount(0);
+	await page.getByRole('link', { name: /^Preparar a sessão/ }).click();
+	await expect(page).toHaveURL(CHAMADA);
 	await aoVivo(page);
 
-	const sessao = page.getByRole('region', { name: 'Sessão' });
+	// Sem lista, o passo 1 está aberto e o resto, em uma linha; sorteada a ordem, é a vez de abrir a sessão.
+	const preside = page.getByRole('region', { name: 'Quem preside' });
+	const sessao = page.getByRole('region', { name: 'sessão' });
+	const presenca = page.getByRole('region', { name: 'Presença' });
+	const quer = preside.getByRole('form', { name: 'Quem quer presidir?' });
+	await expect(sessao.getByRole('button', { name: 'Abrir sessão' })).toBeHidden();
+	await expect(presenca).toContainText('Depois de abrir a sessão');
+	await semErrosDeAcessibilidade(page);
+	await quer.getByRole('button', { name: 'Alemanha' }).click();
+	await quer.getByRole('button', { name: 'Sortear a ordem (1)' }).click();
+	await expect(quer).toBeHidden();
+	await expect(preside).toContainText('Alemanha, a 1ª da lista');
+	await expect(sessao.getByRole('button', { name: 'Abrir sessão' })).toBeVisible();
+
+	// Com a lista no fim, o passo 1 abre sozinho, com a pergunta à sala; dá para pular.
+	expect((await db.from('rodizio_presidencia').update({ presidiu_em: new Date().toISOString() }).eq('comite_id', comite)).error).toBeNull();
+	await page.reload();
+	await aoVivo(page);
+	await expect(preside).toContainText('A lista chegou ao fim');
+	await expect(quer).toBeVisible();
+	await preside.getByRole('button', { name: 'Sortear depois' }).click();
+	await expect(quer).toBeHidden();
 	await sessao.getByRole('button', { name: 'Abrir sessão' }).click();
 	await expect(sessao).toContainText(/Sessão \d+ aberta/);
 
-	const presenca = page.getByRole('region', { name: 'Presença' });
+	// Aberta, a tela segue direto para a presença, também ao recarregar.
+	await page.reload();
+	await aoVivo(page);
+	await expect(quer).toBeHidden();
+
 	await presenca.getByRole('button', { name: 'Marcar todas como presentes' }).click();
 	await expect(presenca).toContainText('Presentes: 5 de 5');
 	// A Alemanha ainda não chegou.
@@ -60,8 +98,7 @@ test('a mesa abre a sessão, faz a chamada em poucos toques e conclui', async ({
 	await expect(alemanha).toHaveAttribute('aria-pressed', 'false');
 	await expect(presenca).toContainText('Presentes: 4 de 5');
 
-	const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-	expect(violations).toEqual([]);
+	await semErrosDeAcessibilidade(page);
 
 	await page.getByRole('link', { name: 'Concluir chamada' }).click();
 	await expect(page).toHaveURL(PAINEL);
@@ -102,5 +139,5 @@ test('encerrar pede confirmação e mostra o resumo da sessão', async ({ page }
 	await dialogo.getByRole('button', { name: 'Encerrar sessão' }).click();
 	const resumo = page.getByRole('region', { name: /Sessão \d+ encerrada/ });
 	await expect(resumo).toContainText('Presentes: 5');
-	await expect(page.getByRole('button', { name: /^Abrir a sessão \d+/ })).toBeVisible();
+	await expect(page.getByRole('link', { name: /^Preparar a sessão \d+/ })).toBeVisible();
 });

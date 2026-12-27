@@ -47,6 +47,10 @@ test('a secretaria acompanha, atua como mesa, abre a sessão, deixa a mesa e con
 	await menu.getByRole('link', { name: 'Painel', exact: true }).click();
 	await expect(page).toHaveURL(`${SESSAO}/presidencia`);
 	await page.goto(`${SESSAO}/chamada`);
+	// Passo 102: sem a lista da presidência, o sorteio vem primeiro, e dá para pular.
+	const pular = main.getByRole('button', { name: 'Sortear depois' });
+	await expect(pular.or(main.getByRole('button', { name: 'Abrir sessão' })).first()).toBeVisible();
+	if (await pular.isVisible()) await pular.click();
 	await main.getByRole('button', { name: 'Abrir sessão' }).click();
 	await main.getByRole('button', { name: 'Marcar todas como presentes' }).click();
 	await expect(main.getByText(/Presentes: (\d+) de \1/)).toBeVisible();

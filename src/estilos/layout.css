@@ -643,6 +643,20 @@ main.main-sem-moldura {
 	font-weight: 700;
 }
 
+/* No celular, sobre o canto do ícone: na coluna, empurraria o ícone e o nome. */
+@media (max-width: 1023px) {
+	.navegacao a {
+		position: relative;
+	}
+
+	.navegacao .contagem-menu {
+		position: absolute;
+		top: 0.15rem;
+		left: calc(50% + 0.4rem);
+		margin: 0;
+	}
+}
+
 .aviso-chegou {
 	position: fixed;
 	right: 1rem;

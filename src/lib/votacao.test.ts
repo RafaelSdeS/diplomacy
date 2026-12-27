@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparVotos, assinaturasDesconfianca, escolhasPermitidas, escreverEsboco, lerEsboco, listaAtiva, maiorias, presidenciaEmVigor, proximoDaLista, textoResultado } from './votacao.ts';
+import { agruparVotos, assinaturasDesconfianca, escolhasPermitidas, escreverEsboco, lerEsboco, listaAtiva, maiorias, presidenciaEmVigor, proximaNaPresidencia, proximoDaLista, textoResultado } from './votacao.ts';
 
 describe('escolhasPermitidas', () => {
 	it('questão procedimental: só a favor ou contra, e observadora vota', () => {
@@ -105,5 +105,14 @@ describe('maiorias (passo 76)', () => {
 		expect(maiorias(32)).toEqual({ simples: 17, doisTercos: 22 });
 		expect(maiorias(15)).toEqual({ simples: 8, doisTercos: 10 });
 		expect(maiorias(4)).toEqual({ simples: 3, doisTercos: 3 });
+	});
+});
+
+describe('proximaNaPresidencia', () => {
+	const vez = (ordem: number, presidiu_em: string | null) => ({ ordem, presidiu_em });
+	it('quem ainda não presidiu, pela ordem; com a lista no fim, quem presidiu há mais tempo', () => {
+		expect(proximaNaPresidencia([vez(1, '2026-07-01T10:00Z'), vez(2, null), vez(3, null)])?.ordem).toBe(2);
+		expect(proximaNaPresidencia([vez(1, '2026-07-01T12:00Z'), vez(2, '2026-07-01T10:00Z')])?.ordem).toBe(2);
+		expect(proximaNaPresidencia([])).toBeUndefined();
 	});
 });

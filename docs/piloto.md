@@ -40,7 +40,7 @@ Roteiro para testar o app com um grupo pequeno (passo 12), no formato do **mock*
 | Tempo | Momento | O que testar no app |
 |---|---|---|
 | 10 min | Entrada | Login no celular de cada um; cada delegação vê o próprio comitê na Agora |
-| 10 min | Chamada | A mesa abre a sessão e faz a chamada em **Sessão → Chamada e rodízio**; o quórum aparece. Na **Preparação**, pergunta quem quer presidir, marca quem levantou a placa e sorteia a ordem |
+| 10 min | Chamada | No Painel, a mesa toca em **Preparar a sessão** e segue os três passos: pergunta quem quer presidir, marca quem levantou a placa e sorteia a ordem; abre a sessão; e marca as presenças, com o quórum à vista |
 | 20 min | Plenária de abertura | Briefing; discursos de abertura pela lista de oradores; moção do tópico no topo votada no celular; a agenda informal com as propostas lado a lado, e a mesa adota uma (sem agenda adotada, o working paper não abre: passo 56) |
 | 20 min | Debate formal-informal | Assume a primeira delegação da ordem sorteada, que já tinha recebido o aviso (o cabeçalho mostra quem preside); placas levantadas no celular; cronômetro no telão; pontos e moções pelo modal de cartões, incluindo uma moção de debate por lista (aprovada, a palavra segue a ordem das placas: passo 66) |
 | 10 min | Crise | Antes da sessão, a mesa deixa uma crise pronta em **Crise → Lançar uma crise → Guardar para depois**; na sessão, lança com um toque em **Lançar crise**, no painel da presidência (passo 70); publica uma atualização (plantão no telão); as delegações mandam notas; a etiqueta "N notas esperando" leva à fila, e a mesa responde |

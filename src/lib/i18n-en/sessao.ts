@@ -34,7 +34,6 @@ export const SESSAO: Record<string, string> = {
 	'A mesa libera a agenda no dia do evento. A primeira sessão do tópico a debate.': 'The bureau releases the bureau agenda on the day of the event. The first session of the topic debates it.',
 	'A moção é sua: o voto a favor entrou sozinho. O resultado aparece quando a votação for encerrada.':
 		'It is your motion: the vote in favour was recorded automatically. The result appears when the vote closes.',
-	'A ordem é sorteada entre as delegações que querem presidir (observadoras não presidem). A mesa preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem. Para dar espaço a outra, ponha no fim quem já presidiu, ou tire da lista.': 'The order is drawn among the delegations that want to chair (observers do not chair). The bureau chairs the opening plenary and the action phase; during debate, the next in order chairs. To make room for others, move a delegation that has chaired to the end, or remove it from the list.',
 	'A palavra é sua': 'You have the floor',
 	'A presidência concede os pedidos que a mesa aprovou.': 'The chair grants the requests the bureau approved.',
 	'A presidência da sua delegação terminou.': "Your delegation's turn as chair has ended.",
@@ -55,7 +54,6 @@ export const SESSAO: Record<string, string> = {
 	'Abaixa as placas de todas as delegações (atalho: B).':
 		'Lowers the placards of all delegations (shortcut: B).',
 	'Abra a sessão para marcar o andamento.': 'Open the session to mark the progress.',
-	'Abra a sessão, faça a chamada e conclua: o resto se conduz no painel.': 'Open the session, take the roll call and finish it: the chair panel runs the rest.',
 	'Abre a lista com até 2 discursos a favor e 2 contra.':
 		'Opens the list with up to 2 speeches in favor and 2 against.',
 	'Abre o editor para escrever os itens da agenda deste tópico.':
@@ -67,7 +65,6 @@ export const SESSAO: Record<string, string> = {
 	'Abre uma anotação rápida ou o rascunho da sua próxima fala, sem sair da sessão.':
 		'Opens a quick note or the draft of your next speech, without leaving the session.',
 	'Abrir a ficha de {delegacao}': 'Open the file for {delegacao}',
-	'Abrir a sessão {n}': 'Open session {n}',
 	'Abrir a votação final': 'Open the final vote',
 	'Abrir lista especial': 'Open special list',
 	'Abrir o working paper deste item': "Open this item's working paper",
@@ -130,8 +127,6 @@ export const SESSAO: Record<string, string> = {
 	'Colar uma lista': 'Paste a list',
 	'Cole a lista no campo acima primeiro.':
 		'Paste the list in the field above first.',
-	'Começa a próxima sessão e leva à chamada das delegações.':
-		'Starts the next session and takes you to the roll call.',
 	'Começa uma nova sessão; em seguida, faça a chamada aqui.':
 		'Starts a new session; then take the roll call here.',
 	'Como subitem de "{item}"': 'As a subitem of "{item}"',
@@ -345,7 +340,6 @@ export const SESSAO: Record<string, string> = {
 		'Puts the item inside the one above, as a sub-item.',
 	'Ponto ou moção': 'Point or motion',
 	'Pontos e moções: {n}': 'Points and motions: {n}',
-	'Preparação: rodízio da presidência': 'Preparation: chair rotation',
 	'Presentes: {n}': 'Present: {n}',
 	'Presentes: {n} de {total}': 'Present: {n} of {total}',
 	'Preside a delegação da vez, na ordem sorteada; ela muda no fim da sessão ou com a não-confiança.': 'The delegation whose turn it is chairs, in the drawn order; it changes at the end of the session or on a no-confidence vote.',
@@ -386,7 +380,6 @@ export const SESSAO: Record<string, string> = {
 	'Retirar da agenda': 'Remove from the agenda',
 	'Retomar': 'Resume',
 	'Retomar o debate': 'Resume the debate',
-	'Rodízio da presidência': 'Chair rotation',
 	'Salva no caderno com o tópico, a hora e quem tinha a palavra.':
 		'Saves to the notebook with the topic, the time and who had the floor.',
 	'Salvar a agenda da mesa': 'Save the bureau agenda',
@@ -488,7 +481,6 @@ export const SESSAO: Record<string, string> = {
 	'−1 min': '−1 min',
 	'−10 s': '−10 s',
 	'A delegação não quer mais presidir. As outras mantêm a ordem.': 'The delegation no longer wants to chair. The others keep their order.',
-	'A lista da presidência chegou ao fim. Antes da próxima sessão, pergunte de novo quem quer presidir e faça outro sorteio, na preparação.': 'The chair list has come to an end. Before the next session, ask again who wants to chair and hold another draw, under preparation.',
 	'Entra depois de todas as que já estão na lista.': 'Joins after all those already on the list.',
 	'Escolha a delegação primeiro.': 'Choose the delegation first.',
 	'Fazer outro sorteio': 'Hold another draw',
@@ -528,5 +520,19 @@ export const SESSAO: Record<string, string> = {
 	'Levante a placa para pedir a palavra': 'Raise your placard to ask for the floor',
 	'O caminho do comitê: onde ele está e o que vem depois.': 'The path of the committee: where it is and what comes next.',
 	'A lista inteira, com quem já falou.': 'The whole list, including who has spoken.',
-	'Placa de {delegacao}': 'Placard of {delegacao}'
+	'Placa de {delegacao}': 'Placard of {delegacao}',
+	'Sem sorteio: a mesa preside': 'No draw yet: the bureau chairs',
+	'A lista chegou ao fim. Sem outro sorteio, a próxima é {delegacao}, de novo': 'The list has come to an end. Without another draw, {delegacao} chairs next, again',
+	'A próxima é {delegacao}, a {n}ª da lista': '{delegacao} chairs next, number {n} on the list',
+	'A mesa. No debate, a próxima é {delegacao}, a {n}ª da lista': 'The bureau. In the debate, {delegacao} chairs next, number {n} on the list',
+	'Mostra a lista da presidência e o sorteio.': 'Shows the chair list and the draw.',
+	'Quem preside': 'Who chairs',
+	'Falta o sorteio': 'Draw pending',
+	'Depois de abrir a sessão': 'After opening the session',
+	'A mesa preside a plenária de abertura e a fase de ação; no debate, preside a próxima da ordem. Para dar espaço a outra, ponha no fim quem já presidiu, ou tire da lista.': 'The bureau chairs the opening plenary and the action phase; in the debate, the next in the order chairs. To give others room, move whoever has chaired to the end, or take them off the list.',
+	'Segue para abrir a sessão. O sorteio pode ser feito aqui a qualquer momento.': 'Moves on to opening the session. The draw can be held here at any time.',
+	'Sortear depois': 'Draw later',
+	'Leva à chamada: quem preside, abrir a sessão e a presença.': 'Goes to roll call: who chairs, opening the session and attendance.',
+	'Preparar a sessão {n}': 'Prepare session {n}',
+	'Preparar a sessão': 'Prepare the session'
 };

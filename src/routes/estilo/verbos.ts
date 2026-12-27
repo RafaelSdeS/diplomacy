@@ -93,7 +93,7 @@ export const VERBOS: [Icone, string[]][] = [
 	[Play, ['Iniciar', 'Retomar']],
 	[Pause, ['Pausar']],
 	[FlagOff, ['Encerrar']],
-	[ClipboardCheck, ['Chamada', 'Check-in', 'Registrar']],
+	[ClipboardCheck, ['Chamada', 'Preparar', 'Check-in', 'Registrar']],
 	[ClipboardList, ['Pedidos para a mesa', 'Pesquisa']],
 	[UserCheck, ['Chegadas']],
 	[Siren, ['Lançar', 'Notas de crise']],

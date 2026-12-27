@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 	import { untrack } from 'svelte';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -116,9 +117,6 @@
 	});
 
 	$effect(manterTelaAcesa);
-	async function abrirSessao() {
-		if (await rpc('abrir_sessao', { p_comite: comite })) await goto(`/comite/${data.comite.sigla}/sessao/chamada`);
-	}
 	const duracaoMin = (r: { inicio: string; fim: string }) => Math.max(1, Math.round((Date.parse(r.fim) - Date.parse(r.inicio)) / 60_000));
 
 	// Sem delegação (null), encerra a fala. Os tipos gerados não sabem que o argumento aceita null.
@@ -207,9 +205,10 @@
 	{/if}
 	{#if ehMesa}
 		<p>
-			<button class="botao" type="button" onclick={abrirSessao} {@attach dica(t('Começa a próxima sessão e leva à chamada das delegações.'))}>
-				<ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {data.resumo ? t('Abrir a sessão {n}', { n: data.resumo.numero + 1 }) : t('Abrir sessão')}
-			</button>
+			<!-- Passo 102: "Abrir sessão" mora num lugar só, a Chamada, depois de saber quem preside. -->
+			<a class="botao" href={`/comite/${data.comite.sigla}/sessao/chamada`} {@attach dica(t('Leva à chamada: quem preside, abrir a sessão e a presença.'))}>
+				<ClipboardCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {data.resumo ? t('Preparar a sessão {n}', { n: data.resumo.numero + 1 }) : t('Preparar a sessão')}
+			</a>
 		</p>
 	{:else}
 		<p class="suave">{t('Nenhuma sessão aberta. A mesa abre a sessão na chamada.')}</p>

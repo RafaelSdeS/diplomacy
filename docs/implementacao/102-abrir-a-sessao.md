@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026.
 **Depende de:** 21, 77, 80, 101
 **Esforço:** P
-**Situação:** planejado. Só telas, sem migração.
+**Situação:** feito em 27/12/2026. Só telas, sem migração.
 **Objetivo:** a mesa abre a sessão numa tela só, na ordem em que as coisas acontecem na sala.
 
 ## Antes
@@ -26,6 +26,14 @@ A Chamada mostra três passos numerados, e só o atual fica aberto:
 
 - `sessao/chamada/+page.svelte`: os três passos com `<details>`; o sorteio e a presença que já existem mudam de lugar. O arquivo tem 249 linhas: o sorteio vai para `chamada/Sorteio.svelte`.
 - `sessao/presidencia/+page.svelte`: sai `abrirSessao`, entra o link.
+
+## Como ficou
+
+- **Um passo de cada vez:** `atual` sai da sessão e da lista. Sem sessão e sem lista (ou com ela no fim), o 1; sem sessão e com a lista em dia, o 2; com a sessão aberta, o 3. Abrir outro passo à mão continua possível.
+- **"Sortear depois"** segue para o passo 2. Na fase de ação a pergunta não se abre sozinha, porque quem preside é a mesa.
+- **A linha do passo 1 diz quem preside a próxima sessão** com a mesma conta do banco (`proximaNaPresidencia`, em `votacao.ts`): quem ainda não presidiu, pela ordem; com a lista no fim, quem presidiu há mais tempo, de novo. Com a sessão aberta e nenhum sorteio, um selo lembra: "Falta o sorteio".
+- **O Painel sem sessão** tem um link só, "Preparar a sessão N".
+- De passagem, no celular: a contagem do menu (notas de crise, mensagens) empilhava embaixo do nome e empurrava o ícone; agora fica sobre o canto do ícone.
 
 ## Testes
 

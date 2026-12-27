@@ -65,9 +65,12 @@ test('a mesa sorteia o rodízio, abre a sessão e faz a chamada', async ({ page 
 	await page.goto(CHAMADA);
 	await aoVivo(page);
 
-	// A preparação fica recolhida quando o rodízio já foi sorteado (banco reaproveitado).
+	// Passo 102: "Quem preside" abre sozinho sem lista; com ela (banco reaproveitado, ou depois do sorteio), é uma linha.
 	const preparacao = page.locator('details.preparacao');
-	if ((await preparacao.getAttribute('open')) === null) await preparacao.locator('> summary').click();
+	const abrirQuemPreside = async () => {
+		if ((await preparacao.getAttribute('open')) === null) await preparacao.locator('> summary').click();
+	};
+	await abrirQuemPreside();
 	// Passo 77: a mesa marca quem quer presidir; aqui, todas menos a Somália.
 	const outro = page.locator('details.outro-sorteio');
 	if (await outro.isVisible()) await outro.locator('summary').click();
@@ -76,6 +79,8 @@ test('a mesa sorteia o rodízio, abre a sessão e faz a chamada', async ({ page 
 	await quer.getByRole('button', { name: 'Marcar todas' }).click();
 	await quer.getByRole('button', { name: 'Somália' }).click();
 	await quer.getByRole('button', { name: 'Sortear a ordem (14)' }).click();
+	await expect(quer).toBeHidden();
+	await abrirQuemPreside();
 	const ordem = page.getByRole('list', { name: 'Ordem sorteada' });
 	await expect(ordem.getByRole('listitem')).toHaveCount(14);
 	await expect(ordem).not.toContainText('Somália');

@@ -104,6 +104,11 @@ export function presidenciaEmVigor(
 	return delegacao;
 }
 
+/** De quem é a próxima sessão de debate: quem ainda não presidiu, pela ordem; depois, quem presidiu há mais tempo (`tomar_proxima_presidencia`, no banco). */
+export function proximaNaPresidencia<T extends { ordem: number; presidiu_em: string | null }>(rodizio: T[]): T | undefined {
+	return [...rodizio].sort((a, b) => (a.presidiu_em ?? '').localeCompare(b.presidiu_em ?? '') || a.ordem - b.ordem)[0];
+}
+
 type Inscricao = { ponto_mocao_id: string | null; falou: boolean; lado: string | null; ordem: number };
 
 /**
