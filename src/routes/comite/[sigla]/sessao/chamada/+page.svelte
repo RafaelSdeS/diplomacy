@@ -1,4 +1,9 @@
 <script lang="ts">
+	import Eraser from '@lucide/svelte/icons/eraser';
+	import Dices from '@lucide/svelte/icons/dices';
+	import Check from '@lucide/svelte/icons/check';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ArrowDownToLine from '@lucide/svelte/icons/arrow-down-to-line';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { ehDaMesa } from '#lib/papeis.ts';
@@ -66,7 +71,7 @@
 	<title>{tituloDaAba(t('Chamada'), data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">{t('Comitê')} · {data.comite.sigla} <AoVivo comiteId={data.comite.id} /></p>
+<AoVivo comiteId={data.comite.id} />
 <h1>{t('Chamada')}</h1>
 
 {#if !ehMesa}
@@ -103,7 +108,7 @@
 										type="button"
 										aria-label={t('Pôr no fim da lista: {delegacao}', { delegacao: vez.delegacao?.nome ?? '' })}
 										onclick={() => participar(vez.delegacao!.id, true)}
-										{@attach dica(t('Dá espaço às outras: a delegação passa para o fim da ordem.'))}>{t('Pôr no fim')}</button
+										{@attach dica(t('Dá espaço às outras: a delegação passa para o fim da ordem.'))}><ArrowDownToLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pôr no fim')}</button
 									>
 								{/if}
 								<button
@@ -111,7 +116,7 @@
 									type="button"
 									aria-label={t('Tirar da lista: {delegacao}', { delegacao: vez.delegacao?.nome ?? '' })}
 									onclick={() => participar(vez.delegacao!.id, false)}
-									{@attach dica(t('A delegação não quer mais presidir. As outras mantêm a ordem.'))}>{t('Tirar')}</button
+									{@attach dica(t('A delegação não quer mais presidir. As outras mantêm a ordem.'))}><Eraser aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Tirar')}</button
 								>
 							</span>
 						</li>
@@ -129,7 +134,7 @@
 					<button
 						class="botao botao--secundario botao--pequeno"
 						{@attach dica(entra ? t('Entra depois de todas as que já estão na lista.') : t('Escolha a delegação primeiro.'), !entra)}
-						>{t('Pôr no fim da lista')}</button
+						><ArrowDownToLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pôr no fim da lista')}</button
 					>
 				</form>
 				<details class="outro-sorteio" bind:open={outroSorteio}>
@@ -159,7 +164,7 @@
 				type="button"
 				onclick={() => executar(supabase.rpc('abrir_sessao', { p_comite: data.comite.id }), '', t('Não foi possível abrir a sessão.'))}
 				{@attach dica(t('Começa uma nova sessão; em seguida, faça a chamada aqui.'))}
-				>{t('Abrir sessão')}</button
+				><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir sessão')}</button
 			>
 		{/if}
 	</section>
@@ -176,7 +181,7 @@
 				<a
 					class="botao"
 					href={`/comite/${data.comite.sigla}/sessao/presidencia`}
-					{@attach dica(t('Vai ao painel, de onde se conduz o resto da sessão.'))}>{t('Concluir chamada')}</a>
+					{@attach dica(t('Vai ao painel, de onde se conduz o resto da sessão.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Concluir chamada')}</a>
 			</div>
 			<p class="suave">{t('Quem chegar depois avisa pelo app, e a mesa confirma no painel. Esta tela continua aberta para correções.')}</p>
 			<div class="chamada-ferramentas">
@@ -186,7 +191,7 @@
 					onclick={() =>
 						executar(supabase.rpc('marcar_todas_presentes', { p_comite: data.comite.id }), '', t('Não foi possível marcar a presença.'))}
 					{@attach dica(t('Para começar rápido; depois, toque nas que faltaram.'))}
-					>{t('Marcar todas como presentes')}</button
+					><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Marcar todas como presentes')}</button
 				>
 				{#if previstas.length > LISTA_LONGA}
 					<label class="campo">{t('Filtrar')} <input type="search" bind:value={busca} /></label>
@@ -238,10 +243,10 @@
 							: t('Sorteia a ordem em que as marcadas presidem as sessões.')
 						: t('Marque pelo menos uma delegação que queira presidir.'),
 					!interessadas.length
-				)}>{t('Sortear a ordem ({n})', { n: interessadas.length })}</button
+				)}><Dices aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Sortear a ordem ({n})', { n: interessadas.length })}</button
 			>
 			<button class="botao botao--secundario" type="button" onclick={() => (interessadas = membros.map((d) => d.id))} {@attach dica(t('Se todas quiserem; depois, toque nas que não querem.'))}
-				>{t('Marcar todas')}</button
+				><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Marcar todas')}</button
 			>
 		</div>
 	</form>

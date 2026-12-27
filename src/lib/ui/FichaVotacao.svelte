@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FlagOff from '@lucide/svelte/icons/flag-off';
 	import { t } from '#lib/i18n.svelte.ts';
 	import type { DadosSessao } from '#lib/sessao.ts';
 	import { REGRAS_VOTACAO, textoResultado } from '#lib/votacao.ts';
@@ -40,6 +41,7 @@
 		{#if votacao?.aberta && encerrar}
 			<Confirmar
 				rotulo={t('Encerrar a votação')}
+				icone={FlagOff}
 				pergunta={t('Encerrar a votação de {objeto}?', { objeto: votacao.objeto })}
 				explicacao={t('Quem não votou fica sem voto, e o resultado sai na hora.')}
 				acao={encerrar}

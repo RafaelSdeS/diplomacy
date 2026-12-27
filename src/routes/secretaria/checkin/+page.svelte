@@ -1,4 +1,11 @@
 <script lang="ts">
+	import Undo2 from '@lucide/svelte/icons/undo-2';
+	import QrCode from '@lucide/svelte/icons/qr-code';
+	import KeyRound from '@lucide/svelte/icons/key-round';
+	import IdCard from '@lucide/svelte/icons/id-card';
+	import Check from '@lucide/svelte/icons/check';
+	import CameraOff from '@lucide/svelte/icons/camera-off';
+	import Ban from '@lucide/svelte/icons/ban';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { onDestroy } from 'svelte';
 	import { invalidate } from '$app/navigation';
@@ -101,9 +108,9 @@
 {#if temCamera}
 	<p>
 		{#if lendo}
-			<button class="botao botao--secundario" type="button" onclick={parar} {@attach dica(t('Fecha a câmera sem marcar ninguém.'))}>Parar a câmera</button>
+			<button class="botao botao--secundario" type="button" onclick={parar} {@attach dica(t('Fecha a câmera sem marcar ninguém.'))}><CameraOff aria-hidden="true" size={16} strokeWidth={1.75} /> Parar a câmera</button>
 		{:else}
-			<button class="botao" type="button" onclick={lerCracha} {@attach dica(t('Abre a câmera e marca a presença de quem mostrar o QR do crachá.'))}>Ler o QR do crachá</button>
+			<button class="botao" type="button" onclick={lerCracha} {@attach dica(t('Abre a câmera e marca a presença de quem mostrar o QR do crachá.'))}><QrCode aria-hidden="true" size={16} strokeWidth={1.75} /> Ler o QR do crachá</button>
 		{/if}
 	</p>
 	{#if lendo}<video class="leitor-qr" bind:this={video} muted playsinline></video>{/if}
@@ -132,18 +139,19 @@
 			<span class="acoes">
 				{#if presente}
 					<span class="selo selo--ok">Presente</span>
-					<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Desfazer a presença de ${p.nome}`} onclick={() => marcar(p.email, false)} {@attach dica(t('Tira a presença de hoje desta pessoa.'))}>Desfazer</button>
+					<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Desfazer a presença de ${p.nome}`} onclick={() => marcar(p.email, false)} {@attach dica(t('Tira a presença de hoje desta pessoa.'))}><Undo2 aria-hidden="true" size={16} strokeWidth={1.75} /> Desfazer</button>
 				{:else}
-					<button class="botao botao--pequeno" type="button" aria-label={`Marcar presença de ${p.nome}`} onclick={() => marcar(p.email, true)} {@attach dica(t('Registra que esta pessoa chegou hoje.'))}>Marcar presença</button>
+					<button class="botao botao--pequeno" type="button" aria-label={`Marcar presença de ${p.nome}`} onclick={() => marcar(p.email, true)} {@attach dica(t('Registra que esta pessoa chegou hoje.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> Marcar presença</button>
 				{/if}
 				<details class="mais-opcoes">
-					<summary class="botao botao--secundario botao--pequeno" aria-label={`Perdeu o crachá? ${p.nome}`} {@attach dica('Gera um código de entrada ou revoga o crachá desta pessoa.')}>Perdeu o crachá?</summary>
+					<summary class="botao botao--secundario botao--pequeno" aria-label={`Perdeu o crachá? ${p.nome}`} {@attach dica('Gera um código de entrada ou revoga o crachá desta pessoa.')}><IdCard aria-hidden="true" size={16} strokeWidth={1.75} /> Perdeu o crachá?</summary>
 					<div class="mais-opcoes-corpo">
 						{#if !p.secretaria}
-							<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Gerar código de acesso para ${p.nome}`} onclick={() => gerarCodigo(p.email, p.nome)} {@attach dica(t('Cria um código de entrada de 30 minutos para quem perdeu o crachá.'))}>Gerar código</button>
+							<button class="botao botao--secundario botao--pequeno" type="button" aria-label={`Gerar código de acesso para ${p.nome}`} onclick={() => gerarCodigo(p.email, p.nome)} {@attach dica(t('Cria um código de entrada de 30 minutos para quem perdeu o crachá.'))}><KeyRound aria-hidden="true" size={16} strokeWidth={1.75} /> Gerar código</button>
 						{/if}
 						<Confirmar
 							rotulo="Revogar crachá"
+							icone={Ban}
 							nome={`Revogar o crachá de ${p.nome}`}
 							classe="botao botao--secundario botao--pequeno"
 							pergunta={`Revogar o crachá de ${p.nome}?`}

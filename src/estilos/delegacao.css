@@ -16,7 +16,7 @@
 
 .delegacao-cabecalho h1 {
 	margin: 0;
-	font-size: 2rem;
+	font-size: var(--letra-xg);
 }
 
 .delegacao-cabecalho p {
@@ -49,7 +49,7 @@
 
 .credencial-nome {
 	font-family: var(--fonte-titulo);
-	font-size: 1.5rem;
+	font-size: var(--letra-gg);
 	font-weight: 600;
 	color: var(--cor-marinho);
 }
@@ -57,7 +57,7 @@
 .credencial .foto--iniciais {
 	width: 96px;
 	height: 96px;
-	font-size: 2rem;
+	font-size: var(--letra-xg);
 }
 
 /* Foto em moldura, como na credencial. */
@@ -103,7 +103,7 @@
 	background: var(--cor-marinho-suave);
 	color: var(--cor-marinho);
 	font-family: var(--fonte-titulo);
-	font-size: 1.25rem;
+	font-size: var(--letra-gg);
 }
 
 .nome-delegacao {
@@ -172,7 +172,7 @@
 }
 
 .grade-delegacoes .detalhe {
-	font-size: 0.8rem;
+	font-size: var(--letra-p);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;

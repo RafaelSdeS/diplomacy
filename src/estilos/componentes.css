@@ -3,7 +3,7 @@
 /* Código de documento: UFRGSMUN/CSNU/RES/3 */
 .codigo-doc {
 	font-family: var(--fonte-mono);
-	font-size: 0.875rem;
+	font-size: var(--letra-p);
 	letter-spacing: 0.02em;
 	color: var(--cor-texto-suave);
 }
@@ -49,10 +49,33 @@
 	background: color-mix(in srgb, var(--cor-marinho) 14%, var(--cor-fundo));
 }
 
+/* Passo 106: três aparências, três sentidos. Cheio: a ação principal, uma por área. Esta: uma opção de
+   um grupo, com a escolhida (aria-pressed ou aria-current) como nos rádios do passo 67. Pendência: o
+   botão secundário com a contagem num .selo--alerta. */
+.botao--opcao {
+	border-color: var(--cor-linha);
+	background: var(--cor-fundo);
+	color: var(--cor-texto);
+	font-weight: 500;
+}
+
+.botao--opcao:hover {
+	border-color: var(--cor-marinho);
+	background: var(--cor-fundo);
+}
+
+.botao--opcao:is([aria-pressed='true'], [aria-current]) {
+	border-color: var(--cor-marinho);
+	background: var(--cor-marinho-suave);
+	box-shadow: inset 0 0 0 1px var(--cor-marinho);
+	color: var(--cor-marinho);
+	font-weight: 600;
+}
+
 .botao--pequeno {
 	min-height: 2.25rem;
 	padding: 0.25rem 0.8rem;
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 }
 
 .botao:disabled {
@@ -65,6 +88,15 @@
 .botao[aria-disabled='true'] {
 	opacity: 0.6;
 	cursor: not-allowed;
+}
+
+/* Passo 106: uma altura por linha: a contagem não estica o botão, e o pequeno acompanha o grande ao lado. */
+.botao .selo {
+	padding-block: 0;
+}
+
+.acoes:has(> .botao:not(.botao--pequeno)) > .botao--pequeno {
+	min-height: 2.75rem;
 }
 
 /* Listas de registros, legíveis no celular e no notebook. */
@@ -96,7 +128,7 @@ h2:not(.cartao h2, .rotulo) + :is(.lista, .ficha) {
 .ficha .detalhe,
 .modal-ficha .detalhe {
 	display: block;
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 	color: var(--cor-texto-suave);
 }
 
@@ -137,7 +169,7 @@ h2:not(.cartao h2, .rotulo) + :is(.lista, .ficha) {
 	padding: 0;
 	border: 0;
 	font-family: var(--fonte-ui);
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 	font-variant-caps: all-small-caps;
 	letter-spacing: 0.08em;
 	color: var(--cor-texto-suave);
@@ -146,7 +178,7 @@ h2:not(.cartao h2, .rotulo) + :is(.lista, .ficha) {
 .destaque {
 	margin: 0 0 0.25rem;
 	font-family: var(--fonte-titulo);
-	font-size: 1.2rem;
+	font-size: var(--letra-g);
 	font-weight: 600;
 	color: var(--cor-marinho);
 }
@@ -191,7 +223,7 @@ h2:not(.cartao h2, .rotulo) + :is(.lista, .ficha) {
 
 .cartao--destaque .destaque,
 .cartao--ao-vivo .destaque {
-	font-size: 1.5rem;
+	font-size: var(--letra-gg);
 }
 
 /* Ao vivo (passo 42): "Com a palavra" e a sessão em andamento, com a listra vermelha. */
@@ -217,7 +249,7 @@ h2:not(.cartao h2, .rotulo) + :is(.lista, .ficha) {
 	gap: 0.35rem;
 	padding: 0.2rem 0.6rem;
 	border-radius: var(--raio);
-	font-size: 0.875rem;
+	font-size: var(--letra-p);
 	font-weight: 600;
 }
 
@@ -262,7 +294,7 @@ h2:not(.cartao h2, .rotulo) + :is(.lista, .ficha) {
 	border-radius: var(--raio);
 	color: var(--cor-ok);
 	font-family: var(--fonte-titulo);
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 	font-weight: 600;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
@@ -365,7 +397,7 @@ dialog h3 {
 	border-radius: var(--raio);
 	background: var(--cor-fundo);
 	list-style: none;
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 	font-weight: 400;
 }
 
@@ -400,7 +432,7 @@ dialog.ir-para {
 }
 
 .ir-para .campo input {
-	font-size: 1.1rem;
+	font-size: var(--letra-g);
 }
 
 .ir-para h3.rotulo {
@@ -465,7 +497,7 @@ dialog.ir-para {
 	background: var(--cor-marinho);
 	color: var(--cor-sobre-marinho);
 	font-family: var(--fonte-ui);
-	font-size: 0.8rem;
+	font-size: var(--letra-p);
 	font-weight: 400;
 	line-height: 1.35;
 	pointer-events: none;

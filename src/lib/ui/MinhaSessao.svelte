@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	// Passo 78: a sessão de quem não preside, igual na Sessão e na Agora. O palco diz quem fala e o
 	// tempo (ou o que está em votação); ao lado, uma frase diz a situação da delegação, com as duas
 	// ações sempre no mesmo lugar. No celular, a frase e elas ficam presas ao pé da tela.
@@ -194,7 +195,7 @@
 				{/if}
 				{#if dados.fase !== 'plenaria'}
 					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalPlacas?.abrir()} {@attach dica(t('Ver quais delegações estão com a placa levantada.'))}
-						>{t('Placas levantadas')} <span class="selo">{fila.length}</span></button
+						><Hand aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Placas levantadas')} <span class="selo">{fila.length}</span></button
 					>
 				{/if}
 			</div>
@@ -214,7 +215,7 @@
 					<!-- Fora da chamada, uma coisa só a fazer; avisada a mesa, voltam as duas ações. -->
 					<div class="acoes-da-delegacao">
 						<button class="botao" type="button" onclick={() => tela.rpc('avisar_chegada', { p_comite: comite.id }, t('A mesa foi avisada.'))}
-							{@attach dica(t('A mesa confirma a presença, e sua delegação passa a votar.'))}>{t('Cheguei')}</button
+							{@attach dica(t('A mesa confirma a presença, e sua delegação passa a votar.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Cheguei')}</button
 						>
 					</div>
 				{:else if podeAgir}

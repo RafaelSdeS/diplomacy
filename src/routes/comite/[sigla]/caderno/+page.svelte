@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Save from '@lucide/svelte/icons/save';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -95,12 +98,9 @@
 	<title>{tituloDaAba(t('Caderno'), data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">
-	{t('Comitê')} · {data.comite.sigla}
-	{#if eu?.delegacao_id}
-		<AoVivo canais={[`delegacao:${eu.delegacao_id}`]} tabelas={['anotacao', 'anotacao_compartilhada']} dependencia="app:caderno" />
-	{/if}
-</p>
+{#if eu?.delegacao_id}
+	<AoVivo canais={[`delegacao:${eu.delegacao_id}`]} tabelas={['anotacao', 'anotacao_compartilhada']} dependencia="app:caderno" />
+{/if}
 <h1>{t('Caderno da delegação')}</h1>
 
 {#if !eu}
@@ -143,7 +143,7 @@
 					{/if}
 					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
-						<button class="botao">{t('Salvar no caderno')}</button>
+						<button class="botao"><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Salvar no caderno')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => nova?.fechar()}>{t('Cancelar')}</button>
 					</div>
 				</form>
@@ -174,9 +174,9 @@
 					</div>
 					<div class="acoes">
 						{#if a.tipo === 'fala'}
-							<button class="botao botao--pequeno" type="button" onclick={() => usarNaFala(a)} {@attach dica(t('Abre o texto num quadro grande, para ler enquanto fala.'))}>{t('Usar na próxima fala')}</button>
+							<button class="botao botao--pequeno" type="button" onclick={() => usarNaFala(a)} {@attach dica(t('Abre o texto num quadro grande, para ler enquanto fala.'))}><Mic aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Usar na próxima fala')}</button>
 						{:else}
-							<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => usarNaFala(a)} {@attach dica(t('Abre a anotação inteira.'))}>{t('Ler')}</button>
+							<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => usarNaFala(a)} {@attach dica(t('Abre a anotação inteira.'))}><BookOpen aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ler')}</button>
 						{/if}
 						<!-- Passo 51: com bandeiras e modal, como o "Para" do bilhete; salva ao fechar a lista. -->
 						<Escolha
@@ -197,7 +197,7 @@
 							type="button"
 							{@attach dica(t('Tira a anotação do caderno de vez.'))}
 							onclick={() => confirm(t('Apagar esta anotação?')) && executar(supabase.rpc('apagar_anotacao', { p_id: a.id }), t('Anotação apagada.'))}
-							>{t('Apagar')}</button
+							><Trash2 aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Apagar')}</button
 						>
 					</div>
 				</li>
@@ -219,7 +219,7 @@
 							<p class="texto-nota">{a.texto}</p>
 						</div>
 						<div class="acoes">
-							<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => usarNaFala(a)} {@attach dica(t('Abre a anotação inteira.'))}>{t('Ler')}</button>
+							<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => usarNaFala(a)} {@attach dica(t('Abre a anotação inteira.'))}><BookOpen aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ler')}</button>
 						</div>
 					</li>
 				{/each}

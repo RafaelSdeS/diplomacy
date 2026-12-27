@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Printer from '@lucide/svelte/icons/printer';
+	import Award from '@lucide/svelte/icons/award';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { invalidate } from '$app/navigation';
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
@@ -40,7 +42,7 @@
 {/if}
 
 <p class="acoes">
-	<button class="botao" type="button" onclick={emitir} {@attach dica(t('Cria o certificado de quem fez check-in e ainda não tem o seu.'))}>Emitir certificados</button>
+	<button class="botao" type="button" onclick={emitir} {@attach dica(t('Cria o certificado de quem fez check-in e ainda não tem o seu.'))}><Award aria-hidden="true" size={16} strokeWidth={1.75} /> Emitir certificados</button>
 	{#if data.certificados}<a class="botao botao--secundario" href="/imprimir/certificados" {@attach dica(t('Abre os certificados emitidos para imprimir ou salvar em PDF.'))}>
-Imprimir os certificados</a>{/if}
+<Printer aria-hidden="true" size={16} strokeWidth={1.75} /> Imprimir os certificados</a>{/if}
 </p>

@@ -1,4 +1,12 @@
 <script lang="ts">
+	import Share2 from '@lucide/svelte/icons/share-2';
+	import Send from '@lucide/svelte/icons/send';
+	import PenLine from '@lucide/svelte/icons/pen-line';
+	import Newspaper from '@lucide/svelte/icons/newspaper';
+	import ImageDown from '@lucide/svelte/icons/image-down';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Check from '@lucide/svelte/icons/check';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import Quando from '#lib/ui/Quando.svelte';
 	import { contador } from '#lib/contador.ts';
@@ -81,8 +89,8 @@
 </header>
 {#if souPress || modero}
 	<p class="acoes">
-		{#if souPress}<a class="botao" href="/press/escrever" {@attach dica(t('Abre o editor para escrever e publicar uma matéria.'))}>{t('Escrever matéria')}</a>{/if}
-		<a class="botao botao--secundario" href={`/imprimir/edicao/${data.comite.sigla}`} {@attach dica(t('Abre as matérias do comitê para imprimir ou salvar em PDF.'))}>{t('Edição do dia')}</a>
+		{#if souPress}<a class="botao" href="/press/escrever" {@attach dica(t('Abre o editor para escrever e publicar uma matéria.'))}><PenLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Escrever matéria')}</a>{/if}
+		<a class="botao botao--secundario" href={`/imprimir/edicao/${data.comite.sigla}`} {@attach dica(t('Abre as matérias do comitê para imprimir ou salvar em PDF.'))}><Newspaper aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Edição do dia')}</a>
 	</p>
 {/if}
 
@@ -113,13 +121,13 @@
 			</p>
 			{#if souPress && noticia.status === 'publicada'}
 				<div class="acoes">
-					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => compartilhar('post')} {@attach dica(t('Gera a imagem da matéria no formato de post, para as redes.'))}>{t('Imagem para post')}</button>
-					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => compartilhar('story')} {@attach dica(t('Gera a imagem da matéria no formato de story, para as redes.'))}>{t('Imagem para story')}</button>
+					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => compartilhar('post')} {@attach dica(t('Gera a imagem da matéria no formato de post, para as redes.'))}><ImageDown aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Imagem para post')}</button>
+					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => compartilhar('story')} {@attach dica(t('Gera a imagem da matéria no formato de story, para as redes.'))}><ImageDown aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Imagem para story')}</button>
 				</div>
 				<div class="acoes">
-					<a class="botao botao--secundario botao--pequeno" href={linkWhatsApp(legendaPronta)} target="_blank" rel="noopener" {@attach dica(t('Abre o WhatsApp com a legenda da matéria pronta para enviar.'))}>WhatsApp</a>
-					<a class="botao botao--secundario botao--pequeno" href={linkX(legendaPronta)} target="_blank" rel="noopener" {@attach dica(t('Abre o X com a legenda da matéria pronta para postar.'))}>X</a>
-					<button class="botao botao--secundario botao--pequeno" type="button" onclick={copiarLegenda} {@attach dica(t('Copia a legenda da matéria para colar no Instagram.'))}>{t('Copiar legenda')}</button>
+					<a class="botao botao--secundario botao--pequeno" href={linkWhatsApp(legendaPronta)} target="_blank" rel="noopener" {@attach dica(t('Abre o WhatsApp com a legenda da matéria pronta para enviar.'))}><Share2 aria-hidden="true" size={16} strokeWidth={1.75} /> WhatsApp</a>
+					<a class="botao botao--secundario botao--pequeno" href={linkX(legendaPronta)} target="_blank" rel="noopener" {@attach dica(t('Abre o X com a legenda da matéria pronta para postar.'))}><Share2 aria-hidden="true" size={16} strokeWidth={1.75} /> X</a>
+					<button class="botao botao--secundario botao--pequeno" type="button" onclick={copiarLegenda} {@attach dica(t('Copia a legenda da matéria para colar no Instagram.'))}><Copy aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Copiar legenda')}</button>
 				</div>
 				{#if copiada}
 					<p class="sucesso" role="status">{t('Legenda copiada.')}</p>
@@ -149,7 +157,7 @@
 					{#if noticia.status === 'aguardando'}
 						<button class="botao" type="button" onclick={() => executar(supabase.rpc('aprovar_noticia', { p_noticia: noticia.id }), t('Notícia publicada.'))}
 							{@attach dica(t('Torna a matéria visível para todo o evento.'))}
-							>{t('Aprovar e publicar')}</button
+							><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aprovar e publicar')}</button
 						>
 					{/if}
 					{#if noticia.status !== 'oculta'}
@@ -159,6 +167,7 @@
 						</label>
 						<Confirmar
 							rotulo={t('Ocultar notícia')}
+							icone={EyeOff}
 							classe="botao botao--secundario"
 							pergunta={t('Ocultar “{titulo}”?', { titulo: noticia.titulo })}
 							explicacao={t('A notícia deixa de aparecer para o evento. O motivo fica registrado.')}
@@ -180,7 +189,7 @@
 							onclick={() =>
 								executar(supabase.rpc('denunciar_noticia', { p_noticia: noticia.id, p_motivo: motivo }), t('Denúncia enviada à Diretoria da Press.'))}
 							{@attach dica(t('Manda o motivo à Diretoria da Press, que decide se oculta a matéria.'))}
-							>{t('Enviar denúncia')}</button
+							><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar denúncia')}</button
 
 						>
 					</div>

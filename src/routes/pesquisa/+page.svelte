@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Send from '@lucide/svelte/icons/send';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -84,6 +85,6 @@
 		{#if erro}
 			<p class="erro" role="alert">{erro}</p>
 		{/if}
-		<button class="botao" {@attach dica(t('Manda a pesquisa sem o seu nome. Depois não dá para mudar.'))}>{t('Enviar respostas')}</button>
+		<button class="botao" {@attach dica(t('Manda a pesquisa sem o seu nome. Depois não dá para mudar.'))}><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar respostas')}</button>
 	</form>
 {/if}

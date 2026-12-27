@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026.
 **Depende de:** 51, 67, 79, 95
 **Esforço:** M
-**Situação:** planejado. Só telas, sem migração. Vem antes dos passos 101 a 104, para o Painel não ser desenhado duas vezes.
+**Situação:** feito em 27/12/2026. Só telas, sem migração.
 **Objetivo:** a mesma aparência quer dizer a mesma coisa em todas as telas.
 
 ## Antes
@@ -46,6 +46,14 @@ O `CLAUDE.md` ganha a tabela dos três sentidos.
 - Em 1366 × 768, as etapas cabem numa linha em Documentos.
 - Contraste da opção escolhida e da pendência nos dois temas (axe).
 - Muitas capturas de referência mudam: `npm run capturas` uma vez, no fim.
+
+## Como ficou
+
+- **Sentidos.** A classe é `botao--opcao`, e a escolhida sai do próprio `aria-pressed="true"` ou `aria-current`: não há uma segunda classe para esquecer. As notas de crise esperando são um botão secundário com a contagem em amarelo (em vermelho, se alguma passou do tempo de resposta). No Comitê, "Novo bloco" e "Entrar no bloco" só são cheios enquanto a delegação não tem bloco.
+- **Ícones.** A tabela está em `src/routes/estilo/verbos.ts` e aparece em `/estilo`. `src/routes/estilo/verbos.test.ts` lê as telas e recusa um botão de ação sem ícone ou com o ícone de outro verbo; um botão de dois verbos ("Pausar" e "Retomar") tem os dois ícones. A apresentação (`/conheca`) fica fora do teste.
+- **Topo.** Nas telas com caminho, o rótulo com o comitê saiu; na sala do documento, ficou "Working paper · Tópico 1". No Painel, a fase e a forma do debate já estão na barra da direita. "Conectando…" só aparece depois de 2 segundos sem conexão.
+- **Etapas.** No celular, a linha abre e fecha as cinco. No notebook, elas têm letra e recuo menores; com a letra maior das preferências, a quebra continua permitida.
+- **Tamanhos.** `--letra-pp` a `--letra-xxg`, em `base.css`. O mesmo teste recusa um tamanho fixo novo fora do telão, dos cronômetros, da apresentação e da impressão.
 
 ## Fora deste passo
 

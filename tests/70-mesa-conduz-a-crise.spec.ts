@@ -82,7 +82,7 @@ test('a mesa guarda a crise, lança pela presidência e responde a nota que cheg
 	// Passo 107: a contagem também está no menu, em qualquer tela, e cai quando a mesa cuida da nota.
 	const noMenu = page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: /^Crise/ });
 	await expect(noMenu).toHaveText(/1\s*esperando resposta/, { timeout: 10_000 });
-	await page.getByRole('link', { name: '1 nota esperando' }).click({ timeout: 10_000 });
+	await page.getByRole('main').getByRole('link', { name: /^Notas de crise esperando/ }).click({ timeout: 10_000 });
 	await expect(page).toHaveURL(new RegExp(`/crise/${C.sigla}$`));
 
 	await page.getByRole('region', { name: 'Notas', exact: true }).getByRole('button', { name: new RegExp(NOTA) }).click();

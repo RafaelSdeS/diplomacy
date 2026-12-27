@@ -1,7 +1,6 @@
 // Os textos de mais de uma área do app. Veja i18n-en.ts.
 
 export const COMUM: Record<string, string> = {
-	'1 nota esperando': '1 note waiting',
 	'1 projeto': '1 draft resolution',
 	'1 proposta': '1 proposal',
 	'1 proposta sem a sua posição': '1 proposal without your position',
@@ -556,7 +555,6 @@ export const COMUM: Record<string, string> = {
 	'{n} de {max}': '{n} of {max}',
 	'{n} de {total}': '{n} of {total}',
 	'{n} min': '{n} min',
-	'{n} notas esperando': '{n} notes waiting',
 	'{n} projetos': '{n} drafts',
 	'{n} propostas': '{n} proposals',
 	'{n} propostas sem a sua posição': '{n} proposals without your position',

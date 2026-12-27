@@ -1,4 +1,12 @@
 <script lang="ts">
+	import FileUp from '@lucide/svelte/icons/file-up';
+	import Presentation from '@lucide/svelte/icons/presentation';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Save from '@lucide/svelte/icons/save';
+	import Megaphone from '@lucide/svelte/icons/megaphone';
+	import Eye from '@lucide/svelte/icons/eye';
+	import Eraser from '@lucide/svelte/icons/eraser';
+	import Check from '@lucide/svelte/icons/check';
 	import Diferenca from '#lib/ui/Diferenca.svelte';
 	import RascunhoGuardado from '#lib/ui/RascunhoGuardado.svelte';
 	// Passo 58: um documento da mesa. O comitê lê a última publicação, ao vivo, e vê o que mudou
@@ -19,7 +27,6 @@
 	import Modal from '#lib/ui/Modal.svelte';
 	import { dica } from '#lib/dica.ts';
 	import FileText from '@lucide/svelte/icons/file-text';
-	import Projector from '@lucide/svelte/icons/projector';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -176,7 +183,7 @@
 </svelte:head>
 
 <p class="rotulo">
-	{t('Da mesa')} · {sigla}
+	{t('Da mesa')}
 	<AoVivo comiteId={data.comite.id} canais={data.ehMesa ? [`mesa:${data.comite.id}`] : []} tabelas={['documento_mesa', 'documento_mesa_rascunho']} dependencia="app:documento-mesa" />
 </p>
 <h1>{data.ehMesa ? titulo || doc.titulo : doc.titulo}</h1>
@@ -194,7 +201,7 @@
 					class="botao botao--secundario botao--pequeno"
 					type="button"
 					{@attach dica(t('O que entrou e o que saiu desde a publicação anterior.'))}
-					onclick={() => alteracoes?.abrir()}>{t('Ver alterações')}</button>
+					onclick={() => alteracoes?.abrir()}><Eye aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ver alterações')}</button>
 			{/if}
 		{:else}
 			<span class="selo">{t('Ainda não publicado')}</span>
@@ -222,8 +229,8 @@
 			<p>{t('O seu texto não foi salvo. Veja o que muda do texto salvo para o seu e escolha.')}</p>
 			<p class="folha diferenca"><Diferenca trechos={diferencaPorPalavra(conflito.corpo, corpo)} /></p>
 			<div class="acoes">
-				<button class="botao" type="button" onclick={manterOMeu} {@attach dica(t('Salva o seu texto por cima do que a outra pessoa salvou.'))}>{t('Manter o meu texto')}</button>
-				<button class="botao botao--secundario" type="button" onclick={ficarComOSalvo} {@attach dica(t('Deixa o seu texto de lado e fica com o que a outra pessoa salvou.'))}>{t('Ficar com o texto salvo')}</button>
+				<button class="botao" type="button" onclick={manterOMeu} {@attach dica(t('Salva o seu texto por cima do que a outra pessoa salvou.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Manter o meu texto')}</button>
+				<button class="botao botao--secundario" type="button" onclick={ficarComOSalvo} {@attach dica(t('Deixa o seu texto de lado e fica com o que a outra pessoa salvou.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ficar com o texto salvo')}</button>
 			</div>
 		</section>
 	{/if}
@@ -249,9 +256,9 @@
 			<button
 				class="botao botao--secundario"
 				disabled={ocupado}
-				{@attach dica(salvo ? t('Nada mudou desde o último salvamento.') : t('Guarda o texto para a mesa, sem publicar para o comitê.'), salvo)}>{t('Salvar rascunho')}</button>
+				{@attach dica(salvo ? t('Nada mudou desde o último salvamento.') : t('Guarda o texto para a mesa, sem publicar para o comitê.'), salvo)}><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Salvar rascunho')}</button>
 			{#if confirmando}
-				<button class="botao" type="button" disabled={ocupado} onclick={publicar} {@attach dica(t('O comitê passa a ler esta versão, ao vivo.'))}>{t('Confirmar: publicar para o comitê')}</button>
+				<button class="botao" type="button" disabled={ocupado} onclick={publicar} {@attach dica(t('O comitê passa a ler esta versão, ao vivo.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Confirmar: publicar para o comitê')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => (confirmando = false)}>{t('Cancelar')}</button>
 			{:else}
 				<button
@@ -267,7 +274,7 @@
 						!titulo.trim() || (!naoPublicado && salvo)
 					)}
 					onclick={publicar}
-					>{doc.versao ? t('Publicar alterações') : t('Publicar')}</button
+					><Megaphone aria-hidden="true" size={16} strokeWidth={1.75} /> {doc.versao ? t('Publicar alterações') : t('Publicar')}</button
 				>
 			{/if}
 			<label class="opcao"><input type="checkbox" bind:checked={avisar} /> {t('Avisar o comitê')}</label>
@@ -283,11 +290,11 @@
 					type="button"
 					{@attach dica(doc.no_telao ? t('A tela do projetor volta a mostrar a sessão.') : t('O documento aparece na tela do projetor da sala.'))}
 					onclick={() => telao(!doc.no_telao)}
-					><Projector aria-hidden="true" size={16} strokeWidth={1.75} /> {doc.no_telao ? t('Voltar o telão à sessão') : t('Mostrar no telão')}</button
+					><Presentation aria-hidden="true" size={16} strokeWidth={1.75} /> {doc.no_telao ? t('Voltar o telão à sessão') : t('Mostrar no telão')}</button
 				>
 			{/if}
 			<label class="botao botao--secundario botao--pequeno" {@attach dica(t('Um PDF que o comitê pode abrir junto com o texto.'))}>
-				<FileText aria-hidden="true" size={16} strokeWidth={1.75} />
+				<FileUp aria-hidden="true" size={16} strokeWidth={1.75} />
 				{doc.arquivo ? t('Trocar o PDF') : t('Anexar um PDF')}
 				<input class="so-leitor" type="file" accept="application/pdf" disabled={ocupado} onchange={anexar} />
 			</label>
@@ -295,12 +302,12 @@
 					class="botao botao--secundario botao--pequeno"
 					type="button"
 					{@attach dica(t('Remove o arquivo anexado. O texto fica como está.'))}
-					onclick={tirarPdf}>{t('Tirar o PDF')}</button>{/if}
+					onclick={tirarPdf}><Eraser aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Tirar o PDF')}</button>{/if}
 			<button
 				class="botao botao--secundario botao--pequeno"
 				type="button"
 				{@attach dica(t('Apaga o documento, e o comitê deixa de vê-lo.'))}
-				onclick={excluir}>{t('Excluir')}</button>
+				onclick={excluir}><Trash2 aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Excluir')}</button>
 		</div>
 	</section>
 {:else}

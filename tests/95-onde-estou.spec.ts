@@ -60,7 +60,7 @@ test('a página aberta tem o contorno, e a etapa em curso, o preenchimento; as d
 	await etapa(page, 'Agenda').getByRole('link').click();
 	await expect(etapa(page, 'Agenda').getByRole('link')).toHaveAttribute('aria-current', 'page');
 	await expect(etapa(page, 'Working papers').getByRole('link')).toHaveAttribute('aria-current', 'step');
-	await expect(page.getByText('em curso')).toHaveCount(1);
+	await expect(page.getByText('em curso').filter({ visible: true })).toHaveCount(1);
 	const borda = (nome: string) => etapa(page, nome).getByRole('link').evaluate((e) => getComputedStyle(e).boxShadow);
 	expect(await borda('Agenda')).not.toBe('none');
 	expect(await borda('Working papers')).toBe('none');
@@ -75,6 +75,44 @@ test('a página aberta tem o contorno, e a etapa em curso, o preenchimento; as d
 	await page.goto(`/comite/${C.sigla}/sessao/agenda?topico=2`);
 	await expect(page.getByRole('navigation', { name: 'Ordem do tópico 2' })).toBeVisible();
 	await expect(page.getByText('em curso')).toHaveCount(0);
+});
+
+test('as etapas: no notebook, numa linha só; no celular, uma linha que abre as cinco (passo 106)', async ({ page, browser }) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
+	await entrar(page, PARAGUAI);
+	await page.goto(`/comite/${C.sigla}/documentos`);
+	const etapas = page.getByRole('navigation', { name: 'Ordem do tópico 1' }).getByRole('listitem');
+	await expect(etapas).toHaveCount(5);
+	const topos = await etapas.evaluateAll((e) => e.map((x) => Math.round(x.getBoundingClientRect().top)));
+	expect(new Set(topos).size, 'as cinco na mesma linha').toBe(1);
+	await expect(page.getByRole('button', { name: /2 de 5/ })).toHaveCount(0);
+
+	const celular = await (await browser.newContext({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true })).newPage();
+	await entrar(celular, PARAGUAI);
+	await celular.goto(`/comite/${C.sigla}/documentos`);
+	const trilha = celular.getByRole('navigation', { name: 'Ordem do tópico 1' });
+	const resumo = trilha.getByRole('button', { name: /^2 de 5 · Working papers\s*em curso/ });
+	await expect(resumo).toHaveAttribute('aria-expanded', 'false');
+	expect((await resumo.boundingBox())!.height, 'uma linha só').toBeLessThan(45);
+	await expect(trilha.getByRole('listitem')).toHaveCount(0);
+	await resumo.click();
+	await expect(trilha.getByRole('listitem')).toHaveCount(5);
+	expect(await celular.evaluate(() => document.documentElement.scrollWidth - innerWidth), 'sem rolagem lateral').toBeLessThanOrEqual(0);
+	await trilha.getByRole('link', { name: /^Agenda/ }).click();
+	await expect(celular).toHaveURL(/\/sessao\/agenda\?topico=1$/);
+	await celular.context().close();
+});
+
+test('o topo diz o comitê uma vez, e a conexão só aparece quando falta (passo 106)', async ({ page }) => {
+	await entrar(page, PARAGUAI);
+	await page.goto(`/comite/${C.sigla}/sessao/agenda?topico=1`);
+	await expect(page.locator('main [data-ao-vivo="sim"]').first()).toHaveText('Ao vivo');
+	await expect(page.locator('main [data-ao-vivo]').first()).toHaveClass('so-leitor');
+	await expect(page.getByRole('main').getByText(`Comitê · ${C.sigla}`)).toHaveCount(0);
+	// O tempo real que não responde: o aviso aparece.
+	await page.routeWebSocket(/\/realtime\//, () => {});
+	await page.reload();
+	await expect(page.locator('main .selo[data-ao-vivo="nao"]').first()).toHaveText('Conectando…');
 });
 
 test('a proposta sob o mouse, ou no foco do teclado, destaca a cláusula e a traz à vista', async ({ page }) => {

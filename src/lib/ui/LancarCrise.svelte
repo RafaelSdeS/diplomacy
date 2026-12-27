@@ -1,4 +1,11 @@
 <script lang="ts">
+	import Save from '@lucide/svelte/icons/save';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import PenLine from '@lucide/svelte/icons/pen-line';
+	import Eraser from '@lucide/svelte/icons/eraser';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Siren from '@lucide/svelte/icons/siren';
 	import { untrack } from 'svelte';
 	import { invalidate } from '$app/navigation';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -131,16 +138,18 @@
 						<Confirmar
 							classe="botao botao--pequeno"
 							rotulo={t('Lançar')}
+							icone={Siren}
 							pergunta={t('Lançar agora: {crise}?', { crise: p.titulo })}
 							explicacao={t('O comitê vê o briefing e o prazo na hora, no telão e na sessão. Não tem volta.')}
 							acao={() => lancarPreparada(p)}
 						/>
 						<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => editar(p)}
-							{@attach dica(t('Abre a crise no formulário abaixo para mudar o texto, o prazo ou as delegações atingidas.'))}>{t('Editar')}</button
+							{@attach dica(t('Abre a crise no formulário abaixo para mudar o texto, o prazo ou as delegações atingidas.'))}><Pencil aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Editar')}</button
 						>
 						<Confirmar
 							classe="botao botao--secundario botao--pequeno"
 							rotulo={t('Apagar')}
+							icone={Trash2}
 							pergunta={t('Apagar a crise preparada {crise}?', { crise: p.titulo })}
 							explicacao={t('Ela sai da lista sem ter sido lançada.')}
 							acao={() => apagar(p)}
@@ -156,7 +165,7 @@
 	{#if crise.id}
 		<p class="aviso">
 			{t('Editando uma crise preparada.')}
-			<button class="botao botao--secundario botao--pequeno" type="button" onclick={limpar} {@attach dica(t('Limpa o formulário para escrever uma crise nova.'))}>{t('Escrever outra')}</button>
+			<button class="botao botao--secundario botao--pequeno" type="button" onclick={limpar} {@attach dica(t('Limpa o formulário para escrever uma crise nova.'))}><PenLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Escrever outra')}</button>
 		</p>
 	{/if}
 	<label class="campo">{t('Título')} <input required maxlength="120" bind:value={crise.titulo} {@attach contador(crise.titulo)} /></label>
@@ -188,7 +197,7 @@
 				</label>
 				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => (efeitos = efeitos.filter((_, j) => j !== i))}
 					{@attach dica(t('Tira esta delegação da lista das atingidas.'))}
-					>{t('Tirar')}</button
+					><Eraser aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Tirar')}</button
 				>
 			</div>
 		{/each}
@@ -196,20 +205,20 @@
 			class="botao botao--secundario botao--pequeno"
 			type="button"
 			onclick={() => (efeitos = [...efeitos, { delegacao_id: '', texto: '', minutos: null }])}
-			{@attach dica(t('Escolha uma delegação que fica sem voz por causa da crise.'))}>{t('Adicionar uma delegação atingida')}</button
+			{@attach dica(t('Escolha uma delegação que fica sem voz por causa da crise.'))}><Plus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Adicionar uma delegação atingida')}</button
 		>
 	</fieldset>
 	{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 	{#if ok}<p class="sucesso" role="status">{ok}</p>{/if}
 	<div class="acoes">
-		<button class="botao" value="lancar" {@attach dica(t('O comitê vê o briefing e o prazo na hora, no telão e na sessão.'))}>{t('Lançar agora')}</button>
+		<button class="botao" value="lancar" {@attach dica(t('O comitê vê o briefing e o prazo na hora, no telão e na sessão.'))}><Siren aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Lançar agora')}</button>
 		<button
 			class="botao botao--secundario"
 			value="guardar"
 			{@attach dica(
 				conjunta ? t('A crise preparada é de um comitê só. Para guardar, deixe marcado só este comitê.') : t('Fica pronta na lista, para lançar com um toque durante a sessão.'),
 				conjunta
-			)}>{crise.id ? t('Salvar a preparada') : t('Guardar para depois')}</button
+			)}><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {crise.id ? t('Salvar a preparada') : t('Guardar para depois')}</button
 		>
 	</div>
 </form>
@@ -218,7 +227,7 @@
 	<h3 id="t-lancar-agora">{t('Lançar agora: {crise}?', { crise: crise.titulo })}</h3>
 	<p>{t('O comitê vê o briefing e o prazo na hora, no telão e na sessão. Não tem volta.')}</p>
 	<form method="dialog" class="acoes">
-		<button class="botao" onclick={() => lancarAgora()}>{t('Lançar agora')}</button>
+		<button class="botao" onclick={() => lancarAgora()}><Siren aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Lançar agora')}</button>
 		<button class="botao botao--secundario">{t('Cancelar')}</button>
 	</form>
 </Modal>

@@ -32,7 +32,7 @@
 .botao--grande {
 	min-height: 3.5rem;
 	padding: 0.75rem 1.5rem;
-	font-size: 1.1rem;
+	font-size: var(--letra-g);
 }
 
 .acoes {
@@ -84,7 +84,7 @@ kbd {
 @media (max-width: 1023px) {
 	.quorum.presa-ao-pe {
 		flex-wrap: nowrap;
-		font-size: 0.9rem;
+		font-size: var(--letra-p);
 	}
 
 	.quorum .botao {
@@ -180,7 +180,7 @@ dialog.modal-acao {
 .motivo {
 	width: 10rem;
 	font: inherit;
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 }
 
 .telao-analise {
@@ -230,7 +230,7 @@ dialog.modal-acao {
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.25rem 0.75rem;
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 }
 
 .nesta-sessao .acoes {
@@ -335,12 +335,12 @@ dialog.modal-acao {
 	margin: 0;
 	color: var(--cor-vivo);
 	font-family: var(--fonte-ui);
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 }
 
 .palco-objeto .abre-ficha {
 	font-family: var(--fonte-titulo);
-	font-size: 1.5rem;
+	font-size: var(--letra-gg);
 	font-weight: 600;
 }
 
@@ -371,7 +371,7 @@ dialog.modal-acao {
 .minha-vez-frase {
 	color: var(--cor-marinho);
 	font-family: var(--fonte-titulo);
-	font-size: 1.35rem;
+	font-size: var(--letra-gg);
 	font-weight: 600;
 	line-height: 1.25;
 }
@@ -386,7 +386,7 @@ dialog.modal-acao {
 	padding: 0.6rem 1rem;
 	background: var(--cor-ok-fundo);
 	color: var(--cor-ok);
-	font-size: 1.6rem;
+	font-size: var(--letra-xg);
 }
 
 /* As ações lado a lado: o rótulo muda, e o botão não sai do lugar. */
@@ -412,7 +412,7 @@ dialog.modal-acao {
 	justify-content: center;
 	min-height: 3.25rem;
 	padding: 0.4rem 0.5rem;
-	font-size: 1rem;
+	font-size: var(--letra-m);
 	line-height: 1.2;
 	text-align: center;
 }
@@ -432,11 +432,11 @@ dialog.modal-acao {
 	}
 
 	.minha-vez-barra .minha-vez-frase {
-		font-size: 1.1rem;
+		font-size: var(--letra-g);
 	}
 
 	.minha-vez-barra .botao {
-		font-size: 0.95rem;
+		font-size: var(--letra-m);
 	}
 
 	.minha-vez--vez .minha-vez-barra {

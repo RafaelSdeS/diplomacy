@@ -1,4 +1,13 @@
 <script lang="ts">
+	import Siren from '@lucide/svelte/icons/siren';
+	import X from '@lucide/svelte/icons/x';
+	import Vote from '@lucide/svelte/icons/vote';
+	import UserCheck from '@lucide/svelte/icons/user-check';
+	import ScrollText from '@lucide/svelte/icons/scroll-text';
+	import Hand from '@lucide/svelte/icons/hand';
+	import ClipboardList from '@lucide/svelte/icons/clipboard-list';
+	import Check from '@lucide/svelte/icons/check';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	// O que espera uma decisão: pontos e moções, o bureau, as chegadas e os projetos de
 	// resolução, cada um num modal, e a ficha de cada pedido.
 	import { onMount } from 'svelte';
@@ -71,9 +80,8 @@
 			<ul class="lista">
 				{#if notas}
 					<li>
-						<span>{t('Notas de crise')}</span>
-						<a class="botao botao--pequeno" href={`/crise/${data.comite.sigla}`} {@attach dica(t('A fila de notas da crise, para responder às delegações.'))}
-							>{notas === 1 ? t('1 nota esperando') : t('{n} notas esperando', { n: notas })}</a
+						<a class="botao botao--secundario botao--pequeno" href={`/crise/${data.comite.sigla}`} {@attach dica(t('A fila de notas da crise, para responder às delegações.'))}
+							><Siren aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Notas de crise esperando')} <span class="selo selo--alerta">{notas}</span></a
 						>
 					</li>
 				{/if}
@@ -92,14 +100,14 @@
 		<li>
 			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalPontos?.abrir()}
 				{@attach dica(t('Os pedidos das delegações para aceitar, votar ou recusar.'))}
-				><span>{t('Pontos e moções')}</span><span class={['selo', paraConceder.length && 'selo--alerta']}>{paraConceder.length}</span></button
+				><Hand aria-hidden="true" size={16} strokeWidth={1.75} /> <span>{t('Pontos e moções')}</span><span class={['selo', paraConceder.length && 'selo--alerta']}>{paraConceder.length}</span></button
 			>
 		</li>
 		{#if ehMesa && !presidePeloBureau && paraJulgar.length}
 			<li>
 				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalBureau?.abrir()}
 					{@attach dica(t('Os pontos e moções que esperam a mesa julgar se estão em ordem.'))}
-					><span>{t('Pedidos para a mesa aprovar')}</span><span class={['selo', paraJulgar.length && 'selo--alerta']}>{paraJulgar.length}</span></button
+					><ClipboardList aria-hidden="true" size={16} strokeWidth={1.75} /> <span>{t('Pedidos para a mesa aprovar')}</span><span class={['selo', paraJulgar.length && 'selo--alerta']}>{paraJulgar.length}</span></button
 				>
 			</li>
 		{/if}
@@ -107,7 +115,7 @@
 			<li>
 				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalChegadas?.abrir()}
 					{@attach dica(t('As delegações que avisaram que chegaram.'))}
-					><span>{t('Chegadas')}</span><span class={['selo', sessao.avisos.length && 'selo--alerta']}>{sessao.avisos.length}</span></button
+					><UserCheck aria-hidden="true" size={16} strokeWidth={1.75} /> <span>{t('Chegadas')}</span><span class={['selo', sessao.avisos.length && 'selo--alerta']}>{sessao.avisos.length}</span></button
 				>
 			</li>
 		{/if}
@@ -195,14 +203,14 @@
 										type="button"
 										aria-label={`Aprovar por consenso: ${nomeDoDocumento(p)}`}
 										{@attach dica(t('Sem objeção na sala, o projeto é aprovado sem votação.'))}
-										onclick={() => tela.rpc('aprovar_por_consenso', { p_documento: p.id })}>{t('Aprovar por consenso')}</button
+										onclick={() => tela.rpc('aprovar_por_consenso', { p_documento: p.id })}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aprovar por consenso')}</button
 									>
 									<button
 										class="botao botao--secundario botao--pequeno"
 										type="button"
 										aria-label={`Iniciar a votação (sala fechada): ${nomeDoDocumento(p)}`}
 										{@attach dica(t('Fecha a sala para votar; dá para dividir a questão antes.'))}
-										onclick={() => tela.rpc('iniciar_votacao_projeto', { p_documento: p.id })}>{t('Iniciar a votação')}</button
+										onclick={() => tela.rpc('iniciar_votacao_projeto', { p_documento: p.id })}><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Iniciar a votação')}</button
 									>
 								{/if}
 								<button
@@ -211,7 +219,7 @@
 									aria-label={`Abrir a votação: ${nomeDoDocumento(p)}`}
 									{@attach dica(t('As delegações votam o projeto inteiro agora.'))}
 									onclick={() => tela.rpc('abrir_votacao_projeto', { p_documento: p.id })}
-									>{p.status === 'em_votacao' ? t('Abrir a votação final') : t('Abrir votação')}</button
+									><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {p.status === 'em_votacao' ? t('Abrir a votação final') : t('Abrir votação')}</button
 								>
 							</span>
 						{/if}
@@ -229,7 +237,7 @@
 									type="button"
 									{@attach dica(parte.length ? t('As delegações votam só as operativas marcadas.') : t('Marque as operativas desta parte primeiro.'), !parte.length)}
 									onclick={() => tela.rpc('abrir_votacao_parte', { p_documento: p.id, p_clausulas: parte }).then(() => (parte = []))}
-									>{t('Votar esta parte')}</button
+									><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Votar esta parte')}</button
 								>
 							</fieldset>
 						</li>
@@ -244,7 +252,7 @@
 {#snippet botaoProjetos()}
 	<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalProjetos?.abrir()}
 		{@attach dica(t('Os projetos na fase de ação, para consenso ou votação.'))}
-		><span>{t('Projetos de resolução')}</span><span class="selo">{data.projetos.length}</span></button
+		><ScrollText aria-hidden="true" size={16} strokeWidth={1.75} /> <span>{t('Projetos de resolução')}</span><span class="selo">{data.projetos.length}</span></button
 	>
 {/snippet}
 
@@ -279,7 +287,7 @@
 						type="button"
 						aria-label={t('Confirmar presença: {delegacao}', { delegacao: aviso.delegacao?.nome ?? '' })}
 						{@attach dica(t('A delegação entra na chamada e passa a votar.'))}
-						onclick={() => confirmarPresenca(aviso.delegacao!.id)}>{t('Confirmar presença')}</button
+						onclick={() => confirmarPresenca(aviso.delegacao!.id)}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Confirmar presença')}</button
 					>
 				</li>
 			{:else}
@@ -296,7 +304,7 @@
 		type="button"
 		aria-label={t('Em ordem: {pedido}, {delegacao}', { pedido: nome, delegacao: ponto.delegacao?.nome ?? '' })}
 		{@attach dica(t('O pedido segue para a presidência conceder.'))}
-		onclick={() => julgar(ponto.id, true)}>{t('Em ordem')}</button
+		onclick={() => julgar(ponto.id, true)}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Em ordem')}</button
 	>
 	<input
 		class="motivo"
@@ -310,7 +318,7 @@
 		type="button"
 		aria-label={t('Fora de ordem: {pedido}, {delegacao}', { pedido: nome, delegacao: ponto.delegacao?.nome ?? '' })}
 		{@attach dica(t('Recusa o pedido, com o motivo ao lado, se houver.'))}
-		onclick={() => julgar(ponto.id, false)}>{t('Fora de ordem')}</button
+		onclick={() => julgar(ponto.id, false)}><X aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Fora de ordem')}</button
 	>
 {/snippet}
 
@@ -322,7 +330,7 @@
 			type="button"
 			aria-label={`Reconhecer: ${nome}`}
 			{@attach dica(t('A votação seguinte será nominal, com chamada em ordem alfabética.'))}
-			onclick={() => tela.rpc('responder_ponto', { p_ponto: ponto.id, p_status: 'aceito' })}>{t('Reconhecer')}</button
+			onclick={() => tela.rpc('responder_ponto', { p_ponto: ponto.id, p_status: 'aceito' })}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Reconhecer')}</button
 		>
 	{:else if ehPonto(ponto.tipo)}
 		<button
@@ -330,7 +338,7 @@
 			type="button"
 			aria-label={`Aceitar: ${nome}, ${ponto.delegacao?.nome}`}
 			{@attach dica(t('Concede o ponto, e a delegação é atendida agora.'))}
-			onclick={() => tela.rpc('responder_ponto', { p_ponto: ponto.id, p_status: 'aceito' })}>{t('Aceitar')}</button
+			onclick={() => tela.rpc('responder_ponto', { p_ponto: ponto.id, p_status: 'aceito' })}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aceitar')}</button
 		>
 	{:else if ponto.status !== 'em_votacao'}
 		{#if ponto.status === 'aberto' && MOCOES_COM_LISTA.includes(ponto.tipo as TipoPonto)}
@@ -339,7 +347,7 @@
 				type="button"
 				aria-label={`Abrir lista especial: ${nome}`}
 				{@attach dica(t('Abre a lista com até 2 discursos a favor e 2 contra.'))}
-				onclick={() => tela.rpc('abrir_lista_especial', { p_ponto: ponto.id })}>{t('Abrir lista especial')}</button
+				onclick={() => tela.rpc('abrir_lista_especial', { p_ponto: ponto.id })}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir lista especial')}</button
 			>
 		{/if}
 		<button
@@ -347,7 +355,7 @@
 			type="button"
 			aria-label={`Votar: ${nome}`}
 			{@attach dica(t('A sala vota esta moção agora.'))}
-			onclick={() => tela.rpc('abrir_votacao', { p_ponto: ponto.id })}>{t('Votar')}</button
+			onclick={() => tela.rpc('abrir_votacao', { p_ponto: ponto.id })}><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Votar')}</button
 		>
 	{/if}
 	{#if ponto.status !== 'em_votacao'}
@@ -357,7 +365,7 @@
 			aria-label={`${ehPonto(ponto.tipo) ? t('Recusar') : t('Fora de ordem')}: ${nome}, ${ponto.delegacao?.nome}`}
 			{@attach dica(t('A presidência não concede o pedido.'))}
 			onclick={() => tela.rpc('responder_ponto', { p_ponto: ponto.id, p_status: 'recusado' })}
-			>{ehPonto(ponto.tipo) ? t('Recusar') : t('Fora de ordem')}</button
+			><X aria-hidden="true" size={16} strokeWidth={1.75} /> {ehPonto(ponto.tipo) ? t('Recusar') : t('Fora de ordem')}</button
 		>
 	{/if}
 {/snippet}

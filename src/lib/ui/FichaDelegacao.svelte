@@ -1,4 +1,8 @@
 <script lang="ts">
+	import Send from '@lucide/svelte/icons/send';
+	import PenLine from '@lucide/svelte/icons/pen-line';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { abrirAnotacao, anotacao, ficha, fecharFicha } from '#lib/ficha.svelte.ts';
@@ -165,7 +169,7 @@
 				{/if}
 				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => ficha.id && abrirAnotacao(ficha.id, ficha.sigla)}
 					{@attach dica(t('Escreve no caderno uma anotação sobre esta delegação.'))}
-					>{t('Anotar')}</button
+					><NotebookPen aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Anotar')}</button
 				>
 			</div>
 		</div>
@@ -206,7 +210,7 @@
 			</label>
 			{#if falha}<p class="erro" role="alert">{falha}</p>{/if}
 			<div class="acoes">
-				<button class="botao" disabled={enviando}>{enviando ? t('Enviando…') : escrever === 'bilhete' ? t('Enviar bilhete') : t('Enviar carta')}</button>
+				<button class="botao" disabled={enviando}><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Enviando…') : escrever === 'bilhete' ? t('Enviar bilhete') : t('Enviar carta')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => (escrever = '')}>{t('Voltar')}</button>
 			</div>
 		</form>
@@ -265,13 +269,13 @@
 	{#if aviso && !escrever}<p class="sucesso" role="status">{aviso}</p>{/if}
 	<div class="acoes" hidden={!!escrever}>
 		{#if dados?.delegacao && podeEscrever}
-			<button class="botao" type="button" onclick={() => comecar('bilhete')} {@attach dica(t('Escreve uma mensagem curta para esta delegação.'))}>{t('Mandar bilhete')}</button>
-			<button class="botao botao--secundario" type="button" onclick={() => comecar('carta')} {@attach dica(t('Escreve uma carta diplomática privada, com título, para esta delegação.'))}>{t('Escrever carta')}</button>
+			<button class="botao" type="button" onclick={() => comecar('bilhete')} {@attach dica(t('Escreve uma mensagem curta para esta delegação.'))}><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Mandar bilhete')}</button>
+			<button class="botao botao--secundario" type="button" onclick={() => comecar('carta')} {@attach dica(t('Escreve uma carta diplomática privada, com título, para esta delegação.'))}><PenLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Escrever carta')}</button>
 		{/if}
 		{#if dados?.delegacao}
 			<a class="botao botao--secundario" href={`/comite/${ficha.sigla}/delegacao/${dados.delegacao.id}`} onclick={() => modal?.fechar()}
 				{@attach dica(t('Fecha a ficha e abre a página inteira da delegação.'))}
-				>{t('Abrir a página da delegação')}</a
+				><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir a página da delegação')}</a
 
 			>
 		{/if}

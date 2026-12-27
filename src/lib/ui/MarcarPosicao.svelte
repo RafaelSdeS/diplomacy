@@ -13,7 +13,7 @@
 <span class="acoes" role="group" aria-label={t('Sua posição sobre: {proposta}', { proposta })}>
 	{#each P as [p, x] (p)}
 		<button
-			class={['botao botao--pequeno', minha !== p && 'botao--secundario']}
+			class="botao botao--opcao botao--pequeno"
 			type="button"
 			aria-pressed={minha === p}
 			{@attach dica(x.dica)}

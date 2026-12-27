@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Save from '@lucide/svelte/icons/save';
+	import Eraser from '@lucide/svelte/icons/eraser';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -99,10 +102,7 @@
 	<title>{tituloDaAba(t('DPO'), data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">
-	{t('Comitê')} · {data.comite.sigla}
-	<AoVivo comiteId={data.comite.id} tabelas={['dpo']} dependencia="app:dpo" />
-</p>
+<AoVivo comiteId={data.comite.id} tabelas={['dpo']} dependencia="app:dpo" />
 <h1>{t('Documento de posição oficial')}</h1>
 <p class="suave">
 	{t('Cada delegação envia um PDF por tópico, de até 5 MB. Assim que chega, o comitê inteiro pode ler.')}
@@ -173,7 +173,7 @@
 								class="botao botao--secundario"
 								type="button"
 								{@attach dica(t('Uma prévia ao lado, sem sair desta tela.'))}
-								onclick={() => abrirPrevia('dpo', d.id)}>{t('Ler o texto')}</button>
+								onclick={() => abrirPrevia('dpo', d.id)}><BookOpen aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ler o texto')}</button>
 						{/if}
 					</div>
 				</section>
@@ -249,13 +249,13 @@
 		</label>
 		{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 		<div class="acoes">
-			<button class="botao" type="button" onclick={confirmar}>{acao.tipo === 'comentar' ? t('Salvar') : t('Retirar o arquivo')}</button>
+			<button class="botao" type="button" onclick={confirmar}>{#if acao.tipo === 'comentar'}<Save aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Eraser aria-hidden="true" size={16} strokeWidth={1.75} />{/if} {acao.tipo === 'comentar' ? t('Salvar') : t('Retirar o arquivo')}</button>
 			{#if acao.tipo === 'comentar'}
 				<button
 					class="botao botao--secundario"
 					type="button"
 					{@attach dica(t('Tira o arquivo do comitê, com um motivo que a delegação vê.'))}
-					onclick={() => acao && abrir(acao.dpo, 'retirar')}>{t('Retirar o DPO')}</button
+					onclick={() => acao && abrir(acao.dpo, 'retirar')}><Eraser aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Retirar o DPO')}</button
 				>
 			{/if}
 			<button class="botao botao--secundario" type="button" onclick={() => modal?.fechar()}>{t('Fechar')}</button>

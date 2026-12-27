@@ -78,8 +78,20 @@
 			cancelar();
 		};
 	});
+
+	// Passo 106: conectado é o normal, e só o leitor de tela o ouve. O aviso espera 2 s: ao abrir a
+	// tela, a conexão ainda está começando.
+	let caiu = $state(false);
+	$effect(() => {
+		if (conectado) {
+			caiu = false;
+			return;
+		}
+		const espera = setTimeout(() => (caiu = true), 2000);
+		return () => clearTimeout(espera);
+	});
 </script>
 
-<span class="selo {conectado ? 'selo--ok' : 'selo--alerta'}" data-ao-vivo={conectado ? 'sim' : 'nao'}>
+<span class={caiu ? 'selo selo--alerta' : 'so-leitor'} data-ao-vivo={conectado ? 'sim' : 'nao'}>
 	{conectado ? t('Ao vivo') : t('Conectando…')}
 </span>

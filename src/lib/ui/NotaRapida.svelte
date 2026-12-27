@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Save from '@lucide/svelte/icons/save';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { caixa, mensagemDoEnvio } from '#lib/caixa.ts';
@@ -141,10 +143,10 @@
 			></textarea>
 		</label>
 		<div class="acoes">
-			<button class="botao" disabled={enviando} {@attach dica(t('Salva no caderno com o tópico, a hora e quem tinha a palavra.'))}>{enviando ? t('Guardando…') : t('Guardar no caderno')}</button>
+			<button class="botao" disabled={enviando} {@attach dica(t('Salva no caderno com o tópico, a hora e quem tinha a palavra.'))}><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Guardando…') : t('Guardar no caderno')}</button>
 
 			<button class="botao botao--secundario" type="button" onclick={() => modal?.fechar()}>{t('Fechar')}</button>
-			<a class="botao botao--secundario anotar-caderno" href={`/comite/${comite.sigla}/caderno`} {@attach dica(t('Tudo o que a sua delegação já anotou.'))}>{t('Abrir o caderno')}</a>
+			<a class="botao botao--secundario anotar-caderno" href={`/comite/${comite.sigla}/caderno`} {@attach dica(t('Tudo o que a sua delegação já anotou.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o caderno')}</a>
 		</div>
 	</form>
 </Modal>

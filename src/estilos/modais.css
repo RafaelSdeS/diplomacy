@@ -86,7 +86,7 @@ dialog.modal-painel .cartao {
 	padding: 0;
 	border: 0;
 	font-family: var(--fonte-ui);
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 	font-variant-caps: all-small-caps;
 	letter-spacing: 0.08em;
 	color: var(--cor-texto-suave);
@@ -162,7 +162,7 @@ dialog.modal-lateral {
 
 .modal-ficha h3 {
 	margin-bottom: 0.25rem;
-	font-size: 1.5rem;
+	font-size: var(--letra-gg);
 }
 
 .ficha-dados {
@@ -173,7 +173,7 @@ dialog.modal-lateral {
 }
 
 .ficha-dados dt {
-	font-size: 0.8rem;
+	font-size: var(--letra-p);
 	font-variant-caps: all-small-caps;
 	letter-spacing: 0.08em;
 	color: var(--cor-texto-suave);

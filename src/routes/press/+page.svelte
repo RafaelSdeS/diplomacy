@@ -1,4 +1,8 @@
 <script lang="ts">
+	import PenLine from '@lucide/svelte/icons/pen-line';
+	import Newspaper from '@lucide/svelte/icons/newspaper';
+	import Mic from '@lucide/svelte/icons/mic';
+	import Megaphone from '@lucide/svelte/icons/megaphone';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
@@ -29,13 +33,13 @@
 
 <div class="acoes">
 	{#if data.minhaPress.length}
-		<a class="botao" href="/press/escrever" {@attach dica(t('Abre o editor para escrever e publicar uma matéria.'))}>{t('Escrever matéria')}</a>
+		<a class="botao" href="/press/escrever" {@attach dica(t('Abre o editor para escrever e publicar uma matéria.'))}><PenLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Escrever matéria')}</a>
 		{#each data.minhaPress as sigla (sigla)}
-			<a class="botao botao--secundario" href={`/press/${sigla}`} {@attach dica(t('Abre a página do seu veículo, com as matérias publicadas.'))}>{t('Meu veículo')} ({sigla})</a>
+			<a class="botao botao--secundario" href={`/press/${sigla}`} {@attach dica(t('Abre a página do seu veículo, com as matérias publicadas.'))}><Newspaper aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Meu veículo')} ({sigla})</a>
 		{/each}
-		<a class="botao botao--secundario" href="/press/entrevistas" {@attach dica(t('Pede entrevistas às delegações e mostra as respostas.'))}>{t('Entrevistas')}</a>
+		<a class="botao botao--secundario" href="/press/entrevistas" {@attach dica(t('Pede entrevistas às delegações e mostra as respostas.'))}><Mic aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Entrevistas')}</a>
 	{/if}
-	<a class="botao botao--secundario" href="/press/coletiva" {@attach dica(t('Abre a pauta de perguntas da press às delegações.'))}>{t('Coletiva de imprensa')}</a>
+	<a class="botao botao--secundario" href="/press/coletiva" {@attach dica(t('Abre a pauta de perguntas da press às delegações.'))}><Megaphone aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Coletiva de imprensa')}</a>
 </div>
 
 <section aria-labelledby="t-manchetes">

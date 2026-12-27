@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FlagOff from '@lucide/svelte/icons/flag-off';
 	// A votação no painel: o voto da delegação que preside, a votação aberta (ou a última), a
 	// chamada nominal e os votos de placa, e a ficha com os detalhes.
 	import { t } from '#lib/i18n.svelte.ts';
@@ -145,6 +146,7 @@
 		{#if data.podePresidir}
 			<Confirmar
 				rotulo={t('Encerrar a votação')}
+				icone={FlagOff}
 				pergunta={t('Encerrar a votação de {objeto}?', { objeto: votacao.objeto })}
 				explicacao={t('Quem não votou fica sem voto, e o resultado sai na hora.')}
 				acao={() => tela.rpc('encerrar_votacao', { p_votacao: votacao.id })}

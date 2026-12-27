@@ -146,7 +146,7 @@
 	padding: 0;
 	border: 0;
 	font-family: var(--fonte-ui);
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 	font-variant-caps: all-small-caps;
 	letter-spacing: 0.08em;
 	color: var(--cor-texto-suave);
@@ -335,7 +335,7 @@ button.delegacao-linha,
 .palco-acoes .botao {
 	justify-content: center;
 	min-height: 3.25rem;
-	font-size: 1.05rem;
+	font-size: var(--letra-m);
 }
 
 .palco-tempo {
@@ -351,11 +351,6 @@ button.delegacao-linha,
 	margin: 0;
 }
 
-.palco-tempo [aria-pressed='true'] {
-	background: var(--cor-marinho);
-	color: var(--cor-sobre-marinho);
-}
-
 .palco-seguir {
 	display: flex;
 	flex-wrap: wrap;
@@ -367,7 +362,7 @@ button.delegacao-linha,
 .palco-seguir h3 {
 	margin: 0;
 	font-family: var(--fonte-ui);
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 	color: var(--cor-texto-suave);
 }
 
@@ -583,7 +578,7 @@ button.delegacao-linha,
 
 	.app:has(.painel) .topo-painel h1 {
 		margin-bottom: 0;
-		font-size: 1.4rem;
+		font-size: var(--letra-gg);
 	}
 
 	.app:has(.painel) .topo-painel {
@@ -628,7 +623,7 @@ button.delegacao-linha,
 	}
 
 	.painel--votacao .cartao-votacao .destaque {
-		font-size: 1.25rem;
+		font-size: var(--letra-gg);
 	}
 
 	.painel--votacao .grade-votos {
@@ -646,7 +641,7 @@ button.delegacao-linha,
 
 	.grade-votos--compacta .voto-escolha {
 		flex: none;
-		font-size: 0.85rem;
+		font-size: var(--letra-p);
 	}
 
 	/* O país numa linha só (o nome inteiro segue no leitor de tela e na ficha). */

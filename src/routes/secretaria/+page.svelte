@@ -206,7 +206,7 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
-		font-size: 0.9rem;
+		font-size: var(--letra-p);
 	}
 	@media (max-width: 639px) {
 		.sala-evento ul {

@@ -1,4 +1,8 @@
 <script lang="ts">
+	import Save from '@lucide/svelte/icons/save';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import LockOpen from '@lucide/svelte/icons/lock-open';
+	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
 	import { bilingue, t } from '#lib/i18n.svelte.ts';
@@ -253,16 +257,13 @@
 	<title>{tituloDaAba(t('Agenda'), data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">
-	{t('Comitê')} · {data.comite.sigla}
-	<AoVivo comiteId={data.comite.id} tabelas={['proposta_agenda', 'ponto_pauta', 'alteracao_agenda', 'posicao_alteracao', 'documento', 'estado_sessao']} dependencia="app:agenda" />
-</p>
+<AoVivo comiteId={data.comite.id} tabelas={['proposta_agenda', 'ponto_pauta', 'alteracao_agenda', 'posicao_alteracao', 'documento', 'estado_sessao']} dependencia="app:agenda" />
 <h1>{t('Agenda')}</h1>
 
 <nav class="abas-topicos" aria-label={t('Tópicos')}>
 	{#each data.topicos as tp (tp.numero)}
 		<a
-			class={['botao botao--pequeno', tp.numero !== topico && 'botao--secundario']}
+			class="botao botao--opcao botao--pequeno"
 			href={`?topico=${tp.numero}`}
 			aria-current={tp.numero === topico ? 'page' : undefined}
 			{@attach dica(t('A agenda e as propostas deste tópico.'))}
@@ -312,10 +313,11 @@
 					{#if ehMesa}
 						<div class="acoes">
 							{#if !aberta}
-								<button class="botao botao--secundario botao--pequeno" type="button" onclick={abrirEditor} {@attach dica(t('Corrigir os itens antes de liberar a agenda.'))}>{t('Editar')}</button>
+								<button class="botao botao--secundario botao--pequeno" type="button" onclick={abrirEditor} {@attach dica(t('Corrigir os itens antes de liberar a agenda.'))}><Pencil aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Editar')}</button>
 								<Confirmar
 									classe="botao botao--pequeno"
 									rotulo={t('Liberar a agenda')}
+									icone={LockOpen}
 									dica={t('As delegações passam a ver a agenda e a propor mudanças.')}
 									pergunta={t('Liberar a agenda do tópico {n} para as delegações?', { n: topico })}
 									acao={() => executar(supabase.rpc('liberar_agenda', { p_proposta: agenda.id }), t('Agenda liberada.'))}
@@ -324,6 +326,7 @@
 								<Confirmar
 									classe="botao botao--pequeno"
 									rotulo={t('Registrar a adoção')}
+									icone={ClipboardCheck}
 									dica={t('Registra que a sala adotou a agenda; a presidência marca o andamento dos itens.')}
 									pergunta={t('A sala adotou a agenda do tópico {n}?', { n: topico })}
 									acao={() => executar(supabase.rpc('adotar_proposta', { p_proposta: agenda.id }), t('Agenda adotada.'))}
@@ -332,6 +335,7 @@
 								<Confirmar
 									classe="botao botao--secundario botao--pequeno"
 									rotulo={t('Retirar adoção')}
+									icone={Eraser}
 									dica={t('Desfaz o registro: a agenda deixa de constar como adotada.')}
 									pergunta={t('Retirar a adoção da agenda do tópico {n}?', { n: topico })}
 									acao={() => executar(supabase.rpc('retirar_adocao', { p_proposta: agenda.id }), t('Adoção retirada.'))}
@@ -396,7 +400,7 @@
 		<EditorDeItens bind:itens />
 		{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
 		<div class="acoes">
-			<button class="botao" {@attach dica(preenchidos(itens).length ? t('Guarda a agenda; as delegações só a veem depois de liberada.') : t('Escreva pelo menos um item.'), !preenchidos(itens).length)}>{t('Salvar a agenda da mesa')}</button>
+			<button class="botao" {@attach dica(preenchidos(itens).length ? t('Guarda a agenda; as delegações só a veem depois de liberada.') : t('Escreva pelo menos um item.'), !preenchidos(itens).length)}><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Salvar a agenda da mesa')}</button>
 			<button class="botao botao--secundario" type="button" onclick={() => editor?.fechar()}>{t('Cancelar')}</button>
 		</div>
 	</form>
@@ -494,7 +498,7 @@
 			<div class="rascunho-da-proposta"><RascunhoGuardado texto={escrito ? texto || motivo || depois : ''} ondescartar={descartar} /></div>
 			{@render avisos()}
 			<div class="acoes">
-				<button class="botao" {@attach dica(t('A proposta vai à sala, que debate e marca a posição.'))}>{t('Propor')}</button>
+				<button class="botao" {@attach dica(t('A proposta vai à sala, que debate e marca a posição.'))}><ListPlus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Propor')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => (alvoId ? irPara('ver') : (painelAberto = false))}>{alvoId ? t('Voltar') : t('Cancelar')}</button>
 			</div>
 		</form>

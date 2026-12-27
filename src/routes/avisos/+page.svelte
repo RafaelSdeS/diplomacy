@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import Quando from '#lib/ui/Quando.svelte';
 	import { contador } from '#lib/contador.ts';
@@ -87,7 +88,7 @@
 					<p class="erro" role="alert">{erro}</p>
 				{/if}
 				<div class="acoes">
-					<button class="botao">{t('Publicar')}</button>
+					<button class="botao"><Megaphone aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Publicar')}</button>
 					<button class="botao botao--secundario" type="button" onclick={() => novoAviso?.fechar()}>{t('Cancelar')}</button>
 				</div>
 			</form>
@@ -113,7 +114,7 @@
 						type="button"
 						aria-label={`Remover o aviso "${aviso.texto.slice(0, 40)}"`}
 						{@attach dica(t('Apaga este aviso para todos, na hora.'))}
-						onclick={() => remover(aviso.id)}>{t('Remover')}</button
+						onclick={() => remover(aviso.id)}><Trash2 aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Remover')}</button
 					>
 				{/if}
 			</li>

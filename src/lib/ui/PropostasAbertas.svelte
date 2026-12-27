@@ -74,7 +74,7 @@
 	{#if itens.length > 3 || filtro !== 'todas'}
 		<div class="acoes" role="group" aria-label={t('Mostrar as propostas')}>
 			{#each FILTROS as f (f.valor)}
-				<button class={['botao botao--pequeno', filtro !== f.valor && 'botao--secundario']} type="button" aria-pressed={filtro === f.valor} onclick={() => ((filtro = f.valor), (marcadas = []))} {@attach dica(f.dica)}
+				<button class="botao botao--opcao botao--pequeno" type="button" aria-pressed={filtro === f.valor} onclick={() => ((filtro = f.valor), (marcadas = []))} {@attach dica(f.dica)}
 					>{f.nome} <span class="selo">{f.n}</span></button
 				>
 			{/each}

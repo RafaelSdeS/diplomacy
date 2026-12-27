@@ -6,10 +6,15 @@
 	import Modal from '#lib/ui/Modal.svelte';
 	import Escolha from '#lib/ui/Escolha.svelte';
 	import { dica } from '#lib/dica.ts';
+	import Hand from '@lucide/svelte/icons/hand';
+	import Mic from '@lucide/svelte/icons/mic';
+	import Pause from '@lucide/svelte/icons/pause';
+	import { VERBOS } from './verbos.ts';
 
 	// Referência visual do app e base dos testes de aparência. Não tem dados e não fica no menu.
 	let dialogo = $state<Modal>();
 	let escolhida = $state('br');
+	let tempo = $state(90);
 	const paises = [
 		['ar', 'Argentina'],
 		['bo', 'Bolívia'],
@@ -63,9 +68,32 @@
 <section aria-labelledby="t-botoes">
 	<h2 id="t-botoes">Botões</h2>
 	<div class="linha">
-		<button class="botao" type="button" {@attach dica('Exemplo de botão principal, com a dica da ação.')}>Dar a palavra</button>
-		<button class="botao botao--secundario" type="button" {@attach dica('Exemplo de botão secundário.')}>Pausar</button>
+		<button class="botao" type="button" {@attach dica('Exemplo de botão principal, com a dica da ação.')}
+			><Mic aria-hidden="true" size={16} strokeWidth={1.75} /> Dar a palavra</button
+		>
+		<button class="botao botao--secundario" type="button" {@attach dica('Exemplo de botão secundário.')}><Pause aria-hidden="true" size={16} strokeWidth={1.75} /> Pausar</button>
 	</div>
+	<p class="suave">Três aparências, três sentidos: cheio, a ação principal; com contorno, a opção escolhida; com a contagem em amarelo, a pendência.</p>
+	<div class="linha">
+		<span class="acoes" role="group" aria-label="Tempo de fala">
+			{#each [60, 90, 120] as seg (seg)}
+				<button class="botao botao--opcao botao--pequeno" type="button" aria-pressed={tempo === seg} onclick={() => (tempo = seg)}>{seg} s</button>
+			{/each}
+		</span>
+		<button class="botao botao--secundario botao--pequeno" type="button"
+			><Hand aria-hidden="true" size={16} strokeWidth={1.75} /> Pontos e moções <span class="selo selo--alerta">2</span></button
+		>
+	</div>
+</section>
+
+<section aria-labelledby="t-verbos">
+	<h2 id="t-verbos">Verbos e ícones</h2>
+	<p class="suave">Toda ação tem ícone, e cada verbo tem sempre o mesmo. Só com texto: Cancelar, Fechar, Voltar, Ver tudo e as opções de escolha.</p>
+	<ul class="amostras amostras--verbos">
+		{#each VERBOS as [Icone, verbos] (verbos[0])}
+			<li><Icone aria-hidden="true" size={16} strokeWidth={1.75} /> {verbos.slice(0, 3).join(', ')}</li>
+		{/each}
+	</ul>
 </section>
 
 <section aria-labelledby="t-cartao">
@@ -136,7 +164,16 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-size: 0.9rem;
+		font-size: var(--letra-p);
+	}
+
+	.amostras--verbos {
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: 0.4rem 1rem;
+	}
+
+	.amostras--verbos :global(svg) {
+		flex: none;
 	}
 
 	.amostra {

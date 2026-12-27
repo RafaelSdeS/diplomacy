@@ -1,4 +1,7 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
+	import Reply from '@lucide/svelte/icons/reply';
+	import Check from '@lucide/svelte/icons/check';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
@@ -36,7 +39,7 @@
 
 <button class="botao botao--pequeno" type="button" aria-label={`${t('Responder')}: ${veiculo}, ${entrevista.tema}`} onclick={() => modal?.abrir()}
 	{@attach dica(t('Abre o pedido para aceitar com um horário ou recusar.'))}
-	>{t('Responder')}</button
+	><Reply aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Responder')}</button
 >
 <Modal bind:this={modal} rotulo={id}>
 	<h3 {id}>{t('Pedido de entrevista de {veiculo}', { veiculo })}</h3>
@@ -52,9 +55,9 @@
 			type="button"
 			onclick={() => responder(true)}
 			{@attach dica(horario ? t('Aceita a entrevista no horário escolhido; o veículo fica sabendo.') : t('Escolha o horário da entrevista primeiro.'), !horario)}
-			>{t('Aceitar')}</button>
+			><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aceitar')}</button>
 		<button class="botao botao--secundario" type="button" onclick={() => responder(false)} {@attach dica(t('Recusa o pedido; o veículo fica sabendo.'))}>
-{t('Recusar')}</button>
+<X aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Recusar')}</button>
 		<button class="botao botao--secundario" type="button" onclick={() => modal?.fechar()}>{t('Cancelar')}</button>
 	</div>
 </Modal>

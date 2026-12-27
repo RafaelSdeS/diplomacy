@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { untrack } from 'svelte';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -133,15 +134,12 @@
 <!-- Passo 66: o título e a barra da sessão numa linha só: a altura que sobra vai para as colunas. -->
 <div class="topo-painel">
 	<div>
-		<p class="rotulo">
-			{t('Comitê')} · {data.comite.sigla}
-			<AoVivo
-				comiteId={data.comite.id}
-				canais={[...(data.crise ? [`mesa:${data.comite.id}`] : []), ...(data.texto ? [`documento:${data.texto.id}`] : [])]}
-				tabelas={[...TABELAS_SESSAO, 'proposta_alteracao', 'posicao_proposta', ...(data.crise ? ['nota_crise', 'crise_preparada'] : [])]}
-				bind:diferenca
-			/>
-		</p>
+		<AoVivo
+			comiteId={data.comite.id}
+			canais={[...(data.crise ? [`mesa:${data.comite.id}`] : []), ...(data.texto ? [`documento:${data.texto.id}`] : [])]}
+			tabelas={[...TABELAS_SESSAO, 'proposta_alteracao', 'posicao_proposta', ...(data.crise ? ['nota_crise', 'crise_preparada'] : [])]}
+			bind:diferenca
+		/>
 		<h1>
 			{t('Painel')}{#if quemPreside}<span class="painel-quem">{' · '}<Bandeira codigo={quemPreside.bandeira} /> {quemPreside.nome}</span
 				>{:else if sessao}<span class="painel-quem">{' · '}{t('Mesa')}</span>{/if}
@@ -188,7 +186,7 @@
 	{#if ehMesa}
 		<p>
 			<button class="botao" type="button" onclick={abrirSessao} {@attach dica(t('Começa a próxima sessão e leva à chamada das delegações.'))}>
-				{data.resumo ? t('Abrir a sessão {n}', { n: data.resumo.numero + 1 }) : t('Abrir sessão')}
+				<ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {data.resumo ? t('Abrir a sessão {n}', { n: data.resumo.numero + 1 }) : t('Abrir sessão')}
 			</button>
 		</p>
 	{:else}
@@ -259,6 +257,7 @@
 			<Confirmar
 				classe="botao"
 				rotulo={t('Passar à próxima presente')}
+				icone={ArrowRight}
 				pergunta={t('Passar a presidência à próxima delegação presente?')}
 				explicacao={t('{delegacao} não perde a vez: preside numa próxima sessão.', { delegacao: sessao?.presidencia?.nome ?? '' })}
 				acao={() => rpc('presidencia_ausente', { p_comite: comite })}

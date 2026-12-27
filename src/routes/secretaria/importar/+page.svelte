@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Plus from '@lucide/svelte/icons/plus';
+	import Dices from '@lucide/svelte/icons/dices';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { invalidateAll } from '$app/navigation';
 	import {
@@ -190,10 +193,10 @@
 			</fieldset>
 			<div class="acoes">
 				<button class="botao" type="button" onclick={distribuirAgora} {@attach dica('Cada pessoa recebe a primeira opção com vaga; quem não conseguir nenhuma recebe uma vaga que sobrou no comitê, ou vai para a espera.')}
-					>Distribuir</button
+					><Dices aria-hidden="true" size={16} strokeWidth={1.75} /> Distribuir</button
 				>
 				{#if distribuicao && criterio === 'sorteio'}
-					<button class="botao botao--secundario" type="button" onclick={distribuirAgora} {@attach dica('Refaz o sorteio do zero; as trocas à mão se perdem.')}>Sortear de novo</button>
+					<button class="botao botao--secundario" type="button" onclick={distribuirAgora} {@attach dica('Refaz o sorteio do zero; as trocas à mão se perdem.')}><Dices aria-hidden="true" size={16} strokeWidth={1.75} /> Sortear de novo</button>
 				{/if}
 			</div>
 		</section>
@@ -241,7 +244,7 @@
 										type="button"
 										aria-label={`Trocar o país de ${l.nome ?? l.email}`}
 										onclick={() => abrirTroca(i)}
-										{@attach dica('Escolhe outro país; se ele estiver cheio, troca com quem o recebeu nesta importação.')}>Trocar</button
+										{@attach dica('Escolhe outro país; se ele estiver cheio, troca com quem o recebeu nesta importação.')}><ArrowLeftRight aria-hidden="true" size={16} strokeWidth={1.75} /> Trocar</button
 									>
 								</td>
 							</tr>
@@ -273,7 +276,7 @@
 			onclick={criar}
 			{@attach dica(falta || t('Cria os convites da prévia; as linhas com problema ficam de fora.'), !!falta)}
 		>
-			Criar {convites.length} convites
+			<Plus aria-hidden="true" size={16} strokeWidth={1.75} /> Criar {convites.length} convites
 		</button>
 	</div>
 {/if}
@@ -283,7 +286,7 @@
 	<form class="formulario" aria-labelledby="t-troca" onsubmit={confirmarTroca}>
 		{#key linhaTroca}<Escolha unica rotulo={`Países do ${siglaDe(emTroca?.comite_id ?? null)}`} opcoes={paisesDaTroca} bind:valor={escolhido} />{/key}
 		<div class="acoes">
-			<button class="botao" {@attach dica(escolhido ? 'Dá o país escolhido a esta pessoa.' : 'Escolha um país.', !escolhido)}>Trocar</button>
+			<button class="botao" {@attach dica(escolhido ? 'Dá o país escolhido a esta pessoa.' : 'Escolha um país.', !escolhido)}><ArrowLeftRight aria-hidden="true" size={16} strokeWidth={1.75} /> Trocar</button>
 		</div>
 	</form>
 </Modal>

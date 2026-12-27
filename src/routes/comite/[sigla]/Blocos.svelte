@@ -1,4 +1,11 @@
 <script lang="ts">
+	import Plus from '@lucide/svelte/icons/plus';
+	import MessagesSquare from '@lucide/svelte/icons/messages-square';
+	import LogOut from '@lucide/svelte/icons/log-out';
+	import LogIn from '@lucide/svelte/icons/log-in';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import Check from '@lucide/svelte/icons/check';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	// Passo 95: os blocos na aba Comitê (eram uma tela sob Documentos): ver, criar, entrar e sair.
 	import { t } from '#lib/i18n.svelte.ts';
 	import { nomeDoDocumento, STATUS_DOCUMENTO } from '#lib/formatacao.ts';
@@ -66,7 +73,7 @@
 	<div class="cartao-timbre">
 		<h2 id="t-blocos">{t('Blocos')} <span class="selo">{blocos.length}</span></h2>
 		{#if eu}
-			<AcaoEmModal bind:this={novoBloco} rotulo={t('Novo bloco')} icone={Users} descricao={t('Um grupo de delegações que negocia junto. O redator propõe as mudanças nos textos por todas; quem cria o bloco é o primeiro redator.')}>
+			<AcaoEmModal bind:this={novoBloco} rotulo={t('Novo bloco')} icone={Users} secundario={!!meuBloco} descricao={t('Um grupo de delegações que negocia junto. O redator propõe as mudanças nos textos por todas; quem cria o bloco é o primeiro redator.')}>
 				<form class="formulario" onsubmit={criarBloco} aria-label={t('Novo bloco')}>
 					<label class="campo">
 						{t('Nome do novo bloco')}
@@ -75,7 +82,7 @@
 					{#if meuBloco}<p class="suave">{t('Sua delegação sai do bloco {nome}: cada delegação fica num bloco por vez.', { nome: meuBloco.nome })}</p>{/if}
 					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
-						<button class="botao">{t('Criar bloco')}</button>
+						<button class="botao"><Plus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Criar bloco')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => novoBloco?.fechar()}>{t('Cancelar')}</button>
 					</div>
 				</form>
@@ -113,11 +120,11 @@
 							<a
 								class="botao botao--pequeno"
 								href={`/comite/${data.comite.sigla}/mensagens?conversa=bl:${bloco.id}`}
-								{@attach dica(t('Mensagens só entre as delegações deste bloco.'))}>{t('Conversa do bloco')}</a
+								{@attach dica(t('Mensagens só entre as delegações deste bloco.'))}><MessagesSquare aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Conversa do bloco')}</a
 							>
 							<!-- Passo 81: o que se faz de vez em quando fica num menu. -->
 							<details class="mais-opcoes">
-								<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Os redatores do bloco e a saída da sua delegação.'))}>{t('Opções do bloco')}</summary>
+								<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Os redatores do bloco e a saída da sua delegação.'))}><Ellipsis aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Opções do bloco')}</summary>
 								<div class="mais-opcoes-corpo">
 									<!-- Passo 51: o redator passa ou divide a redação (definir_redator, passo 09). -->
 									{#if souRedator(bloco)}
@@ -137,7 +144,7 @@
 													tela.erro = '';
 													para = '';
 													passando = bloco;
-												}}>{t('Passar a redação')}</button
+												}}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Passar a redação')}</button
 											>
 										{/if}
 									{/if}
@@ -149,13 +156,13 @@
 												? t('Sua delegação deixa o bloco. A redação passa à delegação que está no bloco há mais tempo.')
 												: t('Sua delegação deixa o bloco e volta a propor por conta própria.')
 										)}
-										onclick={() => executar(supabase.rpc('sair_bloco', { p_bloco: bloco.id }))}>{t('Sair do bloco')}</button
+										onclick={() => executar(supabase.rpc('sair_bloco', { p_bloco: bloco.id }))}><LogOut aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Sair do bloco')}</button
 									>
 								</div>
 							</details>
 						{:else}
 							<button
-								class="botao botao--pequeno"
+								class={['botao botao--pequeno', meuBloco && 'botao--secundario']}
 								type="button"
 								aria-label={`Entrar no bloco ${bloco.nome}`}
 								{@attach dica(
@@ -163,7 +170,7 @@
 										? t('Sua delegação sai do bloco {nome}: cada delegação fica num bloco por vez.', { nome: meuBloco.nome })
 										: t('Sua delegação entra no bloco, e o redator dele passa a propor por ela.')
 								)}
-								onclick={() => executar(supabase.rpc('entrar_bloco', { p_bloco: bloco.id }))}>{t('Entrar no bloco')}</button
+								onclick={() => executar(supabase.rpc('entrar_bloco', { p_bloco: bloco.id }))}><LogIn aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Entrar no bloco')}</button
 							>
 						{/if}
 					</div>
@@ -193,7 +200,7 @@
 			</fieldset>
 			{#if tela.erro}<p class="erro" role="alert">{tela.erro}</p>{/if}
 			<div class="acoes">
-				<button class="botao" type="button" onclick={passarRedacao} {@attach dica(para ? t('A delegação escolhida passa a ser a redatora do bloco.') : t('Escolha a delegação que recebe a redação.'), !para)}>{t('Confirmar: passar a redação')}</button>
+				<button class="botao" type="button" onclick={passarRedacao} {@attach dica(para ? t('A delegação escolhida passa a ser a redatora do bloco.') : t('Escolha a delegação que recebe a redação.'), !para)}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Confirmar: passar a redação')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => (passando = null)}>{t('Cancelar')}</button>
 			</div>
 		{/if}

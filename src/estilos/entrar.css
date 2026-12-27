@@ -59,7 +59,7 @@
 	gap: 0.75rem;
 	margin: 0.75rem 0;
 	color: var(--cor-texto-suave);
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 }
 
 .entrada-ou::before,
@@ -77,7 +77,7 @@
 	padding-top: 1rem;
 	border-top: var(--linha);
 	color: var(--cor-texto-suave);
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 }
 
 .entrada-pe p {
@@ -131,7 +131,7 @@
 
 	.entrada-evento {
 		font-family: var(--fonte-titulo);
-		font-size: 2rem;
+		font-size: var(--letra-xg);
 		letter-spacing: 0.02em;
 	}
 
@@ -139,7 +139,7 @@
 		margin-top: auto;
 		padding-top: 1rem;
 		border-top: 1px solid var(--cor-fio-dourado);
-		font-size: 0.9rem;
+		font-size: var(--letra-p);
 		opacity: 0.85;
 	}
 

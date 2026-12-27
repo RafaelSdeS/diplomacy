@@ -21,7 +21,7 @@ async function workingPaperDoItem(page: Page, item: string) {
 	await page.getByRole('navigation', { name: 'Ordem do tópico 1' }).getByRole('link', { name: /^Working papers/ }).click();
 	await expect(page).toHaveURL(/\/documento\/.+\/sala$/);
 	// Passo 66: os documentos do tópico ficam num menu recolhido.
-	await page.getByText(/^Documentos do tópico \(\d+\)$/).click();
+	await page.getByText(/Documentos do tópico \(\d+\)/).click();
 	await expect(page.getByRole('navigation', { name: 'Documentos do tópico' })).toContainText(item);
 }
 

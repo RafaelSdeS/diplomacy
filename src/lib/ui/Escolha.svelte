@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { semAcento } from '#lib/filtro.ts';
@@ -93,7 +94,7 @@
 	</div>
 	<Modal bind:this={modal} nome={rotulo} classe="escolha-modal" onclose={onpronto}>
 		{@render escolha()}
-		<div class="acoes"><button class="botao" type="button" onclick={() => modal?.fechar()} {@attach dica(t('Fecha a lista com o que foi escolhido.'))}>{t('Pronto')}
+		<div class="acoes"><button class="botao" type="button" onclick={() => modal?.fechar()} {@attach dica(t('Fecha a lista com o que foi escolhido.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pronto')}
 </button></div>
 	</Modal>
 {:else}

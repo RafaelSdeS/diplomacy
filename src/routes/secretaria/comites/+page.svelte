@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Save from '@lucide/svelte/icons/save';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { invalidate } from '$app/navigation';
 	import { supabase } from '#lib/supabase.ts';
@@ -310,7 +312,7 @@
 			>
 		</fieldset>
 		{@render aviso('comite')}
-		<div class="acoes"><button class="botao">{form.id ? 'Salvar' : 'Criar comitê'}</button></div>
+		<div class="acoes"><button class="botao">{#if form.id}<Save aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Plus aria-hidden="true" size={16} strokeWidth={1.75} />{/if} {form.id ? 'Salvar' : 'Criar comitê'}</button></div>
 	</form>
 </Modal>
 
@@ -342,6 +344,7 @@
 			{#if apagavel(c.id)}
 				<Confirmar
 					rotulo="Apagar"
+					icone={Trash2}
 					classe="botao botao--secundario botao--pequeno"
 					pergunta={`Apagar o comitê ${c.sigla}?`}
 					explicacao="Os países e os tópicos dele saem junto. Só aparece enquanto o comitê não tem participantes, convites nem sessões."
@@ -381,6 +384,7 @@
 						{#if removivel(d)}
 							<Confirmar
 								rotulo="Remover"
+								icone={Trash2}
 								classe="botao botao--secundario botao--pequeno"
 								pergunta={`Remover ${d.nome} do ${atual.sigla}?`}
 								explicacao="Só aparece enquanto ninguém representa o país e o comitê não teve sessão. Depois, o caminho é a situação Suspensa."
@@ -404,7 +408,7 @@
 		{@render aviso('catalogo')}
 		<div class="acoes">
 			<button class="botao" {@attach dica(marcados.length ? 'Adiciona os países marcados ao comitê.' : 'Marque pelo menos um país.', !marcados.length)}
-				>{marcados.length === 0 ? 'Adicionar países' : marcados.length === 1 ? 'Adicionar 1 país' : `Adicionar ${marcados.length} países`}</button
+				><Plus aria-hidden="true" size={16} strokeWidth={1.75} /> {marcados.length === 0 ? 'Adicionar países' : marcados.length === 1 ? 'Adicionar 1 país' : `Adicionar ${marcados.length} países`}</button
 			>
 		</div>
 	</form>
@@ -418,7 +422,7 @@
 		<label class="campo">Nome oficial <input required maxlength="200" autocomplete="off" bind:value={outra.nome_oficial} /></label>
 		<label class="opcao"><input type="checkbox" bind:checked={outra.dupla} /> Dupla</label>
 		{@render aviso('outra')}
-		<div class="acoes"><button class="botao">Adicionar a delegação</button></div>
+		<div class="acoes"><button class="botao"><Plus aria-hidden="true" size={16} strokeWidth={1.75} /> Adicionar a delegação</button></div>
 	</form>
 </Modal>
 
@@ -431,7 +435,7 @@
 	<form class="formulario" aria-labelledby="t-fim" onsubmit={salvarFim}>
 		<label class="campo campo--curto">Último dia <input type="date" required min={data.terminaEm} bind:value={fim} /></label>
 		{@render aviso('fim')}
-		<div class="acoes"><button class="botao">Salvar</button></div>
+		<div class="acoes"><button class="botao"><Save aria-hidden="true" size={16} strokeWidth={1.75} /> Salvar</button></div>
 	</form>
 </Modal>
 
@@ -442,7 +446,7 @@
 		<label class="campo">Nome <input required maxlength="120" autocomplete="off" bind:value={convidado.nome} /></label>
 		<label class="campo">E-mail <input type="email" required autocomplete="off" bind:value={convidado.email} /></label>
 		{@render aviso('mesa')}
-		<div class="acoes"><button class="botao">Convidar</button></div>
+		<div class="acoes"><button class="botao"><UserPlus aria-hidden="true" size={16} strokeWidth={1.75} /> Convidar</button></div>
 	</form>
 </Modal>
 

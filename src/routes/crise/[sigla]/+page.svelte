@@ -1,4 +1,9 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
+	import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+	import History from '@lucide/svelte/icons/history';
+	import Gavel from '@lucide/svelte/icons/gavel';
+	import Check from '@lucide/svelte/icons/check';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -204,7 +209,7 @@
 	{#if data.atualizacoes.length}
 		<button class="botao botao--secundario" type="button" onclick={() => modalAtualizacoes?.abrir()}
 			{@attach dica(t('Mostra as atualizações já publicadas neste comitê.'))}
-			>{t('Atualizações publicadas')} <span class="selo">{data.atualizacoes.length}</span></button
+			><History aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Atualizações publicadas')} <span class="selo">{data.atualizacoes.length}</span></button
 		>
 	{/if}
 </div>
@@ -251,7 +256,7 @@
 			{#if filtro || soEsperando}
 				<span class="detalhe">{t('{n} de {total}', { n: fila.length, total: data.notas.length })}</span>
 				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => ((filtro = ''), (soEsperando = false))} {@attach dica(t('Mostra de novo todas as notas da fila.'))}
-					>{t('Limpar')}</button
+					><X aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Limpar')}</button
 				>
 			{/if}
 		</div>
@@ -311,7 +316,7 @@
 					type="button"
 					onclick={() => executar(supabase.rpc('assumir_nota', { p_id: notaAberta.id }), t('Nota assumida.'))}
 					{@attach dica(t('Marca que você cuida desta nota, para ninguém da mesa responder junto.'))}
-					>{t('Assumir esta nota')}</button
+					><Gavel aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Assumir esta nota')}</button
 				>
 			{/if}
 		{:else}
@@ -333,12 +338,12 @@
 					{/each}
 				</div>
 				<div class="acoes">
-					<button class="botao" type="button" onclick={() => responder('aprovada')} {@attach dica(t('Aprova o pedido e manda a resposta à delegação.'))}>{t('Aprovar')}</button>
+					<button class="botao" type="button" onclick={() => responder('aprovada')} {@attach dica(t('Aprova o pedido e manda a resposta à delegação.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aprovar')}</button>
 					<button class="botao botao--secundario" type="button" onclick={() => responder('pede_ajuste')}
 						{@attach dica(t('Devolve com a resposta, para a delegação mudar e mandar de novo.'))}
-						>{t('Pedir ajuste')}</button
+						><RotateCcw aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pedir ajuste')}</button
 					>
-					<button class="botao botao--secundario" type="button" onclick={() => responder('rejeitada')} {@attach dica(t('Recusa o pedido e manda a resposta à delegação.'))}>{t('Rejeitar')}</button>
+					<button class="botao botao--secundario" type="button" onclick={() => responder('rejeitada')} {@attach dica(t('Recusa o pedido e manda a resposta à delegação.'))}><X aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Rejeitar')}</button>
 				</div>
 			</div>
 		{/if}
@@ -364,7 +369,7 @@
 			</fieldset>
 			<label class="campo">{t('O que aconteceu')} <textarea rows="2" maxlength="3000" bind:value={desfecho[i.id].texto} {@attach contador(desfecho[i.id].texto)}></textarea></label>
 			{#if erroModal}<p class="erro" role="alert">{erroModal}</p>{/if}
-			<button class="botao">{t('Encerrar a crise')}</button>
+			<button class="botao"><FlagOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Encerrar a crise')}</button>
 		</form>
 	{/if}
 </Modal>
@@ -394,6 +399,6 @@
 			</fieldset>
 		{/if}
 		{#if erroModal}<p class="erro" role="alert">{erroModal}</p>{/if}
-		<button class="botao">{t('Publicar atualização')}</button>
+		<button class="botao"><Megaphone aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Publicar atualização')}</button>
 	</form>
 {/snippet}

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Save from '@lucide/svelte/icons/save';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { invalidate } from '$app/navigation';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
@@ -111,7 +113,7 @@
 		</label>
 		{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 		<div class="acoes">
-			<button class="botao" disabled={enviando} {@attach dica(t('Salva a anotação no caderno, ligada à delegação escolhida.'))}>{enviando ? t('Guardando…') : t('Guardar no caderno')}</button>
+			<button class="botao" disabled={enviando} {@attach dica(t('Salva a anotação no caderno, ligada à delegação escolhida.'))}><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Guardando…') : t('Guardar no caderno')}</button>
 			<button class="botao botao--secundario" type="button" onclick={() => modal?.fechar()}>{t('Fechar')}</button>
 		</div>
 	</form>
@@ -140,7 +142,7 @@
 			{/each}
 		</ul>
 		{#if eu?.comite_sigla && eu.papel === 'delegado'}
-			<p><a class="botao botao--secundario botao--pequeno" href={`/comite/${eu.comite_sigla}/caderno`} onclick={() => modal?.fechar()} {@attach dica(t('Abre a página do caderno com todas as anotações da delegação.'))}>{t('Abrir o caderno completo')}
+			<p><a class="botao botao--secundario botao--pequeno" href={`/comite/${eu.comite_sigla}/caderno`} onclick={() => modal?.fechar()} {@attach dica(t('Abre a página do caderno com todas as anotações da delegação.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o caderno completo')}
 </a></p>
 		{/if}
 	</section>

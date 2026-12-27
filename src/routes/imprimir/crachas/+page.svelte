@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IdCard from '@lucide/svelte/icons/id-card';
 	import { APP, marca } from '#lib/titulo.svelte.ts';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import qrcode from 'qrcode-generator';
@@ -130,6 +131,7 @@
 			{:else if reemitidos}
 				<Confirmar
 					rotulo={ROTULO}
+					icone={IdCard}
 					pergunta={`Reemitir o crachá de ${reemitidos} ${reemitidos === 1 ? 'pessoa' : 'pessoas'}?`}
 					explicacao="O crachá anterior deixa de entrar, e quem entrou com ele sai do app até ler o crachá novo."
 					acao={emitir}

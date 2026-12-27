@@ -1,4 +1,11 @@
 <script lang="ts">
+	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
+	import Mic from '@lucide/svelte/icons/mic';
+	import FlagOff from '@lucide/svelte/icons/flag-off';
+	import Check from '@lucide/svelte/icons/check';
+	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	// Passo 76: o palco. Quem fala e o tempo no centro, três botões sempre no mesmo lugar, o tempo
 	// de fala com um toque e quem vem a seguir. Na pausa, os pontos e moções tomam o lugar do orador.
 	import { t } from '#lib/i18n.svelte.ts';
@@ -90,7 +97,7 @@
 		<h2 id="t-esgotado">{t('Tempo do informal-informal esgotado')}</h2>
 		<button class="botao" type="button" onclick={() => tela.rpc('mudar_forma', { p_comite: comite, p_forma: 'formal_informal' })}
 			{@attach dica(t('O tempo acabou: o debate volta à forma formal-informal.'))}
-			>{t('Voltar ao formal-informal')}</button
+			><ArrowLeft aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Voltar ao formal-informal')}</button
 		>
 	</section>
 {/if}
@@ -126,7 +133,7 @@
 			<p class="palco-contagem" aria-live="polite">{t('{n} s', { n: pausaRestanteSeg(estado.pausa_ate, instante) })}</p>
 			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => tela.rpc('encerrar_pausa', { p_comite: comite })}
 				{@attach dica(t('Termina a pausa para pontos e moções e volta ao debate.'))}
-				>{t('Encerrar a pausa')}</button
+				><FlagOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Encerrar a pausa')}</button
 			>
 		</section>
 	{:else}
@@ -146,18 +153,18 @@
 				!pausado && !correndo ? t('Não há fala em andamento.') : t('Para ou continua o cronômetro da fala (atalho: Espaço).'),
 				!pausado && !correndo
 			)}>
-			{pausado ? t('Retomar') : t('Pausar')}
+			{#if pausado}<Play aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Pause aria-hidden="true" size={16} strokeWidth={1.75} />{/if} {pausado ? t('Retomar') : t('Pausar')}
 		</button>
 		<button class={['botao', !estado.orador && 'botao--secundario']} type="button" onclick={umaVez(() => darPalavra(null))}
 			{@attach dica(estado.orador ? t('A delegação deixa de falar, e o cronômetro para.') : t('Ninguém está com a palavra.'), !estado.orador)}
-			>{t('Encerrar fala')}</button
+			><FlagOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Encerrar fala')}</button
 		>
 		<button class={['botao', estado.orador && 'botao--secundario']} type="button" onclick={umaVez(() => seguinte && darPalavra(seguinte.id))}
 			{@attach dica(
 				seguinte ? t('Esta delegação passa a falar, e o cronômetro começa (atalho: Enter).') : t('Escolha a próxima entre as placas levantadas.'),
 				!seguinte
 			)}
-			>{seguinte ? t('Dar a palavra a {delegacao}', { delegacao: seguinte.nome }) : t('Dar a palavra')}</button
+			><Mic aria-hidden="true" size={16} strokeWidth={1.75} /> {seguinte ? t('Dar a palavra a {delegacao}', { delegacao: seguinte.nome }) : t('Dar a palavra')}</button
 		>
 	</div>
 	<div class="palco-tempo">
@@ -179,7 +186,7 @@
 			<span class="rotulo" aria-hidden="true">{t('Tempo de fala')}</span>
 			{#each [30, 60, 90, 120] as seg (seg)}
 				<button
-					class="botao botao--secundario botao--pequeno"
+					class="botao botao--opcao botao--pequeno"
 					type="button"
 					aria-pressed={estado.tempo_fala_seg === seg}
 					{@attach dica(t('Vale para as próximas falas e ajusta a fala em curso.'))}
@@ -206,7 +213,7 @@
 					type="button"
 					{@attach dica(t('Para ou continua o relógio do tempo do debate.'))}
 					onclick={() => tela.rpc(debatePausado ? 'retomar' : 'pausar', { p_comite: comite, p_relogio: 'debate' })}
-					>{debatePausado ? t('Retomar o debate') : t('Pausar o debate')}</button
+					>{#if debatePausado}<Play aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Pause aria-hidden="true" size={16} strokeWidth={1.75} />{/if} {debatePausado ? t('Retomar o debate') : t('Pausar o debate')}</button
 				>
 				<button
 					class="botao botao--secundario botao--pequeno"
@@ -258,7 +265,7 @@
 			</label>
 			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => aplicarTempo(tempoFala)}
 				{@attach dica(t('Vale para as próximas falas e ajusta a fala em curso.'))}
-				>{t('Aplicar')}</button
+				><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aplicar')}</button
 			>
 		</div>
 		{#if data.fase !== 'plenaria'}
@@ -277,7 +284,7 @@
 						: t('Minutos (opcional)')}
 					<input type="number" min="1" max="120" bind:value={minutos} required={forma === 'informal_informal'} />
 				</label>
-				<button class="botao botao--secundario" {@attach dica(t('Passa o debate para a forma escolhida, com os minutos dados.'))}>{t('Mudar a forma de debate')}</button>
+				<button class="botao botao--secundario" {@attach dica(t('Passa o debate para a forma escolhida, com os minutos dados.'))}><ArrowLeftRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Mudar a forma de debate')}</button>
 				<p class="suave">
 					{t('Informal-informal encerrado nesta sessão: {n} de {total} min', {
 						n: sessao.informal_min_usados,

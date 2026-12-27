@@ -30,18 +30,18 @@ h3 {
 }
 
 h1 {
-	font-size: 1.75rem;
+	font-size: var(--letra-xg);
 	margin-top: 0;
 }
 
 h2 {
-	font-size: 1.375rem;
+	font-size: var(--letra-gg);
 	padding-bottom: 0.35rem;
 	border-bottom: var(--linha);
 }
 
 h3 {
-	font-size: 1.125rem;
+	font-size: var(--letra-g);
 }
 
 /* Estrutura: cabeçalho timbrado, navegação e conteúdo */
@@ -120,7 +120,7 @@ h3 {
 	text-decoration: none;
 	font-family: var(--fonte-titulo);
 	font-weight: 600;
-	font-size: 1.05rem;
+	font-size: var(--letra-m);
 }
 
 a.identidade:hover .identidade-nome {
@@ -144,7 +144,7 @@ a.identidade:hover .identidade-nome {
 	align-items: center;
 	gap: 0.25rem;
 	font-family: var(--fonte-ui);
-	font-size: 0.75rem;
+	font-size: var(--letra-pp);
 	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
@@ -157,7 +157,7 @@ a.identidade:hover .identidade-nome {
 	gap: 0.35rem;
 	padding: 0.1rem 0.5rem;
 	border-left: 3px solid var(--cor-fio-dourado);
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 	color: var(--cor-sobre-faixa);
 }
 
@@ -167,7 +167,7 @@ a.identidade:hover .identidade-nome {
 
 .identidade-comite {
 	font-family: var(--fonte-ui);
-	font-size: 0.8rem;
+	font-size: var(--letra-pp);
 	font-weight: 400;
 	letter-spacing: 0.08em;
 	color: var(--cor-fio-dourado);
@@ -253,13 +253,13 @@ a.identidade:hover .identidade-nome {
 .marca-sigla {
 	font-family: var(--fonte-titulo);
 	font-weight: 600;
-	font-size: 1.15rem;
+	font-size: var(--letra-g);
 	letter-spacing: 0.12em;
 	color: var(--cor-marinho);
 }
 
 .marca-nome {
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 	font-variant-caps: all-small-caps;
 	letter-spacing: 0.08em;
 	color: var(--cor-fio-dourado);
@@ -315,7 +315,7 @@ main.main-sem-moldura {
 @media (max-width: 1023px) {
 	.navegacao ul a {
 		padding-inline: 0;
-		font-size: 0.7rem;
+		font-size: var(--letra-pp);
 	}
 
 	.navegacao ul a[aria-current] {
@@ -338,7 +338,7 @@ main.main-sem-moldura {
 	gap: 0.15rem;
 	min-height: var(--altura-nav);
 	padding: 0.25rem;
-	font-size: 0.8rem;
+	font-size: var(--letra-pp);
 	color: var(--cor-texto-suave);
 	text-decoration: none;
 	transition:
@@ -415,7 +415,7 @@ main.main-sem-moldura {
 		gap: 0.6rem;
 		min-height: 2.75rem;
 		padding: 0.25rem 0.75rem;
-		font-size: 0.95rem;
+		font-size: var(--letra-m);
 		border-radius: var(--raio);
 	}
 
@@ -451,7 +451,7 @@ main.main-sem-moldura {
 		background: none;
 		color: var(--cor-texto-suave);
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: var(--letra-p);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -513,7 +513,7 @@ main.main-sem-moldura {
 	margin: 0 0 0.75rem;
 	padding: 0;
 	list-style: none;
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 }
 
 .trilha li + li::before {
@@ -564,7 +564,7 @@ main.main-sem-moldura {
 }
 
 .voltar {
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 	font-weight: 600;
 	text-decoration: none;
 }
@@ -639,7 +639,7 @@ main.main-sem-moldura {
 	border-radius: 999px;
 	background: #c9191e; /* o mesmo vermelho nos dois temas, com o branco legível */
 	color: #ffffff;
-	font-size: 0.75rem;
+	font-size: var(--letra-pp);
 	font-weight: 700;
 }
 
@@ -714,5 +714,5 @@ main.main-sem-moldura {
 
 .faixa-secretaria > p {
 	margin: 0;
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 }

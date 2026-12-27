@@ -40,7 +40,7 @@
 	{#if data.sessoes.length > 1}
 		<nav class="abas-topicos nao-imprimir" aria-label={t('Atas das sessões')}>
 			{#each data.sessoes as n (n)}
-				<a class={['botao botao--pequeno', n !== a?.sessao.numero && 'botao--secundario']} href={`?sessao=${n}`} aria-current={n === a?.sessao.numero ? 'page' : undefined}
+				<a class="botao botao--opcao botao--pequeno" href={`?sessao=${n}`} aria-current={n === a?.sessao.numero ? 'page' : undefined}
 					>{t('Sessão {n}', { n })}</a
 				>
 			{/each}

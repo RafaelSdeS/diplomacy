@@ -1,4 +1,9 @@
 <script lang="ts">
+	import Printer from '@lucide/svelte/icons/printer';
+	import Eye from '@lucide/svelte/icons/eye';
+	import Download from '@lucide/svelte/icons/download';
+	import Copy from '@lucide/svelte/icons/copy';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
 	import Confirmar from '#lib/ui/Confirmar.svelte';
@@ -165,6 +170,7 @@
 						{#if p.pessoa_id}
 							<Confirmar
 								rotulo={`Apagar a conta de ${p.nome}`}
+								icone={Trash2}
 								classe="botao botao--secundario botao--pequeno"
 								pergunta={`Apagar a conta de ${p.nome}?`}
 								explicacao="A conta e os dados pessoais de quem pediu a exclusão são apagados agora. Não dá para desfazer."
@@ -183,8 +189,8 @@
 		<h2 id="t-arquivo">Arquivo da edição</h2>
 		<p>Os documentos públicos para a organização: agenda aprovada, resoluções, atualizações de crise e notícias, com as regras de cada comitê.</p>
 		<p class="acoes">
-			<a class="botao" href="/imprimir/arquivo" {@attach dica(t('Abre o arquivo da edição para imprimir ou salvar em PDF.'))}>Imprimir o arquivo (PDF)</a>
-			<button class="botao botao--secundario" type="button" onclick={baixarArquivo} {@attach dica(t('Salva os documentos públicos da edição num arquivo JSON.'))}>Baixar os dados públicos (JSON)</button>
+			<a class="botao" href="/imprimir/arquivo" {@attach dica(t('Abre o arquivo da edição para imprimir ou salvar em PDF.'))}><Printer aria-hidden="true" size={16} strokeWidth={1.75} /> Imprimir o arquivo (PDF)</a>
+			<button class="botao botao--secundario" type="button" onclick={baixarArquivo} {@attach dica(t('Salva os documentos públicos da edição num arquivo JSON.'))}><Download aria-hidden="true" size={16} strokeWidth={1.75} /> Baixar os dados públicos (JSON)</button>
 		</p>
 	</section>
 
@@ -198,7 +204,7 @@
 			{/each}
 		</ul>
 		{#if data.pesquisa.length}
-			<button class="botao botao--secundario" type="button" onclick={() => baixar('pesquisa.json', data.pesquisa)} {@attach dica(t('Salva as respostas da pesquisa num arquivo JSON.'))}>Baixar as respostas</button>
+			<button class="botao botao--secundario" type="button" onclick={() => baixar('pesquisa.json', data.pesquisa)} {@attach dica(t('Salva as respostas da pesquisa num arquivo JSON.'))}><Download aria-hidden="true" size={16} strokeWidth={1.75} /> Baixar as respostas</button>
 		{/if}
 	</section>
 
@@ -210,7 +216,7 @@
 				Histórico de uma pessoa (e-mail)
 				<input type="email" required autocomplete="off" bind:value={emailHistorico} />
 			</label>
-			<button class="botao botao--secundario" {@attach dica('Mostra os crachás, os códigos e as entradas no app deste e-mail.')}>Ver o histórico</button>
+			<button class="botao botao--secundario" {@attach dica('Mostra os crachás, os códigos e as entradas no app deste e-mail.')}><Eye aria-hidden="true" size={16} strokeWidth={1.75} /> Ver o histórico</button>
 		</form>
 		{#if historico}
 			<ul class="lista" aria-label="Histórico">
@@ -260,13 +266,13 @@
 						<input type="number" required min="2020" max="2100" bind:value={novoAno} />
 					</label>
 					{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
-					<button class="botao" {@attach dica(t('Cria o evento novo com o nome e o ano escritos acima.'))}>Copiar comitês, regras e delegações</button>
+					<button class="botao" {@attach dica(t('Cria o evento novo com o nome e o ano escritos acima.'))}><Copy aria-hidden="true" size={16} strokeWidth={1.75} /> Copiar comitês, regras e delegações</button>
 
 				</form>
 			</AcaoEmModal>
 			{#if motivoApagar}
 				<button class="botao botao--secundario" type="button" {@attach dica(motivoApagar, true)}
-					><Eraser aria-hidden="true" size={18} strokeWidth={1.75} /> Apagar os dados pessoais</button
+					><Trash2 aria-hidden="true" size={18} strokeWidth={1.75} /> Apagar os dados pessoais</button
 				>
 			{:else}
 			<AcaoEmModal
@@ -287,7 +293,7 @@
 						{@attach dica(
 							confirmacao.trim() !== data.nomeEvento ? t('Digite o nome do evento, exatamente como aparece, para confirmar.') : t('Apaga os dados pessoais do evento; não tem volta.'),
 							confirmacao.trim() !== data.nomeEvento
-						)}>Apagar os dados pessoais</button
+						)}><Trash2 aria-hidden="true" size={16} strokeWidth={1.75} /> Apagar os dados pessoais</button
 					>
 				</form>
 			</AcaoEmModal>

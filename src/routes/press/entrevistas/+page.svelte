@@ -64,7 +64,7 @@
 			</label>
 			{#if erro}<p class="erro">{erro}</p>{/if}
 			<div class="acoes">
-				<button class="botao">{t('Pedir entrevista')}</button>
+				<button class="botao"><Mic aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pedir entrevista')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => pedido?.fechar()}>{t('Cancelar')}</button>
 			</div>
 		</form>

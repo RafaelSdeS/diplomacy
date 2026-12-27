@@ -1,4 +1,9 @@
 <script lang="ts">
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
+	import Save from '@lucide/svelte/icons/save';
+	import ClipboardList from '@lucide/svelte/icons/clipboard-list';
+	import Bell from '@lucide/svelte/icons/bell';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -161,11 +166,11 @@
 			{#if erro}
 				<p class="erro" role="alert">{erro}</p>
 			{/if}
-			<button class="botao">{t('Salvar perfil')}</button>
+			<button class="botao"><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Salvar perfil')}</button>
 		</form>
 	</AcaoEmModal>
-	<a class="botao botao--secundario" href="/perfil/meus-dados" {@attach dica(t('Baixe tudo o que o app guarda sobre você ou peça a exclusão da conta.'))}>{t('Meus dados (LGPD)')}</a>
-	<a class="botao botao--secundario" href="/pesquisa" {@attach dica(t('Uma pesquisa anônima e curta sobre como o app ajudou no evento.'))}>{t('Pesquisa de satisfação')}</a>
+	<a class="botao botao--secundario" href="/perfil/meus-dados" {@attach dica(t('Baixe tudo o que o app guarda sobre você ou peça a exclusão da conta.'))}><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Meus dados (LGPD)')}</a>
+	<a class="botao botao--secundario" href="/pesquisa" {@attach dica(t('Uma pesquisa anônima e curta sobre como o app ajudou no evento.'))}><ClipboardList aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pesquisa de satisfação')}</a>
 </div>
 
 <div class="cartoes">
@@ -180,7 +185,7 @@
 					</span>
 					{#if p.delegacao_id && p.comite_sigla}
 						<a class="botao botao--secundario botao--pequeno" href={`/comite/${p.comite_sigla}/delegacao/${p.delegacao_id}`}
-							{@attach dica(t('Os delegados e os documentos abertos da sua delegação.'))}>{t('Página da delegação')}</a
+							{@attach dica(t('Os delegados e os documentos abertos da sua delegação.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Página da delegação')}</a
 						>
 					{/if}
 				</li>
@@ -239,7 +244,7 @@
 					onclick={alternarPush}
 					{@attach dica(push === 'ativo' ? t('Para de receber os avisos fora do app neste aparelho.') : t('Recebe os avisos importantes mesmo com o app fechado.'))}
 				>
-					{mudandoPush ? t('Aguarde…') : push === 'ativo' ? t('Desativar notificações neste aparelho') : t('Ativar notificações neste aparelho')}
+					<Bell aria-hidden="true" size={16} strokeWidth={1.75} /> {mudandoPush ? t('Aguarde…') : push === 'ativo' ? t('Desativar notificações neste aparelho') : t('Ativar notificações neste aparelho')}
 				</button>
 			{/if}
 			{#if avisoPush}

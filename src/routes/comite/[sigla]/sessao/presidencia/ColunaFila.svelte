@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Hand from '@lucide/svelte/icons/hand';
 	// Passo 76: a coluna das delegações. As placas levantadas em cima: um clique põe a delegação
 	// entre os próximos (outro tira), e quem dá a palavra é o botão do palco. As demais, embaixo,
 	// são só para consulta: a presidência escolhe entre as placas (docs/regras-de-procedimento.md).
@@ -120,7 +121,7 @@
 		{/each}
 	</ul>
 	{#if fila.length}
-		<button class="botao botao--secundario botao--pequeno" type="button" onclick={baixarTodas} {@attach dica(t('Abaixa as placas de todas as delegações (atalho: B).'))}>{t('Baixar todas as placas')}</button>
+		<button class="botao botao--secundario botao--pequeno" type="button" onclick={baixarTodas} {@attach dica(t('Abaixa as placas de todas as delegações (atalho: B).'))}><Hand aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Baixar todas as placas')}</button>
 	{/if}
 	{#if ehMesa && data.comite.tecnologia_restrita}
 		<form
@@ -132,7 +133,7 @@
 			}}
 		>
 			<ListaEscolha unica rotulo={t('Delegação que levantou a placa')} botao={t('Escolher')} opcoes={data.delegacoes} bind:valor={pedidoDe} />
-			<button class="botao botao--secundario botao--pequeno" {@attach dica(t('A mesa levanta a placa pela delegação, na tecnologia restrita.'))}>{t('Registrar pedido de fala')}</button>
+			<button class="botao botao--secundario botao--pequeno" {@attach dica(t('A mesa levanta a placa pela delegação, na tecnologia restrita.'))}><Hand aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Registrar pedido de fala')}</button>
 		</form>
 	{/if}
 </section>

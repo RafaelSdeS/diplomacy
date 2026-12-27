@@ -1,4 +1,8 @@
 <script lang="ts">
+	import Ban from '@lucide/svelte/icons/ban';
+	import Send from '@lucide/svelte/icons/send';
+	import LockOpen from '@lucide/svelte/icons/lock-open';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { bilingue, locale, t } from '#lib/i18n.svelte.ts';
 	import { invalidateAll } from '$app/navigation';
@@ -45,7 +49,6 @@
 	<title>{tituloDaAba(d.nome, data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">{t('Comitê')} · {data.comite.sigla}</p>
 <header class="delegacao-cabecalho">
 	<span class="delegacao-bandeira"><Bandeira codigo={d.bandeira} /></span>
 	<div>
@@ -65,7 +68,7 @@
 {#if outra}
 	<div class="acoes">
 		<a class="botao" href={`/comite/${data.comite.sigla}/mensagens?para=${d.id}`} {@attach dica(t('Um recado curto e privado para esta delegação.'))}
-			>{t('Mandar bilhete')}</a
+			><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Mandar bilhete')}</a
 		>
 		<button
 			class="botao botao--secundario"
@@ -73,7 +76,7 @@
 			onclick={bloquear}
 			{@attach dica(bloqueei ? t('Esta delegação volta a poder mandar bilhetes à sua.') : t('Esta delegação deixa de mandar bilhetes à sua. Dá para desfazer.'))}
 		>
-			{bloqueei ? t('Desbloquear bilhetes') : t('Bloquear bilhetes')}
+			{#if bloqueei}<LockOpen aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Ban aria-hidden="true" size={16} strokeWidth={1.75} />{/if} {bloqueei ? t('Desbloquear bilhetes') : t('Bloquear bilhetes')}
 		</button>
 	</div>
 {/if}
@@ -124,13 +127,13 @@
 		{#each data.dpos as dpo (dpo.id)}
 			<li>
 				<span>{t('DPO')} · {t('Tópico')} {dpo.topico} <span class="selo {STATUS_DPO[dpo.status].selo}">{STATUS_DPO[dpo.status].rotulo}</span></span>
-				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => abrirPrevia('dpo', dpo.id)} {@attach dica(t('Lê o documento de posição sem sair desta tela.'))}>{t('Ler')}</button>
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => abrirPrevia('dpo', dpo.id)} {@attach dica(t('Lê o documento de posição sem sair desta tela.'))}><BookOpen aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ler')}</button>
 			</li>
 		{/each}
 		{#each data.cartas as c (c.id)}
 			<li>
 				<span>{t('Carta')} · {c.titulo} <span class="detalhe">{quando(c.enviada_em)}</span></span>
-				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => abrirPrevia('carta', c.id)} {@attach dica(t('Lê a carta sem sair desta tela.'))}>{t('Ler')}</button>
+				<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => abrirPrevia('carta', c.id)} {@attach dica(t('Lê a carta sem sair desta tela.'))}><BookOpen aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ler')}</button>
 			</li>
 		{/each}
 		{#if !data.dpos.length && !data.cartas.length}

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
+	import LogOut from '@lucide/svelte/icons/log-out';
+	import Gavel from '@lucide/svelte/icons/gavel';
 	import { invalidate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
@@ -35,12 +38,13 @@
 		<a
 			class="botao botao--secundario botao--pequeno"
 			href={`/secretaria/duas-etapas?volta=${encodeURIComponent(page.url.pathname)}`}
-			{@attach dica(t('Pede antes o código do aplicativo autenticador.'))}>{t('Confirmar o código para mudar')}</a
+			{@attach dica(t('Pede antes o código do aplicativo autenticador.'))}><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Confirmar o código para mudar')}</a
 		>
 	{:else if atua}
 		<Confirmar
 			classe="botao botao--secundario botao--pequeno"
 			rotulo={t('Deixar a mesa')}
+			icone={LogOut}
 			pergunta={t('Deixar a mesa do {comite}?', { comite: comite.sigla })}
 			explicacao={t('Você volta a só acompanhar, sem os botões da mesa. Se está no lugar de uma delegação, sai dele também.')}
 			acao={() => mudar(false)}
@@ -49,6 +53,7 @@
 		<Confirmar
 			classe="botao botao--secundario botao--pequeno"
 			rotulo={t('Atuar como mesa')}
+			icone={Gavel}
 			pergunta={t('Atuar como mesa no {comite}?', { comite: comite.sigla })}
 			explicacao={t('Você passa a ter todos os botões da mesa, lê as mensagens à mesa e aparece como mesa no Comitê. Fica no registro do evento.')}
 			acao={() => mudar(true)}

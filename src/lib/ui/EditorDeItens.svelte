@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ListPlus from '@lucide/svelte/icons/list-plus';
 	// Passo 56: propor a agenda sem aprender uma sintaxe. Cada item é uma linha, com botões para
 	// mudar o nível e a ordem. Teclado: Enter cria o próximo item, Tab desce de nível e
 	// Shift+Tab sobe (quando não dá, o Tab segue o caminho normal, sem prender o foco).
@@ -97,6 +98,6 @@
 	<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => ((itens = lerEsboco(colar)), (colar = ''))}
 		{@attach dica(colar.trim() ? t('Troca todos os itens acima pelos da lista colada.') : t('Cole a lista no campo acima primeiro.'), !colar.trim())}
 
-		>{t('Montar os itens')}</button
+		><ListPlus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Montar os itens')}</button
 	>
 </details>

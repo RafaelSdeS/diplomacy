@@ -1,4 +1,17 @@
 <script lang="ts">
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import Save from '@lucide/svelte/icons/save';
+	import Presentation from '@lucide/svelte/icons/presentation';
+	import Plus from '@lucide/svelte/icons/plus';
+	import Play from '@lucide/svelte/icons/play';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import PenLine from '@lucide/svelte/icons/pen-line';
+	import Megaphone from '@lucide/svelte/icons/megaphone';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ArrowDownToLine from '@lucide/svelte/icons/arrow-down-to-line';
+	import FlagOff from '@lucide/svelte/icons/flag-off';
+	import Eraser from '@lucide/svelte/icons/eraser';
+	import Check from '@lucide/svelte/icons/check';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -92,11 +105,12 @@
 			{t('Título da coletiva')}
 			<input required maxlength="200" bind:value={titulo} {@attach contador(titulo)} />
 		</label>
-		<button class="botao" {@attach dica(t('Começa uma coletiva com este título; a press já pode mandar perguntas.'))}>{t('Abrir uma coletiva')}</button>
+		<button class="botao" {@attach dica(t('Começa uma coletiva com este título; a press já pode mandar perguntas.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir uma coletiva')}</button>
 	</form>
 	{#if data.coletiva?.aberta}
 		<Confirmar
 			rotulo={t('Encerrar a coletiva')}
+			icone={FlagOff}
 			classe="botao botao--secundario"
 			pergunta={t('Encerrar a coletiva?')}
 			explicacao={t('A press não pode mais enviar perguntas a esta coletiva.')}
@@ -134,7 +148,7 @@
 						</label>
 						{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 						<div class="acoes">
-							<button class="botao" {@attach dica(t('Põe a pergunta na fila da coletiva; a delegação só a ouve na hora.'))}>{t('Pôr na pauta')}</button>
+							<button class="botao" {@attach dica(t('Põe a pergunta na fila da coletiva; a delegação só a ouve na hora.'))}><Plus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pôr na pauta')}</button>
 							<button class="botao botao--secundario" type="button" onclick={() => novaPergunta?.fechar()}>{t('Cancelar')}</button>
 						</div>
 					</form>
@@ -157,7 +171,7 @@
 							onclick={() =>
 								executar(supabase.rpc('confirmar_chamada_coletiva', { p_pergunta: minhaChamada!.id }), t('A Diretoria sabe que vocês estão prontos.'))}
 							{@attach dica(t('Avisa a Diretoria que a delegação está pronta para responder.'))}
-							>{t('Estamos prontos')}</button
+							><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Estamos prontos')}</button
 						>
 					{/if}
 				{:else}
@@ -184,18 +198,19 @@
 						{#if a.status === 'chamando'}
 							<button class="botao" type="button" onclick={() => executar(supabase.rpc('iniciar_resposta_coletiva', { p_pergunta: a.id }), t('Resposta em andamento.'))}
 								{@attach dica(t('Mostra a pergunta à delegação e começa a contar o tempo da resposta.'))}
-								>{t('Iniciar resposta')}</button
+								><Play aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Iniciar resposta')}</button
 							>
 							<button
 								class="botao botao--secundario"
 								type="button"
 								onclick={() => executar(supabase.rpc('adiar_pergunta_coletiva', { p_pergunta: a.id }), t('A pergunta foi para o fim da pauta.'))}
 								{@attach dica(t('Manda esta pergunta para o fim da fila e segue com a próxima.'))}
-								>{t('Para o fim da pauta')}</button
+								><ArrowDownToLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Para o fim da pauta')}</button
 							>
 						{:else}
 							<Confirmar
 								rotulo={t('Concluir resposta')}
+								icone={Check}
 								pergunta={t('Concluir a resposta de {delegacao}?', { delegacao: a.delegacao?.nome ?? '' })}
 								explicacao={t('A pauta segue para a próxima pergunta.')}
 								acao={() => executar(supabase.rpc('concluir_resposta_coletiva', { p_pergunta: a.id }), t('Resposta concluída.'))}
@@ -204,6 +219,7 @@
 						<Confirmar
 							classe="botao botao--secundario"
 							rotulo={t('Retirar')}
+							icone={Eraser}
 							pergunta={t('Retirar a pergunta de {veiculo} a {delegacao}?', { veiculo: a.veiculo?.nome ?? '', delegacao: a.delegacao?.nome ?? '' })}
 							explicacao={t('Ela sai da pauta e não conta no limite do veículo.')}
 							acao={() => executar(supabase.rpc('retirar_pergunta_da_coletiva', { p_pergunta: a.id }), t('Pergunta retirada.'))}
@@ -214,12 +230,12 @@
 					<p>{t('Próxima')}: <strong><NomeDelegacao sigla={prox.delegacao?.comite?.sigla ?? ''} delegacao={prox.delegacao} /></strong> · {prox.veiculo?.nome}</p>
 					<button class="botao" type="button" onclick={() => executar(supabase.rpc('chamar_na_coletiva', { p_pergunta: prox.id }), t('Delegação chamada.'))}
 						{@attach dica(t('Avisa a próxima delegação da pauta que chegou a vez dela.'))}
-						>{t('Chamar a próxima')}</button
+						><Megaphone aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Chamar a próxima')}</button
 					>
 				{:else}
 					<p class="suave">{t('Nenhuma pergunta esperando na pauta.')}</p>
 				{/if}
-				<p><a class="botao botao--secundario botao--pequeno" href="/telao/coletiva" {@attach dica(t('Abre a tela da coletiva para projetar na sala.'))}>{t('Abrir o telão da coletiva')}</a></p>
+				<p><a class="botao botao--secundario botao--pequeno" href="/telao/coletiva" {@attach dica(t('Abre a tela da coletiva para projetar na sala.'))}><Presentation aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o telão da coletiva')}</a></p>
 			</article>
 		{/if}
 
@@ -237,7 +253,7 @@
 					{#if p.status === 'concluida' && data.comitesPress.includes(p.comite_id)}
 						<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => abrirNota(p.id, p.nota)}
 							{@attach dica(t('Guarda o que a delegação disse, para usar na matéria.'))}
-							>{p.nota ? t('Editar a anotação') : t('Anotar a fala')}</button
+							>{#if p.nota}<Pencil aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<NotebookPen aria-hidden="true" size={16} strokeWidth={1.75} />{/if} {p.nota ? t('Editar a anotação') : t('Anotar a fala')}</button
 						>
 					{/if}
 				</li>
@@ -247,7 +263,7 @@
 		</ol>
 		{#if data.perguntas.some((p) => p.status === 'concluida' && data.comitesPress.includes(p.comite_id))}
 			<p><button class="botao botao--secundario" type="button" onclick={escreverMateria} {@attach dica(t('Abre o editor de matéria já com as falas e as anotações do seu veículo.'))}>
-{t('Escrever a matéria da coletiva')}</button></p>
+<PenLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Escrever a matéria da coletiva')}</button></p>
 		{/if}
 		<Modal bind:this={modalNota} rotulo="t-nota-fala" classe="modal-acao">
 			<h3 id="t-nota-fala">{t('Anotação da fala')}</h3>
@@ -264,7 +280,7 @@
 					<textarea required rows="4" maxlength="1000" bind:value={notaTexto} {@attach contador(notaTexto)}></textarea>
 				</label>
 				<div class="acoes">
-					<button class="botao">{t('Guardar a anotação')}</button>
+					<button class="botao"><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Guardar a anotação')}</button>
 					<button class="botao botao--secundario" type="button" onclick={() => modalNota?.fechar()}>{t('Cancelar')}</button>
 				</div>
 			</form>

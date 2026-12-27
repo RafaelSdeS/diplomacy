@@ -13,7 +13,7 @@
 .andamento {
 	padding: 0.25rem 0.5rem;
 	font: inherit;
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 }
 
 .arvore {
@@ -94,7 +94,7 @@
 	align-items: center;
 	gap: 0.3rem;
 	font-weight: 400;
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 }
 
 .trilha-em-curso::before {
@@ -113,13 +113,64 @@
 
 .trilha-etapa .detalhe {
 	font-weight: 400;
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 }
 
 .trilha-agora {
 	margin: 0;
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 	color: var(--cor-texto-suave);
+}
+
+/* Passo 106: no celular, uma linha que abre as cinco; no notebook, as cinco numa linha só. */
+.trilha-resumo {
+	display: none;
+	align-items: center;
+	gap: 0.4rem;
+	min-height: 2.25rem;
+	padding: 0.25rem 0.6rem;
+	border: 1px solid var(--cor-linha);
+	background: var(--cor-fundo);
+	color: var(--cor-marinho);
+	font: inherit;
+	font-size: var(--letra-p);
+	text-align: left;
+	cursor: pointer;
+}
+
+.trilha-resumo .trilha-em-curso {
+	font-size: var(--letra-pp);
+}
+
+.trilha-resumo > :is(svg, .trilha-em-curso) {
+	flex: none;
+}
+
+.trilha-resumo[aria-expanded='true'] > svg {
+	rotate: 180deg;
+}
+
+@media (max-width: 40rem) {
+	.trilha-resumo {
+		display: inline-flex;
+	}
+
+	.trilha-topico:not(.trilha-topico--aberta) > ol {
+		display: none;
+	}
+}
+
+/* A quebra continua permitida: com a letra maior das preferências, cinco etapas não cabem. */
+@media (min-width: 1024px) {
+	.trilha-etapa :is(a, button) {
+		padding-inline: 0.35rem;
+		font-size: var(--letra-p);
+		white-space: nowrap;
+	}
+
+	.trilha-etapa :is(.detalhe, .trilha-em-curso) {
+		font-size: var(--letra-pp);
+	}
 }
 
 .trilha-topico--compacta {
@@ -127,7 +178,7 @@
 }
 
 .trilha-topico--compacta .trilha-etapa :is(a, button) {
-	padding: 0.25rem 0.45rem;
+	padding: 0.25rem 0.35rem;
 }
 
 /* Passo 56: a aba Agenda, um tópico por vez, e o editor de itens. */
@@ -225,7 +276,7 @@
 	padding: 0;
 	list-style: none;
 	color: var(--cor-texto-suave);
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 }
 
 .linha-comite-passos li + li::before,
@@ -254,13 +305,13 @@
 	align-items: center;
 	gap: 0.25rem;
 	margin-left: 0.5rem;
-	font-size: 0.9rem;
+	font-size: var(--letra-p);
 }
 
 .linha-comite--compacta {
 	margin: 0.25rem 0 0.5rem;
 	padding: 0.35rem 0.6rem;
-	font-size: 0.92rem;
+	font-size: var(--letra-p);
 }
 
 /* Passo 78: recolhida, a mesma altura da linha de quem preside, ao lado. */

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Plus from '@lucide/svelte/icons/plus';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -109,7 +111,7 @@
 								type="button"
 								aria-label={`Remover ${item.titulo}`}
 								{@attach dica(t('Tira este horário do cronograma, para todos, na hora.'))}
-								onclick={() => remover(item.id)}>{t('Remover')}</button
+								onclick={() => remover(item.id)}><Trash2 aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Remover')}</button
 							>
 						{/if}
 					</li>
@@ -169,7 +171,7 @@
 					<p class="erro" role="alert">{erro}</p>
 				{/if}
 				<div class="acoes">
-					<button class="botao">{t('Adicionar ao cronograma')}</button>
+					<button class="botao"><Plus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Adicionar ao cronograma')}</button>
 					<button class="botao botao--secundario" type="button" onclick={() => novoItem?.fechar()}>{t('Cancelar')}</button>
 				</div>
 			</form>

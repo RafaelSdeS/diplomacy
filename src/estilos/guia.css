@@ -187,7 +187,7 @@
 
 /* No celular, só o número das outras etapas; o nome fica para o leitor de tela. */
 @media (max-width: 1023px) {
-	.guia-etapas .botao--secundario .guia-etapa-nome {
+	.guia-etapas .botao:not([aria-current]) .guia-etapa-nome {
 		position: absolute;
 		width: 1px;
 		height: 1px;

@@ -1,4 +1,9 @@
 <script lang="ts">
+	import Save from '@lucide/svelte/icons/save';
+	import LockOpen from '@lucide/svelte/icons/lock-open';
+	import Flag from '@lucide/svelte/icons/flag';
+	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import { conversa, lerLidas, marcarLida, naoLidas } from '#lib/nao-lidas.ts';
 	import { formatarHora } from '#lib/cronograma.ts';
 	import { semAcento } from '#lib/filtro.ts';
@@ -265,7 +270,7 @@
 							type="button"
 							aria-label={t('Desbloquear {delegacao}', { delegacao: d.nome })}
 							{@attach dica(t('Esta delegação volta a poder mandar bilhetes à sua.'))}
-							onclick={() => bloquearBilhetes(d.id, false)}>{t('Desbloquear')}</button
+							onclick={() => bloquearBilhetes(d.id, false)}><LockOpen aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Desbloquear')}</button
 						>
 					</li>
 				{:else}
@@ -287,7 +292,7 @@
 					opcoes={data.delegacoes.filter((d) => d.id !== eu.delegacao_id && !bloqueei.has(d.id))}
 					bind:valor={bloquear}
 				/>
-				<button class="botao botao--secundario">{t('Bloquear bilhetes desta delegação')}</button>
+				<button class="botao botao--secundario"><Ban aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Bloquear bilhetes desta delegação')}</button>
 			</form>
 			{#if meBloquearam.size}
 				<h4>{t('Não aceitam bilhetes da sua delegação')}</h4>
@@ -316,7 +321,7 @@
 			>
 				<label class="opcao"><input type="checkbox" bind:checked={mesaLe} /> {t('A mesa pode ler os bilhetes')}</label>
 				<label class="opcao"><input type="checkbox" bind:checked={bloqueados} /> {t('Bloquear os bilhetes')}</label>
-				<button class="botao botao--secundario" {@attach dica(t('Vale na hora para todas as delegações do comitê.'))}>{t('Salvar a regra')}</button>
+				<button class="botao botao--secundario" {@attach dica(t('Vale na hora para todas as delegações do comitê.'))}><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Salvar a regra')}</button>
 			</form>
 		</section>
 		{#if data.bloqueios.length}
@@ -346,7 +351,7 @@
 									type="button"
 									onclick={() => executar(supabase.rpc('ocultar_mensagem', { p_mensagem: m.id, p_motivo: t('Fora do personagem') }), t('Bilhete ocultado.'))}
 									{@attach dica(t('Esconde o bilhete das delegações, por estar fora do personagem.'))}
-									>{t('Ocultar')}</button
+									><EyeOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ocultar')}</button
 								>
 							{/if}
 						</li>
@@ -433,7 +438,7 @@
 					</label>
 					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
-						<button class="botao">{t('Enviar bilhete')}</button>
+						<button class="botao"><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar bilhete')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => novoBilhete?.fechar()}>{t('Cancelar')}</button>
 					</div>
 				</form>
@@ -455,7 +460,7 @@
 					</label>
 					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
-						<button class="botao">{t('Enviar')}</button>
+						<button class="botao"><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => respostaDaMesa?.fechar()}>{t('Cancelar')}</button>
 					</div>
 				</form>
@@ -517,11 +522,11 @@
 				{#if c.tipo === 'bilhete' && eu && c.destino}
 					{@const destino = c.destino}
 					<details class="mais-opcoes">
-						<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Mostra a opção de bloquear os bilhetes desta delegação.'))}>{t('Mais opções')}</summary>
+						<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Mostra a opção de bloquear os bilhetes desta delegação.'))}><Ellipsis aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Mais opções')}</summary>
 						<div class="mais-opcoes-corpo">
 							<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => bloquearBilhetes(destino, !bloqueei.has(destino))}
 								{@attach dica(bloqueei.has(destino) ? t('Esta delegação volta a poder mandar bilhetes à sua.') : t('Esta delegação deixa de mandar bilhetes à sua. Dá para desfazer.'))}
-								>{bloqueei.has(destino) ? t('Desbloquear {delegacao}', { delegacao: c.titulo }) : t('Bloquear bilhetes desta delegação')}</button
+								>{#if bloqueei.has(destino)}<LockOpen aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<Ban aria-hidden="true" size={16} strokeWidth={1.75} />{/if} {bloqueei.has(destino) ? t('Desbloquear {delegacao}', { delegacao: c.titulo }) : t('Bloquear bilhetes desta delegação')}</button
 							>
 						</div>
 					</details>
@@ -548,7 +553,7 @@
 									onclick={() =>
 										executar(supabase.rpc('denunciar_mensagem', { p_mensagem: m.id, p_motivo: t('Fora do personagem ou ofensivo') }), t('Bilhete denunciado à mesa.'))}
 									{@attach dica(t('Avisa a mesa que esta mensagem está fora do personagem ou é ofensiva.'))}
-									>{t('Denunciar à mesa')}</button
+									><Flag aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Denunciar à mesa')}</button
 								>
 							</details>
 						{/if}

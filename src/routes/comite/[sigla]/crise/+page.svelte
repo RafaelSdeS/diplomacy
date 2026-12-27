@@ -1,4 +1,7 @@
 <script lang="ts">
+	import SpellCheck from '@lucide/svelte/icons/spell-check';
+	import Signature from '@lucide/svelte/icons/signature';
+	import Send from '@lucide/svelte/icons/send';
 	import RascunhoGuardado from '#lib/ui/RascunhoGuardado.svelte';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import Quando from '#lib/ui/Quando.svelte';
@@ -97,15 +100,12 @@
 	<title>{tituloDaAba(t('Crise'), data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">
-	{t('Comitê')} · {data.comite.sigla}
-	<AoVivo
-		comiteId={data.comite.id}
-		canais={eu?.delegacao_id ? [`delegacao:${eu.delegacao_id}`] : []}
-		tabelas={TABELAS_CRISE}
-		dependencia="app:crise"
-	/>
-</p>
+<AoVivo
+	comiteId={data.comite.id}
+	canais={eu?.delegacao_id ? [`delegacao:${eu.delegacao_id}`] : []}
+	tabelas={TABELAS_CRISE}
+	dependencia="app:crise"
+/>
 <h1>{t('Crise')}</h1>
 
 {#if !data.comite.crise_ligada}
@@ -149,7 +149,7 @@
 						<p class="erro" role="alert">{erro}</p>
 					{/if}
 					<div class="acoes">
-						<button class="botao" disabled={enviando}>{enviando ? t('Enviando…') : t('Enviar à mesa')}</button>
+						<button class="botao" disabled={enviando}><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Enviando…') : t('Enviar à mesa')}</button>
 						<button class="botao botao--secundario" type="button" onclick={() => escrever?.fechar()}>{t('Cancelar')}</button>
 					</div>
 				</form>
@@ -176,7 +176,7 @@
 								class="botao botao--pequeno"
 								type="button"
 								{@attach dica(t('Sua delegação assina junto: a diretiva e a resposta da mesa passam a ser também dela.'))}
-								onclick={() => executar(supabase.rpc('assinar_diretiva', { p_nota: nota.id }), t('Diretiva assinada.'))}>{t('Assinar a diretiva')}</button
+								onclick={() => executar(supabase.rpc('assinar_diretiva', { p_nota: nota.id }), t('Diretiva assinada.'))}><Signature aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Assinar a diretiva')}</button
 							>
 						</li>
 					{/each}
@@ -225,7 +225,7 @@
 								onclick={() => {
 									erroAjuste = '';
 									ajuste = { id: nota.id, titulo: nota.titulo, texto: nota.texto, resposta: nota.resposta };
-								}}>{t('Corrigir e reenviar')}</button
+								}}><SpellCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Corrigir e reenviar')}</button
 							>
 						{/if}
 					</li>
@@ -275,7 +275,7 @@
 			</label>
 			{#if erroAjuste}<p class="erro" role="alert">{erroAjuste}</p>{/if}
 			<div class="acoes">
-				<button class="botao">{t('Reenviar à mesa')}</button>
+				<button class="botao"><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Reenviar à mesa')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => (ajuste = null)}>{t('Cancelar')}</button>
 			</div>
 		</form>

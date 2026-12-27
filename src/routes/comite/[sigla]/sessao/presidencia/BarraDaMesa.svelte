@@ -1,4 +1,11 @@
 <script lang="ts">
+	import Undo2 from '@lucide/svelte/icons/undo-2';
+	import LogOut from '@lucide/svelte/icons/log-out';
+	import ListOrdered from '@lucide/svelte/icons/list-ordered';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
+	import Gavel from '@lucide/svelte/icons/gavel';
+	import FlagOff from '@lucide/svelte/icons/flag-off';
 	// A barra da sessão no topo do painel: quem está presente, as telas da mesa, a crise, os
 	// casos excepcionais (a mesa assume, ou age no lugar de quem faltou) e encerrar a sessão.
 	import { t } from '#lib/i18n.svelte.ts';
@@ -77,12 +84,12 @@
 			<a
 				class="botao botao--secundario botao--pequeno"
 				href={`/comite/${data.comite.sigla}/sessao/chamada`}
-				{@attach dica(t('Confirmar as chegadas e ver a ordem da presidência.'))}>{t('Chamada')}</a
+				{@attach dica(t('Confirmar as chegadas e ver a ordem da presidência.'))}><ClipboardCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Chamada')}</a
 			>
 			<a
 				class="botao botao--secundario botao--pequeno"
 				href={`/comite/${data.comite.sigla}/sessao/agenda`}
-				{@attach dica(t('Os itens do tópico e as propostas.'))}>{t('Agenda')}</a
+				{@attach dica(t('Os itens do tópico e as propostas.'))}><ListOrdered aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Agenda')}</a
 			>
 			{#if data.crise}
 				<AcaoEmModal
@@ -105,10 +112,10 @@
 				</AcaoEmModal>
 				{#if notasEsperando?.pendentes && data.podePresidir}
 					<a
-						class={['botao botao--pequeno', !notasEsperando.alerta && 'botao--secundario']}
+						class="botao botao--secundario botao--pequeno"
 						href={`/crise/${data.comite.sigla}`}
 						{@attach dica(t('A fila de notas da crise, para responder às delegações.'))}
-						>{notasEsperando.pendentes === 1 ? t('1 nota esperando') : t('{n} notas esperando', { n: notasEsperando.pendentes })}</a
+						><Siren aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Notas de crise esperando')} <span class={['selo', notasEsperando.alerta ? 'selo--erro' : 'selo--alerta']}>{notasEsperando.pendentes}</span></a
 					>
 				{/if}
 			{/if}
@@ -116,7 +123,7 @@
 		<!-- Passo 76: o raro num menu só: os casos excepcionais, as teclas e o fim da sessão. -->
 		<details class="menu-painel" bind:this={menu} bind:open={menuAberto}>
 			<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('O que se usa pouco: assumir, os atalhos do teclado e encerrar a sessão.'))}
-				>{representada ? t('No lugar de {delegacao}', { delegacao: representada.nome }) : t('Mais opções')}</summary
+				><Ellipsis aria-hidden="true" size={16} strokeWidth={1.75} /> {representada ? t('No lugar de {delegacao}', { delegacao: representada.nome }) : t('Mais opções')}</summary
 			>
 			<div class="cartao">
 				{#if ehMesa}
@@ -129,7 +136,7 @@
 									type="button"
 									{@attach dica(t('A delegação da vez volta a conduzir o debate.'))}
 									onclick={() => tela.rpc('assumir_presidencia', { p_comite: comite, p_assumir: false })}
-									>{t('Devolver a presidência a {delegacao}', { delegacao: sessao.presidencia.nome })}</button
+									><Undo2 aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Devolver a presidência a {delegacao}', { delegacao: sessao.presidencia.nome })}</button
 								>
 							{:else}
 								<label class="campo">
@@ -139,6 +146,7 @@
 								<Confirmar
 									classe="botao botao--secundario botao--pequeno"
 									rotulo={t('Mesa assume a presidência')}
+									icone={Gavel}
 									pergunta={t('A mesa assume a presidência desta sessão?')}
 									explicacao={t('Só em caso excepcional. A delegação da vez fica sem os controles até a mesa devolver.')}
 									acao={() => tela.rpc('assumir_presidencia', { p_comite: comite, p_assumir: true, p_motivo: motivoMesa })}
@@ -151,10 +159,10 @@
 						{#if representada}
 							<p>{t('Você está no lugar de {delegacao}.', { delegacao: representada.nome })}</p>
 							<div class="acoes">
-								<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/sessao`} {@attach dica(t('Vai à tela da sessão para pedir a palavra e votar por ela.'))}>{t('Agir pela delegação')}</a>
+								<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/sessao`} {@attach dica(t('Vai à tela da sessão para pedir a palavra e votar por ela.'))}><Gavel aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Agir pela delegação')}</a>
 								<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => tela.rpc('representar', { p_comite: comite, p_delegacao: null as unknown as string })}
 									{@attach dica(t('Você deixa de agir no lugar desta delegação.'))}
-									>{t('Deixar')}</button
+									><LogOut aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Deixar')}</button
 								>
 							</div>
 						{:else}
@@ -173,7 +181,7 @@
 									opcoes={paraAssumir.map((d) => ({ ...d, detalhe: ausentes.has(d.id) ? t('ausente') : undefined }))}
 									bind:valor={assumir}
 								/>
-								<button class="botao botao--secundario botao--pequeno" {@attach dica(t('Você passa a agir pela delegação escolhida nesta sessão.'))}>{t('Assumir')}</button>
+								<button class="botao botao--secundario botao--pequeno" {@attach dica(t('Você passa a agir pela delegação escolhida nesta sessão.'))}><Gavel aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Assumir')}</button>
 							</form>
 						{/if}
 					</section>
@@ -192,6 +200,7 @@
 					<Confirmar
 						classe="botao botao--secundario botao--pequeno"
 						rotulo={t('Encerrar sessão')}
+						icone={FlagOff}
 						pergunta={t('Encerrar a sessão {n}?', { n: sessao.numero })}
 						explicacao={data.votacao?.aberta
 							? t('Há uma votação aberta: ela fecha sem resultado (um projeto volta a esperar a mesa). Para ter o resultado, encerre a votação antes.')

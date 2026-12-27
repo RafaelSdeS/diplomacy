@@ -12,7 +12,6 @@
 	<title>{tituloDaAba(t('Votações'), data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">{t('Comitê')} · {data.comite.sigla}</p>
 <h1>{t('Votações')}</h1>
 
 {#each data.sessoes as [numero, votacoes] (numero)}

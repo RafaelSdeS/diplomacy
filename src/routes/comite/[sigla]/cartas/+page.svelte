@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Send from '@lucide/svelte/icons/send';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import RascunhoGuardado from '#lib/ui/RascunhoGuardado.svelte';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
@@ -70,10 +72,7 @@
 	<title>{tituloDaAba(t('Cartas'), data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">
-	{t('Comitê')} · {data.comite.sigla}
-	<AoVivo comiteId={data.comite.id} tabelas={['carta']} dependencia="app:cartas" />
-</p>
+<AoVivo comiteId={data.comite.id} tabelas={['carta']} dependencia="app:cartas" />
 <h1>{t('Cartas diplomáticas')}</h1>
 
 {#if mensagem}
@@ -122,7 +121,7 @@
 					<p class="erro" role="alert">{erro}</p>
 				{/if}
 				<div class="acoes">
-					<button class="botao">{t('Enviar carta')}</button>
+					<button class="botao"><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar carta')}</button>
 					<button class="botao botao--secundario" type="button" onclick={() => escrever?.fechar()}>{t('Cancelar')}</button>
 				</div>
 			</form>
@@ -140,7 +139,7 @@
 					{#if c.publica}<span class="selo selo--info">{t('Pública')}</span>{/if}
 					<span class="detalhe">{t('De')} {de(c)} · {t('para')} {para(c)} · {formatarQuando(c.enviada_em, agora)}</span>
 				</span>
-				<a class="botao botao--secundario botao--pequeno" href={`/imprimir/carta/${c.id}`} aria-label={`Abrir e imprimir a carta "${c.titulo}"`} {@attach dica(t('A carta inteira numa página própria, para imprimir ou compartilhar.'))}>{t('Abrir')}</a>
+				<a class="botao botao--secundario botao--pequeno" href={`/imprimir/carta/${c.id}`} aria-label={`Abrir e imprimir a carta "${c.titulo}"`} {@attach dica(t('A carta inteira numa página própria, para imprimir ou compartilhar.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir')}</a>
 			</li>
 		{:else}
 			<li class="suave">{t('Nenhuma carta ainda.')}</li>

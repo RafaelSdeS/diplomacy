@@ -91,7 +91,7 @@
 				{#each ETAPAS as e, n (e)}
 					<li>
 						<button
-							class={['botao botao--pequeno', n !== guia.i && 'botao--secundario']}
+							class="botao botao--opcao botao--pequeno"
 							type="button"
 							aria-current={n === guia.i ? 'step' : undefined}
 							onclick={() => ir(n)}

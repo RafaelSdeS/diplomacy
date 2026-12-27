@@ -94,6 +94,7 @@ export const SESSAO: Record<string, string> = {
 		'Removes this item from the proposed agenda.',
 	'Aplicar': 'Apply',
 	'Aprovar por consenso': 'Approve by consensus',
+	'As cinco etapas do tópico, da agenda à resolução.': 'The five steps of the topic, from the agenda to the resolution.',
 	'As delegações passam a ver a agenda e a propor mudanças.': 'Delegations can now see the agenda and propose changes.',
 	'As delegações votam o projeto inteiro agora.':
 		'Delegations vote on the whole draft now.',

@@ -1,7 +1,7 @@
 <script lang="ts">
+	import LogOut from '@lucide/svelte/icons/log-out';
 	// Passo 54: com o mouse mexendo, a dica da tela cheia e a saída do telão. O telão não tem
 	// moldura; sem isto, só o "voltar" do navegador tirava a pessoa dali.
-	import DoorOpen from '@lucide/svelte/icons/door-open';
 	import { goto } from '$app/navigation';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
@@ -32,7 +32,7 @@
 		<span>{t('F: tela cheia')}</span>
 		<button class="botao botao--pequeno" type="button" onclick={sair}
 			{@attach dica(t('Sai da tela cheia e volta para a página de antes.'))}
-			><DoorOpen
+			><LogOut
  aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Sair do telão')}</button
 		>
 	</div>

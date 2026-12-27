@@ -14,7 +14,6 @@
 	<title>{tituloDaAba(t('Regras'), data.comite.sigla)}</title>
 </svelte:head>
 
-<p class="rotulo">{t('Comitê')} · {data.comite.sigla}</p>
 <h1>{t('Regras de procedimento')}</h1>
 <p class="suave">
 	{t('Do guia de regras do evento, com os ajustes deste comitê.')}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	// Passo 61: o caminho do comitê numa tela só, para quem nunca usou o app: a plenária de
 	// abertura, o debate de cada tópico e o que cada papel faz. Sem tutorial longo.
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
@@ -88,4 +89,4 @@
 		</dd>
 	</div>
 </dl>
-<p><a class="botao botao--secundario" href={`/comite/${sigla}/sessao`} {@attach dica(t('A sessão ao vivo do comitê: placa, pontos e votos.'))}>{t('Ir para a sessão')}</a></p>
+<p><a class="botao botao--secundario" href={`/comite/${sigla}/sessao`} {@attach dica(t('A sessão ao vivo do comitê: placa, pontos e votos.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ir para a sessão')}</a></p>

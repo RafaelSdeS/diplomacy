@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Mail from '@lucide/svelte/icons/mail';
+	import LogIn from '@lucide/svelte/icons/log-in';
 	import { APP, marca, tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
@@ -149,13 +151,13 @@
 						<p class="erro" role="alert">{erro}</p>
 					{/if}
 					<button class="botao" disabled={enviando} {@attach dica(t('Entra com o e-mail e a senha que a secretaria cadastrou.'))}
-						>{enviando ? t('Entrando…') : t('Entrar')}</button
+						><LogIn aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Entrando…') : t('Entrar')}</button
 					>
 				</form>
 				{#if LOGIN_GOOGLE}
 					<p class="entrada-ou"><span>{t('ou')}</span></p>
 					<button class="botao botao--secundario" type="button" onclick={entrarComGoogle} {@attach dica(t('Entra com a sua conta Google, se for o e-mail cadastrado no evento.'))}
-						>{t('Entrar com Google')}</button
+						><LogIn aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Entrar com Google')}</button
 					>
 				{/if}
 			{:else if forma === 'codigo'}
@@ -177,7 +179,7 @@
 						<p class="erro" role="alert">{erroCodigo}</p>
 					{/if}
 					<button class="botao" disabled={enviando} {@attach dica(t('Entra com o código que a secretaria deu a você.'))}
-						>{enviando ? t('Entrando…') : t('Entrar com o código')}</button
+						><LogIn aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Entrando…') : t('Entrar com o código')}</button
 					>
 				</form>
 			{:else if !enviado}
@@ -188,7 +190,7 @@
 						<input type="email" autocomplete="email" required bind:value={emailOtp} />
 					</label>
 					<button class="botao" disabled={enviando} {@attach dica(t('Manda um link e um código para o seu e-mail, sem precisar de senha.'))}
-						>{enviando ? t('Enviando…') : t('Receber link e código')}</button
+						><Mail aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Enviando…') : t('Receber link e código')}</button
 					>
 				</form>
 			{:else}
@@ -202,7 +204,7 @@
 						<p class="erro" role="alert">{erroEmail}</p>
 					{/if}
 					<button class="botao" disabled={enviando} {@attach dica(t('Entra com o código que chegou no seu e-mail.'))}
-						>{enviando ? t('Entrando…') : t('Entrar com o código do e-mail')}</button
+						><LogIn aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Entrando…') : t('Entrar com o código do e-mail')}</button
 					>
 				</form>
 			{/if}

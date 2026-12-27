@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Check from '@lucide/svelte/icons/check';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { goto } from '$app/navigation';
 	import { supabase } from '#lib/supabase.ts';
@@ -77,7 +78,7 @@
 			{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 			<div class="acoes">
 				<button class="botao" disabled={enviando} {@attach dica('Confere o código e abre a tela da secretaria.')}
-					><ShieldCheck aria-hidden="true" size={18} strokeWidth={1.75} /> {enviando ? 'Conferindo…' : 'Confirmar'}</button
+					><Check aria-hidden="true" size={18} strokeWidth={1.75} /> {enviando ? 'Conferindo…' : 'Confirmar'}</button
 				>
 			</div>
 		</form>

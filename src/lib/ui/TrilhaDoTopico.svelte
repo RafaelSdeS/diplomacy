@@ -11,6 +11,7 @@
 	import { dica } from '#lib/dica.ts';
 	import { ETAPAS, estadoDaEtapa, etapaAtual, oQueFazer, ROTULO_ETAPA, type Doc, type Etapa } from '#lib/ordem.ts';
 	import Check from '@lucide/svelte/icons/check';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import BadgeCheck from '@lucide/svelte/icons/badge-check';
 	import Gavel from '@lucide/svelte/icons/gavel';
@@ -46,6 +47,9 @@
 		acao: atual === 'acao' ? t('consenso ou voto') : '',
 		resolucao: atual === 'encerrado' ? t('aprovada') : t('nenhuma ainda')
 	});
+	// Passo 106: no celular, uma linha ("2 de 5 · Working papers") que abre as cinco etapas.
+	let aberta = $state(false);
+	const passo = $derived(atual === 'encerrado' ? ETAPAS.length - 1 : ETAPAS.indexOf(atual));
 	const resolucao = $derived(projeto?.status === 'aprovado' ? projeto : undefined);
 	type Destino = { href: string; dica: string } | { falta: string };
 	const destino = $derived<Record<Etapa, Destino>>({
@@ -71,7 +75,12 @@
 	});
 </script>
 
-<nav class={['trilha-topico', compacta && 'trilha-topico--compacta']} aria-label={t('Ordem do tópico {n}', { n: topico })}>
+<nav class={['trilha-topico', compacta && 'trilha-topico--compacta', aberta && 'trilha-topico--aberta']} aria-label={t('Ordem do tópico {n}', { n: topico })}>
+	<button class="trilha-resumo" type="button" aria-expanded={aberta} onclick={() => (aberta = !aberta)} {@attach dica(t('As cinco etapas do tópico, da agenda à resolução.'))}>
+		<span>{t('{n} de {total}', { n: passo + 1, total: ETAPAS.length })} · <strong>{ROTULO_ETAPA()[ETAPAS[passo]]}</strong></span>
+		{#if emDebate && atual !== 'encerrado'}<span class="trilha-em-curso">{t('em curso')}</span>{/if}
+		<ChevronDown aria-hidden="true" size={16} strokeWidth={1.75} />
+	</button>
 	<ol>
 		{#each ETAPAS as etapa (etapa)}
 			{@const estado = estadoDaEtapa(etapa, atual)}

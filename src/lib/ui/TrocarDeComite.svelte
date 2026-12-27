@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
@@ -49,7 +50,7 @@
 						class="botao botao--secundario botao--pequeno"
 						href={telaDoPapel(p)}
 						aria-label={t('Abrir {comite}', { comite: p.comite_sigla ?? '' })}
-						onclick={() => modal?.fechar()}>{t('Abrir')}</a
+						onclick={() => modal?.fechar()}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir')}</a
 					>
 				</li>
 			{/each}

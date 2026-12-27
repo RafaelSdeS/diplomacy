@@ -13,7 +13,7 @@
 .campo {
 	display: grid;
 	gap: 0.35rem;
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 	font-weight: 600;
 }
 
@@ -262,7 +262,7 @@ fieldset.opcoes.opcoes--cartoes:has(> .opcao > input[type='radio']) > .opcao {
 }
 
 .opcoes--cartoes .opcao .detalhe {
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 	font-weight: 400;
 	color: var(--cor-texto-suave);
 }
@@ -310,7 +310,7 @@ fieldset.opcoes.opcoes--cartoes:has(> .opcao > input[type='radio']) > .opcao {
 .contador {
 	display: block;
 	margin-top: -0.65rem;
-	font-size: 0.85rem;
+	font-size: var(--letra-p);
 	color: var(--cor-texto-suave);
 	text-align: right;
 }

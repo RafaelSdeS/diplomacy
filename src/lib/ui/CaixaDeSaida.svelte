@@ -1,4 +1,7 @@
 <script lang="ts">
+	import Undo2 from '@lucide/svelte/icons/undo-2';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import Send from '@lucide/svelte/icons/send';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { dica } from '#lib/dica.ts';
 	import { caixa } from '#lib/caixa.ts';
@@ -42,14 +45,14 @@
 			<li>
 				<span>{item.rotulo} <span class="detalhe"><Quando iso={new Date(item.criadoEm).toISOString()} /></span></span>
 				{#if adiadas[item.id]}
-					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => desfazer(item.id)} {@attach dica(t('Cancela a remoção; o item continua na fila.'))}>{t('Desfazer')}</button>
+					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => desfazer(item.id)} {@attach dica(t('Cancela a remoção; o item continua na fila.'))}><Undo2 aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Desfazer')}</button>
 				{:else}
 					<button
 						class="botao botao--secundario botao--pequeno"
 						type="button"
 						aria-label={`${t('Remover')}: ${item.rotulo}`}
 						{@attach dica(t('Tira o item da fila; ele não será enviado.'))}
-						onclick={() => adiar(item.id, () => caixa.remover(item.id))}>{t('Remover')}</button
+						onclick={() => adiar(item.id, () => caixa.remover(item.id))}><Trash2 aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Remover')}</button
 					>
 				{/if}
 			</li>
@@ -61,7 +64,7 @@
 		<button class="botao" type="button" disabled={enviando}
 			onclick={enviarAgora}
 			{@attach dica(itens.length ? t('Tenta enviar tudo agora, sem esperar.') : t('Nada esperando na caixa de saída.'), !itens.length)}>
-{t('Enviar agora')}</button>
+<Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar agora')}</button>
 		<form method="dialog"><button class="botao botao--secundario">{t('Fechar')}</button></form>
 	</div>
 </Modal>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ShieldCheck from '@lucide/svelte/icons/shield-check';
+	import Code from '@lucide/svelte/icons/code';
 	// Passo 54: a página discreta "Sobre": o que é o app, os créditos, a versão e os dados
 	// pessoais (LGPD). Abre sem login, como o aviso de privacidade.
 	import { tituloDaAba, APP, CRIADOR, ENCARREGADO } from '#lib/titulo.svelte.ts';
@@ -61,7 +63,7 @@
 	</dl>
 	<p>
 		<a class="botao botao--secundario" href="https://github.com/RafaelSdeS/diplomacy" {@attach dica(t('O repositório público, com o código, o plano e a documentação técnica.'))}
-			>{t('Código-fonte')}</a
+			><Code aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Código-fonte')}</a
 		>
 	</p>
 </section>
@@ -70,8 +72,8 @@
 	<h2 id="t-dados">{t('Seus dados (LGPD)')}</h2>
 	<p>{t('Baixe tudo o que o app guarda sobre você, corrija o seu nome ou peça a exclusão da conta.')}</p>
 	<div class="acoes">
-		<a class="botao botao--secundario" href="/perfil/meus-dados" {@attach dica(t('Baixe tudo o que o app guarda sobre você ou peça a exclusão da conta.'))}>{t('Meus dados (LGPD)')}</a>
-		<a class="botao botao--secundario" href="/privacidade" {@attach dica(t('O que o app guarda, para quê e quem vê cada coisa.'))}>{t('Aviso de privacidade')}</a>
+		<a class="botao botao--secundario" href="/perfil/meus-dados" {@attach dica(t('Baixe tudo o que o app guarda sobre você ou peça a exclusão da conta.'))}><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Meus dados (LGPD)')}</a>
+		<a class="botao botao--secundario" href="/privacidade" {@attach dica(t('O que o app guarda, para quê e quem vê cada coisa.'))}><ShieldCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aviso de privacidade')}</a>
 	</div>
 	<p>{t('Encarregado de dados')}: {ENCARREGADO.nome}, <a href={`mailto:${ENCARREGADO.email}`}>{ENCARREGADO.email}</a></p>
 </section>

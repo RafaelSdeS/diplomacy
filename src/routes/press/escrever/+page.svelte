@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Megaphone from '@lucide/svelte/icons/megaphone';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
@@ -165,7 +166,7 @@
 			{#if erro}<p class="erro" role="alert">{erro}</p>{/if}
 			{#if aviso}<p class="sucesso" role="status">{aviso}</p>{/if}
 			<button class="botao" disabled={enviando} {@attach dica(t('Publica a matéria no seu veículo; sem internet, ela sai depois sozinha.'))}
-				>{enviando ? t('Publicando…') : t('Publicar')}</button
+				><Megaphone aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Publicando…') : t('Publicar')}</button
 			>
 		</div>
 	</form>

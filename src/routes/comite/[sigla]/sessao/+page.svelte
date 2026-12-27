@@ -1,4 +1,12 @@
 <script lang="ts">
+	import Users from '@lucide/svelte/icons/users';
+	import Undo2 from '@lucide/svelte/icons/undo-2';
+	import Signature from '@lucide/svelte/icons/signature';
+	import Send from '@lucide/svelte/icons/send';
+	import Gavel from '@lucide/svelte/icons/gavel';
+	import Eye from '@lucide/svelte/icons/eye';
+	import Eraser from '@lucide/svelte/icons/eraser';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	// A sessão ao vivo. Passo 78: o palco e as duas ações da delegação ficam em MinhaSessao (a mesma
 	// da Agora); aqui, em volta dele, quem preside e o momento, e embaixo os pedidos, as votações e
 	// os blocos, recolhidos com o mais recente à vista.
@@ -163,7 +171,7 @@
 	<nav class="nesta-sessao" aria-label={t('Telas da sessão')}>
 		{#if data.podePresidir}
 			<a class="botao" href={`/comite/${data.comite.sigla}/sessao/presidencia`} {@attach dica(t('Dar a palavra, decidir pontos e moções e conduzir as votações.'))}
-				>{t('Painel')}</a
+				><Gavel aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Painel')}</a
 			>
 		{/if}
 		<!-- Passo 51: botões com ícone, não links soltos. Passo 62 (lote 6): à vista, só o principal de
@@ -175,7 +183,7 @@
 				><ClipboardCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Chamada e rodízio')}</a
 			>{/if}
 		<details class="mais-opcoes">
-			<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Outras telas da sessão, como a agenda, as votações e o telão.'))}>{t('Mais opções')}</summary>
+			<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Outras telas da sessão, como a agenda, as votações e o telão.'))}><Ellipsis aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Mais opções')}</summary>
 			<div class="mais-opcoes-corpo">
 				<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}/sessao/agenda`} {@attach dica(t('Os itens do tópico e as propostas.'))}
 					><ListOrdered aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Agenda')}</a
@@ -292,7 +300,7 @@
 							type="button"
 							onclick={() => executar(supabase.rpc('assinar_mocao', { p_ponto: p.id }))}
 							{@attach dica(t('Sua assinatura ajuda o pedido de não-confiança a ir a voto.'))}
-							>{t('Assinar o pedido')}</button
+							><Signature aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Assinar o pedido')}</button
 						>
 					{:else if assinou}
 						<p class="suave">{t('Sua delegação assinou.')}</p>
@@ -332,7 +340,7 @@
 							<ListaVotos sigla={data.comite.sigla} delegacoes={data.delegacoes} votos={v.votos} tipo={v.tipo} {presentes} />
 							{#if v.id === data.votacao?.id}
 								<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => (verVotacao = true)} {@attach dica(t('Ver os detalhes e os votos desta votação.'))}
-									>{t('Ver a ficha da votação')}</button
+									><Eye aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ver a ficha da votação')}</button
 								>
 							{/if}
 						</details>
@@ -362,7 +370,7 @@
 					{/each}
 				</ul>
 				<a class="botao botao--secundario botao--pequeno" href={`/comite/${data.comite.sigla}#blocos`} {@attach dica(t('Formar um bloco, entrar num bloco e ver quem propõe por cada um.'))}
-					>{eu ? t('Criar um bloco ou entrar num') : t('Ver os blocos no Comitê')}</a
+					><Users aria-hidden="true" size={16} strokeWidth={1.75} /> {eu ? t('Criar um bloco ou entrar num') : t('Ver os blocos no Comitê')}</a
 				>
 			</details>
 		</div>
@@ -378,14 +386,14 @@
 	{#if ponto.status === 'aberto' && ponto.delegacao?.id === eu?.delegacao_id}
 		{#if adiadas[ponto.id]}
 			<span class="suave">{t('Retirando…')}</span>
-			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => desfazer(ponto.id)} {@attach dica(t('Cancela a retirada: o pedido continua com a mesa.'))}>{t('Desfazer')}</button>
+			<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => desfazer(ponto.id)} {@attach dica(t('Cancela a retirada: o pedido continua com a mesa.'))}><Undo2 aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Desfazer')}</button>
 		{:else}
 			<button
 				class="botao botao--secundario botao--pequeno"
 				type="button"
 				onclick={() => adiar(ponto.id, () => executar(supabase.rpc('retirar_ponto', { p_ponto: ponto.id }), t('Pedido retirado.')))}
 				{@attach dica(t('Tira o pedido da mesa; dá para desfazer logo em seguida.'))}
-				>{t('Retirar')}</button
+				><Eraser aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Retirar')}</button
 			>
 		{/if}
 	{/if}
@@ -429,7 +437,7 @@
 			<RascunhoGuardado texto={detalhe} />
 			{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 			<div class="acoes">
-				<button class="botao">{t('Enviar à mesa')}</button>
+				<button class="botao"><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar à mesa')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => modalPonto?.fechar()}>{t('Cancelar')}</button>
 			</div>
 		</form>

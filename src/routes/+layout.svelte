@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Send from '@lucide/svelte/icons/send';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { untrack } from 'svelte';
 	import { t } from '#lib/i18n.svelte.ts';
 	import '@fontsource/spectral/latin-600.css';
@@ -516,13 +518,13 @@
 									onclick={enviarESair}
 									{@attach dica(t('Manda os itens guardados agora e, depois, sai da conta.'))}
 								>
-									{enviandoAntes ? t('Enviando…') : t('Enviar agora')}
+									<Send aria-hidden="true" size={16} strokeWidth={1.75} /> {enviandoAntes ? t('Enviando…') : t('Enviar agora')}
 								</button>
 								<button class="botao botao--secundario" onclick={() => void sair()} {@attach dica(t('Sai sem enviar: os itens guardados neste aparelho se perdem.'))}
-									>{t('Sair mesmo assim')}</button
+									><LogOut aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Sair mesmo assim')}</button
 								>
 							{:else}
-								<button class="botao" onclick={() => void sair()}>{t('Sair')}</button>
+								<button class="botao" onclick={() => void sair()}><LogOut aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Sair')}</button>
 							{/if}
 							<button class="botao botao--secundario">{t('Cancelar')}</button>
 						</form>
@@ -591,7 +593,7 @@
 		<div class="aviso-chegou" role="status">
 			<MessageSquare aria-hidden="true" size={18} strokeWidth={1.75} />
 			<span>{aviso.texto}</span>
-			<a class="botao botao--pequeno" href={aviso.href} onclick={() => (aviso = null)} {@attach dica(t('Vai para a conversa onde a mensagem chegou.'))}>{t('Abrir')}</a>
+			<a class="botao botao--pequeno" href={aviso.href} onclick={() => (aviso = null)} {@attach dica(t('Vai para a conversa onde a mensagem chegou.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir')}</a>
 		</div>
 	{/if}
 	{#if fichaDelegacao}{#await fichaDelegacao then { default: Ficha }}<Ficha participacoes={data.participacoes} />{/await}{/if}

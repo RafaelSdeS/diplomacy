@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PenLine from '@lucide/svelte/icons/pen-line';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { lerLidas, seloDaPublicacao } from '#lib/nao-lidas.ts';
@@ -281,7 +282,7 @@
 		<form class="formulario" aria-label={t('Novo documento da mesa')} onsubmit={criarDaMesa}>
 			<label class="campo">{t('Novo documento da mesa')} <input required maxlength="200" placeholder={t('Título')} bind:value={tituloNovo} /></label>
 			{#if erroNovo}<p class="erro">{erroNovo}</p>{/if}
-			<button class="botao" {@attach dica(t('Abre o editor do novo documento, ainda como rascunho.'))}>{t('Criar e escrever')}</button>
+			<button class="botao" {@attach dica(t('Abre o editor do novo documento, ainda como rascunho.'))}><PenLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Criar e escrever')}</button>
 		</form>
 	{/if}
 	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>

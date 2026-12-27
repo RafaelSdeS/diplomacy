@@ -1,4 +1,19 @@
 <script lang="ts">
+	import FileText from '@lucide/svelte/icons/file-text';
+	import UserCheck from '@lucide/svelte/icons/user-check';
+	import Siren from '@lucide/svelte/icons/siren';
+	import Signature from '@lucide/svelte/icons/signature';
+	import ScrollText from '@lucide/svelte/icons/scroll-text';
+	import Reply from '@lucide/svelte/icons/reply';
+	import PenLine from '@lucide/svelte/icons/pen-line';
+	import Mic from '@lucide/svelte/icons/mic';
+	import Megaphone from '@lucide/svelte/icons/megaphone';
+	import Eye from '@lucide/svelte/icons/eye';
+	import ClipboardList from '@lucide/svelte/icons/clipboard-list';
+	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
+	import Check from '@lucide/svelte/icons/check';
+	import CalendarDays from '@lucide/svelte/icons/calendar-days';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t, traduzirMensagem } from '#lib/i18n.svelte.ts';
 	import { abrirPrevia } from '#lib/ficha.svelte.ts';
@@ -128,7 +143,7 @@
 
 {#snippet decidir()}
 	<a class="botao botao--pequeno" href={`/documento/${(paraDecidir.find((p) => p.documento.id === emDebate?.id) ?? paraDecidir[0]).documento.id}/sala`} {@attach dica(t('Abre o documento para decidir as propostas que já têm consenso.'))}
-		>{paraDecidir.length === 1 ? t('1 proposta com consenso para decidir') : t('{n} propostas com consenso para decidir', { n: paraDecidir.length })}</a
+		><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {paraDecidir.length === 1 ? t('1 proposta com consenso para decidir') : t('{n} propostas com consenso para decidir', { n: paraDecidir.length })}</a
 	>
 {/snippet}
 
@@ -139,7 +154,7 @@
 		<article class="cartao cartao--presidencia" aria-labelledby="c-preside">
 			<h2 id="c-preside">{t('Você preside a sessão {n}', { n: sessao.numero })}</h2>
 			<a class="botao" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Dar a palavra, decidir pontos e moções e conduzir as votações.'))}
-				>{t('Abrir o painel')}</a
+				><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o painel')}</a
 			>
 			{#if paraDecidir.length}
 				{@render decidir()}
@@ -158,7 +173,7 @@
 						<QuemPreside fase={data.aoVivo.fase} mesaAssumiu={estado.mesa_assumiu} motivo={estado.motivo_mesa} presidencia={sessao.presidencia} {minhaDelegacao} {sigla} />
 					{/if}
 					<p class="suave">{t('Sessão {n}', { n: sessao.numero })} · {FASES[data.aoVivo.fase]} · {FORMAS[estado.forma]}</p>
-					<a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/sessao`} {@attach dica(t('A lista de oradores, as placas, os pontos e as votações.'))}>{t('Abrir a sessão')}</a>
+					<a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/sessao`} {@attach dica(t('A lista de oradores, as placas, os pontos e as votações.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir a sessão')}</a>
 				</div>
 				<!-- Passo 78: o mesmo palco, a mesma frase e os mesmos botões da Sessão. -->
 				<MinhaSessao
@@ -198,7 +213,7 @@
 				{/if}
 				{#if data.chamadaColetiva}
 					<li>
-						<a class="botao botao--pequeno" href="/press/coletiva" {@attach dica(t('Vai à coletiva de imprensa, onde sua delegação deve responder.'))}>{t('Sua delegação foi chamada na coletiva')}</a>
+						<a class="botao botao--pequeno" href="/press/coletiva" {@attach dica(t('Vai à coletiva de imprensa, onde sua delegação deve responder.'))}><Megaphone aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Sua delegação foi chamada na coletiva')}</a>
 						<span class="detalhe">{data.chamadaColetiva.veiculo?.nome}</span>
 					</li>
 				{/if}
@@ -210,7 +225,7 @@
 				{/each}
 				<Pendencias itens={nosDocumentos} />
 				{#each data.bilhetes as b (b.id)}
-					<li><span><strong>{b.de?.nome}</strong> {b.texto}</span> <a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/mensagens`} {@attach dica(t('Abre as mensagens do comitê para responder ao bilhete.'))}>{t('Responder')}</a></li>
+					<li><span><strong>{b.de?.nome}</strong> {b.texto}</span> <a class="botao botao--secundario botao--pequeno" href={`/comite/${sigla}/mensagens`} {@attach dica(t('Abre as mensagens do comitê para responder ao bilhete.'))}><Reply aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Responder')}</a></li>
 				{/each}
 				{#if nadaParaDelegacao}
 					<li class="suave">{t('Nada esperando você agora.')}</li>
@@ -227,28 +242,28 @@
 			{#if estado && data.aoVivo}<LinhaDoComite compacta {sigla} estado={{ fase: data.aoVivo.fase, etapa_plenaria: estado.etapa_plenaria, topico_atual: estado.topico_atual }} papel="mesa" ordem={data.aoVivo.ordem} />{/if}
 			<!-- Passo 80: uma ação principal; o que espera a mesa só aparece quando há algo. -->
 			<div class="acoes">
-				<a class="botao" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Acompanhar a sessão, julgar os pedidos e confirmar as chegadas.'))}>{t('Abrir o painel')}</a>
+				<a class="botao" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Acompanhar a sessão, julgar os pedidos e confirmar as chegadas.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o painel')}</a>
 				{#if paraJulgar}
 					<a class="botao botao--secundario" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('Os pontos e moções que esperam a mesa julgar se estão em ordem.'))}
-						>{t('Pedidos para a mesa')} <span class="selo selo--alerta">{paraJulgar}</span></a
+						><ClipboardList aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Pedidos para a mesa')} <span class="selo selo--alerta">{paraJulgar}</span></a
 					>
 				{/if}
 				{#if sessao?.avisos.length}
 					<a class="botao botao--secundario" href={`/comite/${sigla}/sessao/presidencia`} {@attach dica(t('As delegações que avisaram que chegaram.'))}
-						>{t('Chegadas a confirmar')} <span class="selo selo--alerta">{sessao.avisos.length}</span></a
+						><UserCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Chegadas a confirmar')} <span class="selo selo--alerta">{sessao.avisos.length}</span></a
 					>
 				{/if}
 				{#if data.notasPendentes}
 					<a class="botao botao--secundario" href={`/crise/${sigla}`} {@attach dica(t('As notas das delegações, a responder.'))}
-						>{t('Notas de crise esperando')} <span class="selo selo--alerta">{data.notasPendentes}</span></a
+						><Siren aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Notas de crise esperando')} <span class="selo selo--alerta">{data.notasPendentes}</span></a
 					>
 				{/if}
 				{#each daMesa as p (p.chave)}
-					<a class="botao botao--secundario" href={p.href} {@attach dica(p.dica)}>{p.texto} <span class="selo">{p.conta} {t('assinaturas')}</span></a>
+					<a class="botao botao--secundario" href={p.href} {@attach dica(p.dica)}><Signature aria-hidden="true" size={16} strokeWidth={1.75} /> {p.texto} <span class="selo">{p.conta} {t('assinaturas')}</span></a>
 				{/each}
 				{#if emDebate && !daMesa.some((p) => p.chave === emDebate.id)}
 					<a class="botao botao--secundario" href={`/documento/${emDebate.id}/sala`} {@attach dica(emDebate.titulo)}
-						>{emDebate.tipo === 'projeto' ? t('Projeto do tópico {n}', { n: topicoAtual ?? 0 }) : t('Working paper em debate')}</a
+						>{#if emDebate.tipo === 'projeto'}<ScrollText aria-hidden="true" size={16} strokeWidth={1.75} />{:else}<FileText aria-hidden="true" size={16} strokeWidth={1.75} />{/if} {emDebate.tipo === 'projeto' ? t('Projeto do tópico {n}', { n: topicoAtual ?? 0 }) : t('Working paper em debate')}</a
 					>
 				{/if}
 				{#if mesaPreside && paraDecidir.length}{@render decidir()}{/if}
@@ -263,7 +278,7 @@
 				{#each outrosComites as p (p.comite_id)}
 					<li>
 						<span><strong>{p.comite_sigla}</strong> · {p.delegacao_nome ?? rotuloPapel(p.papel)} <span class="detalhe">{p.estado ? FASES[p.estado.fase] : t('Nenhuma sessão aberta.')}</span></span>
-						<a class="botao botao--secundario botao--pequeno" href={telaDoPapel(p)} aria-label={t('Abrir {comite}', { comite: p.comite_sigla ?? '' })}>{t('Abrir')}</a>
+						<a class="botao botao--secundario botao--pequeno" href={telaDoPapel(p)} aria-label={t('Abrir {comite}', { comite: p.comite_sigla ?? '' })}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir')}</a>
 					</li>
 				{/each}
 			</ul>
@@ -284,8 +299,8 @@
 				{/each}
 			</ul>
 			<div class="acoes">
-				<a class="botao" href="/press/escrever" {@attach dica(t('Escreve uma matéria para o jornal do evento.'))}>{t('Escrever')}</a>
-				<a class="botao botao--secundario" href="/press/entrevistas" {@attach dica(t('Marca e acompanha as entrevistas com as delegações.'))}>{t('Entrevistas')}</a>
+				<a class="botao" href="/press/escrever" {@attach dica(t('Escreve uma matéria para o jornal do evento.'))}><PenLine aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Escrever')}</a>
+				<a class="botao botao--secundario" href="/press/entrevistas" {@attach dica(t('Marca e acompanha as entrevistas com as delegações.'))}><Mic aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Entrevistas')}</a>
 			</div>
 		</article>
 	{/if}
@@ -309,7 +324,7 @@
 						{#each precisamDeAjuda.slice(0, NO_CARTAO) as { c, parado } (c.id)}
 							<li>
 								<span><strong>{c.sigla}</strong> <span class="detalhe">{parado.map(traduzirMensagem).join(' · ')}</span></span>
-								<a class="botao botao--secundario botao--pequeno" href={`/comite/${c.sigla}/sessao`} aria-label={t('Abrir {comite}', { comite: c.sigla })}>{t('Abrir')}</a>
+								<a class="botao botao--secundario botao--pequeno" href={`/comite/${c.sigla}/sessao`} aria-label={t('Abrir {comite}', { comite: c.sigla })}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir')}</a>
 							</li>
 						{/each}
 						{#if precisamDeAjuda.length > NO_CARTAO}<li class="suave">{t('E mais {n}, na Sala de controle.', { n: precisamDeAjuda.length - NO_CARTAO })}</li>{/if}
@@ -318,8 +333,8 @@
 			{/if}
 			<div class="acoes">
 				<!-- Passo 107: só o que o menu não tem à mão; o resto está ao lado. -->
-				<a class={['botao', data.papel && 'botao--pequeno']} href="/secretaria" {@attach dica(t('Todos os comitês ao vivo: onde a sessão está parada e o que espera a mesa.'))}>{t('Abrir a Sala de controle')}</a>
-				<a class={['botao botao--secundario', data.papel && 'botao--pequeno']} href="/secretaria/checkin" {@attach dica(t('Registra a chegada dos participantes ao evento.'))}>{t('Check-in')}</a>
+				<a class={['botao', data.papel && 'botao--pequeno']} href="/secretaria" {@attach dica(t('Todos os comitês ao vivo: onde a sessão está parada e o que espera a mesa.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir a Sala de controle')}</a>
+				<a class={['botao botao--secundario', data.papel && 'botao--pequeno']} href="/secretaria/checkin" {@attach dica(t('Registra a chegada dos participantes ao evento.'))}><ClipboardCheck aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Check-in')}</a>
 			</div>
 		</article>
 	{/if}
@@ -352,7 +367,7 @@
 					<p class="suave">{t('Nada mais no cronograma.')}</p>
 				{/if}
 			</div>
-			<a class="botao botao--secundario botao--pequeno" href="/cronograma" {@attach dica(t('Todos os horários do evento.'))}>{t('Cronograma')}</a>
+			<a class="botao botao--secundario botao--pequeno" href="/cronograma" {@attach dica(t('Todos os horários do evento.'))}><CalendarDays aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Cronograma')}</a>
 		</article>
 		<article class="linha-evento" aria-labelledby="c-avisos">
 			<h3 id="c-avisos">
@@ -436,7 +451,7 @@
 		{#if data.respostasCrise[0]}
 			<a class="botao botao--secundario" href={`/comite/${data.participacoes.find((p) => p.comite_id === data.respostasCrise[0].comite_id)?.comite_sigla}/crise`}
 				{@attach dica(t('Abre a página de crise do comitê, com todas as notas.'))}
-				>{t('Ver as notas de crise')}</a
+				><Eye aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Ver as notas de crise')}</a
 			>
 		{/if}
 		<button class="botao botao--secundario" type="button" onclick={() => modalCrise?.fechar()}>{t('Fechar')}</button>

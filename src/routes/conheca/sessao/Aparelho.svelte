@@ -183,7 +183,7 @@
 		<div class="acoes-da-delegacao" role="group" aria-label={t('A posição da sua delegação')}>
 			{#each POSICOES as p (p.posicao)}
 				<button
-					class={['botao', guia.posicao !== p.posicao && 'botao--secundario']}
+					class="botao botao--opcao"
 					type="button"
 					aria-pressed={guia.posicao === p.posicao}
 					onclick={() => guia.marcarPosicao(p.posicao)}

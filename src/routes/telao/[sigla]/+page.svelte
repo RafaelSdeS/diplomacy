@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { onMount } from 'svelte';
@@ -175,7 +176,7 @@
 			<div class="telao-documento-texto">{@html marcacaoParaHtml(data.documento.corpo)}</div>
 			{#if mexendo}
 				<p class="acoes">
-					<button class="botao" type="button" onclick={voltarASessao} {@attach dica(t('O telão deixa o documento e volta a mostrar o orador e a lista.'))}>{t('Voltar à sessão')}</button>
+					<button class="botao" type="button" onclick={voltarASessao} {@attach dica(t('O telão deixa o documento e volta a mostrar o orador e a lista.'))}><ArrowLeft aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Voltar à sessão')}</button>
 					{#if erroTelao}<span class="erro" role="alert">{erroTelao}</span>{/if}
 				</p>
 			{/if}

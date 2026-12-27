@@ -1,4 +1,7 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
+	import Eraser from '@lucide/svelte/icons/eraser';
+	import Check from '@lucide/svelte/icons/check';
 	// Passo 92: uma proposta no painel (da cláusula ou do item da agenda): o que muda, de quem é, as
 	// posições, a posição de quem lê e a decisão. Aceitar sem o sinal de consenso pede confirmação.
 	import { t } from '#lib/i18n.svelte.ts';
@@ -64,6 +67,7 @@
 			<Confirmar
 				classe="botao botao--secundario botao--pequeno"
 				rotulo={t('Retirar a proposta')}
+				icone={Eraser}
 				nome={t('Retirar a proposta: {proposta}', { proposta: texto })}
 				pergunta={t('Retirar a sua proposta?')}
 				explicacao={t('Ela sai do debate, com as posições que a sala já marcou. Para voltar atrás, é preciso propor de novo.')}
@@ -73,11 +77,12 @@
 		{#if ondecidir}
 			<span class="acoes" role="group" aria-label={t('Decidir: {proposta}', { proposta: texto })}>
 				{#if consenso}
-					<button class="botao botao--pequeno" type="button" onclick={() => ondecidir(true)} {@attach dica(t('A mudança proposta passa a valer no texto.'))}>{t('Aceitar')}</button>
+					<button class="botao botao--pequeno" type="button" onclick={() => ondecidir(true)} {@attach dica(t('A mudança proposta passa a valer no texto.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aceitar')}</button>
 				{:else}
 					<Confirmar
 						classe="botao botao--pequeno"
 						rotulo={t('Aceitar')}
+						icone={Check}
 						pergunta={t('Aceitar sem o sinal de consenso?')}
 						explicacao={t('Há delegação contra, ou o apoio não chega à metade. O consenso se forma no debate: aceite se a sala chegou a ele.')}
 						acao={() => ondecidir(true)}
@@ -87,7 +92,7 @@
 					class="botao botao--secundario botao--pequeno"
 					type="button"
 					{@attach dica(t('A proposta sai do debate, e o texto fica como está.'))}
-					onclick={() => ondecidir(false)}>{t('Rejeitar')}</button
+					onclick={() => ondecidir(false)}><X aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Rejeitar')}</button
 				>
 			</span>
 		{/if}

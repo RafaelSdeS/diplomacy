@@ -1,4 +1,12 @@
 <script lang="ts">
+	import X from '@lucide/svelte/icons/x';
+	import Save from '@lucide/svelte/icons/save';
+	import IdCard from '@lucide/svelte/icons/id-card';
+	import FileUp from '@lucide/svelte/icons/file-up';
+	import ClipboardCheck from '@lucide/svelte/icons/clipboard-check';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
+	import Award from '@lucide/svelte/icons/award';
+	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { invalidate } from '$app/navigation';
 	import { PAPEIS } from '#lib/papeis.ts';
@@ -154,15 +162,15 @@
 			{#if erro}
 				<p class="erro" role="alert">{erro}</p>
 			{/if}
-			<button class="botao" disabled={enviando}>{enviando ? 'Enviando…' : 'Convidar'}</button>
+			<button class="botao" disabled={enviando}><UserPlus aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? 'Enviando…' : 'Convidar'}</button>
 		</form>
 	</AcaoEmModal>
 	<nav class="acoes ferramentas" aria-label="Ferramentas da secretaria">
-		<a class="botao botao--secundario" href="/secretaria/checkin" {@attach dica(t('Marca quem chegou, pela lista ou pelo QR do crachá.'))}>Check-in</a>
-		<a class="botao botao--secundario" href="/secretaria/importar" {@attach dica(t('Cria os convites a partir da planilha CSV das inscrições.'))}>Importar inscrições</a>
-		<a class="botao botao--secundario" href="/imprimir/crachas" {@attach dica(t('Abre os crachás de todos os participantes para imprimir.'))}>Crachás</a>
-		<a class="botao botao--secundario" href="/secretaria/certificados" {@attach dica(t('Emite e imprime os certificados de quem fez check-in.'))}>Certificados</a>
-		<a class="botao botao--secundario" href="/secretaria/dados" {@attach dica(t('Baixa o arquivo do evento e apaga os dados pessoais no fim.'))}>Dados e arquivo</a>
+		<a class="botao botao--secundario" href="/secretaria/checkin" {@attach dica(t('Marca quem chegou, pela lista ou pelo QR do crachá.'))}><ClipboardCheck aria-hidden="true" size={16} strokeWidth={1.75} /> Check-in</a>
+		<a class="botao botao--secundario" href="/secretaria/importar" {@attach dica(t('Cria os convites a partir da planilha CSV das inscrições.'))}><FileUp aria-hidden="true" size={16} strokeWidth={1.75} /> Importar inscrições</a>
+		<a class="botao botao--secundario" href="/imprimir/crachas" {@attach dica(t('Abre os crachás de todos os participantes para imprimir.'))}><IdCard aria-hidden="true" size={16} strokeWidth={1.75} /> Crachás</a>
+		<a class="botao botao--secundario" href="/secretaria/certificados" {@attach dica(t('Emite e imprime os certificados de quem fez check-in.'))}><Award aria-hidden="true" size={16} strokeWidth={1.75} /> Certificados</a>
+		<a class="botao botao--secundario" href="/secretaria/dados" {@attach dica(t('Baixa o arquivo do evento e apaga os dados pessoais no fim.'))}><Save aria-hidden="true" size={16} strokeWidth={1.75} /> Dados e arquivo</a>
 	</nav>
 </div>
 
@@ -190,7 +198,7 @@
 		</select>
 	</label>
 	{#if filtrando}
-		<button class="botao botao--secundario botao--pequeno" type="button" onclick={limpar} {@attach dica(t('Tira a busca e os filtros e mostra todos de novo.'))}>Limpar</button>
+		<button class="botao botao--secundario botao--pequeno" type="button" onclick={limpar} {@attach dica(t('Tira a busca e os filtros e mostra todos de novo.'))}><X aria-hidden="true" size={16} strokeWidth={1.75} /> Limpar</button>
 	{/if}
 </div>
 {#if erro}
@@ -200,7 +208,7 @@
 {#snippet mais(lista: keyof typeof aMostra, total: number)}
 	{#if total > aMostra[lista]}
 		<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => (aMostra[lista] += 50)} {@attach dica('Mostra mais 50; a busca procura em todas.')}
-			>Mostrar mais ({total - aMostra[lista]})</button
+			><ChevronDown aria-hidden="true" size={16} strokeWidth={1.75} /> Mostrar mais ({total - aMostra[lista]})</button
 		>
 	{/if}
 {/snippet}
@@ -218,6 +226,7 @@
 					</span>
 					<Confirmar
 						rotulo="Remover"
+						icone={Trash2}
 						nome={`Remover o acesso de ${p.pessoa?.nome ?? 'esta pessoa'} (${descrever(p)})`}
 						classe="botao botao--secundario botao--pequeno"
 						pergunta={`Remover o acesso de ${p.pessoa?.nome ?? 'esta pessoa'} (${descrever(p)})?`}
@@ -247,7 +256,7 @@
 						type="button"
 						aria-label={`Remover o convite de ${c.email}`}
 						{@attach dica(t('Apaga o convite; quem já recebeu o papel continua com ele.'))}
-						onclick={() => remover(c.id)}>Remover</button
+						onclick={() => remover(c.id)}><Trash2 aria-hidden="true" size={16} strokeWidth={1.75} /> Remover</button
 					>
 				</li>
 			{:else}

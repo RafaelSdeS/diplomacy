@@ -39,7 +39,7 @@
 	padding: 0 0.4rem;
 	border: var(--linha);
 	border-radius: var(--raio);
-	font-size: 0.8rem;
+	font-size: var(--letra-pp);
 	font-weight: 600;
 	letter-spacing: 0.04em;
 }
@@ -95,7 +95,7 @@
 /* Passo 51 (lote 2): o resto do evento em linhas curtas, na Agora. */
 .no-evento h3 {
 	margin: 0;
-	font-size: 0.95rem;
+	font-size: var(--letra-m);
 }
 
 .linha-evento {
@@ -275,7 +275,7 @@
 .grade-atalhos-nome {
 	font-family: var(--fonte-titulo);
 	font-weight: 600;
-	font-size: 1.1rem;
+	font-size: var(--letra-g);
 	color: var(--cor-marinho);
 }
 
@@ -297,7 +297,7 @@
 }
 
 .grade-atalhos-descricao {
-	font-size: 0.875rem;
+	font-size: var(--letra-p);
 	color: var(--cor-texto-suave);
 }
 
@@ -317,21 +317,21 @@
 	}
 
 	.grade-atalhos-nome {
-		font-size: 1rem;
+		font-size: var(--letra-m);
 	}
 }
 
 .topicos .trilha-topico {
 	margin: 0.4rem 0 0;
 	font-family: var(--fonte-ui);
-	font-size: 1rem;
+	font-size: var(--letra-m);
 }
 
 .topicos {
 	margin: 0 0 1.5rem;
 	padding-left: 1.5rem;
 	font-family: var(--fonte-titulo);
-	font-size: 1.1rem;
+	font-size: var(--letra-g);
 }
 
 .topicos > li + li {

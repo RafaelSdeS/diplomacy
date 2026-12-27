@@ -1,4 +1,10 @@
 <script lang="ts">
+	import Vote from '@lucide/svelte/icons/vote';
+	import Signature from '@lucide/svelte/icons/signature';
+	import Save from '@lucide/svelte/icons/save';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import ScrollText from '@lucide/svelte/icons/scroll-text';
 	import { tituloDaAba } from '#lib/titulo.svelte.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { ehDaMesa } from '#lib/papeis.ts';
@@ -344,7 +350,7 @@
 </svelte:head>
 
 <p class="rotulo">
-	{ehWp ? t('Working paper') : t('Comitê')} · {sigla}{d.topico ? ` · ${t('Tópico {n}', { n: d.topico })}` : ''}
+	{[ehWp && t('Working paper'), d.topico && t('Tópico {n}', { n: d.topico })].filter(Boolean).join(' · ')}
 	<AoVivo comiteId={d.comite_id} documentoId={d.id} dependencia="app:sala" bind:diferenca />
 </p>
 <h1>{titulo}</h1>
@@ -370,7 +376,7 @@
 					{@attach dica(assinei ? t('Sua delegação deixa de apoiar o documento.') : t('Sua delegação mostra acordo com o texto e apoia o documento.'))}
 					onclick={() =>
 						executar(supabase.rpc('assinar', { p_documento: d.id, p_assinar: !assinei }), assinei ? t('Assinatura retirada.') : t('Documento assinado.'))}
-					>{assinei ? t('Retirar a assinatura') : t('Assinar')}</button
+					><Signature aria-hidden="true" size={16} strokeWidth={1.75} /> {assinei ? t('Retirar a assinatura') : t('Assinar')}</button
 				>
 			{/if}
 		</div>
@@ -380,6 +386,7 @@
 		<Confirmar
 			classe="botao botao--secundario"
 			rotulo={t('Transformar em projeto')}
+			icone={ScrollText}
 			pergunta={t('Transformar os working papers do tópico {n} em projeto?', { n: d.topico ?? 0 })}
 			explicacao={t('O app junta os working papers do tópico: primeiro os preâmbulos, depois as operativas, na ordem dos itens. As assinaturas passam junto, e as propostas ainda em debate ficam de fora.')}
 			acao={transformar}
@@ -390,6 +397,7 @@
 			<Confirmar
 				classe="botao"
 				rotulo={t('Levar à fase de ação')}
+				icone={Gavel}
 				pergunta={ehCrise ? t('Levar a resposta à crise à fase de ação?') : t('Levar o projeto à fase de ação?')}
 				explicacao={ehCrise
 					? t('O texto e as assinaturas deixam de mudar, e as propostas ainda em debate ficam de fora. A mesa pergunta se alguma delegação se opõe; com objeção, vai a voto.')
@@ -402,7 +410,7 @@
 			/>
 		{:else}
 			<button class="botao" type="button" {@attach dica(t('Faltam assinaturas: {n} de {min}.', { n: assinaturasQueContam, min: minimo }), true)}
-				>{t('Levar à fase de ação')}</button
+				><Gavel aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Levar à fase de ação')}</button
 			>
 		{/if}
 	{/if}
@@ -412,27 +420,27 @@
 			><Gavel aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Conduzir a fase de ação')}</a
 		>
 	{:else if emAcao}
-		<a class="botao botao--secundario" href={`/comite/${sigla}/sessao`} {@attach dica(t('A fase de ação acontece na sessão.'))}>{t('Acompanhar na Sessão')}</a>
+		<a class="botao botao--secundario" href={`/comite/${sigla}/sessao`} {@attach dica(t('A fase de ação acontece na sessão.'))}><ArrowRight aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Acompanhar na Sessão')}</a>
 	{/if}
 	{#if d.status === 'aprovado'}
 		<a class="botao" href={`/imprimir/documento/${d.id}`} {@attach dica(t('O documento formatado, pronto para imprimir ou guardar.'))}
 			><Printer aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Imprimir ou salvar como PDF')}</a
 		>
-		<a class="botao botao--secundario" href={`/comite/${sigla}/votacoes`} {@attach dica(t('Abre os resultados das votações do comitê.'))}>{t('Votações')}</a>
+		<a class="botao botao--secundario" href={`/comite/${sigla}/votacoes`} {@attach dica(t('Abre os resultados das votações do comitê.'))}><Vote aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Votações')}</a>
 	{/if}
 	{#if ehWp && !aberto && projeto}
-		<a class="botao" href={`/documento/${projeto.id}/sala`} {@attach dica(t('Este working paper já virou projeto: o debate segue lá.'))}>{t('Abrir o projeto do tópico')}</a>
+		<a class="botao" href={`/documento/${projeto.id}/sala`} {@attach dica(t('Este working paper já virou projeto: o debate segue lá.'))}><ScrollText aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Abrir o projeto do tópico')}</a>
 	{/if}
 	<!-- Passo 66: os outros documentos do tópico ficam num menu, sem disputar a atenção com o texto. -->
 	{#if data.irmaos.length > 1}
 		<details class="mais-opcoes documentos-do-topico">
 			<summary class="botao botao--secundario botao--pequeno" {@attach dica(t('Os outros working papers e o projeto deste tópico.'))}
-				>{t('Documentos do tópico ({n})', { n: data.irmaos.length })}</summary
+				><FileText aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Documentos do tópico ({n})', { n: data.irmaos.length })}</summary
 			>
 			<nav class="mais-opcoes-corpo" aria-label={t('Documentos do tópico')}>
 				{#each data.irmaos as x (x.id)}
-					<a class={['botao botao--pequeno', x.id !== d.id && 'botao--secundario']} href={`/documento/${x.id}/sala`} aria-current={x.id === d.id ? 'page' : undefined}
-						>{x.tipo === 'projeto' ? t('Projeto') : x.titulo}</a
+					<a class="botao botao--opcao botao--pequeno" href={`/documento/${x.id}/sala`} aria-current={x.id === d.id ? 'page' : undefined}
+						><ScrollText aria-hidden="true" size={16} strokeWidth={1.75} /> {x.tipo === 'projeto' ? t('Projeto') : x.titulo}</a
 					>
 				{/each}
 			</nav>
@@ -523,7 +531,7 @@
 			{/if}
 		</section>
 		{#if d.status !== 'aprovado'}
-			<p><a class="botao botao--secundario botao--pequeno" href={`/imprimir/documento/${d.id}`} {@attach dica(t('O documento formatado, pronto para imprimir ou guardar.'))}>{t('Imprimir ou salvar como PDF')}</a></p>
+			<p><a class="botao botao--secundario botao--pequeno" href={`/imprimir/documento/${d.id}`} {@attach dica(t('O documento formatado, pronto para imprimir ou guardar.'))}><Printer aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Imprimir ou salvar como PDF')}</a></p>
 		{/if}
 	</aside>
 </div>
@@ -608,7 +616,7 @@
 			</label>
 			{@render avisos()}
 			<div class="acoes">
-				<button class="botao">{t('Salvar a correção')}</button>
+				<button class="botao"><Save aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Salvar a correção')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => irPara('ver')}>{t('Voltar')}</button>
 			</div>
 		</form>
@@ -647,7 +655,7 @@
 			<div class="rascunho-da-proposta"><RascunhoGuardado texto={escrito ? texto || motivo || depois : ''} ondescartar={descartar} /></div>
 			{@render avisos()}
 			<div class="acoes">
-				<button class="botao">{t('Propor')}</button>
+				<button class="botao"><ListPlus aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Propor')}</button>
 				<button class="botao botao--secundario" type="button" onclick={() => (alvoId ? irPara('ver') : (painelAberto = false))}>{alvoId ? t('Voltar') : t('Cancelar')}</button>
 			</div>
 		</form>
