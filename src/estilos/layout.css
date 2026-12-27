@@ -83,7 +83,7 @@ h3 {
 	color: var(--cor-sobre-faixa);
 
 	/* A faixa marinho (passo 42): o que fica nela (marca, nome, botões, foco) usa as cores
-	   para fundo escuro. O logo é marinho com o "D" branco: o quadrado some na faixa. */
+	   para fundo escuro. O logo (logo.svg) não tem fundo: vale nos dois temas (passo 105). */
 	--cor-fundo: var(--cor-faixa);
 	--cor-marinho: var(--cor-sobre-faixa);
 	--cor-marinho-suave: rgb(255 255 255 / 0.12);
@@ -171,7 +171,8 @@ a.identidade:hover .identidade-nome {
 
 	/* Passo 79: o cabeçalho numa linha. Com quem a pessoa é ao lado, o nome do app fica para o
 	   leitor de tela (o do evento está no alto da Agora). */
-	.timbre:has(.conta) .marca-texto {
+	.timbre:has(.conta) .marca-texto,
+	.identidade-preside-texto {
 		position: absolute;
 		width: 1px;
 		height: 1px;
@@ -181,12 +182,21 @@ a.identidade:hover .identidade-nome {
 	}
 
 	.timbre:has(.conta) {
-		gap: 0.5rem;
-		padding-block: 0.5rem;
+		gap: 0.35rem;
+		padding: 0.5rem 0.75rem;
 	}
 
 	.timbre .conta {
-		gap: 0.5rem;
+		gap: 0.35rem;
+	}
+
+	/* Passo 105: o papel, a sigla e quem preside cabem numa linha em 360 px, com qualquer comitê. */
+	.timbre .identidade {
+		gap: 0.35rem;
+	}
+
+	.timbre .identidade-comite {
+		letter-spacing: 0;
 	}
 
 	.timbre .preside-agora {

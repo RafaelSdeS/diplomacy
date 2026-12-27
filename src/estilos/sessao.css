@@ -311,8 +311,9 @@ dialog.modal-acao {
 		align-items: start;
 	}
 
-	/* Sem nada na coluna da delegação, a sala usa a largura toda (nada de meia tela vazia). */
-	.sessao-colunas:has(> .sessao-acao:empty) {
+	/* Sem nada na coluna da delegação, a sala usa a largura toda (nada de meia tela vazia).
+	   Passo 105: `:empty` não vale aqui, porque o Svelte deixa espaços entre os {#if}. */
+	.sessao-colunas:not(:has(> .sessao-acao > *)) {
 		grid-template-columns: minmax(0, 1fr);
 	}
 }
@@ -347,7 +348,7 @@ dialog.modal-acao {
 	justify-content: center;
 }
 
-.palco-listas:empty {
+.palco-listas:not(:has(> *)) {
 	display: none;
 }
 
@@ -504,7 +505,7 @@ dialog.modal-acao {
 }
 
 /* Passo 54: uma coluna vazia (sem alerta nem votação) não deixa buraco. */
-.sessao-colunas > .cartoes:empty {
+.sessao-colunas > .cartoes:not(:has(> *)) {
 	display: none;
 }
 

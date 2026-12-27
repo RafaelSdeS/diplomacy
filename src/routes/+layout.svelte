@@ -88,6 +88,8 @@
 		if (type !== 'enter' && eu?.comite_id) void lerPresidencia(eu.comite_id);
 	});
 	const presido = $derived(!!presidencia && !presidencia.pelaMesa && eu?.papel === 'delegado' && presidencia.delegacao?.id === eu.delegacao_id);
+	// Passo 105: a mesa que preside ganha o mesmo crachá, em vez de um "Preside: Mesa" ao lado de "Mesa".
+	const mesaPreside = $derived(!!presidencia?.pelaMesa && eu?.papel === 'mesa');
 	const comMenu = $derived(data.participacoes.length > 0);
 	// O telão e as páginas de impressão ocupam a tela inteira, sem cabeçalho nem menu.
 	const semMoldura = $derived(/^\/(telao|imprimir)\//.test(page.url.pathname));
@@ -368,7 +370,7 @@
 				oncontextmenu={(e) => cliqueLongo && e.preventDefault()}
 				onclick={(e) => cliqueLongo && e.preventDefault()}
 			>
-				<img class="marca-logo" src="/favicon.svg" alt="" width="32" height="32" />
+				<img class="marca-logo" src="/logo.svg" alt="" width="32" height="32" />
 				<span class="marca-texto">
 					<span class="marca-sigla">{APP}</span>
 					<span class="marca-nome">{marca.evento ?? t('Simulação das Nações Unidas')}</span>
@@ -387,17 +389,18 @@
 							{#await bandeira then { default: Bandeira }}<Bandeira codigo={eu.delegacao_bandeira} />{/await}
 							<span class="identidade-nome">{eu.delegacao_nome}</span>
 							<span class="identidade-comite">{eu.comite_sigla}</span>
-							{#if presido}<span class="identidade-preside"><Gavel aria-hidden="true" size={14} strokeWidth={2} /> {t('preside')}</span>{/if}
+							{#if presido}<span class="identidade-preside"><Gavel aria-hidden="true" size={14} strokeWidth={2} /> <span class="identidade-preside-texto">{t('preside')}</span></span>{/if}
 						</a>
 					{:else if eu}
-						<span class="identidade" title={data.nome ?? undefined}>
+						<span class={['identidade', mesaPreside && 'identidade--preside']} title={data.nome ?? undefined}>
 							<span class="identidade-nome">{rotuloPapel(eu.papel)}</span>
 							{#if eu.comite_sigla}<span class="identidade-comite">{eu.comite_sigla}</span>{/if}
-							{#each outrosPapeis as outro (outro)}<span class="identidade-comite">{outro}</span>{/each}
+							{#if mesaPreside}<span class="identidade-preside"><Gavel aria-hidden="true" size={14} strokeWidth={2} /> <span class="identidade-preside-texto">{t('preside')}</span></span>{/if}
+							{#each outrosPapeis as outro (outro)}<span class="identidade-comite so-largo">{outro}</span>{/each}
 						</span>
 					{/if}
 					<!-- Passo 66: para as outras, quem preside a sessão agora. -->
-					{#if presidencia && !presido}
+					{#if presidencia && !presido && !mesaPreside}
 						<span class="preside-agora" {@attach dica(t('Quem preside a sessão agora.'))}>
 							<Gavel aria-hidden="true" size={14} strokeWidth={2} />
 							<span class="so-largo">{t('Preside')}:</span>

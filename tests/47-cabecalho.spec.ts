@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { contaDoTreino, isolado } from '../scripts/delegacoes.ts';
-import { clienteComo, entrar, escolher, desfazerRapido, abrirAcao } from './ajuda.ts';
+import { clienteComo, comiteEmDebate, entrar, escolher, desfazerRapido, abrirAcao } from './ajuda.ts';
 
 // Passo 47 (item 8): o cabeçalho com ícones. Só a lupa e o sino ficam sem texto; no celular,
 // tema, idioma, Perfil e Sair ficam em "Mais". A conta é do comitê isolado 47: trocar o
 // idioma de uma conta compartilhada mudaria os testes que rodam em paralelo.
 const CHILE = isolado('47').conta(contaDoTreino('Chile'));
+// Só o teste que troca o idioma usa o Uruguai: os outros, em paralelo, veriam a tela em inglês.
+const URUGUAI = isolado('47').conta(contaDoTreino('Uruguai'));
 
 test.beforeEach(({}, info) => {
 	test.skip(info.project.name === 'telao', 'o telão não tem cabeçalho');
@@ -21,8 +23,32 @@ test('no celular, o cabeçalho da Diretoria da Press cabe numa linha', async ({ 
 	await expect(page.getByRole('main').getByRole('button', { name: /^Sair/ })).toBeVisible();
 });
 
+// Passo 105: presidindo, a mesa ganha o crachá com o martelo, e o cabeçalho continua numa linha.
+test('no celular, o cabeçalho da mesa cabe numa linha, presidindo ela ou uma delegação', async ({ page }, info) => {
+	test.skip(info.project.name !== 'celular', 'só no celular');
+	const MESA = isolado('47').conta('mesa-treino@exemplo.test');
+	const { mesa, comite } = await comiteEmDebate(MESA, isolado('47').sigla, CHILE);
+	const cabecalho = page.getByRole('banner');
+	await entrar(page, MESA);
+	await expect(cabecalho.locator('.identidade--preside')).toContainText('preside');
+	await expect(cabecalho.locator('.preside-agora')).toHaveCount(0);
+	expect((await cabecalho.boundingBox())!.height).toBeLessThan(60);
+
+	// Uma delegação na presidência (como no teste 66): sorteia o rodízio e reabre a sessão no debate.
+	for (const passo of [
+		() => mesa.rpc('sortear_presidencia', { p_comite: comite }),
+		() => mesa.rpc('abrir_sessao', { p_comite: comite }),
+		() => mesa.rpc('assumir_presidencia', { p_comite: comite, p_assumir: false })
+	])
+		expect((await passo()).error).toBeNull();
+	await page.reload();
+	await expect(cabecalho.locator('.preside-agora')).toBeVisible();
+	await expect(cabecalho.locator('.identidade--preside')).toHaveCount(0);
+	expect((await cabecalho.boundingBox())!.height).toBeLessThan(60);
+});
+
 test('a lupa e o sino têm nome; tema e idioma trocam na hora; Tab percorre tudo', async ({ page }, info) => {
-	await entrar(page, CHILE);
+	await entrar(page, URUGUAI);
 	const cabecalho = page.getByRole('banner');
 	await expect(cabecalho.getByRole('button', { name: 'Ir para…' })).toBeVisible();
 	await expect(cabecalho.getByRole('link', { name: 'Avisos' })).toHaveAttribute('href', '/avisos');

@@ -106,6 +106,24 @@ test('a frase acompanha a delegação: pedir a palavra, esperar a vez, falar e v
 	for (const page of [sessao, agora]) await page.context().close();
 });
 
+// Passo 105: sem pedidos nem votações, a sala usa a largura toda; com algo da delegação, as duas colunas voltam.
+test('no notebook, a coluna da delegação só existe quando tem o que mostrar', async ({ browser }) => {
+	const page = await abrir(browser, SESSAO);
+	const colunas = page.locator('.sessao-colunas');
+	const sala = colunas.locator('> .cartoes').last();
+	const larguras = async () => [(await colunas.boundingBox())!.width, (await sala.boundingBox())!.width];
+	const acao = colunas.locator('> .sessao-acao');
+	await expect(acao.locator('> *')).not.toHaveCount(0);
+	let [toda, daSala] = await larguras();
+	expect(daSala).toBeLessThan(toda * 0.6);
+	// O que o Svelte deixa quando nenhum {#if} vale: a coluna só com espaços, nunca `:empty`.
+	await acao.evaluate((el) => el.replaceChildren(document.createTextNode(' ')));
+	[toda, daSala] = await larguras();
+	expect(Math.abs(toda - daSala)).toBeLessThan(2);
+	await expect(acao).toBeHidden();
+	await page.context().close();
+});
+
 test('a Sessão e a Agora sem falhas de acessibilidade, nos dois temas e nas duas telas', async ({ browser }) => {
 	for (const opcoes of [{}, CELULAR]) {
 		const page = await abrir(browser, SESSAO, opcoes);

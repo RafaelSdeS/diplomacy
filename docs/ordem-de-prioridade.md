@@ -1,6 +1,6 @@
 # Ordem de prioridade dos próximos planos
 
-**Atualizado:** 23 de dezembro de 2026
+**Atualizado:** 27 de dezembro de 2026
 
 Este documento consolida os planos discutidos e define uma ordem para o trabalho futuro. Cada plano virou um passo do [plano de implementação](implementacao/README.md) (passos 44 a 51; os passos 52 a 58 vieram de pedidos depois de usar o app), com esforço e dependências.
 
@@ -75,7 +75,7 @@ A sequência de execução tem o **piloto depois da interface**. Os passos 44, 4
 | 15aj | [96](implementacao/96-apoio-a-propria-mocao.md) | Quem pede uma moção já vota a favor (**pronto** em 23/12/2026) | P | Quem pedia uma moção ainda votava no próprio pedido, e assinava a própria não-confiança | O voto e a assinatura de quem pede entram sozinhos; a mesa corrige |
 | 15ak | [97](implementacao/97-propostas-num-toque.md) | Ler, comparar e se posicionar num toque (**pronto** em 23/12/2026) | M | A proposta trazia o texto inteiro, marcar a posição pedia abrir cada painel, e o que se escrevia se perdia ao fechar | Só o que muda, a posição na própria lista, o rascunho guardado, a cláusula em foco ao abrir e o que é novo |
 | 15al | [98](implementacao/98-retirar-a-propria-proposta.md) | Quem propôs retira a própria proposta (**pronto** em 23/12/2026) | P | Uma proposta com engano ficava em debate até a presidência rejeitá-la | Retirar, na sala e na agenda, enquanto está aberta; fica no histórico como retirada |
-| 15am | [105](implementacao/105-consertos-do-visual.md) | Três consertos do visual (planejado) | P | A Sessão da delegação fica com meia tela vazia, o cabeçalho da mesa quebra em 360 px e a logo tem um quadrado no tema escuro | Os blocos usam a largura toda, o cabeçalho cabe numa linha e a logo fica sem fundo |
+| 15am | [105](implementacao/105-consertos-do-visual.md) | Três consertos do visual (**pronto** em 27/12/2026) | P | A Sessão da delegação fica com meia tela vazia, o cabeçalho da mesa quebra em 360 px e a logo tem um quadrado no tema escuro | Os blocos usam a largura toda, o cabeçalho cabe numa linha e a logo fica sem fundo |
 | 15an | [99](implementacao/99-o-comite-da-tela.md) | O comitê da tela, para quem está em mais de um (planejado) | M | Quem está em dois comitês só usa um deles pelo menu, e a anotação de um pode ir para o caderno do outro | O menu, o cabeçalho e o caderno seguem o comitê aberto; "Trocar de comitê" no cabeçalho e os outros na Agora, só para quem tem mais de um |
 | 15ao | [107](implementacao/107-menu-conta-e-agora-da-secretaria.md) | O menu, o botão "Conta" e a Agora da secretaria (planejado) | P | O cabeçalho tem sete botões iguais, a Crise é o último item do menu e a Agora da secretaria só repete o menu | Tema, idioma, Perfil e Sair em "Conta"; o menu em dois grupos, com a contagem das notas; a Agora mostra o evento |
 | 15ap | [100](implementacao/100-secretaria-atua-como-mesa.md) | A secretaria acompanha e, se precisar, atua como mesa (planejado) | M | Dentro de um comitê, a secretaria vê botões da mesa que o banco recusa | Acompanha sem esses botões; "Atuar como mesa" e "Deixar a mesa" com confirmação, no registro do evento |
