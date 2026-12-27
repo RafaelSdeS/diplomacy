@@ -173,7 +173,9 @@ test('da ficha da delegação saem um bilhete e uma carta, sem ir a outra tela',
 	await noCentro(ficha);
 	await ficha.getByRole('button', { name: 'Mandar bilhete' }).click();
 	const escrever = page.getByRole('dialog', { name: 'Bilhete para Brasil' });
-	await escrever.getByLabel('Bilhete').fill(bilhete);
+	await escrever.getByRole('textbox', { name: 'Bilhete' }).fill(bilhete);
+	// Passo 108: quem lê os bilhetes, também aqui.
+	await expect(escrever.getByRole('note', { name: 'Regra dos bilhetes' })).toBeVisible();
 	await semErrosDeAcessibilidade(page);
 	await escrever.getByRole('button', { name: 'Enviar bilhete' }).click();
 	await expect(ficha.getByRole('status')).toHaveText('Bilhete enviado.');

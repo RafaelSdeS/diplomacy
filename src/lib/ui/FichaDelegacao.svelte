@@ -12,11 +12,13 @@
 	import { guardarRascunho, lerRascunho } from '#lib/rascunho.ts';
 	import { mensagemDeErro } from '#lib/acoes.svelte.ts';
 	import { STATUS_DPO } from '#lib/impressao.ts';
+	import type { Regras } from '#lib/regras.ts';
 	import { supabase } from '#lib/supabase.ts';
 	import { ESCOLHAS } from '#lib/votacao.ts';
 	import Bandeira from './Bandeira.svelte';
 	import Modal from './Modal.svelte';
 	import Quando from './Quando.svelte';
+	import RegraDosBilhetes from './RegraDosBilhetes.svelte';
 
 	// Passo 43: a ficha da delegação, aberta por cima da tela ao vivo. O resumo da página da
 	// delegação (a RLS decide o que aparece); a página completa fica a um clique.
@@ -39,11 +41,18 @@
 		for (const r of [delegacao, delegados, dpos, votos, blocos, assinados]) if (r.error) throw r.error;
 		// A chamada de hoje: presente se a delegação está na presença da sessão aberta.
 		const comite = delegacao.data?.comite_id;
-		const estado = comite ? await supabase.from('estado_sessao').select('sessao_id').eq('comite_id', comite).maybeSingle() : null;
+		const [estado, regras] = comite
+			? await Promise.all([
+					supabase.from('estado_sessao').select('sessao_id').eq('comite_id', comite).maybeSingle(),
+					supabase.rpc('regras', { p_comite: comite }, { get: true })
+				])
+			: [null, null];
+		if (regras?.error) throw regras.error;
 		const sessao = estado?.data?.sessao_id;
 		const presenca = sessao ? await supabase.from('presenca').select('delegacao_id').eq('sessao_id', sessao).eq('delegacao_id', id) : null;
 		return {
 			delegacao: delegacao.data,
+			regras: regras?.data as Regras | undefined,
 			delegados: delegados.data!.map((p) => p.pessoa?.nome).filter((n) => !!n),
 			dpos: dpos.data!,
 			votos: votos.data!,
@@ -208,6 +217,7 @@
 				<textarea required rows="6" maxlength={escrever === 'bilhete' ? 1000 : 8000} bind:value={texto[escrever]} {@attach contador(texto[escrever])}
 				></textarea>
 			</label>
+			{#if escrever === 'bilhete' && dados.regras}<RegraDosBilhetes regras={dados.regras} />{/if}
 			{#if falha}<p class="erro" role="alert">{falha}</p>{/if}
 			<div class="acoes">
 				<button class="botao" disabled={enviando}><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {enviando ? t('Enviando…') : escrever === 'bilhete' ? t('Enviar bilhete') : t('Enviar carta')}</button>

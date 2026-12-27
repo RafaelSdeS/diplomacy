@@ -100,7 +100,8 @@ export const ISOLADOS = {
 	'99': 'TREINO',
 	'99a': 'TREINO',
 	'100': 'TREINO',
-	'101': 'TREINO'
+	'101': 'TREINO',
+	'108': 'TREINO'
 } as const;
 
 /** O comitê do arquivo NN e as contas dele: `conta('mesa01@exemplo.test')` vira `mesa01+NN@…`. */

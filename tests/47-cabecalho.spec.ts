@@ -143,7 +143,7 @@ test('um bilhete não enviado sai da caixa com "Remover", e "Desfazer" o traz de
 	await abrirAcao(page, 'Novo bilhete');
 	const novo = page.getByRole('form', { name: 'Novo bilhete' });
 	await escolher(novo, 'Para', 'Brasil');
-	await novo.getByLabel('Bilhete').fill(texto);
+	await novo.getByRole('textbox', { name: 'Bilhete' }).fill(texto);
 	await novo.getByRole('button', { name: 'Enviar bilhete' }).click();
 
 	await page.getByRole('banner').getByRole('button', { name: '1 para enviar' }).click();

@@ -97,7 +97,12 @@
 	]);
 </script>
 
+<!-- Passo 108: um working paper aberto a propostas é o normal, e a frase acima da lista já o diz: sem selo. -->
 {#snippet situacao(d: Documento)}
+	{#if d.tipo !== 'working_paper' || d.status !== 'rascunho' || d.bloco_id}{@render selo(d)}{/if}
+{/snippet}
+
+{#snippet selo(d: Documento)}
 	{@const s = situacaoDoDocumento(d)}
 	<!-- Recolhendo assinaturas, diz quantas já contam para a fase de ação. -->
 	{@const contam = d.tipo === 'projeto' && d.status === 'enviado' && !d.bloco_id ? d.assinaturas.filter((a) => a.delegacao?.situacao === 'membro').length : undefined}

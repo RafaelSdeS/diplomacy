@@ -292,6 +292,15 @@
 	grid-row: auto;
 }
 
+/* Passo 108: a mesma altura em todos, com a contagem na linha do nome. */
+.grade-atalhos--compacta {
+	grid-auto-rows: 1fr;
+}
+
+.grade-atalhos--compacta .grade-atalhos-nome {
+	white-space: nowrap;
+}
+
 :is(.cartoes, #blocos) + nav .grade-atalhos {
 	margin-top: 1rem;
 }

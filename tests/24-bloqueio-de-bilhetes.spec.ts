@@ -56,7 +56,7 @@ test('os EUA bloqueiam o Irã, que fica sabendo e não consegue escrever; o desb
 	await expect(eua).toBeEnabled();
 	await ira.keyboard.press('Escape');
 	await escolher(novo, 'Para', 'EUA');
-	await ira.getByRole('form', { name: 'Novo bilhete' }).getByLabel('Bilhete').fill('Podemos conversar no intervalo?');
+	await ira.getByRole('form', { name: 'Novo bilhete' }).getByRole('textbox', { name: 'Bilhete' }).fill('Podemos conversar no intervalo?');
 	await ira.getByRole('button', { name: 'Enviar bilhete' }).click();
 	await expect(ira.getByRole('status').filter({ hasText: 'Bilhete enviado.' })).toBeVisible();
 });

@@ -29,6 +29,7 @@
 	import AcaoEmModal from '#lib/ui/AcaoEmModal.svelte';
 	import { dica } from '#lib/dica.ts';
 	import NomeDelegacao from '#lib/ui/NomeDelegacao.svelte';
+	import RegraDosBilhetes from '#lib/ui/RegraDosBilhetes.svelte';
 	import MessageSquarePlus from '@lucide/svelte/icons/message-square-plus';
 	import Send from '@lucide/svelte/icons/send';
 	import Ban from '@lucide/svelte/icons/ban';
@@ -247,15 +248,8 @@
 	{t('Comitê')} · {data.comite.sigla}
 	<AoVivo comiteId={data.comite.id} {canais} tabelas={['mensagem', 'entrevista', 'bloqueio_bilhete']} dependencia="app:mensagens" />
 </p>
-<h1>{t('Mensagens')}</h1>
 <div class="mensagens-topo">
-	<p class="telegrama" role="note" aria-label={t('Regra dos bilhetes')}>
-		{data.regras.bilhetes_bloqueados
-			? t('A mesa bloqueou os bilhetes neste comitê.')
-			: data.regras.mesa_le_bilhetes
-				? t('A mesa pode ler os bilhetes deste comitê.')
-				: t('Os bilhetes deste comitê só são lidos por quem envia e por quem recebe.')}
-	</p>
+	<h1>{t('Mensagens')}</h1>
 	<!-- Bloquear quem escreveu fica no "Mais opções" da conversa; o resto dos bloqueios, e a
 	     moderação da mesa, num modal: a conversa fica com a tela. -->
 	{#if eu}
@@ -403,7 +397,7 @@
 
 <!-- Passo 51 (lote 3): as conversas como num aplicativo de mensagens. No notebook, a lista à
      esquerda e a conversa aberta à direita; no celular, uma de cada vez, com "Voltar". -->
-<div class={['chat', conversaAberta && 'chat--aberta']}>
+<div class={['chat', 'colunas-que-rolam', conversaAberta && 'chat--aberta']}>
 	<section class="chat-lista" aria-label={t('Conversas')}>
 		<div class="chat-topo">
 			<label class="so-leitor" for="busca-conversa">{t('Buscar nas conversas')}</label>
@@ -436,6 +430,7 @@
 						{t('Bilhete')}
 						<textarea required rows="3" maxlength="1000" bind:value={texto.bilhete} {@attach contador(texto.bilhete)}></textarea>
 					</label>
+					<RegraDosBilhetes regras={data.regras} />
 					{#if tela.erro}<p class="erro">{tela.erro}</p>{/if}
 					<div class="acoes">
 						<button class="botao"><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar bilhete')}</button>
@@ -443,6 +438,9 @@
 					</div>
 				</form>
 			</AcaoEmModal>
+			{:else if eu}
+				<!-- Bloqueados, a regra ocupa o lugar do botão que falta. -->
+				<RegraDosBilhetes regras={data.regras} />
 			{:else if ehMesa}
 			<AcaoEmModal bind:this={respostaDaMesa} rotulo={t('Escrever a uma delegação')} icone={Send} descricao={t('Só a delegação escolhida lê.')}>
 				<form
@@ -546,7 +544,7 @@
 						<span class="balao-hora"><Quando iso={m.criado_em} /></span>
 						{#if !minha && (c.tipo === 'bilhete' || c.tipo === 'bloco')}
 							<details class="denunciar">
-								<summary>{t('Denunciar')}</summary>
+								<summary aria-label={t('Denunciar')} {@attach dica(t('Denunciar'))}><Flag aria-hidden="true" size={14} strokeWidth={1.75} /></summary>
 								<button
 									class="botao botao--secundario botao--pequeno"
 									type="button"
@@ -567,6 +565,7 @@
 				{/each}
 			</ol>
 			{#if podeEscrever(c)}
+				{#if c.tipo === 'bilhete'}<RegraDosBilhetes regras={data.regras} />{/if}
 				<form class="chat-escrever" onsubmit={enviarNaConversa}>
 					<label class="so-leitor" for="chat-texto">{t('Escrever para {quem}', { quem: c.titulo })}</label>
 					<textarea
@@ -580,9 +579,7 @@
 					<button class="botao" {@attach dica(t('Manda a mensagem para {quem}.', { quem: c.titulo }))}><Send aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Enviar')}</button>
 				</form>
 			{:else}
-				<p class="suave chat-aviso">
-					{data.regras.bilhetes_bloqueados ? t('A mesa bloqueou os bilhetes neste comitê.') : t('Esta delegação não aceita bilhetes da sua.')}
-				</p>
+				{#if data.regras.bilhetes_bloqueados}<RegraDosBilhetes regras={data.regras} />{:else}<p class="suave chat-aviso">{t('Esta delegação não aceita bilhetes da sua.')}</p>{/if}
 			{/if}
 		{:else}
 			<p class="suave chat-vazio">{t('Escolha uma conversa.')}</p>

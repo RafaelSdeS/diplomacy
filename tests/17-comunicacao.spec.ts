@@ -34,7 +34,7 @@ test('um bilhete escrito sem rede chega uma vez só', async ({ browser }) => {
 	await abrirAcao(brasil, 'Novo bilhete');
 	const novo = brasil.getByRole('form', { name: 'Novo bilhete' });
 	await escolher(novo, 'Para', 'Chile');
-	await novo.getByLabel('Bilhete').fill(texto);
+	await novo.getByRole('textbox', { name: 'Bilhete' }).fill(texto);
 	await novo.getByRole('button', { name: 'Enviar bilhete' }).click();
 	await expect(brasil.getByText('1 para enviar')).toBeVisible();
 	await brasil.context().setOffline(false);

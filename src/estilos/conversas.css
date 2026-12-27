@@ -68,13 +68,15 @@ dialog.escolha-modal {
    esquerda e a conversa à direita, cada uma rolando por si; no celular, uma de cada vez. */
 .chat {
 	display: grid;
-	/* ponytail: a altura do que vem em cima (cabeçalho, título e regra) é fixa aqui; com um
-	   pedido de entrevista pendente, a página rola um pouco. */
-	height: calc(100dvh - 19.5rem);
+	/* No celular, a altura do que vem em cima é fixa aqui; no notebook, a conversa ocupa o que sobra
+	   da tela (.colunas-que-rolam, em crise.css). */
+	height: calc(100dvh - 16rem);
 	min-height: 22rem;
+	/* No celular, sem o minmax, o campo e o "Enviar" passavam da borda. */
+	grid-template-columns: minmax(0, 1fr);
 	border: var(--linha);
 	border-radius: var(--raio);
-	background: var(--cor-superficie);
+	background: var(--cor-fundo);
 	overflow: hidden;
 }
 
@@ -88,6 +90,24 @@ dialog.escolha-modal {
 .chat--aberta .chat-lista,
 .chat:not(.chat--aberta) .chat-conversa {
 	display: none;
+}
+
+/* A mesma condição de .colunas-que-rolam: numa janela baixa, a altura fixa continua valendo. */
+@media (min-width: 1024px) and (min-height: 600px) {
+	.chat {
+		height: auto;
+	}
+
+	.app:has(.chat.colunas-que-rolam) main {
+		overflow-y: auto;
+	}
+}
+
+/* A lista e a conversa são um quadro só, com um fio no meio: sem o vão de .colunas-que-rolam. Com
+   muitos pedidos de entrevista em cima, a conversa para de encolher, e o conteúdo rola. */
+.chat.colunas-que-rolam {
+	gap: 0;
+	min-height: 22rem;
 }
 
 @media (min-width: 1024px) {
@@ -167,7 +187,7 @@ dialog.escolha-modal {
 	width: 2.25rem;
 	height: 2.25rem;
 	border-radius: 50%;
-	background: var(--cor-fundo);
+	background: var(--cor-superficie);
 	overflow: hidden;
 }
 
@@ -246,7 +266,7 @@ dialog.escolha-modal {
 	align-self: flex-start;
 	border-bottom-left-radius: 0.2rem;
 	border-left: 3px solid var(--cor-fio-dourado);
-	background: var(--cor-fundo);
+	background: var(--cor-superficie);
 }
 
 .balao--meu {
@@ -283,10 +303,56 @@ dialog.escolha-modal {
 	opacity: 1;
 }
 
+/* Passo 108: "Denunciar" é um ícone ao lado da hora; aberto, o botão vem na linha de baixo. */
 .balao .denunciar {
-	display: inline-block;
-	margin-left: 0.5rem;
-	font-size: var(--letra-pp);
+	display: inline;
+}
+
+.balao .denunciar > summary {
+	display: inline-grid;
+	place-items: center;
+	min-width: 1.5rem;
+	min-height: 1.5rem;
+	margin-left: 0.25rem;
+	list-style: none;
+	color: var(--cor-texto-suave);
+	vertical-align: middle;
+	cursor: pointer;
+}
+
+.balao .denunciar > summary::before {
+	content: none;
+}
+
+@media (pointer: coarse) {
+	.balao .denunciar > summary {
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+	}
+}
+
+.regra-bilhetes {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	max-width: none;
+	margin: 0;
+	padding: 0.4rem 0.75rem;
+	color: var(--cor-texto-suave);
+	font-size: var(--letra-p);
+}
+
+.regra-bilhetes svg {
+	flex: none;
+}
+
+.regra-bilhetes--alerta {
+	color: var(--cor-alerta);
+	font-weight: 600;
+}
+
+.formulario .regra-bilhetes {
+	padding: 0;
 }
 
 .chat-escrever {
@@ -321,10 +387,8 @@ dialog.escolha-modal {
 	margin-bottom: 0.75rem;
 }
 
-.mensagens-topo .telegrama {
-	flex: 1 1 20rem;
-	max-width: none;
-	margin: 0;
+.mensagens-topo h1 {
+	margin: 0 auto 0 0;
 }
 
 /* Caderno da delegação (passo 34). */

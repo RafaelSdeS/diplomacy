@@ -58,7 +58,9 @@ test('Documentos mostra os textos do tópico em debate, cada um a um clique; o o
 	await entrar(page, PARAGUAI);
 	await page.goto(DOCUMENTOS);
 	const topico = page.getByRole('article', { name: /^Tópico 1/ });
-	await expect(topico.getByRole('listitem').filter({ hasText: 'Aberto a propostas' }).getByRole('link')).toHaveText([/^A\. Causas/, /^B\. Resposta em debate/, /^C\. Prevenção/]);
+	// Passo 108: o selo só aparece quando distingue; aberto a propostas é o normal.
+	await expect(topico.getByText('Aberto a propostas', { exact: true })).toHaveCount(0);
+	await expect(topico.locator('.textos-do-topico').first().getByRole('link')).toHaveText([/^A\. Causas/, /^B\. Resposta em debate/, /^C\. Prevenção/]);
 	// A etapa que ainda não existe diz por quê, em vez de abrir uma lista vazia.
 	const resolucao = topico.getByRole('button', { name: 'Resolução' });
 	await expect(resolucao).toHaveAttribute('aria-disabled', 'true');

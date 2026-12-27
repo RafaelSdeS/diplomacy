@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026.
 **Depende de:** 51, 81, 91, 106
 **Esforço:** P
-**Situação:** planejado. Só telas, sem migração.
+**Situação:** feito em 27/12/2026. Só telas, sem migração.
 **Objetivo:** cada selo e cada aviso na tela informa alguma coisa.
 
 ## Antes
@@ -25,8 +25,16 @@
 - `src/routes/comite/[sigla]/documentos/+page.svelte`: o trecho `situacao` não desenha o selo do working paper em rascunho. `situacaoDoDocumento` não muda, porque outras telas a usam.
 - `src/estilos/conversas.css` e `documentos.css`.
 
+## Como ficou
+
+- A linha da regra é o componente `src/lib/ui/RegraDosBilhetes.svelte`. Além da conversa e do "Novo bilhete", ela aparece no "Mandar bilhete" da ficha da delegação, que também escreve um bilhete. Com os bilhetes bloqueados, ela ocupa o lugar do botão "Novo bilhete" e do campo da conversa.
+- No notebook, a página não rola e a conversa vai até o pé (`.colunas-que-rolam`, a mesma regra da Crise e dos Participantes). Com muitos pedidos de entrevista em cima, a conversa para em 22rem e o conteúdo rola.
+- No celular, o campo e o botão "Enviar" passavam 32 px da borda do quadro. O defeito era antigo, e foi corrigido aqui.
+- O working paper de um bloco continua com o selo: ali, a situação distingue.
+- A altura igual dos cartões pequenos ficou em `src/estilos/agora.css`, junto da `.grade-atalhos`.
+
 ## Testes
 
-- `tests/51-conversas.spec.ts`: a regra aparece ao escrever, nos três casos (só quem envia e recebe, a mesa lê, bloqueados); denunciar uma mensagem continua funcionando.
-- `tests/90-texto-em-debate.spec.ts` acha os textos pelo selo "Aberto a propostas": passa a achar pelo nome.
-- axe em Mensagens, nos dois temas.
+- `tests/108-mensagens.spec.ts` (comitê próprio): a regra aparece ao escrever, nos três casos (só quem envia e recebe, a mesa lê, bloqueados); "Denunciar" em dois toques, com 44 px no celular; a altura da conversa, também com muita coisa em cima; axe nos dois temas.
+- `tests/90-texto-em-debate.spec.ts` achava os textos pelo selo "Aberto a propostas": passa a achar pelo nome.
+- `tests/47-fichas.spec.ts`: a regra também aparece no bilhete da ficha.
