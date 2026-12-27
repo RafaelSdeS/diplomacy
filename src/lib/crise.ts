@@ -61,6 +61,10 @@ export function ordenarFila<T extends NotaNaFila>(notas: T[]): T[] {
 	return [...espera, ...feitas];
 }
 
+/** Passo 103: a nota que a mesa responde agora, a que espera há mais tempo; com o filtro, a daquela delegação. */
+export const proximaQueEspera = <T extends NotaNaFila & { delegacao: { id: string } | null }>(notas: T[], filtro = ''): T | undefined =>
+	ordenarFila(notas).find((n) => esperando(n.status) && (!filtro || n.delegacao?.id === filtro));
+
 /** Contador do topo: quantas esperam e há quanto tempo espera a mais antiga. */
 export function resumoDaFila(notas: NotaNaFila[], agoraMs: number) {
 	const espera = notas.filter((n) => n.status === 'pendente');

@@ -236,7 +236,7 @@
 
 /* No celular, o botão da Sessão fica à esquerda: o menu abre para a direita, dentro da tela. */
 @media (max-width: 40rem) {
-	.nesta-sessao .mais-opcoes-corpo {
+	:is(.nesta-sessao, .acoes-da-crise) .mais-opcoes-corpo {
 		right: auto;
 		left: 0;
 	}

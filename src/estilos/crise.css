@@ -13,10 +13,32 @@
 	min-width: 0;
 }
 
+/* Passo 103: a contagem e as ações numa linha; quem mandou a nota e "Assumir", noutra. */
+.topo-crise,
+.nota-topo {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0 1rem;
+}
+
+.nota-topo .destaque {
+	margin: 0;
+}
+
 @media (min-width: 1024px) {
 	.crise {
 		grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
 		align-items: start;
+	}
+
+	/* A coluna rola com uma nota comprida, e as três decisões ficam à vista. */
+	.nota-decidir {
+		position: sticky;
+		bottom: 0;
+		padding-block: 0.5rem;
+		background: var(--cor-fundo);
 	}
 }
 

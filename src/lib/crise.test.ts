@@ -5,6 +5,7 @@ import {
 	minutosDesde,
 	ordenarFila,
 	prazoEsgotado,
+	proximaQueEspera,
 	resumoDaFila,
 	segundosAtePrazo,
 	semVoz,
@@ -25,6 +26,14 @@ describe('fila da crise', () => {
 
 	it('as que esperam vêm primeiro, da mais antiga; depois as respondidas, da mais nova', () => {
 		expect(ordenarFila(notas).map((n) => n.id)).toEqual(['a', 'b', 'e', 'd', 'c']);
+	});
+
+	it('a próxima é a que espera há mais tempo; com o filtro, a daquela delegação (passo 103)', () => {
+		const de = (id: string) => ({ id });
+		const comDelegacao = notas.map((n) => ({ ...n, delegacao: de(n.id === 'e' ? 'fr' : 'br') }));
+		expect(proximaQueEspera(comDelegacao)?.id).toBe('a');
+		expect(proximaQueEspera(comDelegacao, 'fr')?.id).toBe('e');
+		expect(proximaQueEspera(comDelegacao, 'cl')).toBeUndefined();
 	});
 
 	it('o contador conta as pendentes e a espera da mais antiga, com alerta a partir de 10 minutos', () => {

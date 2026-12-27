@@ -3,7 +3,7 @@
 **Parte de:** pedido de 26/12/2026.
 **Depende de:** 08, 35, 70
 **Esforço:** P
-**Situação:** planejado. Só telas, sem migração.
+**Situação:** feito em 27/12/2026. Só telas, sem migração.
 **Objetivo:** esvaziar a fila de notas sem procurar a próxima.
 
 ## Antes
@@ -23,6 +23,15 @@
 
 - `src/lib/crise.ts`: `proximaQueEspera(notas, filtro)`, sobre `ordenarFila`.
 - `src/routes/crise/[sigla]/+page.svelte`: `responder` abre a próxima. A resposta escrita e ainda não enviada não se perde se uma nota nova chega.
+
+## Como ficou
+
+- `proximaQueEspera` (em `crise.ts`) usa a ordem da fila e o filtro de delegação. A tela só guarda qual nota está aberta: uma nota que chega não troca a aberta, e o que se escreve fica.
+- Ao entrar no notebook, ou quando não há nota aberta, abre a que espera há mais tempo. No celular, a fila vem primeiro; depois de responder, a próxima abre e a tela rola até ela.
+- O foco vai para a resposta só no notebook: no celular, o teclado cobriria a nota. O título da nota descreve o campo para o leitor de tela.
+- Sem próxima, a coluna diz por quê: "Nenhuma nota espera a mesa" ou, com o filtro, "Nenhuma nota desta delegação espera a mesa".
+- "Encerrar" e "Atualizações publicadas" ficam em "Mais opções", que só aparece quando tem o que mostrar.
+- Responder é a ação principal: a 1366 × 768, "Aprovar", "Pedir ajuste" e "Rejeitar" ficam presos ao pé da coluna, sempre à vista. A contagem subiu para a linha dos botões, e "Assumir esta nota", para a linha de quem a mandou.
 
 ## Testes
 

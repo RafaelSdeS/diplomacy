@@ -80,6 +80,7 @@ test('a crise deixa o Brasil sem voz, toma o telão e, no fim, devolve a voz', a
 	await expect(brasil.getByRole('button', { name: 'Fazer um ponto ou moção' })).toHaveCount(0);
 
 	// A mesa encerra a crise: resolvida.
+	await page.getByRole('main').getByText('Mais opções').click();
 	await page.getByRole('button', { name: `Encerrar: ${TITULO}` }).click();
 	const encerrar = page.getByRole('form', { name: `Encerrar: ${TITULO}` });
 	await encerrar.getByLabel('O que aconteceu').fill('O delegado foi libertado.');

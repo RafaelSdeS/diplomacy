@@ -79,4 +79,7 @@ export const CRISE: Record<string, string> = {
 	'{n} notas respondidas.': '{n} notes answered.',
 	'{n} notas selecionadas': '{n} notes selected',
 	'{n}ª na fila': '#{n} in the queue',
+	'Encerrar uma crise e ver as atualizações já publicadas.': 'End a crisis and see the updates already published.',
+	'Nenhuma nota desta delegação espera a mesa.': 'No note from this delegation is waiting for the bureau.',
+	'Nenhuma nota espera a mesa.': 'No note is waiting for the bureau.'
 };

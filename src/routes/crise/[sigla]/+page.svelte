@@ -8,6 +8,7 @@
 	import { contador } from '#lib/contador.ts';
 	import { t } from '#lib/i18n.svelte.ts';
 	import { tick, untrack } from 'svelte';
+	import { MediaQuery } from 'svelte/reactivity';
 	import { invalidate } from '$app/navigation';
 	import {
 		esperando,
@@ -15,6 +16,7 @@
 		minutosDesde,
 		ordenarFila,
 		prazoEsgotado,
+		proximaQueEspera,
 		respostasProntas,
 		resumoDaFila,
 		SELO_NOTA,
@@ -35,6 +37,7 @@
 	import Modal from '#lib/ui/Modal.svelte';
 	import Siren from '@lucide/svelte/icons/siren';
 	import Megaphone from '@lucide/svelte/icons/megaphone';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import FlagOff from '@lucide/svelte/icons/flag-off';
 	import type { PageProps, Snapshot } from './$types';
 
@@ -58,6 +61,7 @@
 	let aberta = $state<string | null>(null);
 	let selecionadas = $state<string[]>([]);
 	let resposta = $state('');
+	let campoResposta = $state<HTMLTextAreaElement>();
 	const tela = new Acoes('app:crise');
 	const { executar } = tela;
 	let atualizacao = $state('');
@@ -67,6 +71,7 @@
 	const ativos = $derived(data.incidentes.filter((i) => !i.encerrado_em));
 	// Passo 69: no fim do prazo nada acontece sozinho; a equipe é lembrada de registrar o desfecho.
 	const esgotados = $derived(ativos.filter((i) => prazoEsgotado(i, agora + diferenca)));
+	const noPrazo = $derived(ativos.filter((i) => !esgotados.includes(i)));
 	let desfecho = $state<Record<string, { resultado: string; texto: string }>>({});
 	// Passo 51 (lote da crise): lançar, atualizar e encerrar abrem num modal; o erro aparece nele.
 	let modalLancar = $state<AcaoEmModal>();
@@ -103,6 +108,14 @@
 			.filter((d) => d !== null && d !== undefined)
 			.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 	);
+	// Passo 103: a fila se esvazia em sequência. No notebook, sem nota aberta, abre a que espera há mais
+	// tempo; no celular, a fila continua primeiro. Uma nota que chega não troca a que está aberta.
+	const notebook = new MediaQuery('min-width: 1024px');
+	const proxima = $derived(proximaQueEspera(data.notas, filtro));
+	const algumaEspera = $derived(data.notas.some((n) => esperando(n.status)));
+	$effect(() => {
+		if (notebook.current && !aberta && !selecionadas.length && proxima) aberta = proxima.id;
+	});
 	const notaAberta = $derived(data.notas.find((n) => n.id === aberta));
 	const alvos = $derived(selecionadas.length ? selecionadas : aberta ? [aberta] : []);
 
@@ -122,6 +135,12 @@
 			pedirNotificacao('nota', alvos);
 			resposta = '';
 			selecionadas = [];
+			aberta = null;
+			if (proxima) {
+				await abrir(proxima.id);
+				// No celular, o teclado cobriria a nota que acabou de abrir.
+				if (notebook.current) campoResposta?.focus();
+			}
 		}
 	}
 
@@ -161,6 +180,7 @@
 </p>
 <h1>{t('Fila da crise')}</h1>
 
+<div class="topo-crise">
 <p class="contador-crise" aria-live="polite">
 	<span class="selo {resumo.pendentes ? 'selo--info' : 'selo--ok'}">{t('Pendentes: {n}', { n: resumo.pendentes })}</span>
 	{#if resumo.pendentes}
@@ -170,8 +190,9 @@
 	{/if}
 </p>
 
-<div class="acoes">
-	<AcaoEmModal bind:this={modalLancar} rotulo={t('Lançar uma crise')} icone={Siren} descricao={t('Lance agora, ou guarde pronta para lançar com um toque durante a sessão.')}>
+<div class="acoes acoes-da-crise">
+	<!-- Com notas esperando, a ação principal da tela é responder. -->
+	<AcaoEmModal bind:this={modalLancar} secundario={algumaEspera} rotulo={t('Lançar uma crise')} icone={Siren} descricao={t('Lance agora, ou guarde pronta para lançar com um toque durante a sessão.')}>
 		<LancarCrise
 			comite={data.comite}
 			delegacoes={data.delegacoes}
@@ -194,38 +215,26 @@
 	>
 		{@render formularioDaAtualizacao()}
 	</AcaoEmModal>
-	{#each ativos as i (i.id)}
-		<button
-			class="botao botao--secundario"
-			type="button"
-			onclick={() => {
-				erroModal = '';
-				encerrando = i.id;
-				modalEncerrar?.abrir();
-			}}
-			{@attach dica(t('Diga se a crise foi resolvida ou fracassou e o que aconteceu.'))}><FlagOff aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Encerrar: {crise}', { crise: i.titulo })}</button
-		>
-	{/each}
-	{#if data.atualizacoes.length}
-		<button class="botao botao--secundario" type="button" onclick={() => modalAtualizacoes?.abrir()}
-			{@attach dica(t('Mostra as atualizações já publicadas neste comitê.'))}
-			><History aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Atualizações publicadas')} <span class="selo">{data.atualizacoes.length}</span></button
-		>
+	{#if noPrazo.length || data.atualizacoes.length}
+		<details class="mais-opcoes">
+			<summary class="botao botao--secundario" {@attach dica(t('Encerrar uma crise e ver as atualizações já publicadas.'))}><Ellipsis aria-hidden="true" size={18} strokeWidth={1.75} /> {t('Mais opções')}</summary>
+			<div class="mais-opcoes-corpo">
+				{#each noPrazo as i (i.id)}{@render botaoEncerrar(i, 'botao botao--secundario botao--pequeno')}{/each}
+				{#if data.atualizacoes.length}
+					<button class="botao botao--secundario botao--pequeno" type="button" onclick={() => modalAtualizacoes?.abrir()}
+						{@attach dica(t('Mostra as atualizações já publicadas neste comitê.'))}
+						><History aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Atualizações publicadas')} <span class="selo">{data.atualizacoes.length}</span></button
+					>
+				{/if}
+			</div>
+		</details>
 	{/if}
+</div>
 </div>
 {#each esgotados as i (i.id)}
 	<p class="aviso" role="alert">
 		{t('Prazo esgotado: {crise}. Registre o desfecho.', { crise: i.titulo })}
-		<button
-			class="botao botao--pequeno"
-			type="button"
-			onclick={() => {
-				erroModal = '';
-				encerrando = i.id;
-				modalEncerrar?.abrir();
-			}}
-			{@attach dica(t('Diga se a crise foi resolvida ou fracassou e o que aconteceu.'))}><FlagOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Encerrar: {crise}', { crise: i.titulo })}</button
-		>
+		{@render botaoEncerrar(i, 'botao botao--pequeno')}
 	</p>
 {/each}
 <AlertaCrise incidentes={data.incidentes} {diferenca} />
@@ -296,8 +305,19 @@
 				{/each}
 			</ul>
 		{:else if notaAberta}
-			<p class="destaque"><NomeDelegacao sigla={data.comite.sigla} delegacao={notaAberta.delegacao} /></p>
-			<p><strong>{notaAberta.titulo}</strong> · {notaAberta.tipo === 'nota' ? t('Nota') : t('Diretiva')}</p>
+			<div class="nota-topo">
+				<p class="destaque"><NomeDelegacao sigla={data.comite.sigla} delegacao={notaAberta.delegacao} /></p>
+				{#if notaAberta.status === 'pendente'}
+					<button
+						class="botao botao--secundario botao--pequeno"
+						type="button"
+						onclick={() => executar(supabase.rpc('assumir_nota', { p_id: notaAberta.id }), t('Nota assumida.'))}
+						{@attach dica(t('Marca que você cuida desta nota, para ninguém da mesa responder junto.'))}
+						><Gavel aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Assumir esta nota')}</button
+					>
+				{/if}
+			</div>
+			<p id="nota-titulo"><strong>{notaAberta.titulo}</strong> · {notaAberta.tipo === 'nota' ? t('Nota') : t('Diretiva')}</p>
 			{#if notaAberta.coautoras.length}
 				<!-- Passo 69: a diretiva conjunta, com quem já assinou e quem só foi convidada. -->
 				<p class="detalhe">
@@ -310,24 +330,21 @@
 			{#if notaAberta.resposta}
 				<p class="telegrama" role="note" aria-label={t('Resposta enviada')}>{notaAberta.resposta}</p>
 			{/if}
-			{#if notaAberta.status === 'pendente'}
-				<button
-					class="botao botao--secundario"
-					type="button"
-					onclick={() => executar(supabase.rpc('assumir_nota', { p_id: notaAberta.id }), t('Nota assumida.'))}
-					{@attach dica(t('Marca que você cuida desta nota, para ninguém da mesa responder junto.'))}
-					><Gavel aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Assumir esta nota')}</button
-				>
-			{/if}
 		{:else}
-			<p class="suave">{t('Abra uma nota da fila, ou selecione várias parecidas para responder de uma vez.')}</p>
+			<p class="suave">
+				{proxima
+					? t('Abra uma nota da fila, ou selecione várias parecidas para responder de uma vez.')
+					: algumaEspera
+						? t('Nenhuma nota desta delegação espera a mesa.')
+						: t('Nenhuma nota espera a mesa.')}
+			</p>
 		{/if}
 
 		{#if alvos.length}
 			<div class="formulario formulario--largo">
 				<label class="campo">
 					{t('Resposta')}
-					<textarea rows="4" maxlength="2000" bind:value={resposta} {@attach contador(resposta)}></textarea>
+					<textarea rows="4" maxlength="2000" aria-describedby={notaAberta && selecionadas.length < 2 ? 'nota-titulo' : undefined} bind:this={campoResposta} bind:value={resposta} {@attach contador(resposta)}></textarea>
 				</label>
 				<div class="acoes" role="group" aria-label={t('Respostas prontas')}>
 					{#each respostasProntas() as pronta (pronta)}
@@ -337,7 +354,7 @@
 						>
 					{/each}
 				</div>
-				<div class="acoes">
+				<div class="acoes nota-decidir">
 					<button class="botao" type="button" onclick={() => responder('aprovada')} {@attach dica(t('Aprova o pedido e manda a resposta à delegação.'))}><Check aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Aprovar')}</button>
 					<button class="botao botao--secundario" type="button" onclick={() => responder('pede_ajuste')}
 						{@attach dica(t('Devolve com a resposta, para a delegação mudar e mandar de novo.'))}
@@ -383,6 +400,19 @@
 	</ul>
 	<form method="dialog" class="acoes"><button class="botao botao--secundario">{t('Fechar')}</button></form>
 </Modal>
+
+{#snippet botaoEncerrar(i: { id: string; titulo: string }, classe: string)}
+	<button
+		class={classe}
+		type="button"
+		onclick={() => {
+			erroModal = '';
+			encerrando = i.id;
+			modalEncerrar?.abrir();
+		}}
+		{@attach dica(t('Diga se a crise foi resolvida ou fracassou e o que aconteceu.'))}><FlagOff aria-hidden="true" size={16} strokeWidth={1.75} /> {t('Encerrar: {crise}', { crise: i.titulo })}</button
+	>
+{/snippet}
 
 {#snippet formularioDaAtualizacao()}
 	<form class="formulario formulario--largo" onsubmit={publicar} aria-label={t('Publicar uma atualização de crise')}>

@@ -138,6 +138,55 @@ test('a resposta da crise chega ao celular do delegado sem recarregar', async ({
 	await Promise.all([eua, crise].map((p) => p.context().close()));
 });
 
+test('respondida uma nota, a próxima que espera abre sozinha; com o filtro, a da mesma delegação (passo 103)', async ({ page }) => {
+	await entrar(page, C.conta(CONTAS.mesa));
+	await page.goto(CRISE);
+	await expect(page.locator('[data-ao-vivo="sim"]')).toBeVisible({ timeout: 10_000 });
+	const fila = page.getByRole('region', { name: 'Notas', exact: true });
+	const primeira = fila.getByRole('listitem').first();
+	const resposta = page.getByLabel('Resposta', { exact: true });
+	const pendentes = page.locator('.contador-crise').getByText(/^Pendentes: \d+$/);
+	const quantas = async () => Number((await pendentes.innerText()).match(/\d+/)![0]);
+	const antes = await quantas();
+
+	// Ao entrar, a que espera há mais tempo já está aberta; respondida, vem a seguinte, com o foco na resposta.
+	await expect(primeira).toHaveAttribute('aria-current', 'true');
+	const nome = (await primeira.locator('.com-bandeira').innerText()).trim();
+	for (const faltam of [antes - 1, antes - 2]) {
+		await resposta.fill('Recebido.');
+		await page.getByRole('button', { name: 'Aprovar' }).click();
+		await expect(pendentes).toHaveText(`Pendentes: ${faltam}`);
+		await expect(primeira).toHaveAttribute('aria-current', 'true');
+		await expect(resposta).toBeFocused();
+		await expect(resposta).toHaveValue('');
+	}
+
+	// A 1366 × 768, as três decisões ficam à vista sem rolar a coluna.
+	for (const nome of ['Aprovar', 'Pedir ajuste', 'Rejeitar']) await expect(page.getByRole('button', { name: nome, exact: true })).toBeInViewport({ ratio: 1 });
+
+	// Uma nota que chega não troca a que está aberta nem apaga o que se escreve.
+	await resposta.fill('Ainda escrevendo');
+	const delegado = await clienteComo(C.conta(contaDaDelegacao(nome)));
+	const nova = await delegado.rpc('enviar_nota', { p_id: crypto.randomUUID(), p_comite: comiteId, p_tipo: 'nota', p_titulo: 'Chegou depois', p_texto: 'Texto.' });
+	expect(nova.error).toBeNull();
+	await expect(pendentes).toHaveText(`Pendentes: ${antes - 1}`, { timeout: 10_000 });
+	await expect(primeira).toHaveAttribute('aria-current', 'true');
+	await expect(resposta).toHaveValue('Ainda escrevendo');
+
+	// Com uma delegação escolhida, a sequência é dela; sem mais nenhuma, a tela diz.
+	await page.getByLabel('Delegação').selectOption({ label: 'Itália' });
+	const aberta = page.getByRole('region', { name: 'Nota aberta' });
+	await fila.getByRole('button', { name: /Ação de Itália/ }).first().click();
+	for (const _ of [1, 2]) {
+		await expect(aberta).toContainText('A delegação de Itália mobiliza a sua marinha.');
+		await expect(aberta.getByRole('note', { name: 'Resposta enviada' })).toHaveCount(0);
+		await resposta.fill('Recebido.');
+		await page.getByRole('button', { name: 'Aprovar' }).click();
+		await expect(page.getByRole('status')).toHaveText('Nota respondida.');
+	}
+	await expect(aberta).toContainText('Nenhuma nota desta delegação espera a mesa.');
+});
+
 test('no notebook, a fila e a nota aberta ficam lado a lado; no celular, um toque abre a nota', async ({
 	page,
 	browser
@@ -153,8 +202,9 @@ test('no notebook, a fila e a nota aberta ficam lado a lado; no celular, um toqu
 	expect(Math.abs(aberta!.y - fila!.y)).toBeLessThan(5);
 
 	const celular = await abrir(browser, C.conta(CONTAS.mesa), CRISE, { width: 360, height: 740 });
-	await celular.getByRole('region', { name: 'Notas', exact: true }).getByRole('button', { name: /Ação de China/ }).first().click();
 	const notaAberta = celular.getByRole('region', { name: 'Nota aberta' });
+	await expect(notaAberta).toContainText('Abra uma nota da fila');
+	await celular.getByRole('region', { name: 'Notas', exact: true }).getByRole('button', { name: /Ação de China/ }).first().click();
 	await expect(notaAberta).toContainText('A delegação de China mobiliza a sua marinha.');
 	await expect(notaAberta).toBeInViewport();
 	await celular.context().close();
